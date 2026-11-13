@@ -2,15 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keevault/cubit/filter_cubit.dart';
 import 'package:keevault/cubit/sort_cubit.dart';
+
 import '../generated/l10n.dart';
 
-class _SearchBar extends StatelessWidget {
-  const _SearchBar();
+class VaultSearchField extends StatelessWidget {
+  const VaultSearchField({super.key, this.focusNode});
+
+  /// Lets the wider layouts focus the field from a keyboard shortcut
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     final str = S.of(context);
     return TextField(
+      focusNode: focusNode,
       maxLength: null,
       minLines: 1,
       maxLines: 1,
@@ -36,85 +41,98 @@ class _SearchBar extends StatelessWidget {
   }
 }
 
-AppBar vaultTopBarWidget(BuildContext context) {
+/// The entries of the sort menu, shared by the compact app bar and the toolbar of the wider layouts
+List<PopupMenuEntry> buildSortMenuEntries(BuildContext context) {
   final str = S.of(context);
   final sortCubit = BlocProvider.of<SortCubit>(context);
+  final currentMode = (sortCubit.state is SortedState) ? (sortCubit.state as SortedState).mode : null;
+  final navigator = Navigator.of(context);
+  return <PopupMenuEntry>[
+    PopupMenuItem(
+      child: ListTile(
+        trailing: currentMode == SortMode.titleAsc ? Icon(Icons.done) : null,
+        title: Text(str.sortTitle),
+        onTap: () async {
+          await sortCubit.reorder(SortMode.titleAsc);
+          navigator.pop();
+        },
+      ),
+    ),
+    PopupMenuItem(
+      child: ListTile(
+        trailing: currentMode == SortMode.titleDesc ? Icon(Icons.done) : null,
+        title: Text(str.sortTitleReversed),
+        onTap: () async {
+          await sortCubit.reorder(SortMode.titleDesc);
+          navigator.pop();
+        },
+      ),
+    ),
+    PopupMenuItem(
+      child: ListTile(
+        trailing: currentMode == SortMode.modifiedDesc ? Icon(Icons.done) : null,
+        title: Text(str.sortModified),
+        onTap: () async {
+          await sortCubit.reorder(SortMode.modifiedDesc);
+          navigator.pop();
+        },
+      ),
+    ),
+    PopupMenuItem(
+      child: ListTile(
+        trailing: currentMode == SortMode.modifiedAsc ? Icon(Icons.done) : null,
+        title: Text(str.sortModifiedReversed),
+        onTap: () async {
+          await sortCubit.reorder(SortMode.modifiedAsc);
+          navigator.pop();
+        },
+      ),
+    ),
+    PopupMenuItem(
+      child: ListTile(
+        trailing: currentMode == SortMode.createdDesc ? Icon(Icons.done) : null,
+        title: Text(str.sortCreated),
+        onTap: () async {
+          await sortCubit.reorder(SortMode.createdDesc);
+          navigator.pop();
+        },
+      ),
+    ),
+    PopupMenuItem(
+      child: ListTile(
+        trailing: currentMode == SortMode.createdAsc ? Icon(Icons.done) : null,
+        title: Text(str.sortCreatedReversed),
+        onTap: () async {
+          await sortCubit.reorder(SortMode.createdAsc);
+          navigator.pop();
+        },
+      ),
+    ),
+  ];
+}
+
+/// The sort menu's button. It says what it is for: a popup menu button's own default tooltip is a generic "menu" one.
+class VaultSortButton extends StatelessWidget {
+  const VaultSortButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton(
+      icon: const Icon(Icons.sort),
+      tooltip: S.of(context).sortEntries,
+      itemBuilder: buildSortMenuEntries,
+    );
+  }
+}
+
+AppBar vaultTopBarWidget(BuildContext context) {
+  final str = S.of(context);
   return AppBar(
     automaticallyImplyLeading: false,
     leading: ShowFilterWidget(str: str),
-    actions: [
-      PopupMenuButton(
-        icon: Icon(Icons.sort),
-        itemBuilder: (BuildContext context) {
-          final currentMode = (sortCubit.state is SortedState) ? (sortCubit.state as SortedState).mode : null;
-          final navigator = Navigator.of(context);
-          return <PopupMenuEntry>[
-            PopupMenuItem(
-              child: ListTile(
-                trailing: currentMode == SortMode.titleAsc ? Icon(Icons.done) : null,
-                title: Text(str.sortTitle),
-                onTap: () async {
-                  await sortCubit.reorder(SortMode.titleAsc);
-                  navigator.pop();
-                },
-              ),
-            ),
-            PopupMenuItem(
-              child: ListTile(
-                trailing: currentMode == SortMode.titleDesc ? Icon(Icons.done) : null,
-                title: Text(str.sortTitleReversed),
-                onTap: () async {
-                  await sortCubit.reorder(SortMode.titleDesc);
-                  navigator.pop();
-                },
-              ),
-            ),
-            PopupMenuItem(
-              child: ListTile(
-                trailing: currentMode == SortMode.modifiedDesc ? Icon(Icons.done) : null,
-                title: Text(str.sortModified),
-                onTap: () async {
-                  await sortCubit.reorder(SortMode.modifiedDesc);
-                  navigator.pop();
-                },
-              ),
-            ),
-            PopupMenuItem(
-              child: ListTile(
-                trailing: currentMode == SortMode.modifiedAsc ? Icon(Icons.done) : null,
-                title: Text(str.sortModifiedReversed),
-                onTap: () async {
-                  await sortCubit.reorder(SortMode.modifiedAsc);
-                  navigator.pop();
-                },
-              ),
-            ),
-            PopupMenuItem(
-              child: ListTile(
-                trailing: currentMode == SortMode.createdDesc ? Icon(Icons.done) : null,
-                title: Text(str.sortCreated),
-                onTap: () async {
-                  await sortCubit.reorder(SortMode.createdDesc);
-                  navigator.pop();
-                },
-              ),
-            ),
-            PopupMenuItem(
-              child: ListTile(
-                trailing: currentMode == SortMode.createdAsc ? Icon(Icons.done) : null,
-                title: Text(str.sortCreatedReversed),
-                onTap: () async {
-                  await sortCubit.reorder(SortMode.createdAsc);
-                  navigator.pop();
-                },
-              ),
-            ),
-          ];
-        },
-      ),
-    ],
+    actions: [const VaultSortButton()],
     titleSpacing: 8.0,
-    title: _SearchBar(),
+    title: VaultSearchField(),
     bottom: PreferredSize(
       preferredSize: Size.fromHeight(48.0),
       child: BlocBuilder<FilterCubit, FilterState>(

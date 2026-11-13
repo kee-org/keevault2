@@ -40,6 +40,17 @@ class PasswordGeneratorProfile {
   bool get supportsLengthChoosing => !['Mac', 'Pin4'].contains(name);
   bool get isUserDefined => !builtInNames.contains(name);
 
+  /// True when [candidate] would be confused with a built-in profile: it equals (ignoring case and surrounding
+  /// whitespace) a built-in name or the current built-in display title. Used to stop users creating or renaming a
+  /// profile to such a name. Stored data can still drift into a clash later (e.g. a language change), so lookups by
+  /// name or title must stay robust regardless.
+  static bool clashesWithBuiltIn(String candidate) {
+    final wanted = candidate.trim().toLowerCase();
+    if (wanted.isEmpty) return false;
+    return builtInNames.any((n) => n.toLowerCase() == wanted) ||
+        builtinPasswordGeneratorProfiles.any((p) => p.title.trim().toLowerCase() == wanted);
+  }
+
   PasswordGeneratorProfile copyWith({
     String? name,
     String? title,

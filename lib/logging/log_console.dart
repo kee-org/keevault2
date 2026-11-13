@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
+
 import 'package:archive/archive_io.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,36 +10,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:logger/logger.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as path;
 import 'package:url_launcher/link.dart';
 
 import '../config/app.dart';
+import 'log_buffer.dart';
+import '../config/environment_config.dart';
 import '../config/platform.dart';
+import '../files/attachment_opener.dart';
+import '../config/platform_capabilities.dart';
+import '../storage/app_storage_directory.dart';
 import '../cubit/autofill_cubit.dart';
 import 'logger.dart';
 
-ListQueue<OutputEvent> _outputEventBuffer = ListQueue();
-int _bufferSize = 20;
-bool _initialized = false;
-
 class LogConsole extends StatefulWidget {
-  LogConsole({super.key}) : assert(_initialized, 'Please call LogConsole.init() first.');
-
-  static void init({int bufferSize = 20}) {
-    if (_initialized) return;
-
-    _bufferSize = bufferSize;
-    _initialized = true;
-
-    Logger.addOutputListener((event) {
-      if (_outputEventBuffer.length == bufferSize) {
-        _outputEventBuffer.removeFirst();
-      }
-      _outputEventBuffer.add(event);
-    });
-  }
+  LogConsole({super.key}) : assert(LogBuffer.initialized, 'Please call LogBuffer.init() first.');
 
   @override
   LogConsoleState createState() => LogConsoleState();
@@ -77,7 +63,7 @@ class LogConsoleState extends State<LogConsole> {
     super.initState();
 
     _callback = (e) {
-      if (_renderedBuffer.length == _bufferSize) {
+      if (_renderedBuffer.length == LogBuffer.size) {
         _renderedBuffer.removeFirst();
       }
       _renderedBuffer.add(_renderEvent(e));
@@ -102,7 +88,7 @@ class LogConsoleState extends State<LogConsole> {
     super.didChangeDependencies();
 
     _renderedBuffer.clear();
-    for (var event in _outputEventBuffer) {
+    for (var event in LogBuffer.events) {
       _renderedBuffer.add(_renderEvent(event));
     }
     _refreshFilter();
@@ -203,42 +189,44 @@ class LogConsoleState extends State<LogConsole> {
               ),
             ],
           ),
-          Row(
-            children: [
-              Expanded(
-                child: ListTile(
-                  title: Text('Enable Autofill logging'),
-                  subtitle: Text(
-                    'Keep this option disabled unless you are actively investigating a problem with Autofill into other apps/websites. The preview below never shows Autofill logs.',
-                  ),
-                  leading: Switch(
-                    value: _autofillDebugEnabled,
-                    onChanged: (bool? value) async {
-                      if (value != null) {
-                        final afc = BlocProvider.of<AutofillCubit>(context);
-                        await Settings.setValue<bool>('autofillServiceDebugEnabled', value);
-                        await afc.setDebugEnabledPreference(value);
-                        setState(() {
-                          _autofillDebugEnabled = value;
-                        });
-                      }
+          // Only the Android and iOS apps have autofill to investigate
+          if (PlatformCapabilities.current.supportsOsAutofill)
+            Row(
+              children: [
+                Expanded(
+                  child: ListTile(
+                    title: Text('Enable Autofill logging'),
+                    subtitle: Text(
+                      'Keep this option disabled unless you are actively investigating a problem with Autofill into other apps/websites. The preview below never shows Autofill logs.',
+                    ),
+                    leading: Switch(
+                      value: _autofillDebugEnabled,
+                      onChanged: (bool? value) async {
+                        if (value != null) {
+                          final afc = BlocProvider.of<AutofillCubit>(context);
+                          await Settings.setValue<bool>('autofillServiceDebugEnabled', value);
+                          await afc.setDebugEnabledPreference(value);
+                          setState(() {
+                            _autofillDebugEnabled = value;
+                          });
+                        }
+                      },
+                    ),
+                    visualDensity: VisualDensity.compact,
+                    titleAlignment: ListTileTitleAlignment.top,
+                    isThreeLine: true,
+                    onTap: () async {
+                      final afc = BlocProvider.of<AutofillCubit>(context);
+                      await Settings.setValue<bool>('autofillServiceDebugEnabled', !_autofillDebugEnabled);
+                      await afc.setDebugEnabledPreference(!_autofillDebugEnabled);
+                      setState(() {
+                        _autofillDebugEnabled = !_autofillDebugEnabled;
+                      });
                     },
                   ),
-                  visualDensity: VisualDensity.compact,
-                  titleAlignment: ListTileTitleAlignment.top,
-                  isThreeLine: true,
-                  onTap: () async {
-                    final afc = BlocProvider.of<AutofillCubit>(context);
-                    await Settings.setValue<bool>('autofillServiceDebugEnabled', !_autofillDebugEnabled);
-                    await afc.setDebugEnabledPreference(!_autofillDebugEnabled);
-                    setState(() {
-                      _autofillDebugEnabled = !_autofillDebugEnabled;
-                    });
-                  },
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           Row(
             mainAxisSize: MainAxisSize.max,
             children: <Widget>[
@@ -293,7 +281,7 @@ class LogConsoleState extends State<LogConsole> {
     //TODO:f: track async loading progress
     await deleteAutofillLogs();
     _renderedBuffer.clear();
-    _outputEventBuffer.clear();
+    LogBuffer.events.clear();
     _refreshFilter();
     setState(() {});
   }
@@ -311,7 +299,7 @@ class LogConsoleState extends State<LogConsole> {
       final encoder = ZipEncoder();
       final archive = Archive();
 
-      var content = _outputEventBuffer.map((e) => e.lines.join('\n')).join('\n');
+      var content = LogBuffer.events.map((e) => e.lines.join('\n')).join('\n');
       final logFile = ArchiveFile.string('log.txt', content);
       archive.addFile(logFile);
 
@@ -327,42 +315,35 @@ class LogConsoleState extends State<LogConsole> {
       // encoder generates a uint8List so no idea why it returns as a list of ints
       final encoded = encoder.encode(archive) as Uint8List;
 
-      final tempDir = await getTemporaryDirectory();
-      final file = File('${tempDir.path}/keevault_logs.zip');
-      await file.create(recursive: true);
-      await file.writeAsBytes(encoded, flush: true);
-      try {
-        final xFile = XFile(file.path, mimeType: 'application/zip');
-        final shareResult = await Share.shareXFiles(
-          [xFile],
-          subject: 'Kee Vault logs',
-          sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
+      final shared = await AttachmentOpener.instance.share(
+        fileName: 'keevault_logs.zip',
+        bytes: encoded,
+        mimeType: 'application/zip',
+        subject: 'Kee Vault logs',
+        origin: box!.localToGlobal(Offset.zero) & box.size,
+      );
+      if (shared) {
+        await showDialog<dynamic>(
+          barrierDismissible: false,
+          context: AppConfig.navigatorKey.currentContext!,
+          routeSettings: RouteSettings(name: '/dialog/alert/sharesuccess'),
+          builder: (context) {
+            return AlertDialog(
+              insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              scrollable: true,
+              title: Text('Finished sharing to your chosen destination'),
+              content: getShareInstructions(),
+              actions: <Widget>[
+                TextButton(
+                  child: Text('DONE'),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                ),
+              ],
+            );
+          },
         );
-        if (shareResult.status == ShareResultStatus.success) {
-          await showDialog<dynamic>(
-            barrierDismissible: false,
-            context: AppConfig.navigatorKey.currentContext!,
-            routeSettings: RouteSettings(name: '/dialog/alert/sharesuccess'),
-            builder: (context) {
-              return AlertDialog(
-                insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                scrollable: true,
-                title: Text('Finished sharing to your chosen destination'),
-                content: getShareInstructions(),
-                actions: <Widget>[
-                  TextButton(
-                    child: Text('DONE'),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                ],
-              );
-            },
-          );
-        }
-      } finally {
-        await file.delete();
       }
     } on Exception catch (e, st) {
       l.e('Error preparing or sharing log files... oh the irony!', error: e, stackTrace: st);
@@ -374,7 +355,9 @@ class LogConsoleState extends State<LogConsole> {
   }
 
   Future<void> deleteAutofillLogs() async {
-    final rootDir = await getStorageDirectory();
+    // Autofill log files are written only by the Android and iOS autofill implementations
+    if (!PlatformCapabilities.current.supportsOsAutofill) return;
+    final rootDir = await getAppStorageDirectory();
     final directory = Directory('${rootDir.path}/logs');
     if (!await directory.exists()) {
       return;
@@ -389,7 +372,9 @@ class LogConsoleState extends State<LogConsole> {
   }
 
   Future<List<ArchiveFile>> getAutofillLogs() async {
-    final rootDir = await getStorageDirectory();
+    // Autofill log files are written only by the Android and iOS autofill implementations
+    if (!PlatformCapabilities.current.supportsOsAutofill) return [];
+    final rootDir = await getAppStorageDirectory();
     final directory = Directory('${rootDir.path}/logs');
     if (!await directory.exists()) {
       return [];
@@ -421,17 +406,6 @@ class LogConsoleState extends State<LogConsole> {
       archiveFiles.add(af);
     }
     return archiveFiles;
-  }
-
-  //TODO:f: deduplicate
-  Future<Directory> getStorageDirectory() async {
-    const autoFillMethodChannel = MethodChannel('com.keevault.keevault/autofill');
-    if (KeeVaultPlatform.isIOS) {
-      final path = await autoFillMethodChannel.invokeMethod('getAppGroupDirectory');
-      return Directory(path);
-    }
-    final directory = await getApplicationSupportDirectory();
-    return directory;
   }
 
   Widget _buildBottomBar(bool dark) {
@@ -540,6 +514,9 @@ class LogConsoleState extends State<LogConsole> {
     final deviceInfo = await deviceInfoPlugin.deviceInfo;
 
     return '''Diagnostic data:
+
+Build info:
+stage: ${EnvironmentConfig.stage}, channel: ${EnvironmentConfig.channel}, platform: ${KeeVaultPlatform.operatingSystem}
 
 Platform info:
 ${packageInfo.data}

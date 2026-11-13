@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keevault/widgets/prc_privacy_dialog.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
+
 import '../config/environment_config.dart';
 import '../vault_backend/mailer_service.dart';
 import 'dialog_utils.dart';
+
 import 'package:keevault/generated/l10n.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:keevault/logging/logger.dart';

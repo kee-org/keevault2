@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keevault/config/app.dart';
-import 'package:keevault/config/environment_config.dart';
 import 'package:keevault/config/routes.dart';
 import 'package:keevault/cubit/account_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/vault_backend/user.dart';
-import '../config/platform.dart';
+
+import '../account/account_management_launcher.dart';
+import '../config/platform_capabilities.dart';
 import '../generated/l10n.dart';
+import 'account_management_ui.dart';
 import 'dialog_utils.dart';
 
 typedef SubmitCallback = Future<void> Function(String string);
@@ -22,9 +24,7 @@ class AccountExpiredWidget extends StatefulWidget {
 }
 
 class _AccountExpiredWidgetState extends State<AccountExpiredWidget> {
-  final registrationEnabled =
-      (EnvironmentConfig.iapGooglePlay && KeeVaultPlatform.isAndroid) ||
-      (EnvironmentConfig.iapAppleAppStore && KeeVaultPlatform.isIOS);
+  final registrationEnabled = PlatformCapabilities.current.registrationEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -99,9 +99,8 @@ class _AccountExpiredWidgetState extends State<AccountExpiredWidget> {
                         ],
                       );
               } else if (state is AccountExpired) {
-                final userEmail = state.user.email;
                 final loading = state is AccountTrialRestartStarted;
-                if (state.user.subscriptionSource == AccountSubscriptionSource.chargeBee) {
+                if (managesSubscriptionInPortal(state.user)) {
                   return widget.trialAvailable
                       ? FilledButton.icon(
                           onPressed: loading
@@ -120,23 +119,21 @@ class _AccountExpiredWidgetState extends State<AccountExpiredWidget> {
                                 )
                               : Icon(Icons.favorite),
                         )
-                      : TextButton.icon(
-                          icon: Text(str.restartSubscription),
-                          label: Icon(Icons.open_in_new),
-                          onPressed: () async {
-                            final accountCubit = BlocProvider.of<AccountCubit>(context);
-                            final vaultCubit = BlocProvider.of<VaultCubit>(context);
-                            await DialogUtils.openUrl(
-                              '${EnvironmentConfig.webUrl}/#pfEmail=$userEmail,dest=manageAccount',
-                            );
-                            vaultCubit.signout();
-                            await accountCubit.signout();
-                            await AppConfig.router.navigateTo(
-                              AppConfig.navigatorKey.currentContext!,
-                              Routes.root,
-                              clearStack: true,
-                            );
-                          },
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            TextButton.icon(
+                              icon: Text(str.reactivateSubscription),
+                              label: Icon(Icons.open_in_new),
+                              onPressed: () async => await AccountManagementUi.open(
+                                context,
+                                state.user,
+                                AccountManagementDestination.manageAccount,
+                              ),
+                            ),
+                            // The user stays signed in so that coming back from the portal can pick up the change
+                            AccountManagementUi.refreshButton(context),
+                          ],
                         );
                 } else if (registrationEnabled &&
                     (state.user.subscriptionSource == AccountSubscriptionSource.googlePlay ||

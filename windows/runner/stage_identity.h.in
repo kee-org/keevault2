@@ -1,0 +1,18 @@
+// Generated from stage_identity.h.in by CMake. Do not edit the generated copy.
+#pragma once
+
+// "" for production, ".beta" or ".dev" otherwise
+#define KEEVAULT_ID_SUFFIX "@KEEVAULT_ID_SUFFIX@"
+// "" for production, " (beta)" or " (dev)" otherwise
+#define KEEVAULT_NAME_SUFFIX "@KEEVAULT_NAME_SUFFIX@"
+
+#define KEEVAULT_PRODUCT_NAME "Kee Vault" KEEVAULT_NAME_SUFFIX
+#define KEEVAULT_APPLICATION_ID "com.keevault.keevault" KEEVAULT_ID_SUFFIX
+
+// Wide-character forms for main.cpp (the resource compiler only needs the narrow ones above)
+#ifndef RC_INVOKED
+#define KEEVAULT_WIDEN2(x) L##x
+#define KEEVAULT_WIDEN(x) KEEVAULT_WIDEN2(x)
+#define KEEVAULT_PRODUCT_NAME_W KEEVAULT_WIDEN(KEEVAULT_PRODUCT_NAME)
+#define KEEVAULT_APPLICATION_ID_W KEEVAULT_WIDEN(KEEVAULT_APPLICATION_ID)
+#endif

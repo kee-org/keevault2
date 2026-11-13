@@ -2,6 +2,7 @@ import 'package:flutter_autofill_service/flutter_autofill_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/autofill_matching.dart';
+import 'package:keevault/urls.dart';
 import 'package:public_suffix/public_suffix.dart';
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -120,8 +121,7 @@ Future<void> main() async {
       expect(
         result,
         true,
-        skip:
-            "Can't test until we know what format Android returns an IPv6 WebDomain in so we need to wait for real world feedback",
+        skip: "Can't test until we know what format Android returns an IPv6 WebDomain in so we need to wait for real world feedback",
       );
     });
 
@@ -310,6 +310,17 @@ Future<void> main() async {
     test('IP addresses only ever match exactly', () {
       expect(classify('https://1.2.3.4', MatchAccuracy.Domain, '1.2.3.4', '3.4'), WebMatchStrength.exactHost);
       expect(classify('https://5.2.3.4', MatchAccuracy.Domain, '1.2.3.4', '3.4'), isNull);
+    });
+    test('IPv4 and IPv6 literals (with and without brackets) are recognised as IP addresses', () {
+      for (final ip in ['1.2.3.4', '[2001:db8::1]', '2001:db8::1', '::1', '[::ffff:1.2.3.4]']) {
+        expect(AutofillTarget.isUsableDomain(ip), isTrue, reason: ip);
+      }
+    });
+    test('the displayed domain of an IP literal is the whole host, never a public suffix split of it', () {
+      expect(urls.parse('http://192.168.0.1')!.domain, '192.168.0.1');
+      expect(urls.parse('https://192.168.0.1:8443/login')!.domain, '192.168.0.1');
+      expect(urls.parse('https://[2001:db8::1]:8080/')!.domain, '2001:db8::1');
+      expect(urls.parse('https://www.bank.co.uk/login')!.domain, 'bank.co.uk');
     });
     test('invalid entry URL matches nothing', () {
       expect(classify('', MatchAccuracy.Domain, 'bank.com', 'bank.com'), isNull);

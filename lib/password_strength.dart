@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'package:kdbx/kdbx.dart';
 import 'package:zxcvbn/zxcvbn.dart';
 

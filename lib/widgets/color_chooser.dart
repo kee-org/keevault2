@@ -11,14 +11,15 @@ class ColorChooser extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(children: EntryColor.values.map((c) => colorBlock(c, theme)).toList());
+    // Wraps onto another line when there is not room for all the colours (a narrow detail pane)
+    return Wrap(children: EntryColor.values.map((c) => colorBlock(c, theme)).toList());
   }
 
   Widget colorBlock(EntryColor c, ThemeData theme) {
     final color = theme.brightness == Brightness.dark ? entryColorsContrast[c]! : entryColors[c]!;
     final isCurrentColor = currentColor == c;
     return Container(
-      key: Key('${color.value}${theme.brightness.toString()}'),
+      key: Key('${color.toARGB32()}${theme.brightness.toString()}'),
       margin: EdgeInsets.all(5.0),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(25.0),

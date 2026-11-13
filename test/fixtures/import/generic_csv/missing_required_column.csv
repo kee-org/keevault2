@@ -1,0 +1,2 @@
+Title,Password,URL,Notes
+No username column,pw,https://example.com/,This file should be rejected because UserName is missing

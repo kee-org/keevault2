@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:keevault/cubit/autofill_cubit.dart';
+import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/widgets/account_wrapper.dart';
 import 'package:keevault/widgets/bottom.dart';
+
 import '../cubit/account_cubit.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../cubit/vault_cubit.dart';
 import 'coloured_safe_area_widget.dart';
 
@@ -33,7 +37,7 @@ class RootWidgetState extends State<RootWidget> {
   Future<void> _startup() async {
     final accountCubit = BlocProvider.of<AccountCubit>(context);
     final vaultCubit = BlocProvider.of<VaultCubit>(context);
-    await BlocProvider.of<AutofillCubit>(context).refresh();
+    await BlocProvider.of<AutofillCubit>(context).refresh(dialogHeaderText: S.of(context).autofillDialogHeader);
     await accountCubit.startup();
     final AccountState state = accountCubit.state;
     //TODO:f: need more exceptions like for email verification etc?
@@ -47,13 +51,16 @@ class RootWidgetState extends State<RootWidget> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final lead = wideAppBarLeading(context);
     return ColouredSafeArea(
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: theme.scaffoldBackgroundColor,
-          title: Image(image: AssetImage('assets/vault.png'), excludeFromSemantics: true, height: 48),
+          leading: lead.leading,
+          leadingWidth: lead.leadingWidth,
+          title: vaultLogo(context),
           centerTitle: true,
-          toolbarHeight: 80,
+          toolbarHeight: vaultLogoToolbarHeight(context),
         ),
         body: Center(
           child: SingleChildScrollView(
@@ -63,7 +70,7 @@ class RootWidgetState extends State<RootWidget> {
             ),
           ),
         ),
-        bottomNavigationBar: BottomBarWidget(() => toggleBottomDrawerVisibility(context)),
+        bottomNavigationBar: mainBottomBar(context),
       ),
     );
   }

@@ -1,0 +1,140 @@
+import 'package:keevault/config/environment_config.dart';
+import 'package:keevault/config/platform.dart';
+
+/// What the current platform (and build) can do. Use these flags instead of checking for specific platforms
+/// so that new targets only need to be described here.
+class PlatformCapabilities {
+  const PlatformCapabilities({
+    required this.supportsOsAutofill,
+    required this.supportsQuickUnlock,
+    required this.supportsStoreIap,
+    required this.usesChargebee,
+    required this.registrationEnabled,
+    required this.supportsCameraScan,
+    required this.supportsInAppRating,
+    required this.supportsNativeShareSheet,
+    required this.supportsOsLockSignal,
+    required this.usesIdleAutoLock,
+    required this.supportsClipboardAutoClear,
+    required this.hasPersistentStorageGuarantee,
+    required this.usesWideLayouts,
+    required this.supportsSecondaryClick,
+    required this.suppressesBrowserContextMenu,
+    required this.supportsKeeEventBridge,
+    required this.supportsKeeWebSocketServer,
+    required this.supportsKv1DataRecovery,
+  });
+
+  /// Android autofill service or iOS credential provider extension.
+  final bool supportsOsAutofill;
+
+  /// Biometric (or device credential) protected storage of the vault credentials.
+  final bool supportsQuickUnlock;
+
+  /// Play Store / App Store in-app purchases are available in this build.
+  final bool supportsStoreIap;
+
+  /// Registration uses provider 1 (trial) and subscriptions are managed in the Chargebee portal.
+  final bool usesChargebee;
+
+  /// The user can create a new account from within the app.
+  final bool registrationEnabled;
+
+  final bool supportsCameraScan;
+  final bool supportsInAppRating;
+  final bool supportsNativeShareSheet;
+
+  /// The OS can tell us when the session or screen is locked.
+  final bool supportsOsLockSignal;
+
+  /// The app locks itself after a period of inactivity.
+  final bool usesIdleAutoLock;
+
+  /// The app can clear a copied secret from the clipboard after a delay (or when the vault locks) while it is running.
+  /// Off on iOS: the app is suspended in the background so a timer cannot be relied on, and reading the pasteboard
+  /// to check what it holds shows the "pasted from" banner for content the user copied from another app.
+  final bool supportsClipboardAutoClear;
+
+  /// The OS will not silently delete our local vault files.
+  final bool hasPersistentStorageGuarantee;
+
+  /// The vault screen may switch to the two-pane layouts when the window is wide enough (web and desktop). Android and
+  /// iOS always use the single pane screen, whatever the width. Enabling this on tablets is a one-line change below.
+  final bool usesWideLayouts;
+
+  /// Users have a mouse or trackpad with a secondary (right) button, which does the same as a long press. Shown in the
+  /// help text so people know how to reach the actions. Touch-only devices (Android and iOS) keep long press.
+  final bool supportsSecondaryClick;
+
+  /// The browser shows its own context menu on right-click unless the page suppresses it (web only). Suppressing it
+  /// is only done while the widgets that use secondary click are on screen.
+  final bool suppressesBrowserContextMenu;
+
+  /// The Kee browser extension is reached through the DOM-event bridge that Kee Vault 1 uses: the page inserts a magic
+  /// span, the extension injects its link script, and the two exchange messages through custom events (web only; the
+  /// active-tab lock decides which tab runs it).
+  final bool supportsKeeEventBridge;
+
+  /// This app listens on a loopback WebSocket for the Kee extension (KeePassRPC's transport, paired with SRP). Desktop
+  /// only: a web page cannot listen on a port.
+  final bool supportsKeeWebSocketServer;
+
+  /// Kee Vault 1 ran on this origin before this app replaced it, so the browser may hold its data (an encrypted copy of
+  /// the vault and its settings), including changes that it never uploaded (web only).
+  final bool supportsKv1DataRecovery;
+
+  /// Allows tests to substitute the capabilities for another platform. Restore the previous value afterwards.
+  static PlatformCapabilities current = PlatformCapabilities.detect();
+
+  static PlatformCapabilities detect() => PlatformCapabilities.forPlatform(
+    isWeb: KeeVaultPlatform.isWeb,
+    isAndroid: KeeVaultPlatform.isAndroid,
+    isIOS: KeeVaultPlatform.isIOS,
+    isWindows: KeeVaultPlatform.isWindows,
+    isMacOS: KeeVaultPlatform.isMacOS,
+    isLinux: KeeVaultPlatform.isLinux,
+    iapGooglePlay: EnvironmentConfig.iapGooglePlay,
+    iapAppleAppStore: EnvironmentConfig.iapAppleAppStore,
+    channel: EnvironmentConfig.channel,
+  );
+
+  factory PlatformCapabilities.forPlatform({
+    bool isWeb = false,
+    bool isAndroid = false,
+    bool isIOS = false,
+    bool isWindows = false,
+    bool isMacOS = false,
+    bool isLinux = false,
+    bool iapGooglePlay = false,
+    bool iapAppleAppStore = false,
+    String channel = 'dev',
+  }) {
+    final isMobile = isAndroid || isIOS;
+    final isDesktop = isWindows || isMacOS || isLinux;
+    final supportsStoreIap = (iapGooglePlay && isAndroid) || (iapAppleAppStore && isIOS);
+    // A Mac App Store build must use Apple's IAP rules so cannot link to the Chargebee portal.
+    final usesChargebee = isWeb || isWindows || isLinux || (isMacOS && channel != 'mas');
+    return PlatformCapabilities(
+      supportsOsAutofill: isMobile,
+      supportsQuickUnlock: isMobile || isMacOS,
+      supportsStoreIap: supportsStoreIap,
+      usesChargebee: usesChargebee,
+      registrationEnabled: isMobile ? supportsStoreIap : usesChargebee,
+      supportsCameraScan: isMobile,
+      supportsInAppRating: isMobile,
+      supportsNativeShareSheet: isMobile || isWindows || isMacOS,
+      supportsOsLockSignal: isDesktop,
+      usesIdleAutoLock: isWeb || isDesktop,
+      // Android 10+ only lets a focused app read or write the clipboard, so the timer is best effort there: a clear
+      // that runs while the app is in the background fails quietly and the secret is left as it is.
+      supportsClipboardAutoClear: !isIOS,
+      hasPersistentStorageGuarantee: !isWeb,
+      usesWideLayouts: isWeb || isDesktop,
+      supportsSecondaryClick: isWeb || isDesktop,
+      suppressesBrowserContextMenu: isWeb,
+      supportsKeeEventBridge: isWeb,
+      supportsKeeWebSocketServer: isDesktop,
+      supportsKv1DataRecovery: isWeb,
+    );
+  }
+}

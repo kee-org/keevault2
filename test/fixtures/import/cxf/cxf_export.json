@@ -1,0 +1,72 @@
+{
+  "version": { "major": 1, "minor": 0 },
+  "exporterRpId": "apple.com",
+  "exporterDisplayName": "Passwords",
+  "timestamp": 1762300000,
+  "accounts": [
+    {
+      "id": "QUNDT1VOVC0x",
+      "username": "",
+      "email": "alice@example.com",
+      "fullName": "Alice Example",
+      "collections": [
+        { "id": "Q09MTC1GSU4", "title": "Finance", "items": [{ "item": "SVRFTS1CQU5L", "account": "QUNDT1VOVC0x" }] }
+      ],
+      "items": [
+        {
+          "id": "SVRFTS1CQU5L",
+          "creationAt": 1609459200,
+          "modifiedAt": 1700000000,
+          "title": "bank.example.com",
+          "favorite": true,
+          "scope": { "urls": ["https://bank.example.com/"], "androidApps": [{ "bundleId": "com.example.bank", "certificate": null, "name": "Example Bank" }] },
+          "credentials": [
+            {
+              "type": "basic-auth",
+              "username": { "fieldType": "string", "value": "alice@example.com" },
+              "password": { "fieldType": "concealed-string", "value": "Correct-Horse-1" }
+            },
+            {
+              "type": "totp",
+              "secret": "JBSWY3DPEHPK3PXP",
+              "period": 30,
+              "digits": 6,
+              "username": "alice@example.com",
+              "algorithm": "sha1",
+              "issuer": "bank.example.com"
+            },
+            {
+              "type": "note",
+              "content": { "fieldType": "string", "value": "Branch: High Street" }
+            }
+          ]
+        },
+        {
+          "id": "SVRFTS1QQVNTS0VZ",
+          "creationAt": 1700000000,
+          "modifiedAt": 1700000000,
+          "title": "passkey.example.com",
+          "scope": { "urls": ["https://passkey.example.com/"], "androidApps": [] },
+          "credentials": [
+            {
+              "type": "passkey",
+              "credentialId": "Tk9ULUEtUkVBTC1DUkVERU5USUFM",
+              "rpId": "passkey.example.com",
+              "username": "alice",
+              "userDisplayName": "Alice Example",
+              "userHandle": "VVNFUi1IQU5ETEU",
+              "key": "Tk9ULUEtUkVBTC1QS0NTOC1LRVk"
+            }
+          ]
+        },
+        {
+          "id": "SVRFTS1XSUZJ",
+          "title": "Home Wi-Fi",
+          "credentials": [
+            { "type": "wifi", "ssid": { "fieldType": "string", "value": "ExampleNet" }, "networkSecurityType": { "fieldType": "wifi-network-security-type", "value": "wpa2-personal" }, "passphrase": { "fieldType": "concealed-string", "value": "wifi-secret" }, "hidden": { "fieldType": "boolean", "value": "false" } }
+          ]
+        }
+      ]
+    }
+  ]
+}

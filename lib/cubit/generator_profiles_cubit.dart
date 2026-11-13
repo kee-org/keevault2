@@ -49,6 +49,10 @@ class GeneratorProfilesCubit extends Cubit<GeneratorProfilesState> {
 
   Future<void> renameProfile(String oldName, String requestedName) async {
     final currentState = state as GeneratorProfilesEnabled;
+    if (PasswordGeneratorProfile.clashesWithBuiltIn(requestedName)) {
+      l.w('Refusing to rename a profile to the name of a built-in one');
+      return;
+    }
     String newName = requestedName;
 
     while (currentState.all.any((profile) => profile.name == newName)) {
@@ -99,6 +103,10 @@ class GeneratorProfilesCubit extends Cubit<GeneratorProfilesState> {
   Future<void> addNewProfile() async {
     if (state is! GeneratorProfilesCreating) return;
     final currentState = state as GeneratorProfilesCreating;
+    if (PasswordGeneratorProfile.clashesWithBuiltIn(currentState.newProfile.name)) {
+      l.w('Refusing to add a profile with the name of a built-in one');
+      return;
+    }
     String newName = currentState.newProfile.name;
 
     while (currentState.all.any((profile) => profile.name == newName)) {

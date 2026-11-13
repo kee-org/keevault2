@@ -57,7 +57,7 @@
     "*.dll",
     "**/*.dll"
   ],
-  "dart.flutterSdkPath": ".fvm/versions/3.47.8",
+  "dart.flutterSdkPath": ".fvm/versions/3.50.0",
   "search.exclude": {
     "**/.fvm": true
   },

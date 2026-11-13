@@ -4,7 +4,9 @@ import 'package:email_validator/email_validator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keevault/cubit/account_cubit.dart';
+
 import '../config/app.dart';
+import 'centered_max_width.dart';
 import '../config/routes.dart';
 import '../cubit/vault_cubit.dart';
 import '../generated/l10n.dart';
@@ -70,196 +72,198 @@ class _AccountEmailChangeWidgetState extends State<AccountEmailChangeWidget> {
             },
             child: Form(
               key: _formKey,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Text(str.changeEmail, style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16.0),
-                      child: Text(str.changeEmailInfo1, textAlign: TextAlign.left),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Text(str.changeEmailInfo2, textAlign: TextAlign.left, style: theme.textTheme.bodyLarge),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Text(str.changeEmailInfo2a, textAlign: TextAlign.left),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 32.0),
-                      child: Text(str.changeEmailInfo2b, textAlign: TextAlign.left),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Text(str.changeEmailInfo3, textAlign: TextAlign.left, style: theme.textTheme.bodyLarge),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Text(str.changeEmailInfo3a, textAlign: TextAlign.left),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Text(str.changeEmailInfo3b, textAlign: TextAlign.left),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 32.0),
-                      child: Text(str.changeEmailInfo3c, textAlign: TextAlign.left),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Text(str.changeEmailInfo4, textAlign: TextAlign.left),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16.0),
-                      child: Text(str.changeEmailInfo5, textAlign: TextAlign.left),
-                    ),
-                    CheckboxListTile(
-                      value: !disableChange,
-                      title: Text(str.changeEmailConfirmCheckbox, style: theme.textTheme.labelLarge),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      contentPadding: EdgeInsets.zero,
-                      visualDensity: VisualDensity.compact,
-                      onChanged: (bool? value) {
-                        setState(() {
-                          disableChange = !value!;
-                        });
-                      },
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 12, 0, 16),
-                      child: TextFormField(
-                        enabled: !disableChange,
-                        controller: _newEmailAddress,
-                        enableSuggestions: false,
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(),
-                          labelText: str.newEmailAddress,
-                          errorText: null,
-                        ),
-                        validator: (value) {
-                          if (value?.isEmpty ?? false) {
-                            return str.this_field_required;
-                          }
-                          return !EmailValidator.validate(value ?? '') ? str.emailValidationFail : null;
-                        },
-                        onSaved: (String? value) {
-                          submittedValueNewEmailAddress = value;
-                        },
-                        keyboardType: TextInputType.emailAddress,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 12, 0, 16),
-                      child: TextFormField(
-                        enabled: !disableChange,
-                        controller: _currentPassword,
-                        obscureText: passwordObscured,
-                        enableSuggestions: false,
-                        autocorrect: false,
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(),
-                          labelText: str.currentPassword,
-                          errorText: null,
-                          suffixIcon: IconButton(
-                            icon: Icon(passwordObscured ? Icons.visibility : Icons.visibility_off),
-                            onPressed: () {
-                              setState(() {
-                                passwordObscured = !passwordObscured;
-                              });
-                            },
-                          ),
-                          // suffixIconColor: theme.brightness == Brightness.light ? theme.primaryColor : Colors.white,
-                        ),
-                        validator: (value) {
-                          if (value?.isEmpty ?? false) {
-                            return str.this_field_required;
-                          }
-                          return null;
-                        },
-                        onSaved: (String? value) {
-                          submittedValuePassword = value;
-                        },
-                        keyboardType: TextInputType.visiblePassword,
-                      ),
-                    ),
-                    if (state.error != null)
+              child: CenteredMaxWidth(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16.0),
-                        child: Text(
-                          state.error!,
-                          textAlign: TextAlign.left,
-                          style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.error),
+                        child: Text(str.changeEmail, style: theme.textTheme.titleLarge, textAlign: TextAlign.center),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        child: Text(str.changeEmailInfo1, textAlign: TextAlign.left),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Text(str.changeEmailInfo2, textAlign: TextAlign.left, style: theme.textTheme.bodyLarge),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Text(str.changeEmailInfo2a, textAlign: TextAlign.left),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 32.0),
+                        child: Text(str.changeEmailInfo2b, textAlign: TextAlign.left),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Text(str.changeEmailInfo3, textAlign: TextAlign.left, style: theme.textTheme.bodyLarge),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Text(str.changeEmailInfo3a, textAlign: TextAlign.left),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Text(str.changeEmailInfo3b, textAlign: TextAlign.left),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 32.0),
+                        child: Text(str.changeEmailInfo3c, textAlign: TextAlign.left),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Text(str.changeEmailInfo4, textAlign: TextAlign.left),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16.0),
+                        child: Text(str.changeEmailInfo5, textAlign: TextAlign.left),
+                      ),
+                      CheckboxListTile(
+                        value: !disableChange,
+                        title: Text(str.changeEmailConfirmCheckbox, style: theme.textTheme.labelLarge),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        contentPadding: EdgeInsets.zero,
+                        visualDensity: VisualDensity.compact,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            disableChange = !value!;
+                          });
+                        },
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 12, 0, 16),
+                        child: TextFormField(
+                          enabled: !disableChange,
+                          controller: _newEmailAddress,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(),
+                            labelText: str.newEmailAddress,
+                            errorText: null,
+                          ),
+                          validator: (value) {
+                            if (value?.isEmpty ?? false) {
+                              return str.this_field_required;
+                            }
+                            return !EmailValidator.validate(value ?? '') ? str.emailValidationFail : null;
+                          },
+                          onSaved: (String? value) {
+                            submittedValueNewEmailAddress = value;
+                          },
+                          keyboardType: TextInputType.emailAddress,
                         ),
                       ),
-                    OverflowBar(
-                      alignment: MainAxisAlignment.end,
-                      spacing: 8.0,
-                      children: [
-                        OutlinedButton(
-                          onPressed: changing
-                              ? null
-                              : () async {
-                                  await cancel();
-                                },
-                          child: changing
-                              ? Container(
-                                  width: 24,
-                                  height: 24,
-                                  padding: const EdgeInsets.all(2.0),
-                                  child: const CircularProgressIndicator(strokeWidth: 3),
-                                )
-                              : Text(str.alertCancel),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(0, 12, 0, 16),
+                        child: TextFormField(
+                          enabled: !disableChange,
+                          controller: _currentPassword,
+                          obscureText: passwordObscured,
+                          enableSuggestions: false,
+                          autocorrect: false,
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(),
+                            labelText: str.currentPassword,
+                            errorText: null,
+                            suffixIcon: IconButton(
+                              icon: Icon(passwordObscured ? Icons.visibility : Icons.visibility_off),
+                              onPressed: () {
+                                setState(() {
+                                  passwordObscured = !passwordObscured;
+                                });
+                              },
+                            ),
+                            // suffixIconColor: theme.brightness == Brightness.light ? theme.primaryColor : Colors.white,
+                          ),
+                          validator: (value) {
+                            if (value?.isEmpty ?? false) {
+                              return str.this_field_required;
+                            }
+                            return null;
+                          },
+                          onSaved: (String? value) {
+                            submittedValuePassword = value;
+                          },
+                          keyboardType: TextInputType.visiblePassword,
                         ),
-                        FilledButton(
-                          onPressed: changing || disableChange
-                              ? null
-                              : () async {
-                                  final sm = ScaffoldMessenger.of(context);
-                                  if (_formKey.currentState!.validate()) {
-                                    _formKey.currentState!.save();
-                                    try {
-                                      final result = await changeEmailAddress(
-                                        submittedValuePassword!,
-                                        submittedValueNewEmailAddress!,
-                                      );
-                                      if (result) {
-                                        sm.showSnackBar(
-                                          SnackBar(content: Text(str.emailChanged), duration: Duration(seconds: 6)),
+                      ),
+                      if (state.error != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16.0),
+                          child: Text(
+                            state.error!,
+                            textAlign: TextAlign.left,
+                            style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.error),
+                          ),
+                        ),
+                      OverflowBar(
+                        alignment: MainAxisAlignment.end,
+                        spacing: 8.0,
+                        children: [
+                          OutlinedButton(
+                            onPressed: changing
+                                ? null
+                                : () async {
+                                    await cancel();
+                                  },
+                            child: changing
+                                ? Container(
+                                    width: 24,
+                                    height: 24,
+                                    padding: const EdgeInsets.all(2.0),
+                                    child: const CircularProgressIndicator(strokeWidth: 3),
+                                  )
+                                : Text(str.alertCancel),
+                          ),
+                          FilledButton(
+                            onPressed: changing || disableChange
+                                ? null
+                                : () async {
+                                    final sm = ScaffoldMessenger.of(context);
+                                    if (_formKey.currentState!.validate()) {
+                                      _formKey.currentState!.save();
+                                      try {
+                                        final result = await changeEmailAddress(
+                                          submittedValuePassword!,
+                                          submittedValueNewEmailAddress!,
                                         );
-                                        await AppConfig.router.navigateTo(
-                                          AppConfig.navigatorKey.currentContext!,
-                                          Routes.root,
-                                          clearStack: true,
-                                        );
-                                      }
-                                    } finally {
-                                      if (mounted) {
-                                        setState(() {
-                                          changing = false;
-                                        });
+                                        if (result) {
+                                          sm.showSnackBar(
+                                            SnackBar(content: Text(str.emailChanged), duration: Duration(seconds: 6)),
+                                          );
+                                          await AppConfig.router.navigateTo(
+                                            AppConfig.navigatorKey.currentContext!,
+                                            Routes.root,
+                                            clearStack: true,
+                                          );
+                                        }
+                                      } finally {
+                                        if (mounted) {
+                                          setState(() {
+                                            changing = false;
+                                          });
+                                        }
                                       }
                                     }
-                                  }
-                                },
-                          child: changing
-                              ? Container(
-                                  width: 24,
-                                  height: 24,
-                                  padding: const EdgeInsets.all(2.0),
-                                  child: const CircularProgressIndicator(strokeWidth: 3),
-                                )
-                              : Text(str.changeEmail),
-                        ),
-                      ],
-                    ),
-                  ],
+                                  },
+                            child: changing
+                                ? Container(
+                                    width: 24,
+                                    height: 24,
+                                    padding: const EdgeInsets.all(2.0),
+                                    child: const CircularProgressIndicator(strokeWidth: 3),
+                                  )
+                                : Text(str.changeEmail),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

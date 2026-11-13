@@ -14,15 +14,21 @@ import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/widgets/vault_password_credentials.dart';
 
 import '../config/platform.dart';
+import '../cubit/kv1_welcome_cubit.dart';
 import '../cubit/vault_cubit.dart';
 import '../generated/l10n.dart';
 import '../logging/logger.dart';
 import 'coloured_safe_area_widget.dart';
+import 'autofill_help_overlay.dart';
 import 'autofill_save.dart';
 import 'bottom.dart';
 import 'entry_filters.dart';
 import 'entry_list.dart';
+import 'free_vault_backup_reminder.dart';
+import 'kv1_recovery.dart';
+import 'kv1_welcome.dart';
 import 'intro_vault_summary.dart';
+import 'layout/adaptive_vault_layout.dart';
 import 'new_entry_button.dart';
 import 'vault_top.dart';
 
@@ -63,9 +69,8 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
     final user = BlocProvider.of<AccountCubit>(context).currentUser;
     final VaultState vaultState = BlocProvider.of<VaultCubit>(context).state;
     if (vaultState is VaultUploadCredentialsRequired) {
-      await BlocProvider.of<VaultCubit>(
-        context,
-      ).upload(user, vaultState.vault, overridePasswordRemote: password, recovery: vaultState.recovery);
+      await BlocProvider.of<VaultCubit>(context)
+          .upload(user, vaultState.vault, overridePasswordRemote: password, recovery: vaultState.recovery);
     }
   }
 
@@ -129,7 +134,9 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Kv1WelcomeListener(child: Kv1RecoveryListener(child: _buildVault(context)));
+
+  Widget _buildVault(BuildContext context) {
     final str = S.of(context);
     final theme = Theme.of(context);
     return BlocConsumer<AutofillCubit, AutofillState>(
@@ -142,9 +149,9 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
                 child: Scaffold(
                   appBar: AppBar(
                     backgroundColor: theme.scaffoldBackgroundColor,
-                    title: Image(image: AssetImage('assets/vault.png'), excludeFromSemantics: true, height: 48),
+                    title: vaultLogo(context),
                     centerTitle: true,
-                    toolbarHeight: 80,
+                    toolbarHeight: vaultLogoToolbarHeight(context),
                   ),
                   body: Center(
                     child: Column(
@@ -166,7 +173,10 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
                     width: MediaQuery.of(context).size.width * 0.88,
                     child: SafeArea(child: EntryFilters()),
                   ),
-                  bottomNavigationBar: BottomBarWidget(() => toggleBottomDrawerVisibility(context)),
+                  bottomNavigationBar: BottomBarWidget(
+                    () => toggleBottomDrawerVisibility(context),
+                    fabLabel: autofillState is AutofillRequested ? null : S.of(context).newEntryShort,
+                  ),
                   floatingActionButton: NewEntryButton(currentFile: state.vault.files.current),
                   floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
                 );
@@ -177,10 +187,15 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
                     onPopInvokedWithResult: (didPop, _) {
                       if (!didPop) unawaited(BlocProvider.of<AutofillCubit>(context).cancelFill());
                     },
-                    child: scaffold,
+                    child: AutofillHelpOverlay(child: scaffold),
                   );
                 }
-                return scaffold;
+                // Narrow windows get exactly the screen above; wider ones get the list and the entry side by side
+                return AdaptiveVaultLayout(
+                  compact: scaffold,
+                  // The wide layouts have their own introduction (WideVaultIntro) that points at their own arrangement
+                  listPane: _MainLayer(showIntro: false, child: EntryListWidget(wide: true)),
+                );
               }
             } else {
               return Text('Invalid Vault state');
@@ -192,9 +207,8 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
               await AppConfig.router.navigateTo(context, Routes.root, clearStack: true);
             } else if (state is VaultBackgroundError) {
               if (state.toast) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(state.message), duration: Duration(seconds: 8)));
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(state.message), duration: Duration(seconds: 8)));
               }
             }
           },
@@ -213,9 +227,12 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
 }
 
 class _MainLayer extends StatelessWidget {
-  const _MainLayer({required this.child});
+  const _MainLayer({required this.child, this.showIntro = true});
 
   final Widget child;
+
+  /// Whether to show the introduction to the phone screen above the list
+  final bool showIntro;
 
   @override
   Widget build(BuildContext context) {
@@ -225,7 +242,14 @@ class _MainLayer extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!(appSettingsState as AppSettingsBasic).introShownVaultSummary) IntroVaultSummaryWidget(theme: theme),
+            if (KeeVaultPlatform.isWeb) const FreeVaultBackupReminder(),
+            const Kv1RecoveryBanner(),
+            if (showIntro && !(appSettingsState as AppSettingsBasic).introShownVaultSummary)
+              // Waits for the welcome that a returning Kee Vault 1 user sees first (Kv1WelcomeListener)
+              BlocBuilder<Kv1WelcomeCubit, Kv1WelcomeState>(
+                builder: (context, welcome) =>
+                    kv1WelcomeBlocksIntro(welcome) ? const SizedBox.shrink() : IntroVaultSummaryWidget(theme: theme),
+              ),
             Expanded(child: child),
           ],
         );

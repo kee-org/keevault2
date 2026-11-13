@@ -2,17 +2,54 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:kdbx/kdbx.dart' show KdbxFormat;
+import 'package:keevault/config/platform.dart';
+import 'package:keevault/kdf/argon2_factory.dart';
+import 'package:keevault/kdf/argon2_self_test.dart';
+import 'package:keevault/config/startup_link.dart';
+import 'package:keevault/files/attachment_opener.dart';
 import 'package:keevault/logging/logger.dart';
 import 'package:keevault/payment_service.dart';
 import 'package:keevault/widgets/dialog_utils.dart';
 import 'package:logger/logger.dart';
 import 'package:matomo_tracker/matomo_tracker.dart' hide Level;
 import 'package:public_suffix/public_suffix.dart';
+
 import 'vault_backend/exceptions.dart';
 import 'widgets/kee_vault_app.dart';
 import './generated/l10n.dart';
 import './extension_methods.dart';
+import 'config/platform_capabilities.dart';
+import 'web/kv1_data.dart';
+import 'web/kv1_welcome.dart';
+
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
+
+/// Analytics must never get in the way: ad blockers and being offline are normal, so no failure is allowed to escape.
+Future<void> _initAnalytics() async {
+  try {
+    await MatomoTracker.instance.initialize(
+      siteId: '7',
+      url: 'https://matomo.kee.pm/js/',
+      dispatchSettings: DispatchSettings.persistent(onLoad: DispatchSettings.whereNotOlderThan(Duration(days: 14))),
+    );
+    // A visit scoped custom dimension (dimension 1 in the Matomo site settings) so that usage can be split by platform
+    MatomoTracker.instance.trackDimensions(dimensions: {'dimension1': KeeVaultPlatform.operatingSystem});
+  } catch (e) {
+    l.i('Analytics are unavailable: $e');
+  }
+}
+
+/// The link for a returning Kee Vault 1 user (web only), or null
+StartupLink? _kv1StartupLink() {
+  if (!PlatformCapabilities.current.supportsKv1DataRecovery) return null;
+  try {
+    return kv1StartupLink(Kv1Data.browser(), Kv1WelcomeRecord.fromJson(Kv1WelcomeRecordStore.browser().read()));
+  } catch (e) {
+    l.w('Could not look for Kee Vault 1 data: $e');
+    return null;
+  }
+}
 
 void main() async {
   Logger.level = Level.trace;
@@ -23,22 +60,29 @@ void main() async {
 
   await runZonedGuarded<Future<void>>(
     () async {
+      WidgetsFlutterBinding.ensureInitialized();
+      l.i('Initialized WidgetsFlutterBinding');
+      // Before anything else so that tokens in the address bar are cleared as soon as possible
+      // A returning Kee Vault 1 user who opens the site with no link of their own is taken to sign in, with their address
+      // filled in (lib/web/kv1_welcome.dart)
+      final startupLink = takeStartupLink() ?? _kv1StartupLink();
+      // kdbx has to avoid isolates and 64 bit integer operations that the browser does not offer
+      KdbxFormat.dartWebWorkaround = KeeVaultPlatform.isWeb;
       Settings.platform = TargetPlatform.android;
       await Settings.init(cacheProvider: SharePreferenceCache());
-      await MatomoTracker.instance.initialize(
-        siteId: '7',
-        url: 'https://matomo.kee.pm/js/',
-        dispatchSettings: DispatchSettings.persistent(onLoad: DispatchSettings.whereNotOlderThan(Duration(days: 14))),
-      );
+      await _initAnalytics();
       // Responsibility to check initialisation completed is deferred to any
       // Flutter views that actually want to use the IAP feature
       unawaited(PaymentService.instance.initConnection());
-      WidgetsFlutterBinding.ensureInitialized();
-      l.i('Initialized WidgetsFlutterBinding');
+      // Copies made to open attachments with another app in an earlier run are no longer needed
+      unawaited(AttachmentOpener.instance.deleteTemporaryCopies());
       var suffixList = await rootBundle.loadString('assets/public_suffix_list.dat');
       DefaultSuffixRules.initFromString(suffixList);
       l.i('Initialized PSL');
-      runApp(KeeVaultApp(navigatorKey: navigatorKey));
+      runApp(KeeVaultApp(navigatorKey: navigatorKey, startupLink: startupLink));
+      // A broken native Argon2 library would otherwise only show up when someone tries to open a vault. A failure reaches the
+      // zone's error handler below, which tells the user.
+      if (KeeVaultPlatform.isDesktop) unawaited(verifyArgon2(createArgon2()));
     },
     (dynamic error, StackTrace stackTrace) {
       if (error is KeeLoginFailedMITMException) {

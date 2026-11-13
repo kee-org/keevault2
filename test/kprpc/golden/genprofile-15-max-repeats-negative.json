@@ -1,0 +1,1 @@
+{"id":1,"error":{"name":"JSONRPCError","message":"Password profile maxConsecutiveRepeats must be 0 (no limit) or greater, not -1.","errors":[{"name":"ArgumentException","message":"Password profile maxConsecutiveRepeats must be 0 (no limit) or greater, not -1."}]}}

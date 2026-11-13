@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/widgets/editable_list.dart';
+
 import '../generated/l10n.dart';
 
 class IntegrationSettingsWidget extends StatefulWidget {

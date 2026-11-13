@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:io';
 
-import 'package:biometric_storage/biometric_storage.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:fluro/fluro.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,17 +12,27 @@ import 'package:keevault/cubit/account_cubit.dart';
 import 'package:keevault/cubit/app_settings_cubit.dart';
 import 'package:keevault/cubit/autofill_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/credentials/quick_unlocker.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
+
+import '../account/account_management_launcher.dart';
 import '../config/platform.dart';
+import '../kee_clipboard.dart';
+import '../lock/idle_lock_controller.dart';
+import 'account_management_ui.dart';
+import '../config/platform_capabilities.dart';
 import '../cubit/app_rating_cubit.dart';
 import '../cubit/filter_cubit.dart';
 import '../generated/l10n.dart';
+
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../logging/logger.dart';
-import '../vault_backend/user.dart';
 import 'coloured_safe_area_widget.dart';
+import 'kee/kee_settings.dart';
+import 'web_storage_settings.dart';
 import 'dialog_utils.dart';
+import 'centered_max_width.dart';
 
 class SettingsWidget extends StatefulWidget {
   const SettingsWidget({super.key});
@@ -36,9 +44,7 @@ class SettingsWidget extends StatefulWidget {
 class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMixin {
   @override
   String get actionName => widget.toStringShort();
-  final registrationEnabled =
-      (EnvironmentConfig.iapGooglePlay && KeeVaultPlatform.isAndroid) ||
-      (EnvironmentConfig.iapAppleAppStore && KeeVaultPlatform.isIOS);
+  final registrationEnabled = PlatformCapabilities.current.registrationEnabled;
 
   bool _isDeviceQuickUnlockEnabled = false;
   @override
@@ -48,7 +54,7 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
   }
 
   Future<void> _initBiometricStorageStatus() async {
-    final enabled = (await BiometricStorage().canAuthenticate()) == CanAuthenticateResponse.success;
+    final enabled = await QuickUnlocker().supportsBiometricKeyStore();
     if (mounted) {
       setState(() {
         _isDeviceQuickUnlockEnabled = enabled;
@@ -56,9 +62,18 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
     }
   }
 
+  void _showBlockedReason(VaultCubit vaultCubit) {
+    final reason = vaultCubit.accountChangeBlockedReason();
+    if (reason == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(reason), duration: const Duration(seconds: 8)));
+  }
+
   void changePassword() async {
-    if (BlocProvider.of<VaultCubit>(context).beginChangePasswordIfPossible()) {
+    final vaultCubit = BlocProvider.of<VaultCubit>(context);
+    if (vaultCubit.beginChangePasswordIfPossible()) {
       await AppConfig.router.navigateTo(context, Routes.changePassword, transition: TransitionType.inFromRight);
+    } else {
+      _showBlockedReason(vaultCubit);
     }
   }
 
@@ -82,7 +97,7 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
           );
 
           if (userEmail != null) {
-            if (accountState.user.subscriptionSource == AccountSubscriptionSource.chargeBee) {
+            if (managesSubscriptionInPortal(accountState.user)) {
               accountChildren.add(
                 SettingsContainer(
                   children: [
@@ -96,11 +111,11 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
                               TextButton.icon(
                                 icon: Text(str.manageAccount),
                                 label: Icon(Icons.open_in_new),
-                                onPressed: () async {
-                                  await DialogUtils.openUrl(
-                                    '${EnvironmentConfig.webUrl}/#pfEmail=$userEmail,dest=manageAccount',
-                                  );
-                                },
+                                onPressed: () async => await AccountManagementUi.open(
+                                  context,
+                                  accountState.user,
+                                  AccountManagementDestination.manageAccount,
+                                ),
                               ),
                             ],
                           ),
@@ -116,34 +131,37 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
             accessChildren.add(
               SimpleSettingsTile(title: str.changePassword, subtitle: str.changePasswordDetail, onTap: changePassword),
             );
-            accessChildren.add(
-              SettingsContainer(
-                children: [
-                  Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
-                        child: Column(
-                          children: [
-                            Text(str.useWebAppForOtherSettings),
-                            TextButton.icon(
-                              icon: Text(str.openWebApp),
-                              label: Icon(Icons.open_in_new),
-                              onPressed: () async {
-                                await DialogUtils.openUrl(
-                                  '${EnvironmentConfig.webUrl}/#pfEmail=$userEmail,dest=signin',
-                                );
-                              },
-                            ),
-                          ],
+            // This is the web app so there is no need to send the user to it
+            if (!KeeVaultPlatform.isWeb) {
+              accessChildren.add(
+                SettingsContainer(
+                  children: [
+                    Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
+                          child: Column(
+                            children: [
+                              Text(str.useWebAppForOtherSettings),
+                              TextButton.icon(
+                                icon: Text(str.openWebApp),
+                                label: Icon(Icons.open_in_new),
+                                onPressed: () async {
+                                  await DialogUtils.openUrl(
+                                    '${EnvironmentConfig.webUrl}/#pfEmail=$userEmail,dest=signin',
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Divider(height: 0.0),
-                    ],
-                  ),
-                ],
-              ),
-            );
+                        Divider(height: 0.0),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }
 
             accountChildren.add(
               SimpleSettingsTile(
@@ -160,7 +178,8 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
               SimpleSettingsTile(
                 title: str.changeEmail,
                 onTap: () {
-                  BlocProvider.of<VaultCubit>(context).startEmailChange();
+                  final vaultCubit = BlocProvider.of<VaultCubit>(context);
+                  if (!vaultCubit.startEmailChange()) _showBlockedReason(vaultCubit);
                 },
               ),
             );
@@ -259,28 +278,83 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
                       ),
                     ],
                   ),
-                  SettingsGroup(
-                    title: str.deviceAutoFill,
-                    children: [
-                      Visibility(
-                        visible: autofillState is AutofillAvailable,
-                        child: autofillState is AutofillAvailable
-                            ? SettingsContainer(
-                                children: [
-                                  AutofillStatusWidget(
-                                    isEnabled: autofillState.enabled,
-                                    isDeviceQuickUnlockEnabled: _isDeviceQuickUnlockEnabled,
-                                  ),
-                                ],
-                              )
-                            : Container(),
-                      ),
-                    ],
-                  ),
-                  SettingsGroup(
-                    title: str.quickSignIn,
-                    children: [BiometricSettingWidget(isEnabledOnDevice: _isDeviceQuickUnlockEnabled)],
-                  ),
+                  if (KeeVaultPlatform.isWeb) const WebStorageSettingsGroup(),
+                  if (PlatformCapabilities.current.supportsKeeEventBridge) const KeeWebSettingsGroup(),
+                  if (PlatformCapabilities.current.supportsKeeWebSocketServer) const KeeDesktopSettingsGroup(),
+                  if (PlatformCapabilities.current.supportsOsAutofill)
+                    SettingsGroup(
+                      title: str.deviceAutoFill,
+                      children: [
+                        Visibility(
+                          visible: autofillState is AutofillAvailable,
+                          child: autofillState is AutofillAvailable
+                              ? SettingsContainer(
+                                  children: [
+                                    AutofillStatusWidget(
+                                      isEnabled: autofillState.enabled,
+                                      isDeviceQuickUnlockEnabled: _isDeviceQuickUnlockEnabled,
+                                    ),
+                                  ],
+                                )
+                              : Container(),
+                        ),
+                      ],
+                    ),
+                  if (PlatformCapabilities.current.usesIdleAutoLock)
+                    SettingsGroup(
+                      title: str.autoLockSettingsGroup,
+                      children: [
+                        _DropdownSettingTile<int>(
+                          title: str.autoLockIdle,
+                          settingKey: 'autoLockIdleMinutes',
+                          selected: 15,
+                          values: <int, String>{
+                            for (final minutes in autoLockIdleMinuteOptions)
+                              minutes: minutes == 0
+                                  ? str.autoLockNever
+                                  : minutes % 60 == 0
+                                  ? str.autoLockHours(minutes ~/ 60)
+                                  : str.autoLockMinutes(minutes),
+                          },
+                        ),
+                        if (PlatformCapabilities.current.supportsOsLockSignal)
+                          SwitchSettingsTile(
+                            settingKey: 'autoLockOnOsLock',
+                            title: str.autoLockOnOsLock,
+                            defaultValue: true,
+                          ),
+                        SwitchSettingsTile(
+                          settingKey: 'autoLockOnHide',
+                          title: str.autoLockOnHide,
+                          defaultValue: false,
+                        ),
+                      ],
+                    ),
+                  if (PlatformCapabilities.current.supportsClipboardAutoClear)
+                    SettingsGroup(
+                      title: str.clipboardSettingsGroup,
+                      children: [
+                        _DropdownSettingTile<int>(
+                          title: str.clipboardClearAfter,
+                          subtitle: str.clipboardClearDescription,
+                          settingKey: clipboardClearSecondsSettingKey,
+                          selected: defaultClipboardClearSeconds,
+                          values: <int, String>{
+                            for (final seconds in clipboardClearSecondsOptions)
+                              seconds: seconds == 0
+                                  ? str.clipboardClearNever
+                                  : seconds % 60 == 0
+                                  ? str.clipboardClearMinutes(seconds ~/ 60)
+                                  : str.clipboardClearSeconds(seconds),
+                          },
+                        ),
+                      ],
+                    ),
+                  if (PlatformCapabilities.current.supportsQuickUnlock)
+                    SettingsGroup(
+                      title: str.quickSignIn,
+                      children: [BiometricSettingWidget(isEnabledOnDevice: _isDeviceQuickUnlockEnabled)],
+                    ),
                   SettingsGroup(
                     title: str.menuSetGeneral,
                     children: [
@@ -309,25 +383,32 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
                       // ),
                       SimpleSettingsTile(
                         title: 'Access / Recovery',
-                        child: SettingsScreen(title: 'Access / Recovery', children: <Widget>[...accessChildren]),
+                        child: CenteredSettingsScreen(
+                          title: 'Access / Recovery',
+                          children: <Widget>[...accessChildren],
+                        ),
                       ),
                       SimpleSettingsTile(
                         title: 'Account / Subscription',
-                        child: SettingsScreen(title: 'Account / Subscription', children: <Widget>[...accountChildren]),
+                        child: CenteredSettingsScreen(
+                          title: 'Account / Subscription',
+                          children: <Widget>[...accountChildren],
+                        ),
                       ),
 
-                      BlocBuilder<AppRatingCubit, AppRatingState>(
-                        builder: (context, appRatingState) {
-                          return SimpleSettingsTile(
-                            enabled: appRatingState is AppRatingReady,
-                            title: 'Provide Feedback',
-                            onTap: () async {
-                              final arc = BlocProvider.of<AppRatingCubit>(context);
-                              await arc.showRatingDialog(context);
-                            },
-                          );
-                        },
-                      ),
+                      if (PlatformCapabilities.current.supportsInAppRating)
+                        BlocBuilder<AppRatingCubit, AppRatingState>(
+                          builder: (context, appRatingState) {
+                            return SimpleSettingsTile(
+                              enabled: appRatingState is AppRatingReady,
+                              title: 'Provide Feedback',
+                              onTap: () async {
+                                final arc = BlocProvider.of<AppRatingCubit>(context);
+                                await arc.showRatingDialog(context);
+                              },
+                            );
+                          },
+                        ),
                     ],
                   ),
                 ],
@@ -408,7 +489,7 @@ class _BiometricSettingWidgetState extends State<BiometricSettingWidget> {
             children: [
               Align(
                 alignment: Alignment.centerLeft,
-                child: Text(str.quickSignInExplainer(KeeVaultPlatform.isIOS ? 'Passcode' : 'PIN')),
+                child: Text(str.quickSignInExplainer(QuickUnlocker.deviceCredentialName)),
               ),
               Visibility(
                 visible: !KeeVaultPlatform.isIOS,
@@ -484,7 +565,7 @@ class _AutofillStatusWidgetState extends State<AutofillStatusWidget> {
   Future<void> _initDeviceInfo() async {
     final deviceInfoPlugin = DeviceInfoPlugin();
     final deviceInfo = await deviceInfoPlugin.deviceInfo;
-    final androidInfo = Platform.isAndroid ? await deviceInfoPlugin.androidInfo : null;
+    final androidInfo = KeeVaultPlatform.isAndroid ? await deviceInfoPlugin.androidInfo : null;
     if (mounted) {
       setState(() {
         _deviceInfo = deviceInfo;
@@ -587,6 +668,102 @@ class _AutofillStatusWidgetState extends State<AutofillStatusWidget> {
           ),
         ),
         Divider(height: 0.0),
+      ],
+    );
+  }
+}
+
+/// A settings row with a dropdown at its end. Used instead of the package's DropDownSettingsTile, whose dropdown fills 40%
+/// of the screen width and squeezes the title. Here the dropdown is only as wide as its longest label, so the title keeps
+/// the rest of the row and wraps on narrow screens, and the menu is as wide as the dropdown.
+class _DropdownSettingTile<T> extends StatelessWidget {
+  const _DropdownSettingTile({
+    required this.title,
+    required this.settingKey,
+    required this.selected,
+    required this.values,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String settingKey;
+  final T selected;
+  final Map<T, String> values;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.titleMedium;
+    return SettingsContainer(
+      children: [
+        ValueChangeObserver<T>(
+          cacheKey: settingKey,
+          defaultValue: selected,
+          builder: (context, value, onChanged) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // DropdownButton needs a Material ancestor, and the settings package's container no longer provides one
+              Material(
+                type: MaterialType.transparency,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: style),
+                            if (subtitle != null && subtitle!.isNotEmpty)
+                              Text(subtitle!, style: Theme.of(context).textTheme.bodyMedium),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      // Every label is laid out invisibly, so the stack is as wide as the longest label plus the arrow
+                      Stack(
+                        children: [
+                          for (final label in values.values)
+                            Visibility(
+                              visible: false,
+                              maintainSize: true,
+                              maintainAnimation: true,
+                              maintainState: true,
+                              child: Padding(
+                                // The button's own start padding (16) and end padding (4), its arrow (24), and some slack
+                                padding: const EdgeInsetsDirectional.only(start: 16, end: 48),
+                                child: Text(label, style: style),
+                              ),
+                            ),
+                          Positioned.fill(
+                            child: DropdownButton<T>(
+                              isExpanded: true,
+                              isDense: true,
+                              style: style,
+                              alignment: AlignmentDirectional.centerEnd,
+                              underline: const SizedBox.shrink(),
+                              borderRadius: BorderRadius.circular(16),
+                              value: value,
+                              onChanged: (newValue) {
+                                if (newValue != null) onChanged(newValue);
+                              },
+                              items: [
+                                for (final entry in values.entries)
+                                  DropdownMenuItem<T>(value: entry.key, child: Text(entry.value)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Divider(height: 0, thickness: .5, indent: 20),
+            ],
+          ),
+        ),
       ],
     );
   }

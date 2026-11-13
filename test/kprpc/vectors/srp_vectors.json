@@ -1,0 +1,1720 @@
+{
+  "format": "kprpc-interop-vectors/1",
+  "generatedBy": {
+    "csharp": "KeePassRPC 2.1.0 (keepassrpc commit 54dd3fb+uncommitted)",
+    "csharpRuntime": "mono 4.0.30319.42000",
+    "ts": {
+      "repo": "browser-addon",
+      "branch": "feature/dtov2",
+      "commit": "a5dd773",
+      "node": "v24.22.1",
+      "runner": "esbuild bundle of tool/kprpc_vectors/gen_vectors.ts (esbuild from browser-addon node_modules), run with node"
+    }
+  },
+  "note": "Every value comes from running code: TS side = browser-addon real kprpcClient/SRPc/utils with injected RNG; C# side = the real KeePassRPC classes of generatedBy.csharp (see README for the few mirrored lines). Hex: lowercase unless the field name says otherwise.",
+  "constants": {
+    "N": "d4c7f8a2b32c11b8fba9581ec4ba4f1b04215642ef7355e37c0fc0443ef756ea2c6b8eeb755a1c723027663caa265ef785b8ff6a9b35227a52d86633dbdfca43",
+    "g": "2",
+    "k": "b7867f1299da8cc24ab93e08986ebc4d6a478ad0",
+    "protocolVersion": {
+      "ts": 131072,
+      "csharp": 131328,
+      "tsClientVersionArray": [
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  "featureFlagsOffered": [
+    "KPRPC_FEATURE_VERSION_1_6",
+    "KPRPC_FEATURE_WARN_USER_WHEN_FEATURE_MISSING",
+    "KPRPC_FEATURE_BROWSER_HOSTED",
+    "BROWSER_SETTINGS_SYNC",
+    "KPRPC_FEATURE_DTO_V2",
+    "KPRPC_FEATURE_PASSKEYS",
+    "KPRPC_FEATURE_ICON_REFERENCES",
+    "KPRPC_FEATURE_ICON_SET_1"
+  ],
+  "csharpFeaturesOffered": [
+    "KPRPC_FEATURE_VERSION_1_6",
+    "KPRPC_GENERAL_CLIENTS",
+    "KPRPC_FEATURE_KEE_BRAND",
+    "KPRPC_ENTRIES_WITH_NO_URL",
+    "KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY",
+    "KPRPC_OPEN_AND_FOCUS_DATABASE",
+    "KPRPC_FEATURE_ENTRY_URL_REPLACEMENT",
+    "KPRPC_SECURITY_FIX_20200729",
+    "KPRPC_FEATURE_DTO_V2",
+    "KPRPC_FEATURE_DTO_V2_R2",
+    "KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE",
+    "KPRPC_FEATURE_ENTRY_EXPIRY_WRITE",
+    "KPRPC_FEATURE_PASSWORD_LEAK_STATUS"
+  ],
+  "srpPairing": [
+    {
+      "id": "srp-1",
+      "I": "7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c01",
+      "securityLevel": 2,
+      "password": {
+        "typed": "dehobhp",
+        "generatedBy": "C# Utils.GetTypeablePassword(4 random bytes), Utils.cs (GetTypeablePassword / EncodeToBase32)",
+        "pw4": "8d07c8d1",
+        "rawUint32LE": 3519547277
+      },
+      "s": {
+        "decimal": "80088062189017196319851616272874384728668033196546945557066956818333716131914",
+        "randomBytes": "b1103ca0ae6fc47dae9abc4060604266dac5ab49bb090fd46529a7842aa3304a",
+        "source": "C# CalculatePasswordHash: new BigInteger(32 random bytes).ToString()"
+      },
+      "x": {
+        "hex": "d7b436f96aa0924463149aeca1d1ca602321eb2c6b9c48acca319023c383cdf5",
+        "formula": "BigInt(SHA-256(UTF-8(s + password)))"
+      },
+      "v": {
+        "hex": "5f1ede0fdb45971251fdb32cec21364f05c0d484df2cebcc7e22326cb9752c5186b4ba86eec4ea5fe2f75af63a63b9d037dce4536ec0a4000ec43c5c057fd760",
+        "formula": "g^x mod N"
+      },
+      "b": {
+        "hex": "bb5e5bea53a26248a2837136fb1684ab8bac602444a15168804b92323eb4286",
+        "randomBytes": "0bb5e5bea53a26248a2837136fb1684ab8bac602444a15168804b92323eb4286"
+      },
+      "B": {
+        "hex": "44310a1ccb8ba79dc33000de1237fffebcef3c396a4b9a48870e9d291ea1bb801d41cf09a2760ba37f7004343ebc14521e2e435264308a7a11376194dbff2eb3d790e1be836dfdd2f8f98d8d152cfe55373c65f4",
+        "length": 168,
+        "oddLength": false,
+        "note": "unreduced: k*v + g^b, may exceed N; the string is hashed as sent"
+      },
+      "a": {
+        "hex": "3a5cc2ed6da97ffca03c3138e048aa170572532077b9ede574842d2fa2baad5c",
+        "randomBytes": "3a5cc2ed6da97ffca03c3138e048aa170572532077b9ede574842d2fa2baad5c",
+        "note": "client a from 32 injected bytes"
+      },
+      "draws": [
+        {
+          "label": "srp-1/client.a",
+          "hex": "3a5cc2ed6da97ffca03c3138e048aa170572532077b9ede574842d2fa2baad5c"
+        }
+      ],
+      "A": {
+        "hex": "6fa2e25abd524b0d4a20ab0e41b991193c814c86fa6908712cb146739f298a94263cf5cf939728318a6c8fd3cdd78b349bcb86715e85c46e63bdf5dc6e13b4f",
+        "length": 127,
+        "oddLength": true
+      },
+      "u": {
+        "hex": "579b67f80bdccfc65182fde6ae7438e0638c2bc2a216fa473d325aa9531b0267",
+        "formula": "BigInt(SHA-256(UTF-8(Astr + Bstr)))  -- Astr upper, Bstr exactly as sent"
+      },
+      "S": {
+        "client": "808cba32a8014114810b6e3ced53420ab9b02cd74168be274ec1bf55d2201c2922208bd7afa60ddab0b71182fdab43aa0cba4d3742d16728279d4cc958a48d1f",
+        "server": "808cba32a8014114810b6e3ced53420ab9b02cd74168be274ec1bf55d2201c2922208bd7afa60ddab0b71182fdab43aa0cba4d3742d16728279d4cc958a48d1f",
+        "length": 128,
+        "oddLength": false
+      },
+      "M": {
+        "client": "535b5257845a9baedcbf8f216f03133fc6f640f0dd8cf4a5524933dd9d2382a8",
+        "server": "535b5257845a9baedcbf8f216f03133fc6f640f0dd8cf4a5524933dd9d2382a8",
+        "formula": "SHA-256(UTF-8(upper(A) + upper(B) + upper(S)))"
+      },
+      "M2": {
+        "client": "21dcdcf4552c0abd7249ab74b0c80163ab94553a9d211bb270440a0a7efa4708",
+        "server": "21dcdcf4552c0abd7249ab74b0c80163ab94553a9d211bb270440a0a7efa4708",
+        "formula": "SHA-256(UTF-8(upper(A) + M(lower) + upper(S)))"
+      },
+      "K": {
+        "hex": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+        "formula": "SHA-256(UTF-8(upper(S)))",
+        "aesKeyBytes": "the 32 raw bytes of K (hex decode)"
+      },
+      "leadingZeroNibble": {
+        "A": true,
+        "B": false,
+        "S": false
+      },
+      "wire": {
+        "identifyToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"identifyToServer\",\"I\":\"7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c01\",\"A\":\"6FA2E25ABD524B0D4A20AB0E41B991193C814C86FA6908712CB146739F298A94263CF5CF939728318A6C8FD3CDD78B349BCB86715E85C46E63BDF5DC6E13B4F\",\"securityLevel\":2},\"key\":null,\"version\":131072,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_FEATURE_WARN_USER_WHEN_FEATURE_MISSING\",\"KPRPC_FEATURE_BROWSER_HOSTED\",\"BROWSER_SETTINGS_SYNC\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_PASSKEYS\",\"KPRPC_FEATURE_ICON_REFERENCES\",\"KPRPC_FEATURE_ICON_SET_1\"],\"clientTypeId\":\"keefox\",\"clientDisplayName\":\"Kee\",\"clientDisplayDescription\":\"A browser addon that securely enables automatic login to most websites. Previously known as KeeFox.\"}",
+        "identifyToClient": "{\"protocol\":\"setup\",\"srp\":{\"B\":\"44310A1CCB8BA79DC33000DE1237FFFEBCEF3C396A4B9A48870E9D291EA1BB801D41CF09A2760BA37F7004343EBC14521E2E435264308A7A11376194DBFF2EB3D790E1BE836DFDD2F8F98D8D152CFE55373C65F4\",\"s\":\"80088062189017196319851616272874384728668033196546945557066956818333716131914\",\"stage\":\"identifyToClient\",\"securityLevel\":2},\"version\":131328,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+        "proofToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToServer\",\"M\":\"535b5257845a9baedcbf8f216f03133fc6f640f0dd8cf4a5524933dd9d2382a8\",\"securityLevel\":2},\"version\":131072}",
+        "proofToClient": "{\"protocol\":\"setup\",\"srp\":{\"M2\":\"21DCDCF4552C0ABD7249AB74B0C80163AB94553A9D211BB270440A0A7EFA4708\",\"stage\":\"proofToClient\",\"securityLevel\":2},\"version\":131328}"
+      }
+    },
+    {
+      "id": "srp-2",
+      "I": "7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c02",
+      "securityLevel": 2,
+      "password": {
+        "typed": "nyom4ji",
+        "generatedBy": "C# Utils.GetTypeablePassword(4 random bytes), Utils.cs (GetTypeablePassword / EncodeToBase32)",
+        "pw4": "35e90581",
+        "rawUint32LE": 2164648245
+      },
+      "s": {
+        "decimal": "111628553026133460014225850895071715838421334248929725524856974998902669334415",
+        "randomBytes": "f6cb85a2c4ca4e767c4deff22152c9cfe0a95c2fe62a2f57dfa0625a54e0578f",
+        "source": "C# CalculatePasswordHash: new BigInteger(32 random bytes).ToString()"
+      },
+      "x": {
+        "hex": "e1d830b0583d60c365873e010868b9b49cb72c830a68ce37c4a9156487274ed9",
+        "formula": "BigInt(SHA-256(UTF-8(s + password)))"
+      },
+      "v": {
+        "hex": "c08f6e1306d444283b399c9ada19197b734ee4279f142b9aa63c864cf114370bf1f41894bb725c23593267695fd8b21b1e74b4d5ecb80260f23c33a045961b7",
+        "formula": "g^x mod N"
+      },
+      "b": {
+        "hex": "a0a797ea4753ac149e0ff4ca80a7592cc8647b7a8b78416cd523725f52934057",
+        "randomBytes": "a0a797ea4753ac149e0ff4ca80a7592cc8647b7a8b78416cd523725f52934057"
+      },
+      "B": {
+        "hex": "8a0bb2585d429a5be8833b1701033ff15473733056921fe8db69e2eda3e58047409880be86e87efbaf1712b4c1615a9ec968f66c7349cf83c1b1de9b2ef8f8f21a89c7fe74a04e85d8023117bccca816f9d2719",
+        "length": 167,
+        "oddLength": true,
+        "note": "unreduced: k*v + g^b, may exceed N; the string is hashed as sent"
+      },
+      "a": {
+        "hex": "dc10e041989889bcb5fb097be17da0c2b853a973567b157c7c89751fc149e4b7",
+        "randomBytes": "dc10e041989889bcb5fb097be17da0c2b853a973567b157c7c89751fc149e4b7",
+        "note": "client a from 32 injected bytes"
+      },
+      "draws": [
+        {
+          "label": "srp-2/client.a",
+          "hex": "dc10e041989889bcb5fb097be17da0c2b853a973567b157c7c89751fc149e4b7"
+        }
+      ],
+      "A": {
+        "hex": "210971d35bf1ecd90dda3a6a879cad9ced6a6331d6b271e734707ae0f5298c21fbdbb34abdd4fb5b7c135839677898e2f7b051e4b5ece21afaa502559edec596",
+        "length": 128,
+        "oddLength": false
+      },
+      "u": {
+        "hex": "36fea94e3ced8e14f5e0a2bce1d4a0903919b6fbca9baf49b7cf107798d6ee46",
+        "formula": "BigInt(SHA-256(UTF-8(Astr + Bstr)))  -- Astr upper, Bstr exactly as sent"
+      },
+      "S": {
+        "client": "cc61a7b3fbdbdc21429cb4e4bc6bc2075f55981def989e3ef7771d366bc7313c04353c98356f38be76cee3a5249cf9f308fbd45a6bcc4e209fbe1162f2c3a743",
+        "server": "cc61a7b3fbdbdc21429cb4e4bc6bc2075f55981def989e3ef7771d366bc7313c04353c98356f38be76cee3a5249cf9f308fbd45a6bcc4e209fbe1162f2c3a743",
+        "length": 128,
+        "oddLength": false
+      },
+      "M": {
+        "client": "a2fada626c795f10e4755e890214d53f6756eb942d833c448cbe0a982afa1974",
+        "server": "a2fada626c795f10e4755e890214d53f6756eb942d833c448cbe0a982afa1974",
+        "formula": "SHA-256(UTF-8(upper(A) + upper(B) + upper(S)))"
+      },
+      "M2": {
+        "client": "866b1149f51791eaac4575ab58839af34d96fd6d04513665325293e6cf5b6252",
+        "server": "866b1149f51791eaac4575ab58839af34d96fd6d04513665325293e6cf5b6252",
+        "formula": "SHA-256(UTF-8(upper(A) + M(lower) + upper(S)))"
+      },
+      "K": {
+        "hex": "0690896fd07a3ae1cc4dc3465889d5e3c05a73b7c82bf63433ffa0585c53b90d",
+        "formula": "SHA-256(UTF-8(upper(S)))",
+        "aesKeyBytes": "the 32 raw bytes of K (hex decode)"
+      },
+      "leadingZeroNibble": {
+        "A": false,
+        "B": true,
+        "S": false
+      },
+      "wire": {
+        "identifyToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"identifyToServer\",\"I\":\"7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c02\",\"A\":\"210971D35BF1ECD90DDA3A6A879CAD9CED6A6331D6B271E734707AE0F5298C21FBDBB34ABDD4FB5B7C135839677898E2F7B051E4B5ECE21AFAA502559EDEC596\",\"securityLevel\":2},\"key\":null,\"version\":131072,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_FEATURE_WARN_USER_WHEN_FEATURE_MISSING\",\"KPRPC_FEATURE_BROWSER_HOSTED\",\"BROWSER_SETTINGS_SYNC\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_PASSKEYS\",\"KPRPC_FEATURE_ICON_REFERENCES\",\"KPRPC_FEATURE_ICON_SET_1\"],\"clientTypeId\":\"keefox\",\"clientDisplayName\":\"Kee\",\"clientDisplayDescription\":\"A browser addon that securely enables automatic login to most websites. Previously known as KeeFox.\"}",
+        "identifyToClient": "{\"protocol\":\"setup\",\"srp\":{\"B\":\"8A0BB2585D429A5BE8833B1701033FF15473733056921FE8DB69E2EDA3E58047409880BE86E87EFBAF1712B4C1615A9EC968F66C7349CF83C1B1DE9B2EF8F8F21A89C7FE74A04E85D8023117BCCCA816F9D2719\",\"s\":\"111628553026133460014225850895071715838421334248929725524856974998902669334415\",\"stage\":\"identifyToClient\",\"securityLevel\":2},\"version\":131328,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+        "proofToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToServer\",\"M\":\"a2fada626c795f10e4755e890214d53f6756eb942d833c448cbe0a982afa1974\",\"securityLevel\":2},\"version\":131072}",
+        "proofToClient": "{\"protocol\":\"setup\",\"srp\":{\"M2\":\"866B1149F51791EAAC4575AB58839AF34D96FD6D04513665325293E6CF5B6252\",\"stage\":\"proofToClient\",\"securityLevel\":2},\"version\":131328}"
+      }
+    },
+    {
+      "id": "srp-3-leading-zero-A",
+      "I": "7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c03",
+      "securityLevel": 2,
+      "password": {
+        "typed": "dj8nprt",
+        "generatedBy": "C# Utils.GetTypeablePassword(4 random bytes), Utils.cs (GetTypeablePassword / EncodeToBase32)",
+        "pw4": "913471d2",
+        "rawUint32LE": 3530634385
+      },
+      "s": {
+        "decimal": "105944307189281760478537739675534716562392428715706539191055118068657442973304",
+        "randomBytes": "ea3a5a5691696ec45dd651d6a5a610a3c48d75b96874fd4844e915ce1cdae678",
+        "source": "C# CalculatePasswordHash: new BigInteger(32 random bytes).ToString()"
+      },
+      "x": {
+        "hex": "26aafea898054a0fea3773f2ec1fbaf30ad8b37b258b91b2ec853b4304491823",
+        "formula": "BigInt(SHA-256(UTF-8(s + password)))"
+      },
+      "v": {
+        "hex": "bd1313a244ad42bbfbdada511b855de96d2d6f9beb11a745818597481f767035d30302abd76fc80c048bcb61fb9cebb8cf64653a02c637da7327a8e61228dbff",
+        "formula": "g^x mod N"
+      },
+      "b": {
+        "hex": "a8041a4aec972eec1787140c2548036d0f33f70d4b36022ff9d6d9ae9a6eeea4",
+        "randomBytes": "a8041a4aec972eec1787140c2548036d0f33f70d4b36022ff9d6d9ae9a6eeea4"
+      },
+      "B": {
+        "hex": "878bf8df79be7fd0b95535029244b676b0550bbe6102d5b89587794ff25b1a3bcdcaec5932d1d4ee8d35bcf759e1368f2cb0b70a9e49e3c7ecbd9bfc04c200073d1d3c04af74158cc4a03a148c6d2a571dc45fe8",
+        "length": 168,
+        "oddLength": false,
+        "note": "unreduced: k*v + g^b, may exceed N; the string is hashed as sent"
+      },
+      "a": {
+        "hex": "a29be0c8710d1290edccd8a80d9f2b587a9662c467703e2b1dd6810e398e542f",
+        "randomBytes": "a29be0c8710d1290edccd8a80d9f2b587a9662c467703e2b1dd6810e398e542f",
+        "note": "client a from 32 injected bytes"
+      },
+      "draws": [
+        {
+          "label": "srp-3-leading-zero-A/client.a",
+          "hex": "a29be0c8710d1290edccd8a80d9f2b587a9662c467703e2b1dd6810e398e542f"
+        }
+      ],
+      "A": {
+        "hex": "288392335024b90b08a3a2ba19da211a189aaf648e736a68ca127ebb6125e0826f880cc7218c38565692f954b68a6dde444263c4df3363706c161f559913169",
+        "length": 127,
+        "oddLength": true
+      },
+      "u": {
+        "hex": "efe73f73c1635e17ee9018874cbfeb206db62bb3e354e7d0c0abcbb05b1659ed",
+        "formula": "BigInt(SHA-256(UTF-8(Astr + Bstr)))  -- Astr upper, Bstr exactly as sent"
+      },
+      "S": {
+        "client": "4dbbf0b0c0e9f6b73e3b616d06a9b63feece80861eebf8c59fc80e991da78dac04e5f4dbc2d89fa036ac1417ca96fce4948124ccc751e6943418bd64caa9cfe3",
+        "server": "4dbbf0b0c0e9f6b73e3b616d06a9b63feece80861eebf8c59fc80e991da78dac04e5f4dbc2d89fa036ac1417ca96fce4948124ccc751e6943418bd64caa9cfe3",
+        "length": 128,
+        "oddLength": false
+      },
+      "M": {
+        "client": "6ae7545bb1e0079d50ae79ab54432d4168d0411b095243e65b77b4b5cf020f56",
+        "server": "6ae7545bb1e0079d50ae79ab54432d4168d0411b095243e65b77b4b5cf020f56",
+        "formula": "SHA-256(UTF-8(upper(A) + upper(B) + upper(S)))"
+      },
+      "M2": {
+        "client": "0a1b6f6b4dffaeea805f31368b1655dfe62bc1302eb333a60398a888cb79817c",
+        "server": "0a1b6f6b4dffaeea805f31368b1655dfe62bc1302eb333a60398a888cb79817c",
+        "formula": "SHA-256(UTF-8(upper(A) + M(lower) + upper(S)))"
+      },
+      "K": {
+        "hex": "cf09dd403f47bef14e4e46e3052e2043135e72249c0834b519a0b4f2bc0b1b19",
+        "formula": "SHA-256(UTF-8(upper(S)))",
+        "aesKeyBytes": "the 32 raw bytes of K (hex decode)"
+      },
+      "leadingZeroNibble": {
+        "A": true,
+        "B": false,
+        "S": false
+      },
+      "wire": {
+        "identifyToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"identifyToServer\",\"I\":\"7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c03\",\"A\":\"288392335024B90B08A3A2BA19DA211A189AAF648E736A68CA127EBB6125E0826F880CC7218C38565692F954B68A6DDE444263C4DF3363706C161F559913169\",\"securityLevel\":2},\"key\":null,\"version\":131072,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_FEATURE_WARN_USER_WHEN_FEATURE_MISSING\",\"KPRPC_FEATURE_BROWSER_HOSTED\",\"BROWSER_SETTINGS_SYNC\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_PASSKEYS\",\"KPRPC_FEATURE_ICON_REFERENCES\",\"KPRPC_FEATURE_ICON_SET_1\"],\"clientTypeId\":\"keefox\",\"clientDisplayName\":\"Kee\",\"clientDisplayDescription\":\"A browser addon that securely enables automatic login to most websites. Previously known as KeeFox.\"}",
+        "identifyToClient": "{\"protocol\":\"setup\",\"srp\":{\"B\":\"878BF8DF79BE7FD0B95535029244B676B0550BBE6102D5B89587794FF25B1A3BCDCAEC5932D1D4EE8D35BCF759E1368F2CB0B70A9E49E3C7ECBD9BFC04C200073D1D3C04AF74158CC4A03A148C6D2A571DC45FE8\",\"s\":\"105944307189281760478537739675534716562392428715706539191055118068657442973304\",\"stage\":\"identifyToClient\",\"securityLevel\":2},\"version\":131328,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+        "proofToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToServer\",\"M\":\"6ae7545bb1e0079d50ae79ab54432d4168d0411b095243e65b77b4b5cf020f56\",\"securityLevel\":2},\"version\":131072}",
+        "proofToClient": "{\"protocol\":\"setup\",\"srp\":{\"M2\":\"0A1B6F6B4DFFAEEA805F31368B1655DFE62BC1302EB333A60398A888CB79817C\",\"stage\":\"proofToClient\",\"securityLevel\":2},\"version\":131328}"
+      }
+    },
+    {
+      "id": "srp-4-leading-zero-S",
+      "I": "7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c04",
+      "securityLevel": 2,
+      "password": {
+        "typed": "ookrc",
+        "generatedBy": "C# Utils.GetTypeablePassword(4 random bytes), Utils.cs (GetTypeablePassword / EncodeToBase32)",
+        "pw4": "8c280801",
+        "rawUint32LE": 17311884
+      },
+      "s": {
+        "decimal": "101303018386906684245462665945783959684838287885675390882494557245858500313374",
+        "randomBytes": "dff779fcd6d2acb3da2a0b2c8c5130c8294032fc5682b519e38e248e2cb0011e",
+        "source": "C# CalculatePasswordHash: new BigInteger(32 random bytes).ToString()"
+      },
+      "x": {
+        "hex": "9b8ac1e655dff93266f982d64850fb244a17ab666137bd8acfbe19a5a0b6e90",
+        "formula": "BigInt(SHA-256(UTF-8(s + password)))"
+      },
+      "v": {
+        "hex": "c9665a39b710b05195047c851b7c77c75f0889eb0ea555d2b2063892e19e7ca9ed3aed83be3b4d2837d832df371726d50dbf06c93dd179927d7589a492014351",
+        "formula": "g^x mod N"
+      },
+      "b": {
+        "hex": "3742bfd150470c393643d649ad243ddf6d4247d859a3277e6e9a55252d97a221",
+        "randomBytes": "3742bfd150470c393643d649ad243ddf6d4247d859a3277e6e9a55252d97a221"
+      },
+      "B": {
+        "hex": "9061fa0ae511d678ea1f33503a9cc42fbc2523314f4562d7a96d92b2d2d706666a7c9d55bd5d1cb3d311f43656339d6bc53742c5e2bea0b69ac515e5adffa0132999079a4a6ccaa62243f7a100b30b6934adc1e4",
+        "length": 168,
+        "oddLength": false,
+        "note": "unreduced: k*v + g^b, may exceed N; the string is hashed as sent"
+      },
+      "a": {
+        "hex": "7f340a24c78c6f83c48757158f4db12f4e48db3d500a4347f3749d6863ad8675",
+        "randomBytes": "7f340a24c78c6f83c48757158f4db12f4e48db3d500a4347f3749d6863ad8675",
+        "note": "client a from 32 injected bytes"
+      },
+      "draws": [
+        {
+          "label": "srp-4-leading-zero-S/client.a",
+          "hex": "7f340a24c78c6f83c48757158f4db12f4e48db3d500a4347f3749d6863ad8675"
+        }
+      ],
+      "A": {
+        "hex": "6dccb169d53717985a9592c4c55939e12c841bd97bdce7ac4f97dd2a6ec9054167e5d2b6a61e4b942f6cbc3665044b5a0f84ea10dca475608b8ff6c313e1e938",
+        "length": 128,
+        "oddLength": false
+      },
+      "u": {
+        "hex": "b29dcb7867ae7bbf96a3656a0d4506a8af5ebfeabcb91da1ff3a306b68056756",
+        "formula": "BigInt(SHA-256(UTF-8(Astr + Bstr)))  -- Astr upper, Bstr exactly as sent"
+      },
+      "S": {
+        "client": "29993b6300ffe317ca2712b522425faab2efd7d506654f022d79cacbd54b54bda6fb252b49d0e024a8e293426c06a06b090b4c405776819f9a3eb5232fce331",
+        "server": "29993b6300ffe317ca2712b522425faab2efd7d506654f022d79cacbd54b54bda6fb252b49d0e024a8e293426c06a06b090b4c405776819f9a3eb5232fce331",
+        "length": 127,
+        "oddLength": true
+      },
+      "M": {
+        "client": "0e3324709055b2fe87c2e11179be4e90952fe6f2e9accf88fad5d71201737b2e",
+        "server": "0e3324709055b2fe87c2e11179be4e90952fe6f2e9accf88fad5d71201737b2e",
+        "formula": "SHA-256(UTF-8(upper(A) + upper(B) + upper(S)))"
+      },
+      "M2": {
+        "client": "dbeea5358275c2669f285e7987beef2217499bfe54903721c5e34a29b20e0def",
+        "server": "dbeea5358275c2669f285e7987beef2217499bfe54903721c5e34a29b20e0def",
+        "formula": "SHA-256(UTF-8(upper(A) + M(lower) + upper(S)))"
+      },
+      "K": {
+        "hex": "ecf0f136c45eb6c5c0dd28f3f57305ba1c763012223dc79937da45db426b5fcd",
+        "formula": "SHA-256(UTF-8(upper(S)))",
+        "aesKeyBytes": "the 32 raw bytes of K (hex decode)"
+      },
+      "leadingZeroNibble": {
+        "A": false,
+        "B": false,
+        "S": true
+      },
+      "wire": {
+        "identifyToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"identifyToServer\",\"I\":\"7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c04\",\"A\":\"6DCCB169D53717985A9592C4C55939E12C841BD97BDCE7AC4F97DD2A6EC9054167E5D2B6A61E4B942F6CBC3665044B5A0F84EA10DCA475608B8FF6C313E1E938\",\"securityLevel\":2},\"key\":null,\"version\":131072,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_FEATURE_WARN_USER_WHEN_FEATURE_MISSING\",\"KPRPC_FEATURE_BROWSER_HOSTED\",\"BROWSER_SETTINGS_SYNC\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_PASSKEYS\",\"KPRPC_FEATURE_ICON_REFERENCES\",\"KPRPC_FEATURE_ICON_SET_1\"],\"clientTypeId\":\"keefox\",\"clientDisplayName\":\"Kee\",\"clientDisplayDescription\":\"A browser addon that securely enables automatic login to most websites. Previously known as KeeFox.\"}",
+        "identifyToClient": "{\"protocol\":\"setup\",\"srp\":{\"B\":\"9061FA0AE511D678EA1F33503A9CC42FBC2523314F4562D7A96D92B2D2D706666A7C9D55BD5D1CB3D311F43656339D6BC53742C5E2BEA0B69AC515E5ADFFA0132999079A4A6CCAA62243F7A100B30B6934ADC1E4\",\"s\":\"101303018386906684245462665945783959684838287885675390882494557245858500313374\",\"stage\":\"identifyToClient\",\"securityLevel\":2},\"version\":131328,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+        "proofToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToServer\",\"M\":\"0e3324709055b2fe87c2e11179be4e90952fe6f2e9accf88fad5d71201737b2e\",\"securityLevel\":2},\"version\":131072}",
+        "proofToClient": "{\"protocol\":\"setup\",\"srp\":{\"M2\":\"DBEEA5358275C2669F285E7987BEEF2217499BFE54903721C5E34A29B20E0DEF\",\"stage\":\"proofToClient\",\"securityLevel\":2},\"version\":131328}"
+      }
+    },
+    {
+      "id": "srp-5-wrong-password",
+      "I": "7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c05",
+      "securityLevel": 2,
+      "password": {
+        "typed": "nyom4ji",
+        "generatedBy": "C# Utils.GetTypeablePassword(4 random bytes), Utils.cs (GetTypeablePassword / EncodeToBase32)",
+        "pw4": "169e7e09",
+        "rawUint32LE": 159292950
+      },
+      "s": {
+        "decimal": "13549950214422365025231510324275208164768709533619860335348155610087303123709",
+        "randomBytes": "1df50002c4b8570ddf1302f7e194b70e258cc84b810e62f8c6964fa9bc7b92fd",
+        "source": "C# CalculatePasswordHash: new BigInteger(32 random bytes).ToString()"
+      },
+      "x": {
+        "hex": "6ef1fe87892580efd102adacf141a7c5974824def6bd8755c1a06738003868b7",
+        "formula": "BigInt(SHA-256(UTF-8(s + password)))"
+      },
+      "v": {
+        "hex": "6534105eaf7676d13a4b6ca58baffc328d30ed3fa9b8ad6fd2e38126300538a3528db47882305f53866b3b974ed500fbe11fabdf6b145549e708ca6c9e2fb36e",
+        "formula": "g^x mod N"
+      },
+      "b": {
+        "hex": "73c9269c45399f48e9fa8b261d5f609af3b23445e1ef45e750e1bf273e8901fd",
+        "randomBytes": "73c9269c45399f48e9fa8b261d5f609af3b23445e1ef45e750e1bf273e8901fd"
+      },
+      "B": {
+        "hex": "488d63306f982a69ace84441e9780adfc40008afae553629a5b6ab87542065521816ba8b8f27a5034bef3d476fffd8d5b2a1b4bff15ddda2207a964bc3a03b9fe76aed2d01c18c46c15c91768cba8fbcc3df992c",
+        "length": 168,
+        "oddLength": false,
+        "note": "unreduced: k*v + g^b, may exceed N; the string is hashed as sent"
+      },
+      "a": {
+        "hex": "9d0939352ea9c5426eb7b058bf4eb1a774da69891370656fe3137f1c388b0855",
+        "randomBytes": "9d0939352ea9c5426eb7b058bf4eb1a774da69891370656fe3137f1c388b0855",
+        "note": "client a from 32 injected bytes"
+      },
+      "draws": [
+        {
+          "label": "srp-5-wrong-password/client.a",
+          "hex": "9d0939352ea9c5426eb7b058bf4eb1a774da69891370656fe3137f1c388b0855"
+        }
+      ],
+      "A": {
+        "hex": "3636b24c149debcb66adbab04191c62f78d11fe96b3756ba84f6db8ac370aabc4008de5ec714151e14857ba903d2597fa08059a08d799509e6956db65c664975",
+        "length": 128,
+        "oddLength": false
+      },
+      "u": {
+        "hex": "334a3dd759a6921d12a40411f8638e06244fe17bd3ca6b4fb9a412c308c2c6c0",
+        "formula": "BigInt(SHA-256(UTF-8(Astr + Bstr)))  -- Astr upper, Bstr exactly as sent"
+      },
+      "S": {
+        "client": "82788fb21be7ed74aa9d07921569faf224c6c89e2458d8ed7e3413f36f2fb2a7f9ee8d0a6b906bf3a150530667ac96374dfe73e5f59477bd2b739afd29b15f2a",
+        "server": "79a2f5a7ccb10a967ea5b2ffe099648f6047fe3378bc126981d98158646134150ff05ff1d8abeb50a199cf55bf0e7296646d937eab7218b68578ac0b66f534c5",
+        "length": 128,
+        "oddLength": false
+      },
+      "M": {
+        "client": "2d8f431fbeeb7e6a4ed7d7312dd676ef45080af7f02cbfd4545ee6af3e530a5b",
+        "server": "3cb810985138efec73bd1ff8ef5dab07edc672e0e7a85aebd3f3da5b765bd3b9",
+        "formula": "SHA-256(UTF-8(upper(A) + upper(B) + upper(S)))"
+      },
+      "M2": {
+        "client": "e60c645b21661c120fa55378c234193ad73177da49bf3b67cdc2dd45204549f8",
+        "server": "91c9f40d0c1549f28fd02338a2d5379a6e7dd908088f1c928294f820169c86e5",
+        "formula": "SHA-256(UTF-8(upper(A) + M(lower) + upper(S)))"
+      },
+      "K": {
+        "hex": "a7e924137b1a3d8ecc6d502849b81145efdfbb93b997d11012849af326b01701",
+        "formula": "SHA-256(UTF-8(upper(S)))",
+        "aesKeyBytes": "the 32 raw bytes of K (hex decode)"
+      },
+      "leadingZeroNibble": {
+        "A": false,
+        "B": false,
+        "S": false
+      },
+      "wire": {
+        "identifyToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"identifyToServer\",\"I\":\"7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c05\",\"A\":\"3636B24C149DEBCB66ADBAB04191C62F78D11FE96B3756BA84F6DB8AC370AABC4008DE5EC714151E14857BA903D2597FA08059A08D799509E6956DB65C664975\",\"securityLevel\":2},\"key\":null,\"version\":131072,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_FEATURE_WARN_USER_WHEN_FEATURE_MISSING\",\"KPRPC_FEATURE_BROWSER_HOSTED\",\"BROWSER_SETTINGS_SYNC\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_PASSKEYS\",\"KPRPC_FEATURE_ICON_REFERENCES\",\"KPRPC_FEATURE_ICON_SET_1\"],\"clientTypeId\":\"keefox\",\"clientDisplayName\":\"Kee\",\"clientDisplayDescription\":\"A browser addon that securely enables automatic login to most websites. Previously known as KeeFox.\"}",
+        "identifyToClient": "{\"protocol\":\"setup\",\"srp\":{\"B\":\"488D63306F982A69ACE84441E9780ADFC40008AFAE553629A5B6AB87542065521816BA8B8F27A5034BEF3D476FFFD8D5B2A1B4BFF15DDDA2207A964BC3A03B9FE76AED2D01C18C46C15C91768CBA8FBCC3DF992C\",\"s\":\"13549950214422365025231510324275208164768709533619860335348155610087303123709\",\"stage\":\"identifyToClient\",\"securityLevel\":2},\"version\":131328,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+        "proofToServer": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToServer\",\"M\":\"2d8f431fbeeb7e6a4ed7d7312dd676ef45080af7f02cbfd4545ee6af3e530a5b\",\"securityLevel\":2},\"version\":131072}"
+      }
+    }
+  ],
+  "srpRejected": [
+    {
+      "id": "srp-5-wrong-password",
+      "rejectedByCsharp": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToClient\",\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"AUTH_FAILED\",\"messageParams\":[\"Keys do not match\"]}}",
+      "socketClosedByCsharp": true
+    }
+  ],
+  "keyChallengeResponse": [
+    {
+      "id": "kcr-1",
+      "srpCase": "srp-1",
+      "K": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+      "storedKeyUsedByClient": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+      "username": "7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c01",
+      "sc": {
+        "decimal": "85191314990910436622702221715134065183551977938624710024409639194439364051236",
+        "randomBytes": "bc5893577e8d67c44609014febaa6749df37ba00cd577a6ba0e6017290770124"
+      },
+      "cc": {
+        "hex": "916677bbeb86c8867b5d9875da447b596fcadd14555c2927742f11378a5fcccc",
+        "draws": [
+          {
+            "label": "kcr-1/client.cc",
+            "hex": "916677bbeb86c8867b5d9875da447b596fcadd14555c2927742f11378a5fcccc"
+          }
+        ],
+        "hexLength": 64,
+        "oddLength": false
+      },
+      "cr": {
+        "hex": "ea409b267b24311c50e8ece272fbf3c4dc074ac9ed211a3334b46ab3666b2f4c",
+        "formula": "lowercase hex of SHA-256(UTF-8('1' + K + sc + cc))"
+      },
+      "sr": {
+        "hex": "c5c4481cf86bb1671934f54c462effb35544e17d2e9892a627d8ea3bfce34431",
+        "formula": "lowercase hex of SHA-256(UTF-8('0' + K + sc + cc))"
+      },
+      "wire": {
+        "step1": "{\"protocol\":\"setup\",\"key\":{\"securityLevel\":2,\"sc\":\"85191314990910436622702221715134065183551977938624710024409639194439364051236\"},\"version\":131328,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+        "step2": "{\"protocol\":\"setup\",\"key\":{\"cc\":\"916677bbeb86c8867b5d9875da447b596fcadd14555c2927742f11378a5fcccc\",\"cr\":\"ea409b267b24311c50e8ece272fbf3c4dc074ac9ed211a3334b46ab3666b2f4c\",\"securityLevel\":2},\"version\":131072}",
+        "step3": "{\"protocol\":\"setup\",\"key\":{\"securityLevel\":2,\"sr\":\"c5c4481cf86bb1671934f54c462effb35544e17d2e9892a627d8ea3bfce34431\"},\"version\":131328}"
+      }
+    },
+    {
+      "id": "kcr-2-leading-zero-cc",
+      "srpCase": "srp-3-leading-zero-A",
+      "K": "cf09dd403f47bef14e4e46e3052e2043135e72249c0834b519a0b4f2bc0b1b19",
+      "storedKeyUsedByClient": "cf09dd403f47bef14e4e46e3052e2043135e72249c0834b519a0b4f2bc0b1b19",
+      "username": "7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c03",
+      "sc": {
+        "decimal": "223676402688925287444400429639323501473983442713645779163812806680238916485",
+        "randomBytes": "007e98aae2dc4c4d5b4247d9cd5803ccda3c0b490e11311cb4f6d81fd9408385"
+      },
+      "cc": {
+        "hex": "68fa2f09f4f623d23019136e9de1a46becd30b69731fd170a2627fa10ded0",
+        "draws": [
+          {
+            "label": "kcr-2-leading-zero-cc/client.cc",
+            "hex": "00068fa2f09f4f623d23019136e9de1a46becd30b69731fd170a2627fa10ded0"
+          }
+        ],
+        "hexLength": 61,
+        "oddLength": true
+      },
+      "cr": {
+        "hex": "3af0ab9e9bd90589770e28917db97a5991551f41335a0de37dd62015b12048a9",
+        "formula": "lowercase hex of SHA-256(UTF-8('1' + K + sc + cc))"
+      },
+      "sr": {
+        "hex": "74507922a9ed1a403d12c86d728931806f13e112ba0357522e579ead50cc6a37",
+        "formula": "lowercase hex of SHA-256(UTF-8('0' + K + sc + cc))"
+      },
+      "wire": {
+        "step1": "{\"protocol\":\"setup\",\"key\":{\"securityLevel\":2,\"sc\":\"223676402688925287444400429639323501473983442713645779163812806680238916485\"},\"version\":131328,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+        "step2": "{\"protocol\":\"setup\",\"key\":{\"cc\":\"68fa2f09f4f623d23019136e9de1a46becd30b69731fd170a2627fa10ded0\",\"cr\":\"3af0ab9e9bd90589770e28917db97a5991551f41335a0de37dd62015b12048a9\",\"securityLevel\":2},\"version\":131072}",
+        "step3": "{\"protocol\":\"setup\",\"key\":{\"securityLevel\":2,\"sr\":\"74507922a9ed1a403d12c86d728931806f13e112ba0357522e579ead50cc6a37\"},\"version\":131328}"
+      }
+    },
+    {
+      "id": "kcr-3-wrong-key",
+      "srpCase": "srp-1",
+      "K": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+      "storedKeyUsedByClient": "0690896fd07a3ae1cc4dc3465889d5e3c05a73b7c82bf63433ffa0585c53b90d",
+      "username": "7f0c2a3e-1d4b-4c8e-9a61-2b5f0e7d9c01",
+      "sc": {
+        "decimal": "57032657489096166680343823616964487878697008783866283804700270686499640717714",
+        "randomBytes": "7e1757177c6d769ee676adab3bef85ea9ee9e08596a9c203038ddab05f843192"
+      },
+      "cc": {
+        "hex": "3d5645f846140139502cfb37f9e52165898c555f613151efab7633a65a35cd54",
+        "draws": [
+          {
+            "label": "kcr-3-wrong-key/client.cc",
+            "hex": "3d5645f846140139502cfb37f9e52165898c555f613151efab7633a65a35cd54"
+          }
+        ],
+        "hexLength": 64,
+        "oddLength": false
+      },
+      "cr": {
+        "hex": "3ad9fb1f3b24bce49504496fc9eb30f49a8e4c6d545dd0f4eac5c667c86eb083",
+        "formula": "lowercase hex of SHA-256(UTF-8('1' + K + sc + cc))"
+      },
+      "sr": {
+        "hex": null,
+        "formula": "lowercase hex of SHA-256(UTF-8('0' + K + sc + cc))"
+      },
+      "wire": {
+        "step1": "{\"protocol\":\"setup\",\"key\":{\"securityLevel\":2,\"sc\":\"57032657489096166680343823616964487878697008783866283804700270686499640717714\"},\"version\":131328,\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+        "step2": "{\"protocol\":\"setup\",\"key\":{\"cc\":\"3d5645f846140139502cfb37f9e52165898c555f613151efab7633a65a35cd54\",\"cr\":\"3ad9fb1f3b24bce49504496fc9eb30f49a8e4c6d545dd0f4eac5c667c86eb083\",\"securityLevel\":2},\"version\":131072}",
+        "step3": null
+      }
+    }
+  ],
+  "messageEncryption": [
+    {
+      "id": "enc-1-short",
+      "srp": "srp-1",
+      "key": {
+        "K": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+        "aesKeyBytesHex": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+        "aesKeyLengthBytes": 32,
+        "hmacKeyHex": "00c29008c954253e482812332c1f5100f460aa00",
+        "hmacKeyDerivation": "SHA-1 of the 32 raw key bytes (node:crypto)"
+      },
+      "plaintext": "{\"id\":1,\"method\":\"AllDatabases\",\"params\":[false]}",
+      "plaintextUtf8Hex": "7b226964223a312c226d6574686f64223a22416c6c446174616261736573222c22706172616d73223a5b66616c73655d7d",
+      "plaintextBytes": 49,
+      "clientToServer": {
+        "wire": "{\"protocol\":\"jsonrpc\",\"srp\":null,\"key\":null,\"error\":null,\"jsonrpc\":{\"message\":\"Sc9EpljGmRbJqqwInJXPNorhV4dOzkvqR53vmi8GOwdl3L+HtMHx1evNnncagQAAhROk+x7I6KeqCkm+RcT6Ag==\",\"iv\":\"SedQ8KC32lYKT5WXiodpwg==\",\"hmac\":\"pkc5xV30YdKtr5YRcCaeMmXwbu4=\"},\"version\":131072}",
+        "container": {
+          "message": "Sc9EpljGmRbJqqwInJXPNorhV4dOzkvqR53vmi8GOwdl3L+HtMHx1evNnncagQAAhROk+x7I6KeqCkm+RcT6Ag==",
+          "iv": "SedQ8KC32lYKT5WXiodpwg==",
+          "hmac": "pkc5xV30YdKtr5YRcCaeMmXwbu4="
+        },
+        "ivHex": "49e750f0a0b7da560a4f95978a8769c2",
+        "ciphertextHex": "49cf44a658c69916c9aaac089c95cf368ae157874ece4bea479def9a2f063b0765dcbf87b4c1f1d5ebcd9e771a8100008513a4fb1ec8e8a7aa0a49be45c4fa02",
+        "ciphertextBlocks": 4,
+        "hmacInput": "SHA-1(hmacKey || ciphertext || iv) over the raw bytes; hmac = base64",
+        "draws": [
+          {
+            "label": "enc-1/client.iv",
+            "hex": "49e750f0a0b7da560a4f95978a8769c2"
+          }
+        ]
+      },
+      "serverToClientDeterministic": {
+        "plaintext": "{\"id\":1,\"result\":[{\"name\":\"Kee Vault\",\"root\":\"/\"}]}",
+        "plaintextUtf8Hex": "7b226964223a312c22726573756c74223a5b7b226e616d65223a224b6565205661756c74222c22726f6f74223a222f227d5d7d",
+        "container": {
+          "message": "u5Dot/iSt6QD+jj/+BVGx+dGTciznO7g9PDWFgApGf7pihfnWePgn1C+yiVNJmSXA0PoU6JsijaeowtYbHoYjA==",
+          "iv": "LylRdiiPlA06jXYzW6WpKA==",
+          "hmac": "+r5e6zYT5MIPMdG1TpRt/7WQimE="
+        },
+        "wire": "{\"protocol\":\"jsonrpc\",\"jsonrpc\":{\"message\":\"u5Dot/iSt6QD+jj/+BVGx+dGTciznO7g9PDWFgApGf7pihfnWePgn1C+yiVNJmSXA0PoU6JsijaeowtYbHoYjA==\",\"iv\":\"LylRdiiPlA06jXYzW6WpKA==\",\"hmac\":\"+r5e6zYT5MIPMdG1TpRt/7WQimE=\"},\"version\":131328}",
+        "serverIvHex": "2f295176288f940d3a8d76335ba5a928",
+        "note": "C# mirror of Encrypt with the IV injected (see README)"
+      },
+      "serverToClientRealEncrypt": {
+        "decryptedByTs": true,
+        "note": "real KeePassRPCClientConnection.Encrypt (IV drawn inside RijndaelManaged, so random per run). Its output is decrypted by the TS decrypt at generation time; the container is not stored so this file is byte-stable across runs."
+      }
+    },
+    {
+      "id": "enc-2-multi-block",
+      "srp": "srp-1",
+      "key": {
+        "K": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+        "aesKeyBytesHex": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+        "aesKeyLengthBytes": 32,
+        "hmacKeyHex": "00c29008c954253e482812332c1f5100f460aa00",
+        "hmacKeyDerivation": "SHA-1 of the 32 raw key bytes (node:crypto)"
+      },
+      "plaintext": "{\"id\":2,\"method\":\"FindEntries\",\"params\":[[\"https://example.com/login\",\"https://login.example.org/\"],false,\"\",\"\",\"\",\"\"]}",
+      "plaintextUtf8Hex": "7b226964223a322c226d6574686f64223a2246696e64456e7472696573222c22706172616d73223a5b5b2268747470733a2f2f6578616d706c652e636f6d2f6c6f67696e222c2268747470733a2f2f6c6f67696e2e6578616d706c652e6f72672f225d2c66616c73652c22222c22222c22222c22225d7d",
+      "plaintextBytes": 119,
+      "clientToServer": {
+        "wire": "{\"protocol\":\"jsonrpc\",\"srp\":null,\"key\":null,\"error\":null,\"jsonrpc\":{\"message\":\"G8pAkPAOHwavwpwXs6Nqc5sYbkBefrIbmiqzKX9CkdE65f5MTWdyb2MKjMN7mL/92scKeer5Qw8okb3Z2h4qZWZgPGx1mo8Wf+BrnLe6PRfqPkTyxxK2HgRWaXnRRj47VgOvGa8ss9SqT3ziJQbV7MpSpgiBkOjl7yVAK+SVLbY=\",\"iv\":\"Hv2jkybDhhyc9fp13L2Qkw==\",\"hmac\":\"/w7tII7IVl8yhKQnwIt7qGquBlc=\"},\"version\":131072}",
+        "container": {
+          "message": "G8pAkPAOHwavwpwXs6Nqc5sYbkBefrIbmiqzKX9CkdE65f5MTWdyb2MKjMN7mL/92scKeer5Qw8okb3Z2h4qZWZgPGx1mo8Wf+BrnLe6PRfqPkTyxxK2HgRWaXnRRj47VgOvGa8ss9SqT3ziJQbV7MpSpgiBkOjl7yVAK+SVLbY=",
+          "iv": "Hv2jkybDhhyc9fp13L2Qkw==",
+          "hmac": "/w7tII7IVl8yhKQnwIt7qGquBlc="
+        },
+        "ivHex": "1efda39326c3861c9cf5fa75dcbd9093",
+        "ciphertextHex": "1bca4090f00e1f06afc29c17b3a36a739b186e405e7eb21b9a2ab3297f4291d13ae5fe4c4d67726f630a8cc37b98bffddac70a79eaf9430f2891bdd9da1e2a6566603c6c759a8f167fe06b9cb7ba3d17ea3e44f2c712b61e04566979d1463e3b5603af19af2cb3d4aa4f7ce22506d5ecca52a6088190e8e5ef25402be4952db6",
+        "ciphertextBlocks": 8,
+        "hmacInput": "SHA-1(hmacKey || ciphertext || iv) over the raw bytes; hmac = base64",
+        "draws": [
+          {
+            "label": "enc-2/client.iv",
+            "hex": "1efda39326c3861c9cf5fa75dcbd9093"
+          }
+        ]
+      },
+      "serverToClientDeterministic": {
+        "plaintext": "{\"id\":2,\"result\":[]}                                                                                                    ",
+        "plaintextUtf8Hex": "7b226964223a322c22726573756c74223a5b5d7d20202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020",
+        "container": {
+          "message": "WkVK5X/AGNVuJYKNwXAR2pZG/ni57/uzICTmpuXboUwWNsrpE7X5x1+K5rn5Rr5Hzk0GoKWqmUoXOR7EuZckntkx9KUog+WDSqvbaxviedFCneBHGfeMbKTrqxh9wWaL+ExCvUHG50YxFVbRy29c+Xv2IxSQVI3XzAe3XfT4Slc=",
+          "iv": "qAlx20JX6Xfu/vFIJ/jQwQ==",
+          "hmac": "qQNTr+b1YRK3RQ2UdLpfWWvUJcA="
+        },
+        "wire": "{\"protocol\":\"jsonrpc\",\"jsonrpc\":{\"message\":\"WkVK5X/AGNVuJYKNwXAR2pZG/ni57/uzICTmpuXboUwWNsrpE7X5x1+K5rn5Rr5Hzk0GoKWqmUoXOR7EuZckntkx9KUog+WDSqvbaxviedFCneBHGfeMbKTrqxh9wWaL+ExCvUHG50YxFVbRy29c+Xv2IxSQVI3XzAe3XfT4Slc=\",\"iv\":\"qAlx20JX6Xfu/vFIJ/jQwQ==\",\"hmac\":\"qQNTr+b1YRK3RQ2UdLpfWWvUJcA=\"},\"version\":131328}",
+        "serverIvHex": "a80971db4257e977eefef14827f8d0c1",
+        "note": "C# mirror of Encrypt with the IV injected (see README)"
+      },
+      "serverToClientRealEncrypt": {
+        "decryptedByTs": true,
+        "note": "real KeePassRPCClientConnection.Encrypt (IV drawn inside RijndaelManaged, so random per run). Its output is decrypted by the TS decrypt at generation time; the container is not stored so this file is byte-stable across runs."
+      }
+    },
+    {
+      "id": "enc-3-unicode",
+      "srp": "srp-1",
+      "key": {
+        "K": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+        "aesKeyBytesHex": "ad1020cf087afce0be9fc0e8d638deed54529f0b1dab1ec7581ef9f987ed30c2",
+        "aesKeyLengthBytes": 32,
+        "hmacKeyHex": "00c29008c954253e482812332c1f5100f460aa00",
+        "hmacKeyDerivation": "SHA-1 of the 32 raw key bytes (node:crypto)"
+      },
+      "plaintext": "{\"id\":3,\"method\":\"AddEntry\",\"params\":[{\"title\":\"Café – 日本語 🔑\",\"note\":\"é 😀\"}]}",
+      "plaintextUtf8Hex": "7b226964223a332c226d6574686f64223a22416464456e747279222c22706172616d73223a5b7b227469746c65223a22436166c3a920e2809320e697a5e69cace8aa9e20f09f9491222c226e6f7465223a2265cc8120f09f9880227d5d7d",
+      "plaintextBytes": 94,
+      "clientToServer": {
+        "wire": "{\"protocol\":\"jsonrpc\",\"srp\":null,\"key\":null,\"error\":null,\"jsonrpc\":{\"message\":\"ZvMN6/4uhXaJYnSXPLnKyuCmX2XVPnJ+UJKLuwcyH62ZeC6X5I67pJLs/QJVF1pM1jVN4xO/ZH0Uup3tWChCGVEasp5SFYiJPVN1KdQTy0kU6RGTGw7t/olTnmpxstDQ\",\"iv\":\"FUXJ4deS/SrE/1vHKnqD8g==\",\"hmac\":\"mEF2R0MUorFW3zKfSNG9YadgIyk=\"},\"version\":131072}",
+        "container": {
+          "message": "ZvMN6/4uhXaJYnSXPLnKyuCmX2XVPnJ+UJKLuwcyH62ZeC6X5I67pJLs/QJVF1pM1jVN4xO/ZH0Uup3tWChCGVEasp5SFYiJPVN1KdQTy0kU6RGTGw7t/olTnmpxstDQ",
+          "iv": "FUXJ4deS/SrE/1vHKnqD8g==",
+          "hmac": "mEF2R0MUorFW3zKfSNG9YadgIyk="
+        },
+        "ivHex": "1545c9e1d792fd2ac4ff5bc72a7a83f2",
+        "ciphertextHex": "66f30debfe2e8576896274973cb9cacae0a65f65d53e727e50928bbb07321fad99782e97e48ebba492ecfd0255175a4cd6354de313bf647d14ba9ded58284219511ab29e521588893d537529d413cb4914e911931b0eedfe89539e6a71b2d0d0",
+        "ciphertextBlocks": 6,
+        "hmacInput": "SHA-1(hmacKey || ciphertext || iv) over the raw bytes; hmac = base64",
+        "draws": [
+          {
+            "label": "enc-3/client.iv",
+            "hex": "1545c9e1d792fd2ac4ff5bc72a7a83f2"
+          }
+        ]
+      },
+      "serverToClientDeterministic": {
+        "plaintext": "{\"id\":3,\"result\":\"ü中🚀\"}",
+        "plaintextUtf8Hex": "7b226964223a332c22726573756c74223a22c3bce4b8adf09f9a80227d",
+        "container": {
+          "message": "W6oXNLis8I+ciqs30/g4tW9IWIvAJnAqPzQhP9geWOM=",
+          "iv": "zj0VsrilkKmOedgx1ZmkwA==",
+          "hmac": "4+/tS2z/dpmr2vBjY3NnKDPX070="
+        },
+        "wire": "{\"protocol\":\"jsonrpc\",\"jsonrpc\":{\"message\":\"W6oXNLis8I+ciqs30/g4tW9IWIvAJnAqPzQhP9geWOM=\",\"iv\":\"zj0VsrilkKmOedgx1ZmkwA==\",\"hmac\":\"4+/tS2z/dpmr2vBjY3NnKDPX070=\"},\"version\":131328}",
+        "serverIvHex": "ce3d15b2b8a590a98e79d831d599a4c0",
+        "note": "C# mirror of Encrypt with the IV injected (see README)"
+      },
+      "serverToClientRealEncrypt": {
+        "decryptedByTs": true,
+        "note": "real KeePassRPCClientConnection.Encrypt (IV drawn inside RijndaelManaged, so random per run). Its output is decrypted by the TS decrypt at generation time; the container is not stored so this file is byte-stable across runs."
+      }
+    },
+    {
+      "id": "enc-4-exact-block",
+      "srp": "srp-3-leading-zero-A",
+      "key": {
+        "K": "cf09dd403f47bef14e4e46e3052e2043135e72249c0834b519a0b4f2bc0b1b19",
+        "aesKeyBytesHex": "cf09dd403f47bef14e4e46e3052e2043135e72249c0834b519a0b4f2bc0b1b19",
+        "aesKeyLengthBytes": 32,
+        "hmacKeyHex": "2b2ce030e5f589679621b8feb2f08f20e3cc3dc7",
+        "hmacKeyDerivation": "SHA-1 of the 32 raw key bytes (node:crypto)"
+      },
+      "plaintext": "0123456789abcdef",
+      "plaintextUtf8Hex": "30313233343536373839616263646566",
+      "plaintextBytes": 16,
+      "clientToServer": {
+        "wire": "{\"protocol\":\"jsonrpc\",\"srp\":null,\"key\":null,\"error\":null,\"jsonrpc\":{\"message\":\"Df1CnbWd7SEZCgg0efMzfeRNKtWNVJ8Tzyzk3t7FAQE=\",\"iv\":\"+XntDouzB7Rz5+fKfBgyDA==\",\"hmac\":\"CwedawQ8YG3FjwgRvH3/Zn2XumQ=\"},\"version\":131072}",
+        "container": {
+          "message": "Df1CnbWd7SEZCgg0efMzfeRNKtWNVJ8Tzyzk3t7FAQE=",
+          "iv": "+XntDouzB7Rz5+fKfBgyDA==",
+          "hmac": "CwedawQ8YG3FjwgRvH3/Zn2XumQ="
+        },
+        "ivHex": "f979ed0e8bb307b473e7e7ca7c18320c",
+        "ciphertextHex": "0dfd429db59ded21190a083479f3337de44d2ad58d549f13cf2ce4dedec50101",
+        "ciphertextBlocks": 2,
+        "hmacInput": "SHA-1(hmacKey || ciphertext || iv) over the raw bytes; hmac = base64",
+        "draws": [
+          {
+            "label": "enc-4/client.iv",
+            "hex": "f979ed0e8bb307b473e7e7ca7c18320c"
+          }
+        ]
+      },
+      "serverToClientDeterministic": {
+        "plaintext": "fedcba9876543210",
+        "plaintextUtf8Hex": "66656463626139383736353433323130",
+        "container": {
+          "message": "6GTBlGx8OtW/33jhuUh9d3IFe41aVOcabfqg/9NuKDs=",
+          "iv": "rs/WbKpTgq/r3BJSensFyg==",
+          "hmac": "WsIgbw5RBUTvOwmz40rSjf8OCEY="
+        },
+        "wire": "{\"protocol\":\"jsonrpc\",\"jsonrpc\":{\"message\":\"6GTBlGx8OtW/33jhuUh9d3IFe41aVOcabfqg/9NuKDs=\",\"iv\":\"rs/WbKpTgq/r3BJSensFyg==\",\"hmac\":\"WsIgbw5RBUTvOwmz40rSjf8OCEY=\"},\"version\":131328}",
+        "serverIvHex": "aecfd66caa5382afebdc12527a7b05ca",
+        "note": "C# mirror of Encrypt with the IV injected (see README)"
+      },
+      "serverToClientRealEncrypt": {
+        "decryptedByTs": true,
+        "note": "real KeePassRPCClientConnection.Encrypt (IV drawn inside RijndaelManaged, so random per run). Its output is decrypted by the TS decrypt at generation time; the container is not stored so this file is byte-stable across runs."
+      }
+    }
+  ],
+  "version": {
+    "csharp": 131328,
+    "csharpPluginVersion": "2.1.0",
+    "csharpBytesBuildMinorMajorZero": "00010200",
+    "csharpDerivation": "BitConverter.ToInt32(new byte[]{Build, Minor, Major, 0}, 0) (little-endian)",
+    "tsVersionInt": 131072,
+    "tsClientVersionArray": [
+      2,
+      0,
+      0
+    ]
+  },
+  "errorEnvelopes": [
+    {
+      "id": "invalid-message",
+      "description": "message is not JSON",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"error\",\"srp\":{\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"INVALID_MESSAGE\",\"messageParams\":[\"Contents can't be interpreted as an SRPEncapsulatedMessage\"]}}",
+      "code": 2,
+      "codeName": "INVALID_MESSAGE",
+      "messageParams": [
+        "Contents can't be interpreted as an SRPEncapsulatedMessage"
+      ],
+      "socketClosed": false
+    },
+    {
+      "id": "unrecognised-protocol",
+      "description": "protocol is not setup or jsonrpc",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"error\",\"srp\":{\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"UNRECOGNISED_PROTOCOL\",\"messageParams\":[\"Use setup or jsonrpc\"]}}",
+      "code": 3,
+      "codeName": "UNRECOGNISED_PROTOCOL",
+      "messageParams": [
+        "Use setup or jsonrpc"
+      ],
+      "socketClosed": false
+    },
+    {
+      "id": "version-client-too-low",
+      "description": "TS version 131072 differs and no required features are sent",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"error\",\"srp\":{\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"VERSION_CLIENT_TOO_LOW\",\"messageParams\":[\"131328\"]}}",
+      "code": 4,
+      "codeName": "VERSION_CLIENT_TOO_LOW",
+      "messageParams": [
+        "131328"
+      ],
+      "socketClosed": false
+    },
+    {
+      "id": "auth-client-security-level-too-low",
+      "description": "client security level 1 below server minimum 2 (TS message with securityLevel set to 1)",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"setup\",\"version\":131328,\"error\":{\"code\":\"AUTH_CLIENT_SECURITY_LEVEL_TOO_LOW\",\"messageParams\":[\"2\"]}}",
+      "code": 6,
+      "codeName": "AUTH_CLIENT_SECURITY_LEVEL_TOO_LOW",
+      "messageParams": [
+        "2"
+      ],
+      "socketClosed": true,
+      "tsClientReaction": {
+        "connectionErrors": [
+          "AUTH_CLIENT_SECURITY_LEVEL_TOO_LOW"
+        ],
+        "sessionClosed": true
+      }
+    },
+    {
+      "id": "auth-restart-already-authorised",
+      "description": "setup sent on an authorised connection",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"setup\",\"srp\":{\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"AUTH_RESTART\",\"messageParams\":[\"Already authorised\"]}}",
+      "code": 9,
+      "codeName": "AUTH_RESTART",
+      "messageParams": [
+        "Already authorised"
+      ],
+      "socketClosed": false
+    },
+    {
+      "id": "auth-expired",
+      "description": "stored key past AuthExpires",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"setup\",\"version\":131328,\"error\":{\"code\":\"AUTH_EXPIRED\"}}",
+      "code": 10,
+      "codeName": "AUTH_EXPIRED",
+      "messageParams": null,
+      "socketClosed": false
+    },
+    {
+      "id": "auth-failed-username-mismatch",
+      "description": "stored key belongs to another username",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"setup\",\"version\":131328,\"error\":{\"code\":\"AUTH_FAILED\",\"messageParams\":[\"Username mismatch - KeePass config file is probably corrupt\"]}}",
+      "code": 8,
+      "codeName": "AUTH_FAILED",
+      "messageParams": [
+        "Username mismatch - KeePass config file is probably corrupt"
+      ],
+      "socketClosed": false
+    },
+    {
+      "id": "auth-failed-srp-proof",
+      "description": "client M does not match (TS run with the wrong password); the server closes the socket after the reply",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToClient\",\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"AUTH_FAILED\",\"messageParams\":[\"Keys do not match\"]}}",
+      "code": 8,
+      "codeName": "AUTH_FAILED",
+      "messageParams": [
+        "Keys do not match"
+      ],
+      "socketClosed": true,
+      "tsClientReaction": {
+        "connectionErrors": [
+          "AUTH_FAILED"
+        ],
+        "sessionClosed": true
+      }
+    },
+    {
+      "id": "auth-failed-keys-do-not-match",
+      "description": "key challenge response cr does not match the stored key",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"setup\",\"version\":131328,\"error\":{\"code\":\"AUTH_FAILED\",\"messageParams\":[\"Keys do not match\"]}}",
+      "code": 8,
+      "codeName": "AUTH_FAILED",
+      "messageParams": [
+        "Keys do not match"
+      ],
+      "socketClosed": false
+    },
+    {
+      "id": "auth-failed-stored-key-missing",
+      "description": "no stored key for this username; the server closes the socket after the reply",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"setup\",\"version\":131328,\"error\":{\"code\":\"AUTH_FAILED\",\"messageParams\":[\"Stored key not found - Caused by changed Firefox profile or KeePass instance; changed OS user credentials; or KeePass config file may be corrupt\"]}}",
+      "code": 8,
+      "codeName": "AUTH_FAILED",
+      "messageParams": [
+        "Stored key not found - Caused by changed Firefox profile or KeePass instance; changed OS user credentials; or KeePass config file may be corrupt"
+      ],
+      "socketClosed": true,
+      "tsClientReaction": {
+        "connectionErrors": [
+          "AUTH_FAILED"
+        ],
+        "sessionClosed": true
+      }
+    },
+    {
+      "id": "auth-failed-key-challenge-not-started",
+      "description": "key step 2 without step 1 on this connection",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket)",
+      "wire": "{\"protocol\":\"setup\",\"version\":131328,\"error\":{\"code\":\"AUTH_FAILED\",\"messageParams\":[\"Key challenge not started\"]}}",
+      "code": 8,
+      "codeName": "AUTH_FAILED",
+      "messageParams": [
+        "Key challenge not started"
+      ],
+      "socketClosed": false
+    },
+    {
+      "id": "auth-missing-param-I",
+      "description": "identifyToServer without I",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket, real SrpPairing)",
+      "wire": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"identifyToClient\",\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"AUTH_MISSING_PARAM\",\"messageParams\":[\"I\"]},\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+      "code": 12,
+      "codeName": "AUTH_MISSING_PARAM",
+      "messageParams": [
+        "I"
+      ],
+      "socketClosed": false
+    },
+    {
+      "id": "auth-failed-pairing-throttled",
+      "description": "identifyToServer refused by the throttle: the five free attempts were used at once and the cool-down (30 s) has 22.5 s left, shown as 23 seconds",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage with _pairingThrottle = a real PairingThrottle (fake websocket, fixed clock)",
+      "wire": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"identifyToClient\",\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"AUTH_FAILED\",\"messageParams\":[\"Too many unsuccessful pairing attempts. Try again in 23 seconds.\"]},\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+      "code": 8,
+      "codeName": "AUTH_FAILED",
+      "messageParams": [
+        "Too many unsuccessful pairing attempts. Try again in 23 seconds."
+      ],
+      "socketClosed": true,
+      "scenario": {
+        "throttle": {
+          "freeAttempts": 5,
+          "initialCooldownMs": 30000,
+          "maxCooldownMs": 900000,
+          "quietResetMs": 3600000
+        },
+        "clockStartUtc": "2026-01-01T00:00:00.000Z",
+        "allowedAttemptsAtMs": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "identifyAtMs": 7500,
+        "retryAfterMs": 22500,
+        "note": "Real PairingThrottle with a fixed clock: the allowed attempts were made with TryBeginAttempt at the given offsets from clockStartUtc, then the identify (real ReceiveMessage) arrived at identifyAtMs. retryAfterMs comes from a second TryBeginAttempt at the same instant, which is refused and changes nothing."
+      },
+      "tsClientReaction": {
+        "connectionErrors": [
+          "AUTH_FAILED"
+        ],
+        "sessionClosed": true
+      }
+    },
+    {
+      "id": "auth-failed-pairing-throttled-doubled-cooldown",
+      "description": "identifyToServer refused by the throttle after a sixth attempt, allowed 30 s after the free ones: the cool-down is now 60 s and 20 s are left",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage with _pairingThrottle = a real PairingThrottle (fake websocket, fixed clock)",
+      "wire": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"identifyToClient\",\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"AUTH_FAILED\",\"messageParams\":[\"Too many unsuccessful pairing attempts. Try again in 20 seconds.\"]},\"features\":[\"KPRPC_FEATURE_VERSION_1_6\",\"KPRPC_GENERAL_CLIENTS\",\"KPRPC_FEATURE_KEE_BRAND\",\"KPRPC_ENTRIES_WITH_NO_URL\",\"KPRPC_FIELD_DEFAULT_NAME_AND_ID_EMPTY\",\"KPRPC_OPEN_AND_FOCUS_DATABASE\",\"KPRPC_FEATURE_ENTRY_URL_REPLACEMENT\",\"KPRPC_SECURITY_FIX_20200729\",\"KPRPC_FEATURE_DTO_V2\",\"KPRPC_FEATURE_DTO_V2_R2\",\"KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE\",\"KPRPC_FEATURE_ENTRY_EXPIRY_WRITE\",\"KPRPC_FEATURE_PASSWORD_LEAK_STATUS\"]}",
+      "code": 8,
+      "codeName": "AUTH_FAILED",
+      "messageParams": [
+        "Too many unsuccessful pairing attempts. Try again in 20 seconds."
+      ],
+      "socketClosed": true,
+      "scenario": {
+        "throttle": {
+          "freeAttempts": 5,
+          "initialCooldownMs": 30000,
+          "maxCooldownMs": 900000,
+          "quietResetMs": 3600000
+        },
+        "clockStartUtc": "2026-01-01T00:00:00.000Z",
+        "allowedAttemptsAtMs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          30000
+        ],
+        "identifyAtMs": 70000,
+        "retryAfterMs": 20000,
+        "note": "Real PairingThrottle with a fixed clock: the allowed attempts were made with TryBeginAttempt at the given offsets from clockStartUtc, then the identify (real ReceiveMessage) arrived at identifyAtMs. retryAfterMs comes from a second TryBeginAttempt at the same instant, which is refused and changes nothing."
+      },
+      "tsClientReaction": {
+        "connectionErrors": [
+          "AUTH_FAILED"
+        ],
+        "sessionClosed": true
+      }
+    },
+    {
+      "id": "auth-expired-pairing-timeout",
+      "description": "the pairing timer fires for a handshake nobody completed: AUTH_EXPIRED at stage proofToClient, then the socket is closed",
+      "source": "executed: KeePassRPCClientConnection.OnPairingTimeout (internal, by reflection; real SrpPairing with a fixed clock; fake websocket)",
+      "wire": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToClient\",\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"AUTH_EXPIRED\"}}",
+      "code": 10,
+      "codeName": "AUTH_EXPIRED",
+      "messageParams": null,
+      "socketClosed": true,
+      "scenario": {
+        "pairingTimeoutMs": 600000,
+        "clockStartUtc": "2026-01-01T00:00:00.000Z",
+        "handshakeStartedAtMs": 0,
+        "calledAtMs": 600000,
+        "note": "KeePassRPCClientConnection.OnPairingTimeout called when the handshake is exactly one pairing timeout old (it is overdue at >=). Called one millisecond earlier it sent nothing and did not close the socket (checked, not stored)."
+      },
+      "tsClientReaction": {
+        "connectionErrors": [
+          "AUTH_EXPIRED"
+        ],
+        "sessionClosed": true
+      }
+    },
+    {
+      "id": "auth-expired-late-proof",
+      "description": "a correct proof arrives after the pairing timeout: AUTH_EXPIRED at stage proofToClient, then the socket is closed",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket) with a real SrpPairing and a fixed clock",
+      "wire": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToClient\",\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"AUTH_EXPIRED\"}}",
+      "code": 10,
+      "codeName": "AUTH_EXPIRED",
+      "messageParams": null,
+      "socketClosed": true,
+      "scenario": {
+        "pairingTimeoutMs": 600000,
+        "clockStartUtc": "2026-01-01T00:00:00.000Z",
+        "handshakeStartedAtMs": 0,
+        "proofAtMs": 600000,
+        "proofIsCorrect": true,
+        "note": "The proof of srp-1 (correct for this handshake) arrives when the handshake is exactly one pairing timeout old. The timer has not run (no timer exists), so only the clock check in SrpPairing.VerifyProof applies."
+      },
+      "tsClientReaction": {
+        "connectionErrors": [
+          "AUTH_EXPIRED"
+        ],
+        "sessionClosed": true
+      }
+    },
+    {
+      "id": "auth-failed-proof-without-handshake",
+      "description": "proofToServer with no live handshake: AUTH_FAILED at stage proofToClient, then the socket is closed",
+      "source": "executed: KeePassRPCClientConnection.ReceiveMessage (real code, fake websocket) with a real SrpPairing",
+      "wire": "{\"protocol\":\"setup\",\"srp\":{\"stage\":\"proofToClient\",\"securityLevel\":0},\"version\":131328,\"error\":{\"code\":\"AUTH_FAILED\",\"messageParams\":[\"Keys do not match\"]}}",
+      "code": 8,
+      "codeName": "AUTH_FAILED",
+      "messageParams": [
+        "Keys do not match"
+      ],
+      "socketClosed": true,
+      "scenario": {
+        "note": "The proofToServer message of srp-1 sent on a connection with no identify before it (SrpPairing as the constructor makes it, handshake never live). The proof's value is irrelevant: it is never compared."
+      },
+      "tsClientReaction": {
+        "connectionErrors": [
+          "AUTH_FAILED"
+        ],
+        "sessionClosed": true
+      }
+    }
+  ],
+  "serverAcceptance": {
+    "keyStep1WithStoredKey": {
+      "clientMessageVersion": 131072,
+      "clientMessageHasFeatures": true,
+      "serverErrorPresent": false,
+      "serverSendsScDecimal": true
+    }
+  },
+  "checks": {
+    "passed": 149,
+    "failed": 0,
+    "list": [
+      {
+        "name": "srp-1: client wire proofToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-1: client wire identifyToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-1: C# accepted/rejected TS proof as expected",
+        "ok": true
+      },
+      {
+        "name": "srp-1: TS proofToClient accepts C# M2",
+        "ok": true
+      },
+      {
+        "name": "srp-1: TS K equals client-run K",
+        "ok": true
+      },
+      {
+        "name": "srp-1: C# K equals TS K",
+        "ok": true
+      },
+      {
+        "name": "srp-1: C# M equals TS M",
+        "ok": true
+      },
+      {
+        "name": "srp-1: C# M2 equals TS M2",
+        "ok": true
+      },
+      {
+        "name": "srp-1: C# S equals TS S",
+        "ok": true
+      },
+      {
+        "name": "srp-1: C# u equals TS u",
+        "ok": true
+      },
+      {
+        "name": "srp-1: C# x equals TS x",
+        "ok": true
+      },
+      {
+        "name": "srp-1: C# A equals TS A",
+        "ok": true
+      },
+      {
+        "name": "srp-2: client wire proofToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-2: client wire identifyToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-2: C# accepted/rejected TS proof as expected",
+        "ok": true
+      },
+      {
+        "name": "srp-2: TS proofToClient accepts C# M2",
+        "ok": true
+      },
+      {
+        "name": "srp-2: TS K equals client-run K",
+        "ok": true
+      },
+      {
+        "name": "srp-2: C# K equals TS K",
+        "ok": true
+      },
+      {
+        "name": "srp-2: C# M equals TS M",
+        "ok": true
+      },
+      {
+        "name": "srp-2: C# M2 equals TS M2",
+        "ok": true
+      },
+      {
+        "name": "srp-2: C# S equals TS S",
+        "ok": true
+      },
+      {
+        "name": "srp-2: C# u equals TS u",
+        "ok": true
+      },
+      {
+        "name": "srp-2: C# x equals TS x",
+        "ok": true
+      },
+      {
+        "name": "srp-2: C# A equals TS A",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: client wire proofToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: client wire identifyToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: C# accepted/rejected TS proof as expected",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: TS proofToClient accepts C# M2",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: TS K equals client-run K",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: C# K equals TS K",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: C# M equals TS M",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: C# M2 equals TS M2",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: C# S equals TS S",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: C# u equals TS u",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: C# x equals TS x",
+        "ok": true
+      },
+      {
+        "name": "srp-3-leading-zero-A: C# A equals TS A",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: client wire proofToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: client wire identifyToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: C# accepted/rejected TS proof as expected",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: TS proofToClient accepts C# M2",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: TS K equals client-run K",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: C# K equals TS K",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: C# M equals TS M",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: C# M2 equals TS M2",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: C# S equals TS S",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: C# u equals TS u",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: C# x equals TS x",
+        "ok": true
+      },
+      {
+        "name": "srp-4-leading-zero-S: C# A equals TS A",
+        "ok": true
+      },
+      {
+        "name": "srp-5-wrong-password: client wire proofToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-5-wrong-password: client wire identifyToServer reproduced",
+        "ok": true
+      },
+      {
+        "name": "srp-5-wrong-password: C# accepted/rejected TS proof as expected",
+        "ok": true
+      },
+      {
+        "name": "srp-5-wrong-password: C# returns AUTH_FAILED for wrong proof",
+        "ok": true
+      },
+      {
+        "name": "srp-5-wrong-password: C# closes the socket after the AUTH_FAILED reply",
+        "ok": true
+      },
+      {
+        "name": "kcr-1: client step-2 wire reproduced",
+        "ok": true
+      },
+      {
+        "name": "kcr-1: C# cr equals TS cr",
+        "ok": true
+      },
+      {
+        "name": "kcr-1: C# authorised",
+        "ok": true
+      },
+      {
+        "name": "kcr-1: TS keyChallengeResponse2 accepts C# sr",
+        "ok": true
+      },
+      {
+        "name": "kcr-2-leading-zero-cc: client step-2 wire reproduced",
+        "ok": true
+      },
+      {
+        "name": "kcr-2-leading-zero-cc: C# cr equals TS cr",
+        "ok": true
+      },
+      {
+        "name": "kcr-2-leading-zero-cc: C# authorised",
+        "ok": true
+      },
+      {
+        "name": "kcr-2-leading-zero-cc: TS keyChallengeResponse2 accepts C# sr",
+        "ok": true
+      },
+      {
+        "name": "kcr-3-wrong-key: client step-2 wire reproduced",
+        "ok": true
+      },
+      {
+        "name": "kcr-3-wrong-key: C# rejects the wrong-key challenge response",
+        "ok": true
+      },
+      {
+        "name": "kcr-3-wrong-key: C# error code AUTH_FAILED",
+        "ok": true
+      },
+      {
+        "name": "kcr-3-wrong-key: C# does not close the socket for a wrong key response",
+        "ok": true
+      },
+      {
+        "name": "enc-1-short: finalize K equals client-run K for encryption",
+        "ok": true
+      },
+      {
+        "name": "enc-1-short: node:crypto HMAC matches TS hmac",
+        "ok": true
+      },
+      {
+        "name": "enc-1-short: node:crypto AES-CBC decrypts TS message",
+        "ok": true
+      },
+      {
+        "name": "enc-1-short: C# decrypts TS message",
+        "ok": true
+      },
+      {
+        "name": "enc-1-short: TS decrypts C# deterministic reply",
+        "ok": true
+      },
+      {
+        "name": "enc-1-short: node:crypto checks C# deterministic reply",
+        "ok": true
+      },
+      {
+        "name": "enc-1-short: TS decrypts C# real Encrypt output (random IV)",
+        "ok": true
+      },
+      {
+        "name": "enc-2-multi-block: finalize K equals client-run K for encryption",
+        "ok": true
+      },
+      {
+        "name": "enc-2-multi-block: node:crypto HMAC matches TS hmac",
+        "ok": true
+      },
+      {
+        "name": "enc-2-multi-block: node:crypto AES-CBC decrypts TS message",
+        "ok": true
+      },
+      {
+        "name": "enc-2-multi-block: C# decrypts TS message",
+        "ok": true
+      },
+      {
+        "name": "enc-2-multi-block: TS decrypts C# deterministic reply",
+        "ok": true
+      },
+      {
+        "name": "enc-2-multi-block: node:crypto checks C# deterministic reply",
+        "ok": true
+      },
+      {
+        "name": "enc-2-multi-block: TS decrypts C# real Encrypt output (random IV)",
+        "ok": true
+      },
+      {
+        "name": "enc-3-unicode: finalize K equals client-run K for encryption",
+        "ok": true
+      },
+      {
+        "name": "enc-3-unicode: node:crypto HMAC matches TS hmac",
+        "ok": true
+      },
+      {
+        "name": "enc-3-unicode: node:crypto AES-CBC decrypts TS message",
+        "ok": true
+      },
+      {
+        "name": "enc-3-unicode: C# decrypts TS message",
+        "ok": true
+      },
+      {
+        "name": "enc-3-unicode: TS decrypts C# deterministic reply",
+        "ok": true
+      },
+      {
+        "name": "enc-3-unicode: node:crypto checks C# deterministic reply",
+        "ok": true
+      },
+      {
+        "name": "enc-3-unicode: TS decrypts C# real Encrypt output (random IV)",
+        "ok": true
+      },
+      {
+        "name": "enc-4-exact-block: finalize K equals client-run K for encryption",
+        "ok": true
+      },
+      {
+        "name": "enc-4-exact-block: node:crypto HMAC matches TS hmac",
+        "ok": true
+      },
+      {
+        "name": "enc-4-exact-block: node:crypto AES-CBC decrypts TS message",
+        "ok": true
+      },
+      {
+        "name": "enc-4-exact-block: C# decrypts TS message",
+        "ok": true
+      },
+      {
+        "name": "enc-4-exact-block: TS decrypts C# deterministic reply",
+        "ok": true
+      },
+      {
+        "name": "enc-4-exact-block: node:crypto checks C# deterministic reply",
+        "ok": true
+      },
+      {
+        "name": "enc-4-exact-block: TS decrypts C# real Encrypt output (random IV)",
+        "ok": true
+      },
+      {
+        "name": "features: C# featuresOffered equals the features of the identifyToClient wire",
+        "ok": true
+      },
+      {
+        "name": "version: protocol version equals [build, minor, major, 0] of the plugin version",
+        "ok": true
+      },
+      {
+        "name": "invalid-message: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "unrecognised-protocol: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "version-client-too-low: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-client-security-level-too-low: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-restart-already-authorised: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-expired: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-username-mismatch: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-srp-proof: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-keys-do-not-match: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-stored-key-missing: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-key-challenge-not-started: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-missing-param-I: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled-doubled-cooldown: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-pairing-timeout: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-late-proof: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-proof-without-handshake: socketClosed is recorded exactly for executed envelopes",
+        "ok": true
+      },
+      {
+        "name": "invalid-message: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "unrecognised-protocol: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "version-client-too-low: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-client-security-level-too-low: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-restart-already-authorised: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-expired: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-username-mismatch: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-srp-proof: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-keys-do-not-match: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-stored-key-missing: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-key-challenge-not-started: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-missing-param-I: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled-doubled-cooldown: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-pairing-timeout: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-late-proof: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-proof-without-handshake: socket closed by the server exactly for the pairing failures and the two refusals",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled: C# retry-after equals the independent model",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled: AUTH_FAILED with the rounded-up wait",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled: stage identifyToClient with the features offered",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled-doubled-cooldown: C# retry-after equals the independent model",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled-doubled-cooldown: AUTH_FAILED with the rounded-up wait",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled-doubled-cooldown: stage identifyToClient with the features offered",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-pairing-timeout: AUTH_EXPIRED at stage proofToClient with no features",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-pairing-timeout: message parameters",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-late-proof: AUTH_EXPIRED at stage proofToClient with no features",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-late-proof: message parameters",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-proof-without-handshake: AUTH_FAILED at stage proofToClient with no features",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-proof-without-handshake: message parameters",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-srp-proof: extension records AUTH_FAILED and closes the session",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled: extension records AUTH_FAILED and closes the session",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-pairing-throttled-doubled-cooldown: extension records AUTH_FAILED and closes the session",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-pairing-timeout: extension records AUTH_EXPIRED and closes the session",
+        "ok": true
+      },
+      {
+        "name": "auth-expired-late-proof: extension records AUTH_EXPIRED and closes the session",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-proof-without-handshake: extension records AUTH_FAILED and closes the session",
+        "ok": true
+      },
+      {
+        "name": "auth-client-security-level-too-low: extension records AUTH_CLIENT_SECURITY_LEVEL_TOO_LOW and closes the session",
+        "ok": true
+      },
+      {
+        "name": "auth-failed-stored-key-missing: extension records AUTH_FAILED and closes the session",
+        "ok": true
+      }
+    ]
+  }
+}

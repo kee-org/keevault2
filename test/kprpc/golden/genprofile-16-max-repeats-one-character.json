@@ -1,0 +1,1 @@
+{"id":1,"error":{"name":"JSONRPCError","message":"Password profile allows only one character, so maxConsecutiveRepeats 2 cannot be satisfied for a length of 6.","errors":[{"name":"ArgumentException","message":"Password profile allows only one character, so maxConsecutiveRepeats 2 cannot be satisfied for a length of 6."}]}}

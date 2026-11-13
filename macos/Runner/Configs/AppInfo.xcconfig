@@ -1,0 +1,32 @@
+// Application-level settings for the Runner target.
+//
+// This may be replaced with something auto-generated from metadata (e.g., pubspec.yaml) in the
+// future. If not, the values below would default to using the project name when this becomes a
+// 'flutter create' template.
+
+// Stage identity (spec 9.2), as for iOS: production has no suffix, beta is ".beta" / " (beta)", dev is ".dev" / " (dev)".
+// The defaults below are production. A build started with `--dart-define KEEVAULT_ID_SUFFIX=... --dart-define
+// KEEVAULT_NAME_SUFFIX=...` (see tool/build_desktop.sh) overrides them: the scheme's pre-action decodes DART_DEFINES into
+// the generated file that is included here (the same mechanism as ios/Flutter/KeeVault-generated.xcconfig).
+KEEVAULT_ID_SUFFIX =
+KEEVAULT_NAME_SUFFIX =
+#include? "../../Flutter/KeeVault-generated.xcconfig"
+
+// Apple Silicon only, macOS 26 and later (spec 11.1, 11.2). `flutter build macos` reads EXCLUDED_ARCHS from here and passes it to
+// xcodebuild for every target, including the CocoaPods ones, so no x86_64 slice is built anywhere. Check a release build with
+// `lipo -info "<app>/Contents/MacOS/<executable>"` and for each framework in Contents/Frameworks.
+ARCHS = arm64
+EXCLUDED_ARCHS = x86_64
+
+// The application's name. By default this is also the title of the Flutter window.
+PRODUCT_NAME = Kee Vault$(KEEVAULT_NAME_SUFFIX)
+
+// The application's bundle identifier
+PRODUCT_BUNDLE_IDENTIFIER = com.keevault.keevault$(KEEVAULT_ID_SUFFIX)
+
+// The copyright displayed in application information
+PRODUCT_COPYRIGHT = Copyright © 2026 com.keevault. All rights reserved.
+
+// The keychain access group that biometric_storage uses for Touch ID quick unlock (read through the Info.plist key
+// KeeVaultSharedDefaultAccessGroup), mirroring the iOS configuration.
+KEE_VAULT_SHARED_DEFAULT_ACCESS_GROUP = $(AppIdentifierPrefix)com.keevault.keevault.shared.default$(KEEVAULT_ID_SUFFIX)

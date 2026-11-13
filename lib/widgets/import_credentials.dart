@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../cubit/vault_cubit.dart';
 import '../vault_file.dart';
 import 'vault_password_credentials.dart';
@@ -62,15 +63,18 @@ class ImportCredentialsWidget extends StatelessWidget {
                             ),
                           ),
                         ),
-                        OverflowBar(
-                          alignment: MainAxisAlignment.end,
-                          children: [
-                            FilledButton(
-                              onPressed: () => {_skipImport(context, vaultState.destination)},
-                              style: FilledButton.styleFrom(backgroundColor: theme.buttonTheme.colorScheme!.error),
-                              child: Text('Skip import'),
-                            ),
-                          ],
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: OverflowBar(
+                            alignment: MainAxisAlignment.end,
+                            children: [
+                              FilledButton(
+                                onPressed: () => {_skipImport(context, vaultState.destination)},
+                                style: FilledButton.styleFrom(backgroundColor: theme.buttonTheme.colorScheme!.error),
+                                child: Text('Skip import'),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/cubit/account_cubit.dart';
+
 import '../cubit/vault_cubit.dart';
 import '../generated/l10n.dart';
 import '../vault_backend/utils.dart';
 import '../widgets/password_strength.dart';
+import 'centered_max_width.dart';
 import 'coloured_safe_area_widget.dart';
 
 class ChangePasswordWidget extends StatefulWidget {
@@ -43,188 +45,190 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
         return ColouredSafeArea(
           child: Scaffold(
             key: widget.key,
-            appBar: AppBar(title: Text(str.changePassword)),
+            appBar: AppBar(title: centeredAppBarTitle(context, str.changePassword)),
             body: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: SafeArea(
-                  top: false,
-                  left: false,
-                  child: Form(
-                    key: _formKey,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 16.0),
-                            child: Text(str.changePasswordDetail, style: theme.textTheme.titleLarge),
-                          ),
-                          if (accountCubit.currentUserIfIdKnown != null)
+              child: CenteredMaxWidth(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: SafeArea(
+                    top: false,
+                    left: false,
+                    child: Form(
+                      key: _formKey,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 16.0),
+                              child: Text(str.changePasswordDetail, style: theme.textTheme.titleLarge),
+                            ),
+                            if (accountCubit.currentUserIfIdKnown != null)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                child: Text(str.changePasswordWarning),
+                              ),
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 8.0),
-                              child: Text(str.changePasswordWarning),
+                              child: Text(str.enterOldPassword),
                             ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Text(str.enterOldPassword),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 12, 0, 32),
-                            child: TextFormField(
-                              controller: _currentPassword,
-                              obscureText: password1Obscured,
-                              enableSuggestions: false,
-                              autocorrect: false,
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(),
-                                labelText: str.currentPassword,
-                                errorText: null,
-                                suffixIcon: IconButton(
-                                  icon: Icon(password1Obscured ? Icons.visibility : Icons.visibility_off),
-                                  onPressed: () {
-                                    setState(() {
-                                      password1Obscured = !password1Obscured;
-                                    });
-                                  },
-                                ),
-                              ),
-                              validator: (value) {
-                                if (value?.isEmpty ?? false) {
-                                  return str.this_field_required;
-                                }
-                                if (!checkCurrentPassword(value)) {
-                                  return str.currentPasswordNotCorrect;
-                                }
-                                return null;
-                              },
-                              keyboardType: TextInputType.visiblePassword,
-                            ),
-                          ),
-                          Padding(padding: const EdgeInsets.only(bottom: 16.0), child: Text(str.registrationBlurb1)),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: TextFormField(
-                              controller: _password,
-                              obscureText: password2Obscured,
-                              enableSuggestions: false,
-                              autocorrect: false,
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(),
-                                labelText: str.newPassword,
-                                errorText: null,
-                                suffixIcon: IconButton(
-                                  icon: Icon(password2Obscured ? Icons.visibility : Icons.visibility_off),
-                                  onPressed: () {
-                                    setState(() {
-                                      password2Obscured = !password2Obscured;
-                                    });
-                                  },
-                                ),
-                              ),
-                              validator: (value) {
-                                if (value?.isEmpty ?? false) {
-                                  return str.this_field_required;
-                                }
-                                return null;
-                              },
-                              keyboardType: TextInputType.visiblePassword,
-                            ),
-                          ),
-                          ValueListenableBuilder(
-                            valueListenable: _password,
-                            builder: (context, TextEditingValue content, child) {
-                              return PasswordStrengthWidget(testValue: content.text);
-                            },
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: TextFormField(
-                              controller: _confirmPassword,
-                              obscureText: password3Obscured,
-                              enableSuggestions: false,
-                              autocorrect: false,
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(),
-                                labelText: str.newPasswordRepeat,
-                                suffixIcon: IconButton(
-                                  icon: Icon(password3Obscured ? Icons.visibility : Icons.visibility_off),
-                                  onPressed: () {
-                                    setState(() {
-                                      password3Obscured = !password3Obscured;
-                                    });
-                                  },
-                                ),
-                              ),
-                              validator: (value) {
-                                if (value?.isEmpty ?? false) {
-                                  return str.this_field_required;
-                                }
-                                if (value != _password.text) {
-                                  return str.setFilePassNotMatch;
-                                }
-                                return null;
-                              },
-                              onSaved: (String? value) {
-                                submittedValue = value;
-                              },
-                              keyboardType: TextInputType.visiblePassword,
-                            ),
-                          ),
-                          Visibility(
-                            visible: state is VaultChangingPassword && state.error != null,
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 16.0),
-                              child: Text(
-                                tryCast<VaultChangingPassword>(state)?.error ?? '',
-                                style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.error),
-                              ),
-                            ),
-                          ),
-                          Align(
-                            alignment: Alignment.center,
-                            child: FilledButton(
-                              onPressed: saving
-                                  ? null
-                                  : () async {
-                                      final navigator = Navigator.of(context);
-                                      final sm = ScaffoldMessenger.of(context);
-                                      if (_formKey.currentState!.validate()) {
-                                        setState(() {
-                                          saving = true;
-                                        });
-                                        _formKey.currentState!.save();
-                                        try {
-                                          await changePassword(submittedValue!);
-                                          setState(() {
-                                            saving = false;
-                                          });
-                                          sm.showSnackBar(
-                                            SnackBar(
-                                              content: Text(str.passwordChanged),
-                                              duration: Duration(seconds: 8),
-                                            ),
-                                          );
-                                          navigator.pop();
-                                        } finally {
-                                          setState(() {
-                                            saving = false;
-                                          });
-                                        }
-                                      }
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(0, 12, 0, 32),
+                              child: TextFormField(
+                                controller: _currentPassword,
+                                obscureText: password1Obscured,
+                                enableSuggestions: false,
+                                autocorrect: false,
+                                decoration: InputDecoration(
+                                  border: OutlineInputBorder(),
+                                  labelText: str.currentPassword,
+                                  errorText: null,
+                                  suffixIcon: IconButton(
+                                    icon: Icon(password1Obscured ? Icons.visibility : Icons.visibility_off),
+                                    onPressed: () {
+                                      setState(() {
+                                        password1Obscured = !password1Obscured;
+                                      });
                                     },
-                              child: saving
-                                  ? Container(
-                                      width: 24,
-                                      height: 24,
-                                      padding: const EdgeInsets.all(2.0),
-                                      child: const CircularProgressIndicator(strokeWidth: 3),
-                                    )
-                                  : Text(str.changePassword),
+                                  ),
+                                ),
+                                validator: (value) {
+                                  if (value?.isEmpty ?? false) {
+                                    return str.this_field_required;
+                                  }
+                                  if (!checkCurrentPassword(value)) {
+                                    return str.currentPasswordNotCorrect;
+                                  }
+                                  return null;
+                                },
+                                keyboardType: TextInputType.visiblePassword,
+                              ),
                             ),
-                          ),
-                        ],
+                            Padding(padding: const EdgeInsets.only(bottom: 16.0), child: Text(str.registrationBlurb1)),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8.0),
+                              child: TextFormField(
+                                controller: _password,
+                                obscureText: password2Obscured,
+                                enableSuggestions: false,
+                                autocorrect: false,
+                                decoration: InputDecoration(
+                                  border: OutlineInputBorder(),
+                                  labelText: str.newPassword,
+                                  errorText: null,
+                                  suffixIcon: IconButton(
+                                    icon: Icon(password2Obscured ? Icons.visibility : Icons.visibility_off),
+                                    onPressed: () {
+                                      setState(() {
+                                        password2Obscured = !password2Obscured;
+                                      });
+                                    },
+                                  ),
+                                ),
+                                validator: (value) {
+                                  if (value?.isEmpty ?? false) {
+                                    return str.this_field_required;
+                                  }
+                                  return null;
+                                },
+                                keyboardType: TextInputType.visiblePassword,
+                              ),
+                            ),
+                            ValueListenableBuilder(
+                              valueListenable: _password,
+                              builder: (context, TextEditingValue content, child) {
+                                return PasswordStrengthWidget(testValue: content.text);
+                              },
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8.0),
+                              child: TextFormField(
+                                controller: _confirmPassword,
+                                obscureText: password3Obscured,
+                                enableSuggestions: false,
+                                autocorrect: false,
+                                decoration: InputDecoration(
+                                  border: OutlineInputBorder(),
+                                  labelText: str.newPasswordRepeat,
+                                  suffixIcon: IconButton(
+                                    icon: Icon(password3Obscured ? Icons.visibility : Icons.visibility_off),
+                                    onPressed: () {
+                                      setState(() {
+                                        password3Obscured = !password3Obscured;
+                                      });
+                                    },
+                                  ),
+                                ),
+                                validator: (value) {
+                                  if (value?.isEmpty ?? false) {
+                                    return str.this_field_required;
+                                  }
+                                  if (value != _password.text) {
+                                    return str.setFilePassNotMatch;
+                                  }
+                                  return null;
+                                },
+                                onSaved: (String? value) {
+                                  submittedValue = value;
+                                },
+                                keyboardType: TextInputType.visiblePassword,
+                              ),
+                            ),
+                            Visibility(
+                              visible: state is VaultChangingPassword && state.error != null,
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 16.0),
+                                child: Text(
+                                  tryCast<VaultChangingPassword>(state)?.error ?? '',
+                                  style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.error),
+                                ),
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.center,
+                              child: FilledButton(
+                                onPressed: saving
+                                    ? null
+                                    : () async {
+                                        final navigator = Navigator.of(context);
+                                        final sm = ScaffoldMessenger.of(context);
+                                        if (_formKey.currentState!.validate()) {
+                                          setState(() {
+                                            saving = true;
+                                          });
+                                          _formKey.currentState!.save();
+                                          try {
+                                            await changePassword(submittedValue!);
+                                            setState(() {
+                                              saving = false;
+                                            });
+                                            sm.showSnackBar(
+                                              SnackBar(
+                                                content: Text(str.passwordChanged),
+                                                duration: Duration(seconds: 8),
+                                              ),
+                                            );
+                                            navigator.pop();
+                                          } finally {
+                                            setState(() {
+                                              saving = false;
+                                            });
+                                          }
+                                        }
+                                      },
+                                child: saving
+                                    ? Container(
+                                        width: 24,
+                                        height: 24,
+                                        padding: const EdgeInsets.all(2.0),
+                                        child: const CircularProgressIndicator(strokeWidth: 3),
+                                      )
+                                    : Text(str.changePassword),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

@@ -1,0 +1,36 @@
+name: Set up Flutter and dependencies
+description: >
+  The setup steps that every web and desktop job repeats (the older mobile workflows spell them out in full): Flutter from .fvmrc,
+  the pub cache, a guard against local dependency overrides, and flutter pub get.
+
+runs:
+  using: composite
+  steps:
+    - name: Load Flutter config
+      uses: kuhnroyal/flutter-fvm-config-action@v3
+
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: ${{ env.FLUTTER_VERSION }}
+        channel: ${{ env.FLUTTER_CHANNEL }}
+        cache: true
+
+    - name: Flutter version
+      shell: bash
+      run: flutter --version
+
+    - name: Cache pub dependencies
+      uses: actions/cache@v6
+      with:
+        path: ${{ env.PUB_CACHE }}
+        key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
+        restore-keys: ${{ runner.os }}-pub-
+
+    - name: Check for local dependency overrides
+      shell: bash
+      run: dart tool/ci/check_pubspec_overrides.dart
+
+    - name: Download pub dependencies
+      shell: bash
+      run: flutter pub get

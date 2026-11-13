@@ -2,6 +2,8 @@ import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'config/platform.dart';
+
 /// The [AppTheme] defines light and dark themes for the app.
 ///
 /// Theme setup for FlexColorScheme package v8.
@@ -17,8 +19,21 @@ import 'package:material_ui/material_ui.dart';
 ///   darkTheme: AppTheme.dark,
 /// );
 abstract final class AppTheme {
+  /// Material's typeface on every platform where Flutter would otherwise use a platform design language's own (San
+  /// Francisco on Apple platforms, Segoe UI on Windows). Android already resolves to the system Roboto and iOS keeps San
+  /// Francisco, so neither gets a font family. The fonts are bundled (assets/fonts) so that this works offline.
+  static String? get platformFontFamily => KeeVaultPlatform.isWeb || KeeVaultPlatform.isDesktop ? 'Roboto' : null;
+
   // The FlexColorScheme defined light mode ThemeData.
-  static ThemeData light = FlexThemeData.light(
+  static ThemeData light = buildLight(fontFamily: platformFontFamily);
+
+  // The FlexColorScheme defined dark mode ThemeData.
+  static ThemeData dark = buildDark(fontFamily: platformFontFamily);
+
+  // ThemeData.platform is deliberately left at Flutter's default (the real platform) so that page transitions, text
+  // selection, scrolling and similar behaviours stay native. Only the visual appearance is Material everywhere.
+  @visibleForTesting
+  static ThemeData buildLight({String? fontFamily}) => FlexThemeData.light(
     // User defined custom colors made with FlexSchemeColor() API.
     colors: const FlexSchemeColor(
       primary: Color(0xFF1A466B),
@@ -46,11 +61,12 @@ abstract final class AppTheme {
     ),
     // Direct ThemeData properties.
     visualDensity: FlexColorScheme.comfortablePlatformDensity,
+    fontFamily: fontFamily,
     cupertinoOverrideTheme: const CupertinoThemeData(applyThemeToAll: true),
   );
 
-  // The FlexColorScheme defined dark mode ThemeData.
-  static ThemeData dark = FlexThemeData.dark(
+  @visibleForTesting
+  static ThemeData buildDark({String? fontFamily}) => FlexThemeData.dark(
     // User defined custom colors made with FlexSchemeColor() API.
     colors: const FlexSchemeColor(
       primary: Color(0xFF9FC9FF),
@@ -82,6 +98,7 @@ abstract final class AppTheme {
     ),
     // Direct ThemeData properties.
     visualDensity: FlexColorScheme.comfortablePlatformDensity,
+    fontFamily: fontFamily,
     cupertinoOverrideTheme: const CupertinoThemeData(applyThemeToAll: true),
   );
 }

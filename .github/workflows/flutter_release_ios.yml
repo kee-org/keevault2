@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Load Flutter config
-        uses: kuhnroyal/flutter-fvm-config-action@v2
+        uses: kuhnroyal/flutter-fvm-config-action@v3
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -35,6 +35,9 @@ jobs:
           path: ${{ env.PUB_CACHE }}
           key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
           restore-keys: ${{ runner.os }}-pub-
+
+      - name: Check for local dependency overrides
+        run: dart tool/ci/check_pubspec_overrides.dart
 
       - name: Download pub dependencies
         run: flutter pub get
@@ -91,7 +94,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Load Flutter config
-        uses: kuhnroyal/flutter-fvm-config-action@v2
+        uses: kuhnroyal/flutter-fvm-config-action@v3
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -109,6 +112,9 @@ jobs:
           path: ${{ env.PUB_CACHE }}
           key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
           restore-keys: ${{ runner.os }}-pub-
+
+      - name: Check for local dependency overrides
+        run: dart tool/ci/check_pubspec_overrides.dart
 
       - name: Download pub dependencies
         run: flutter pub get

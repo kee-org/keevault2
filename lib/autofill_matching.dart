@@ -1,5 +1,3 @@
-import 'dart:io' show InternetAddress;
-
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart' show immutable, visibleForTesting;
 import 'package:flutter_autofill_service/flutter_autofill_service.dart';
@@ -452,6 +450,19 @@ class UrlMatcher {
 
   static bool _isIpAddress(String host) {
     final unbracketed = host.startsWith('[') && host.endsWith(']') ? host.substring(1, host.length - 1) : host;
-    return InternetAddress.tryParse(unbracketed) != null;
+    // Not dart:io InternetAddress because that is unavailable on web. Uri's parsers accept exactly the same
+    // dotted-quad and colon-hex forms and throw FormatException otherwise.
+    try {
+      Uri.parseIPv4Address(unbracketed);
+      return true;
+    } on FormatException {
+      // not IPv4
+    }
+    try {
+      Uri.parseIPv6Address(unbracketed);
+      return true;
+    } on FormatException {
+      return false;
+    }
   }
 }

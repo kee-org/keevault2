@@ -1,17 +1,19 @@
-import 'dart:io';
 import 'dart:typed_data';
-import 'package:argon2_ffi_base/argon2_ffi_base.dart';
+
 import 'package:dio/dio.dart';
+import 'package:http_parser/http_parser.dart' show parseHttpDate;
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/password_strength.dart';
 import 'package:keevault/vault_backend/user.dart';
+
 import 'kdf_cache.dart';
 import 'locked_vault_file.dart';
 import 'vault_backend/exceptions.dart';
 import 'vault_backend/storage_item.dart';
 import 'vault_backend/storage_service.dart';
 import 'vault_backend/user_service.dart';
-import 'kdbx_argon2_ffi.dart';
+import 'kdf/argon2_factory.dart';
+
 import 'package:keevault/extension_methods.dart';
 
 // Orchestrate loading a kdbx file from some service and process that into a model that this app can work with
@@ -23,8 +25,7 @@ class RemoteVaultRepository {
 
   // KdbxFormat orchestrates methods for dealing with files and data streams in the form of a kdbx file
   static KdbxFormat kdbxFormat() {
-    Argon2.resolveLibraryForceDynamic = true;
-    return KdbxFormat(KeeVaultKdfCache(), FlutterArgon2());
+    return KdbxFormat(KeeVaultKdfCache(), createArgon2());
   }
 
   Future<LockedVaultFile?> download(User user, Credentials? credentials, String? lastRemoteEtag) async {
@@ -106,7 +107,7 @@ class RemoteVaultRepository {
       retriesRemaining--;
       try {
         var response = await dio.get(dlUrl, options: Options(responseType: ResponseType.bytes));
-        final fileModifiedAt = HttpDate.parse(response.headers['last-modified']![0]);
+        final fileModifiedAt = parseHttpDate(response.headers['last-modified']![0]);
         final etag = response.headers['etag']![0];
         final versionId = response.headers['x-amz-version-id']![0];
         return LockedVaultFile(response.data, fileModifiedAt, kdbxCredentials, etag, versionId);
@@ -140,14 +141,10 @@ class RemoteVaultRepository {
       try {
         final response = await dio.put(
           ulUrl,
-          data: Stream.fromIterable(fileData.map((e) => [e])),
-          options: Options(
-            responseType: ResponseType.bytes,
-            headers: {
-              HttpHeaders.contentTypeHeader: 'binary/octet-stream',
-              HttpHeaders.contentLengthHeader: fileData.length,
-            },
-          ),
+          // Dio sets content-length itself for byte data and the browser adapter removes it (browsers forbid scripts
+          // from setting it).
+          data: fileData,
+          options: Options(responseType: ResponseType.bytes, headers: {'content-type': 'binary/octet-stream'}),
         );
         final etag = response.headers['etag']![0];
         final versionId = response.headers['x-amz-version-id']![0];

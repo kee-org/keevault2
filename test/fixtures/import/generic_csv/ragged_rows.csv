@@ -1,0 +1,4 @@
+Title,UserName,Password,URL,Notes
+Complete row,ivan,ivan-pw,https://ok.example.com/,fine
+Too few fields,judy,judy-pw
+Too many fields,ken,ken-pw,https://extra.example.com/,note,unexpected extra value

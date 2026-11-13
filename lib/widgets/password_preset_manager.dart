@@ -6,7 +6,9 @@ import 'package:keevault/config/app.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/model/password_generator_profile.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
+
 import '../generated/l10n.dart';
+import 'centered_max_width.dart';
 import 'coloured_safe_area_widget.dart';
 import 'dialog_utils.dart';
 import 'password_generator.dart';
@@ -52,111 +54,116 @@ class _PasswordPresetManagerWidgetState extends State<PasswordPresetManagerWidge
         return ColouredSafeArea(
           child: Scaffold(
             key: widget.key,
-            appBar: AppBar(title: Text(_str.managePasswordPresets)),
-            body: ListView.builder(
-              shrinkWrap: true,
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              itemCount: generatorState.all.length,
-              itemBuilder: (BuildContext context, int index) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ListTile(
-                              title: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                child: Text(generatorState.all[index].title, style: theme.textTheme.titleMedium),
-                              ),
-                              subtitle: Text(
-                                describeProfile(context, generatorState.all[index]),
-                                style: theme.textTheme.titleSmall,
-                              ),
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Expanded(
-                                  child: ListTile(
-                                    title: Text(str.enabled),
-                                    leading: Switch(
-                                      value: !generatorState.profileSettings.disabled.contains(
-                                        generatorState.all[index].name,
-                                      ),
-                                      onChanged: (bool? value) async {
-                                        if (value != null) {
-                                          final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
-                                          await cubit.setEnabledProfile(generatorState.all[index].name, value);
-                                        }
-                                      },
-                                    ),
-                                  ),
+            appBar: AppBar(title: centeredAppBarTitle(context, _str.managePasswordPresets)),
+            body: CenteredMaxWidth(
+              child: ListView.builder(
+                shrinkWrap: true,
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                itemCount: generatorState.all.length,
+                itemBuilder: (BuildContext context, int index) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ListTile(
+                                title: Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: Text(generatorState.all[index].title, style: theme.textTheme.titleMedium),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                                  child: Visibility(
-                                    visible:
-                                        generatorState.profileSettings.defaultProfileName ==
-                                        generatorState.all[index].name,
-                                    replacement: Visibility(
-                                      visible: !generatorState.profileSettings.disabled.contains(
-                                        generatorState.all[index].name,
-                                      ),
-                                      child: OutlinedButton(
-                                        child: Text(str.setDefault),
-                                        onPressed: () async {
-                                          final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
-                                          await cubit.changeDefaultProfile(generatorState.all[index].name);
+                                subtitle: Text(
+                                  describeProfile(context, generatorState.all[index]),
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Expanded(
+                                    child: ListTile(
+                                      title: Text(str.enabled),
+                                      leading: Switch(
+                                        value: !generatorState.profileSettings.disabled.contains(
+                                          generatorState.all[index].name,
+                                        ),
+                                        onChanged: (bool? value) async {
+                                          if (value != null) {
+                                            final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
+                                            await cubit.setEnabledProfile(generatorState.all[index].name, value);
+                                          }
                                         },
                                       ),
                                     ),
-                                    child: Text(str.genPsDefault),
                                   ),
-                                ),
-                              ],
-                            ),
-                            Visibility(
-                              visible: generatorState.all[index].isUserDefined,
-                              child: OverflowBar(
-                                alignment: MainAxisAlignment.start,
-                                spacing: 8.0,
-                                children: [
-                                  TextButton(
-                                    onPressed: () async {
-                                      final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
-                                      final newName = await SimplePromptDialog(
-                                        title: str.renamingPreset,
-                                        labelText: str.enterNewPresetName,
-                                        initialValue: generatorState.all[index].name,
-                                      ).show(context);
-                                      if (newName != null) {
-                                        await cubit.renameProfile(generatorState.all[index].name, newName);
-                                      }
-                                    },
-                                    child: Text(str.tagRename.toUpperCase()),
-                                  ),
-                                  TextButton(
-                                    onPressed: () async {
-                                      final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
-                                      await cubit.removeProfile(generatorState.all[index].name);
-                                    },
-                                    child: Text(str.genPsDelete.toUpperCase()),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                    child: Visibility(
+                                      visible:
+                                          generatorState.profileSettings.defaultProfileName ==
+                                          generatorState.all[index].name,
+                                      replacement: Visibility(
+                                        visible: !generatorState.profileSettings.disabled.contains(
+                                          generatorState.all[index].name,
+                                        ),
+                                        child: OutlinedButton(
+                                          child: Text(str.setDefault),
+                                          onPressed: () async {
+                                            final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
+                                            await cubit.changeDefaultProfile(generatorState.all[index].name);
+                                          },
+                                        ),
+                                      ),
+                                      child: Text(str.genPsDefault),
+                                    ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
+                              Visibility(
+                                visible: generatorState.all[index].isUserDefined,
+                                child: OverflowBar(
+                                  alignment: MainAxisAlignment.start,
+                                  spacing: 8.0,
+                                  children: [
+                                    TextButton(
+                                      onPressed: () async {
+                                        final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
+                                        final newName = await SimplePromptDialog(
+                                          title: str.renamingPreset,
+                                          labelText: str.enterNewPresetName,
+                                          initialValue: generatorState.all[index].name,
+                                          validator: (value) => PasswordGeneratorProfile.clashesWithBuiltIn(value)
+                                              ? str.presetNameReserved
+                                              : null,
+                                        ).show(context);
+                                        if (newName != null) {
+                                          await cubit.renameProfile(generatorState.all[index].name, newName);
+                                        }
+                                      },
+                                      child: Text(str.tagRename.toUpperCase()),
+                                    ),
+                                    TextButton(
+                                      onPressed: () async {
+                                        final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
+                                        await cubit.removeProfile(generatorState.all[index].name);
+                                      },
+                                      child: Text(str.genPsDelete.toUpperCase()),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
             floatingActionButton: OpenContainer<bool>(
               key: ValueKey('new password generator profile screen'),
@@ -172,40 +179,49 @@ class _PasswordPresetManagerWidgetState extends State<PasswordPresetManagerWidge
                     final generatorState = state as GeneratorProfilesCreating;
                     return ColouredSafeArea(
                       child: Scaffold(
-                        appBar: AppBar(title: Text(str.newProfile)),
+                        appBar: AppBar(title: centeredAppBarTitle(context, str.newProfile)),
                         body: SingleChildScrollView(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: SafeArea(
-                              top: false,
-                              left: false,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: <Widget>[
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 16.0),
-                                    child: TextFormField(
-                                      onChanged: (String value) {
-                                        final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
-                                        cubit.changeName(value);
-                                      },
-                                      decoration: InputDecoration(
-                                        border: OutlineInputBorder(),
-                                        labelText: str.name.capitalize,
+                          child: CenteredMaxWidth(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: SafeArea(
+                                top: false,
+                                left: false,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 16.0),
+                                      child: TextFormField(
+                                        onChanged: (String value) {
+                                          final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
+                                          cubit.changeName(value);
+                                        },
+                                        decoration: InputDecoration(
+                                          border: OutlineInputBorder(),
+                                          labelText: str.name.capitalize,
+                                          errorText:
+                                              PasswordGeneratorProfile.clashesWithBuiltIn(
+                                                generatorState.newProfile.name,
+                                              )
+                                              ? str.presetNameReserved
+                                              : null,
+                                          errorMaxLines: 2,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  lengthChooser(context, generatorState.newProfile),
-                                  presetCharChooser(context, generatorState.newProfile),
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 64.0),
-                                    child: additionalCharIncludes(
-                                      context,
-                                      generatorState.newProfile,
-                                      _includeTextController,
+                                    lengthChooser(context, generatorState.newProfile),
+                                    presetCharChooser(context, generatorState.newProfile),
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 64.0),
+                                      child: additionalCharIncludes(
+                                        context,
+                                        generatorState.newProfile,
+                                        _includeTextController,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -225,7 +241,9 @@ class _PasswordPresetManagerWidgetState extends State<PasswordPresetManagerWidge
                                 },
                               ),
                               FilledButton(
-                                onPressed: generatorState.newProfile.name.isNotEmpty
+                                onPressed:
+                                    generatorState.newProfile.name.isNotEmpty &&
+                                        !PasswordGeneratorProfile.clashesWithBuiltIn(generatorState.newProfile.name)
                                     ? () async {
                                         final cubit = BlocProvider.of<GeneratorProfilesCubit>(context);
                                         await cubit.addNewProfile();

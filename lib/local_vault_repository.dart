@@ -1,57 +1,55 @@
-import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:argon2_ffi_base/argon2_ffi_base.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/extension_methods.dart';
 import 'package:keevault/password_strength.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'package:keevault/config/synced_app_settings.dart';
 import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
 
-import 'config/platform.dart';
 import 'credentials/credential_lookup_result.dart';
-import 'kdbx_argon2_ffi.dart';
+import 'kdf/argon2_factory.dart';
 import 'kdf_cache.dart';
 import 'logging/logger.dart';
+import 'storage/vault_storage.dart';
 import 'credentials/quick_unlocker.dart';
 import 'vault_backend/user.dart';
 import 'vault_file.dart';
 
 class LocalVaultRepository {
   final QuickUnlocker qu;
-  static const _autoFillMethodChannel = MethodChannel('com.keevault.keevault/autofill');
+  final VaultStorage storage;
 
-  LocalVaultRepository(this.qu);
+  static const _freeUserFolder = 'local_user';
+  static const _backupsToKeep = 5;
+
+  LocalVaultRepository(this.qu, {VaultStorage? storage}) : storage = storage ?? createVaultStorage();
+
+  static String _currentKey(User? user) => '${user?.idB64url ?? _freeUserFolder}/current.kdbx';
+  static String _stagedKey(User user) => '${user.idB64url}/staged.kdbx';
 
   // KdbxFormat orchestrates methods for dealing with files and data streams in the form of a kdbx file
   static KdbxFormat kdbxFormat() {
-    Argon2.resolveLibraryForceDynamic = true;
-    return KdbxFormat(KeeVaultKdfCache(), FlutterArgon2());
+    return KdbxFormat(KeeVaultKdfCache(), createArgon2());
   }
 
-  Future<Directory> getStorageDirectory() async {
-    if (KeeVaultPlatform.isIOS) {
-      final path = await _autoFillMethodChannel.invokeMethod('getAppGroupDirectory');
-      return Directory(path);
-    }
-    final directory = await getApplicationSupportDirectory();
-    return directory;
-  }
-
-  Future<LockedVaultFile?> _loadFile(String fileName, [DateTime? ifNewerThan]) async {
+  Future<LockedVaultFile?> _loadFile(String key, [DateTime? ifNewerThan]) async {
     Uint8List kdbxData;
     DateTime persistedDate;
     try {
-      final file = File(fileName);
-      persistedDate = await file.lastModified();
-      if (ifNewerThan != null && !persistedDate.isAfter(ifNewerThan)) {
-        return null;
+      if (ifNewerThan != null) {
+        final modified = await storage.lastModified(key);
+        if (modified == null || !modified.isAfter(ifNewerThan)) {
+          return null;
+        }
       }
-      kdbxData = await file.readAsBytes();
+      final stored = await storage.read(key);
+      if (stored == null) return null;
+      persistedDate = stored.lastModified;
+      kdbxData = stored.bytes;
     } catch (e) {
       return null;
     }
@@ -61,10 +59,10 @@ class LocalVaultRepository {
 
   Future<LocalVaultFile?> _loadLocalFile(
     Future<CredentialLookupResult> Function() getCredentials,
-    String fileName, [
+    String key, [
     DateTime? ifNewerThan,
   ]) async {
-    final file = await _loadFile(fileName, ifNewerThan);
+    final file = await _loadFile(key, ifNewerThan);
     if (file == null) {
       return null;
     }
@@ -77,10 +75,10 @@ class LocalVaultRepository {
 
   Future<RemoteVaultFile?> _loadRemoteFile(
     Future<CredentialLookupResult> Function() getCredentials,
-    String fileName, [
+    String key, [
     DateTime? ifNewerThan,
   ]) async {
-    final file = await _loadFile(fileName, ifNewerThan);
+    final file = await _loadFile(key, ifNewerThan);
     if (file == null) {
       return null;
     }
@@ -92,25 +90,21 @@ class LocalVaultRepository {
   }
 
   Future<LocalVaultFile?> loadFreeUser(Future<CredentialLookupResult> Function() getCredentials) async {
-    final directory = await getStorageDirectory();
-    final file = await _loadLocalFile(getCredentials, '${directory.path}/local_user/current.kdbx');
+    final file = await _loadLocalFile(getCredentials, _currentKey(null));
     return file;
   }
 
   Future<LockedVaultFile?> loadFreeUserLocked() async {
-    final directory = await getStorageDirectory();
-    final file = await _loadFile('${directory.path}/local_user/current.kdbx');
+    final file = await _loadFile(_currentKey(null));
     return file;
   }
 
   Future<LocalVaultFile?> load(User user, Future<CredentialLookupResult> Function() getCredentials) async {
-    final directory = await getStorageDirectory();
-    final file = await _loadLocalFile(getCredentials, '${directory.path}/${user.idB64url}/current.kdbx');
+    final file = await _loadLocalFile(getCredentials, _currentKey(user));
     return file;
   }
 
   Future<LocalVaultFile> createNewKdbxOnStorage(StrengthAssessedCredentials credentialsWithStrength) async {
-    final directory = await getStorageDirectory();
     final credentials = credentialsWithStrength.credentials;
     final kdbx = kdbxFormat().create(
       credentials,
@@ -120,10 +114,7 @@ class LocalVaultRepository {
     );
     final saved = await kdbx.save();
 
-    final file = File('${directory.path}/local_user/current.kdbx');
-    await file.create(recursive: true);
-    await file.writeAsBytes(saved, flush: true);
-    final persistedDate = await file.lastModified();
+    final persistedDate = await storage.write(_currentKey(null), saved);
 
     final requireFullPasswordPeriod =
         int.tryParse(Settings.getValue<String>('requireFullPasswordPeriod') ?? '60') ?? 60;
@@ -149,17 +140,11 @@ class LocalVaultRepository {
   }
 
   Future<bool> localFreeExists() async {
-    final directory = await getStorageDirectory();
-    final file = File('${directory.path}/local_user/current.kdbx');
-    final exists = await file.exists();
-    return exists;
+    return await storage.exists(_currentKey(null));
   }
 
   Future<void> create(User user, LockedVaultFile lockedKdbx) async {
-    final directory = await getStorageDirectory();
-    final file = File('${directory.path}/${user.idB64url}/current.kdbx');
-    await file.create(recursive: true);
-    await file.writeAsBytes(lockedKdbx.kdbxBytes, flush: true);
+    await storage.write(_currentKey(user), lockedKdbx.kdbxBytes);
   }
 
   Future<void> createQUCredentials(Credentials credentials, KdbxFile file) async {
@@ -174,8 +159,7 @@ class LocalVaultRepository {
   }
 
   Future<VaultFileVersions> merge(User user, LocalVaultFile local, RemoteVaultFile remote) async {
-    final directory = await getStorageDirectory();
-    final file = File('${directory.path}/${user.idB64url}/current.kdbx');
+    final currentKey = _currentKey(user);
     final firstKdbx = await local.files.remoteMergeTarget;
     if (firstKdbx == null) {
       throw Exception("Missing remote merge target. Can't proceed with merge.");
@@ -188,17 +172,17 @@ class LocalVaultRepository {
       finalKdbx = firstKdbx;
       kdbxData = await kdbxFormat().save(firstKdbx);
     } on KdbxUnsupportedException catch (e) {
-      final backupFilename = '${directory.path}/${user.idB64url}/backup-${DateTime.now().millisecondsSinceEpoch}.kdbx';
+      final backupKey = '${user.idB64url}/backup-${DateTime.now().millisecondsSinceEpoch}.kdbx';
       l.w(
-        'Merge from remote failed! Most likely this is due to the user resetting their account on another device and then signing in to this device AND they reset their password to the same as it was before. We will create a backup file at $backupFilename just in case manual recovery becomes critical. Detailed reason: ${e.hint}',
+        'Merge from remote failed! Most likely this is due to the user resetting their account on another device and then signing in to this device AND they reset their password to the same as it was before. We will create a backup file at $backupKey just in case manual recovery becomes critical. Detailed reason: ${e.hint}',
       );
-      await file.copy(backupFilename);
+      await storage.copy(currentKey, backupKey);
+      await pruneBackups(user);
       finalKdbx = secondKdbx;
       kdbxData = await kdbxFormat().save(secondKdbx);
     }
 
-    await file.writeAsBytes(kdbxData, flush: true);
-    final persistedTime = DateTime.now();
+    final persistedTime = await storage.write(currentKey, kdbxData);
 
     // finalKdbx.credentials were updated by the KDBX library to match the set with the latest modifiedAt timestamp
     return local.files.copyWithMergeResult(
@@ -206,6 +190,22 @@ class LocalVaultRepository {
       LockedVaultFile(kdbxData, persistedTime, finalKdbx.credentials, null, null),
       LockedVaultFile(kdbxData, persistedTime, finalKdbx.credentials, null, null),
     );
+  }
+
+  /// Keeps only the newest few merge-failure backups so they cannot accumulate indefinitely.
+  @visibleForTesting
+  Future<void> pruneBackups(User user) async {
+    try {
+      final keys = await storage.list('${user.idB64url}/backup-');
+      // The names contain a millisecond timestamp, which is not fixed width in the very long term
+      int stamp(String key) => int.tryParse(RegExp(r'backup-(\d+)\.kdbx$').firstMatch(key)?.group(1) ?? '') ?? 0;
+      keys.sort((a, b) => stamp(b).compareTo(stamp(a)));
+      for (final old in keys.skip(_backupsToKeep)) {
+        await storage.delete(old);
+      }
+    } catch (e) {
+      l.w('Failed to prune old vault backups', error: e);
+    }
   }
 
   Future<void> stageUpdate<T>(User user, T vaultFile) async {
@@ -220,9 +220,7 @@ class LocalVaultRepository {
       throw Exception('Invalid object passed to stageUpdate');
     }
 
-    final directory = await getStorageDirectory();
-    final file = File('${directory.path}/${user.idB64url}/staged.kdbx');
-    await file.writeAsBytes(bytes, flush: true);
+    await storage.write(_stagedKey(user), bytes);
     l.d('staging complete');
   }
 
@@ -231,25 +229,20 @@ class LocalVaultRepository {
     Future<CredentialLookupResult> Function() getCredentials,
     DateTime ifNewerThan,
   ) async {
-    final directory = await getStorageDirectory();
-    return await _loadRemoteFile(getCredentials, '${directory.path}/${user.idB64url}/staged.kdbx', ifNewerThan);
+    return await _loadRemoteFile(getCredentials, _stagedKey(user), ifNewerThan);
   }
 
   Future<void> removeStagedUpdate(User user) async {
-    final directory = await getStorageDirectory();
-    final stagedFile = File('${directory.path}/${user.idB64url}/staged.kdbx');
     try {
-      await stagedFile.delete();
+      await storage.delete(_stagedKey(user));
     } on Exception {
       // can fail if OS/hardware failure has caused the file to be already deleted but that's OK
     }
   }
 
   Future<bool> hasStagedUpdate(User user) async {
-    final directory = await getStorageDirectory();
-    final stagedFile = File('${directory.path}/${user.idB64url}/staged.kdbx');
     try {
-      final exists = await stagedFile.exists();
+      final exists = await storage.exists(_stagedKey(user));
       return exists;
     } on Exception {
       // maybe can fail but that's OK, just assume does not exist since are unlikely to be able to do anything with it anyway
@@ -258,26 +251,21 @@ class LocalVaultRepository {
   }
 
   Future<void> remove(User user) async {
-    final directory = await getStorageDirectory();
-    final file = File('${directory.path}/${user.idB64url}/current.kdbx');
-    final stagedFile = File('${directory.path}/${user.idB64url}/staged.kdbx');
     try {
-      await file.delete();
+      await storage.delete(_currentKey(user));
     } on Exception {
       // can fail if OS/hardware failure has caused the file to be already deleted but that's OK
     }
     try {
-      await stagedFile.delete();
+      await storage.delete(_stagedKey(user));
     } on Exception {
       // can fail if OS/hardware failure has caused the file to be already deleted but that's OK
     }
   }
 
   Future<bool> removeFreeUser() async {
-    final directory = await getStorageDirectory();
-    final file = File('${directory.path}/local_user/current.kdbx');
     try {
-      await file.delete();
+      await storage.delete(_currentKey(null));
       return true;
     } on Exception {
       // can fail if OS/hardware failure has caused the file to be already deleted but that's OK
@@ -299,17 +287,22 @@ class LocalVaultRepository {
     LocalVaultFile vault,
     Future<KdbxFile> Function(KdbxFile vaultFile) applyAndConsumePendingAutofillAssociations,
   ) async {
-    final directory = await getStorageDirectory();
-    final userFolder = user?.idB64url ?? 'local_user';
-    final file = File('${directory.path}/$userFolder/current.kdbx');
     (await vault.files.pending)?.merge(vault.files.current);
     final kdbxToSave = await beforeSave(
       (await vault.files.pending) ?? vault.files.current,
       applyAndConsumePendingAutofillAssociations,
     );
+    final dirtyBeforeSave = Set.of(kdbxToSave.dirtyObjects);
     final kdbxData = await kdbxFormat().save(kdbxToSave);
-    await file.writeAsBytes(kdbxData, flush: true);
-    final persistedTime = DateTime.now();
+    final DateTime persistedTime;
+    try {
+      persistedTime = await storage.write(_currentKey(user), kdbxData);
+    } catch (_) {
+      // Serialising the file marked it as saved but nothing reached storage, so it must still count as having
+      // unsaved changes or the app (and auto-lock in particular) would believe that there is nothing left to save.
+      dirtyBeforeSave.forEach(kdbxToSave.dirtyObject);
+      rethrow;
+    }
     final files = VaultFileVersions(
       current: kdbxToSave,
       remoteMergeTargetLocked: LockedVaultFile(kdbxData, persistedTime, kdbxToSave.credentials, null, null),
@@ -318,21 +311,18 @@ class LocalVaultRepository {
   }
 
   Future<LocalVaultFile?> tryAutofillMerge(User? user, Credentials creds, LocalVaultFile vault) async {
-    final directory = await getStorageDirectory();
-    final userFolder = user?.idB64url ?? 'local_user';
-    final fileNameCurrent = File('${directory.path}/$userFolder/current.kdbx');
-    final fileNameAutofill = '${directory.path}/$userFolder/autofill.kdbx';
-    final fileAutofill = File(fileNameAutofill);
+    final userFolder = user?.idB64url ?? _freeUserFolder;
+    final keyAutofill = '$userFolder/autofill.kdbx';
 
-    if (!(await fileAutofill.exists())) {
+    if (!(await storage.exists(keyAutofill))) {
       // normal happy path - nothing to merge from recent autofill activity
       return null;
     }
     l.d('merging current vault from autofill source');
 
     try {
-      final autofillData = await fileAutofill.readAsBytes();
-      if (autofillData.isEmpty) return null;
+      final autofillData = (await storage.read(keyAutofill))?.bytes;
+      if (autofillData == null || autofillData.isEmpty) return null;
       final autofillLocked = LockedVaultFile(autofillData, DateTime.now(), creds, null, null);
       final autofill = await LocalVaultFile.unlock(autofillLocked);
 
@@ -349,8 +339,7 @@ class LocalVaultRepository {
       kdbxToMergeInto.merge(autofill.files.current);
       final kdbxData = await kdbxFormat().save(kdbxToMergeInto);
 
-      await fileNameCurrent.writeAsBytes(kdbxData, flush: true);
-      final persistedTime = DateTime.now();
+      final persistedTime = await storage.write(_currentKey(user), kdbxData);
       final files = VaultFileVersions(
         current: kdbxToMergeInto,
         remoteMergeTargetLocked: LockedVaultFile(kdbxData, persistedTime, kdbxToMergeInto.credentials, null, null),
@@ -359,7 +348,7 @@ class LocalVaultRepository {
     } finally {
       // delete the autofill data no matter what, otherwise we'll be stuck in
       // a loop if a bug in autofill creates an invalid state.
-      fileAutofill.deleteSync();
+      await storage.delete(keyAutofill);
     }
   }
 }

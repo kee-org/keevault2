@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:kdbx/kdbx.dart' as kdbx show FieldType;
 import 'package:kdbx/kdbx.dart' hide FieldType;
 import 'package:tuple/tuple.dart';
+
 import '../generated/l10n.dart';
 import '../extension_methods.dart';
 

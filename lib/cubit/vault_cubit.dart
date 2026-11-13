@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:typed_data';
+
 import 'package:bloc/bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_persistent_queue/flutter_persistent_queue.dart';
@@ -17,21 +19,27 @@ import 'package:keevault/password_strength.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/vault_backend/user.dart';
+import 'package:keevault/web/kv1_recovery.dart';
+
 import '../async_helpers.dart';
 import '../credentials/credential_lookup_result.dart';
 import '../remote_vault_repository.dart';
 import '../user_repository.dart';
 import '../vault_file.dart';
+import '../kdf_cache.dart';
+import '../kee_clipboard.dart';
 import '../logging/logger.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:keevault/generated/l10n.dart';
+import 'package:keevault/model/entry.dart';
 
 import 'account_cubit.dart';
 import 'autocomplete_cubit.dart';
 
 part 'vault_state.dart';
 
-class VaultCubit extends Cubit<VaultState> {
+class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   final RemoteVaultRepository _remoteVaultRepo;
   final LocalVaultRepository _localVaultRepo;
   final UserRepository _userRepo;
@@ -53,8 +61,20 @@ class VaultCubit extends Cubit<VaultState> {
     this.isAutofilling,
     this._generatorProfilesCubit,
     this._accountCubit,
-    this._autocompleteCubit,
-  ) : super(const VaultInitial());
+    this._autocompleteCubit, {
+    this.onFreeVaultSaved,
+    this.onVaultSaved,
+  }) : super(const VaultInitial());
+
+  /// Called after every local save that is not the auto-lock's own, whatever caused it: the save button, a save
+  /// shortcut, an autofill association, or a change from the browser extension (including anything it writes, such as
+  /// a record of a generated password). The app uses it to restart the idle auto-lock timer, because a vault that is
+  /// being written to is in use even when nobody is touching the app's own UI.
+  final void Function()? onVaultSaved;
+
+  /// Called after a free (no account) vault has been saved on this device, so that the web build can track whether the
+  /// vault has changed since it was last exported.
+  final void Function()? onFreeVaultSaved;
 
   LocalVaultFile? get currentVaultFile {
     final VaultState currentState = state;
@@ -1112,6 +1132,87 @@ class VaultCubit extends Cubit<VaultState> {
     }
   }
 
+  @override
+  Credentials? get currentCredentials => currentVaultFile?.files.current.credentials;
+
+  @override
+  bool get canAcceptRecoveredFile {
+    final s = state;
+    if (s is! VaultLoaded || isBusyState(s)) return false;
+    if (s.vault.files.current.isDirty) return false;
+    return _entryCubit.state is! EntryLoaded;
+  }
+
+  /// Merges a file recovered from Kee Vault 1 (the browser's old cache of the vault, with changes that were never
+  /// uploaded) into the open vault. It uses the same merge as a refresh from the server and then uploads in the same
+  /// way as a save, so the result is also stored locally first and anything that cannot be uploaded now is uploaded on
+  /// a later refresh (the upload pending marker).
+  ///
+  /// [credentials] open [bytes]. [credentialsDiffer] is true when they are not the open vault's own, because the user
+  /// has changed their password since: the merge must then never adopt the old file's master key.
+  @override
+  Future<Kv1MergeResult> mergeRecoveredFile(
+    User user,
+    Uint8List bytes,
+    Credentials credentials, {
+    required bool credentialsDiffer,
+  }) async {
+    if (!canAcceptRecoveredFile) return Kv1MergeResult.busy;
+    final s = state as VaultLoaded;
+    final vault = s.vault;
+
+    RemoteVaultFile recovered;
+    try {
+      recovered = await RemoteVaultFile.unlock(LockedVaultFile(bytes, DateTime.now(), credentials, null, null));
+    } on KdbxInvalidKeyException {
+      return Kv1MergeResult.wrongPassword;
+    } catch (e) {
+      // A damaged file can fail with an Error (a range error while reading its header) as well as an Exception
+      l.w('A recovered Kee Vault 1 file could not be read: ${e.runtimeType}');
+      return Kv1MergeResult.incompatible;
+    }
+    // Unlocking is slow (key derivation) so the vault may have changed meanwhile
+    if (!canAcceptRecoveredFile || !identical(currentVaultFile, vault)) return Kv1MergeResult.busy;
+
+    // The merge in LocalVaultRepository replaces the vault with the other file when the two are not versions of the same
+    // vault (that is right for a vault reset on another device, but never for old browser data) and takes on the other
+    // file's master key when that is newer. Neither is acceptable here, so check before merging.
+    final current = vault.files.current;
+    if (recovered.kdbx.body.rootGroup.uuid != current.body.rootGroup.uuid) {
+      l.w('A recovered Kee Vault 1 file is not a copy of the current vault');
+      return Kv1MergeResult.incompatible;
+    }
+    if (recovered.kdbx.header.version > current.header.version) {
+      l.w('A recovered Kee Vault 1 file is a newer KDBX version than the current vault');
+      return Kv1MergeResult.incompatible;
+    }
+    final recoveredKeyChanged = recovered.kdbx.body.meta.masterKeyChanged.get();
+    final currentKeyChanged = current.body.meta.masterKeyChanged.get();
+    if (credentialsDiffer &&
+        recoveredKeyChanged != null &&
+        (currentKeyChanged == null || recoveredKeyChanged.isAfter(currentKeyChanged))) {
+      l.w('A recovered Kee Vault 1 file has a newer master key than the current vault');
+      return Kv1MergeResult.incompatible;
+    }
+
+    try {
+      emit(VaultUpdatingLocalFromRemote(vault));
+      final merged = await _updateLocalVaultFile(user, vault, recovered);
+      if (merged == null) {
+        // merge() has already reported the error
+        return Kv1MergeResult.failed;
+      }
+      l.i('merged changes recovered from Kee Vault 1');
+      await emitVaultLoaded(merged, user, immediateRemoteRefresh: false, safe: true);
+      await upload(user, merged);
+      return Kv1MergeResult.merged;
+    } on Exception catch (e, st) {
+      l.e('Merging a recovered Kee Vault 1 file failed', error: e, stackTrace: st);
+      if (state is VaultRefreshing) emit(VaultLoaded(vault));
+      return Kv1MergeResult.failed;
+    }
+  }
+
   Future<VaultFileVersions?> merge(User user, LocalVaultFile first, RemoteVaultFile second) async {
     try {
       l.d('merging');
@@ -1127,7 +1228,79 @@ class VaultCubit extends Cubit<VaultState> {
     return null;
   }
 
+  /// Locks the vault because the user has been away (idle timeout, OS lock, window hidden). Unlike [lock] this never
+  /// discards unsaved changes: an entry being edited is committed and the vault saved locally first. Returns true once
+  /// the vault is locked, or false if it had to stay open (a save or sync is under way, or the local save failed) in
+  /// which case the caller should try again shortly.
+  Future<bool> autoLock() async {
+    final s = state;
+    if (s is VaultLoaded) {
+      if (s is VaultSaving || s is VaultRefreshing || s is VaultRefreshCredentialsRequired) {
+        l.d('Auto-lock deferred because the vault is busy');
+        return false;
+      }
+      _commitOpenEntry(s.vault.files.current);
+      final file = currentVaultFile!.files.current;
+      if (file.isDirty) {
+        try {
+          // The upload is not waited for: it can take a long time or fail, and the vault must lock promptly. The
+          // uploadPending flag that skipRemote sets makes the next refresh upload the saved changes.
+          await save(_accountCubit.currentUserIfKnown, skipRemote: true, countsAsActivity: false);
+        } catch (e, st) {
+          l.e('Auto-lock save failed so the vault stays open', error: e, stackTrace: st);
+          // Do not stay in the saving state, which would refuse every later save
+          emit(VaultLoaded(currentVaultFile!));
+          emitError(S.current.autoLockSaveFailed, toast: true);
+          return false;
+        }
+        final after = state;
+        if (after is! VaultLoaded || after is VaultSaving || currentVaultFile!.files.current.isDirty) {
+          l.e('Auto-lock save did not complete so the vault stays open');
+          return false;
+        }
+      }
+      lock();
+    }
+    // Make sure nothing derived from the master password outlives the unlocked session
+    KeeVaultKdfCache().clear();
+    _qu.lock();
+    await KeeClipboard.clearIfOurs();
+    return true;
+  }
+
+  /// Whether closing the app now would lose anything: unsaved vault changes or changes in an entry that is being edited.
+  bool get hasUnsavedChanges {
+    final vault = currentVaultFile;
+    if (vault == null) return false;
+    final entryState = _entryCubit.state;
+    return vault.files.current.isDirty || (entryState is EntryLoaded && entryState.entry.isDirty);
+  }
+
+  /// Applies an entry that is open for editing, as closing the editor with the changes kept would.
+  void _commitOpenEntry(KdbxFile file) {
+    final entryState = _entryCubit.state;
+    if (entryState is! EntryLoaded) return;
+    final editing = entryState.entry;
+    if (!editing.isDirty) {
+      _entryCubit.endEditing(null);
+      return;
+    }
+    // Only entries with unsaved edits get the label, so the user can find and check what was saved while locked
+    final labelName = S.current.savedDuringLockLabel;
+    if (!editing.tags.any((t) => t.lowercase == labelName.toLowerCase())) {
+      _entryCubit.update(tags: [...editing.tags, Tag(labelName, true)]);
+    }
+    final uuid = editing.uuid;
+    if (uuid == null) {
+      _entryCubit.endCreating(file);
+      return;
+    }
+    final entry = file.body.rootGroup.getAllEntries(enterRecycleBin: true)[uuid.uuid];
+    _entryCubit.endEditing(entry);
+  }
+
   void lock() async {
+    unawaited(KeeClipboard.clearIfOurs());
     _qu.lock();
     _persistentQueueAfAssociations = null;
     autoFillMergeAttemptDue = true;
@@ -1135,6 +1308,7 @@ class VaultCubit extends Cubit<VaultState> {
   }
 
   void signout() async {
+    unawaited(KeeClipboard.clearIfOurs());
     _qu.lock();
     _persistentQueueAfAssociations = null;
     autoFillMergeAttemptDue = true;
@@ -1185,7 +1359,9 @@ class VaultCubit extends Cubit<VaultState> {
     );
   }
 
-  Future<void> save(User? user, {bool skipRemote = false}) async {
+  /// Saves the vault locally and then uploads it (unless [skipRemote]). A successful local save restarts the idle
+  /// auto-lock timer ([onVaultSaved]) unless [countsAsActivity] is false, which only the auto-lock itself uses.
+  Future<void> save(User? user, {bool skipRemote = false, bool countsAsActivity = true}) async {
     VaultState s = state;
     if (s is! VaultLoaded) {
       l.e('Save requested while vault is not loaded');
@@ -1206,6 +1382,8 @@ class VaultCubit extends Cubit<VaultState> {
       );
       // Update autocomplete usernames after save so we remove any stale ones
       _updateAutocompleteUsernames(mergedOrCurrentVaultFile.files.current);
+      if (user == null) onFreeVaultSaved?.call();
+      if (countsAsActivity) onVaultSaved?.call();
       //TODO:f: Sync with iOS shared credentials keychain (also in other places like merge from autofill and refresh)
       // if (KeeVaultPlatform.isIOS) {
       //   final entries = mergedOrCurrentVaultFile.files.current.body.rootGroup
@@ -1221,6 +1399,53 @@ class VaultCubit extends Cubit<VaultState> {
         await autofillMerge(user, onlyIfAttemptAlreadyDue: true);
       }
     }
+  }
+
+  /// Whether a change from outside the app (the browser extension's AddEntry, UpdateEntry and UpdateAddonSettings) has to
+  /// wait in [state]. These states are busy:
+  ///
+  /// * [VaultSaving], which includes [VaultReconcilingUpload] and [VaultUploadCredentialsRequired]: a save is writing the
+  ///   vault or uploading it, and a change now would be lost or uploaded half done.
+  /// * [VaultRefreshing], which includes the merges from remote and from autofill: the vault is being merged.
+  /// * [VaultRefreshCredentialsRequired]: a refresh is waiting for the password. The remote state is not known yet, so a
+  ///   local change could not be merged safely.
+  /// * [VaultChangingPassword]: the vault is being re-encrypted.
+  ///
+  /// The other loaded states are idle, including [VaultBackgroundError] (an error shown as a message). Not loaded
+  /// states (locked, opening, creating, downloading) are not busy: they are not open at all, which the write queue
+  /// reports separately. A pure function of [state], so the write queue can listen to the stream and call it.
+  static bool isBusyState(VaultState state) {
+    return state is VaultSaving ||
+        state is VaultRefreshing ||
+        state is VaultRefreshCredentialsRequired ||
+        state is VaultChangingPassword;
+  }
+
+  /// [isBusyState] for the current state.
+  bool get isBusyForExternalChange => isBusyState(state);
+
+  /// Applies [change] to the open vault and saves it as a user edit does: a local save, then an upload when online
+  /// (`save(user)`, plan P1-D5). Returns what [change] returns.
+  ///
+  /// Throws [VaultExternalChangeRefused] when no vault is loaded, or when the vault is busy (see [isBusyState]). Nothing
+  /// is changed then. If [change] throws, nothing is saved and the exception is passed on. The save restarts the idle
+  /// auto-lock timer ([onVaultSaved]) but reads and lookups do not (plan P1-D7, as amended for writes).
+  Future<T> applyExternalChange<T>(T Function(KdbxFile file) change) async {
+    final current = state;
+    if (current is! VaultLoaded) throw const VaultExternalChangeRefused(busy: false);
+    if (isBusyState(current)) throw const VaultExternalChangeRefused(busy: true);
+
+    final vault = current.vault;
+    final result = change(vault.files.current);
+    try {
+      await save(_accountCubit.currentUserIfKnown);
+    } catch (e, st) {
+      l.e('A change from outside the app could not be saved', error: e, stackTrace: st);
+      // Do not stay in the saving state, which would refuse every later save
+      if (state is VaultSaving) emit(VaultLoaded(vault));
+      rethrow;
+    }
+    return result;
   }
 
   Future<void> uploadIfNeeded(User? user, LocalVaultFile mergedOrCurrentVaultFile, bool skipRemote) async {
@@ -1667,6 +1892,19 @@ class VaultCubit extends Cubit<VaultState> {
     }
   }
 
+  /// Imports entries built from another app's export. [built] is an in-memory file that is never saved.
+  Future<void> importExternal(LocalVaultFile destination, KdbxFile built, {required String groupName}) async {
+    emit(VaultImporting());
+    try {
+      destination.files.current.import(built, groupName: groupName);
+      l.d('external data imported');
+      emit(VaultImported(destination, true, fromPlaintext: true));
+    } on Exception {
+      await emitVaultLoaded(destination, null, safe: false);
+      rethrow;
+    }
+  }
+
   Future<void> skipLocalFreeKdbxImport(LocalVaultFile destination) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('user.current.freeImportedAt', (DateTime.now().millisecondsSinceEpoch / 1000).floor());
@@ -1788,33 +2026,39 @@ class VaultCubit extends Cubit<VaultState> {
     }
   }
 
-  void startEmailChange() {
-    if (currentVaultFile == null || (!currentVaultFile!.files.current.isDirty && _entryCubit.state is! EntryLoaded)) {
-      _accountCubit.startEmailChange();
-      signout();
-    } else {
-      emitError('You must save your changes first!', toast: true);
+  /// Why an account-level change (email address or password) cannot begin now, or null if it can. Nothing is emitted:
+  /// the caller shows the message where the user asked, not via the sync error indicator. An entry that is open but
+  /// unmodified (the wide layout always shows one) does not block, only unsaved changes do.
+  String? accountChangeBlockedReason() {
+    if (currentVaultFile == null) return null;
+    final s = state;
+    if (s is! VaultLoaded ||
+        s is VaultRefreshing ||
+        s is VaultRefreshCredentialsRequired ||
+        s is VaultBackgroundError ||
+        s is VaultSaving) {
+      return S.current.accountChangeWaitForSync;
     }
+    if (hasUnsavedChanges) return S.current.accountChangeSaveFirst;
+    return null;
+  }
+
+  /// Returns true if the email change has begun. Otherwise the reason is in [accountChangeBlockedReason].
+  bool startEmailChange() {
+    if (accountChangeBlockedReason() != null) return false;
+    _accountCubit.startEmailChange();
+    signout();
+    return true;
   }
 
   bool beginChangePasswordIfPossible() {
-    if (currentVaultFile == null) {
+    if (currentVaultFile == null || accountChangeBlockedReason() != null) {
       return false;
     }
-    if (state is! VaultLoaded ||
-        state is VaultRefreshing ||
-        state is VaultRefreshCredentialsRequired ||
-        state is VaultBackgroundError ||
-        state is VaultSaving) {
-      emitError('Please wait a moment until background vault updates have completed.', toast: true);
-      return false;
-    }
-    if (!currentVaultFile!.files.current.isDirty && _entryCubit.state is! EntryLoaded) {
-      emit(VaultChangingPassword(currentVaultFile!, null));
-      return true;
-    }
-    emitError('You must save your changes first!', toast: true);
-    return false;
+    // An open but unmodified entry is simply closed
+    if (_entryCubit.state is EntryLoaded) _entryCubit.endEditing(null);
+    emit(VaultChangingPassword(currentVaultFile!, null));
+    return true;
   }
 
   Future<void> autofillMerge(User? user, {bool onlyIfAttemptAlreadyDue = false}) async {
@@ -1863,4 +2107,15 @@ class VaultCubit extends Cubit<VaultState> {
     // device to check the filesystem.
     return KeeVaultPlatform.isIOS && (autoFillMergeAttemptDue || state is VaultUpdatingLocalFromAutofill);
   }
+}
+
+/// Thrown by [VaultCubit.applyExternalChange] when the vault cannot take a change from outside the app right now.
+class VaultExternalChangeRefused implements Exception {
+  const VaultExternalChangeRefused({required this.busy});
+
+  /// True when a vault is loaded but busy (see [VaultCubit.isBusyState]). False when no vault is loaded.
+  final bool busy;
+
+  @override
+  String toString() => busy ? 'VaultExternalChangeRefused: the vault is busy' : 'VaultExternalChangeRefused: not open';
 }

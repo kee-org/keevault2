@@ -1,0 +1,3 @@
+type,number,name,issue_date,expiration_date,place_of_issue,state
+passport,123456789,Alice Example,2020-1-5,2030-1-4,GB,
+license,EXAMP123456AB9CD,Alice Example,2019-6-1,2029-6-1,GB,

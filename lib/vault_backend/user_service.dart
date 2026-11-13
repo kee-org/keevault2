@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:convert/convert.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/logging/logger.dart';
@@ -7,6 +8,7 @@ import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/vault_backend/login_parameters.dart';
 import 'package:keevault/vault_backend/remote_service.dart';
 import 'package:srp/client.dart';
+
 import '../config/platform.dart';
 import '../payment_service.dart';
 import 'account_verification_status.dart';
@@ -21,9 +23,14 @@ class UserService {
   Function? onTokenChange;
   late RemoteService _service;
   final Stage? _stage;
-  UserService(this._stage, this.onTokenChange) {
-    _service = RemoteService(_stage, 'identity');
+  UserService(this._stage, this.onTokenChange, {RemoteService? identityService, RemoteService? resetService}) {
+    _service = identityService ?? RemoteService(_stage, 'identity');
+    _resetServiceOverride = resetService;
   }
+
+  RemoteService? _resetServiceOverride;
+  RemoteService? _resetService;
+  RemoteService get _reset => _resetServiceOverride ?? (_resetService ??= RemoteService(_stage, 'reset'));
 
   Future<User> loginStart(User user) async {
     final request1 = _service.postRequest<String>('loginStart', {'emailHashed': user.emailHashed});
@@ -130,6 +137,65 @@ class UserService {
     final jwts = List<String>.from(json.decode(response.data!)['JWTs']);
     await _parseJWTs(user, jwts);
     return user;
+  }
+
+  /// Asks the server to email the account owner a link for resetting the account (the first step of an account reset).
+  /// Returns false if the request could not be completed, which includes an address with no account (the server does
+  /// not reveal that).
+  Future<bool> resetStart(String email) async {
+    try {
+      final emailHashed = await hashString(email, EMAIL_ID_SALT);
+      // The first two steps are served by the identity service. Only the confirmation goes to the reset service.
+      final response1 = await _service.postRequest<String>('resetPasswordRequest', {'emailHashed': emailHashed});
+      final authToken = json.decode(response1.data!)['jwt'] as String?;
+      if (authToken == null || authToken.isEmpty) return false;
+      final challenge = ResetToken.parse(authToken);
+      if (challenge.costFactor == null || challenge.costTarget == null) return false;
+      final nonce = await calculateCostNonce(challenge.costFactor!, challenge.costTarget!);
+      final response2 = await _service.postRequest<String>('resetPasswordStart', {
+        'authToken': authToken,
+        'costNonce': nonce,
+      });
+      return (response2.statusCode ?? 0) >= 200 && (response2.statusCode ?? 0) < 300;
+    } on KeeException catch (e) {
+      l.w('Account reset could not be started: $e');
+    } catch (e) {
+      l.w('Account reset could not be started: $e');
+    }
+    return false;
+  }
+
+  /// The last step of an account reset: replaces the account's login verifier with one for [hashedMasterKey] and returns
+  /// the signed-in [User] with new tokens, or null if the link is invalid or expired. [authToken] is the JWT from the
+  /// emailed link, which proves ownership of the address.
+  Future<User?> resetFinish(String email, String authToken, List<int> hashedMasterKey) async {
+    try {
+      final token = ResetToken.parse(authToken);
+      final emailHashed = await hashString(email, EMAIL_ID_SALT);
+      // Mostly a sanity check so that a truncated link cannot associate an unrelated verifier with an account
+      if (token.sub == null || token.sub != emailHashed) {
+        l.w('Email mismatch. Cannot complete the reset procedure.');
+        return null;
+      }
+      final user = User()
+        ..email = email
+        ..emailHashed = emailHashed;
+      user.passKey = await derivePassKey(email, hashedMasterKey);
+      final hexSalt = generateSalt();
+      user.salt = hex2base64(hexSalt);
+      final privateKey = derivePrivateKey(hexSalt, token.sub!, user.passKey!);
+      final verifier = deriveVerifier(privateKey);
+      final response = await _reset.postRequest<String>('resetPasswordConfirm', {
+        'verifier': hex2base64(verifier),
+        'salt': user.salt,
+      }, authToken);
+      final jwts = List<String>.from(json.decode(response.data!)['JWTs']);
+      await _parseJWTs(user, jwts);
+      return user;
+    } catch (e) {
+      l.w('Account reset could not be completed: $e');
+      return null;
+    }
   }
 
   Future<Tokens> refresh(User user, bool notifyListeners) async {

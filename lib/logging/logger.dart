@@ -2,7 +2,7 @@ import 'package:logger/logger.dart';
 import 'package:logging/logging.dart' as logging;
 
 import 'kee_log_printer.dart';
-import 'log_console.dart';
+import 'log_buffer.dart';
 
 class KeeVaultLogOutput extends LogOutput {
   @override
@@ -25,7 +25,7 @@ Logger getLogger() {
     output: KeeVaultLogOutput(),
     filter: ProductionFilter(),
   );
-  LogConsole.init(bufferSize: 10000);
+  LogBuffer.init(bufferSize: 10000);
   return lg;
 }
 

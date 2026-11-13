@@ -11,7 +11,13 @@ class AccountLocalOnlyRequested extends AccountState {}
 
 class AccountLocalOnly extends AccountState {}
 
-class AccountUnknown extends AccountState {}
+class AccountUnknown extends AccountState {
+  const AccountUnknown({this.preferSignIn = false});
+
+  /// The visitor has said they already have an account (the web start page's "Sign in"), so the form starts on
+  /// sign-in rather than registration
+  final bool preferSignIn;
+}
 
 class AccountChosen extends AccountState {
   final User user;

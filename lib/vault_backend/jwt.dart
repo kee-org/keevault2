@@ -1,7 +1,9 @@
 import 'dart:convert' show base64Url, json, utf8;
+
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart' as jwt;
 import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/logging/logger.dart';
+
 import 'claim.dart';
 import 'remote_service.dart';
 
@@ -101,6 +103,51 @@ class JWT {
     } catch (e, stacktrace) {
       l.e('General cryptography error during JWT verification', error: e, stackTrace: stacktrace);
       throw KeeInvalidJWTException();
+    }
+  }
+}
+
+/// The unverified contents of the token in an account reset email. It is only ever used to find out what to ask the
+/// server and to show the user how long is left; the server checks it properly when it is sent back.
+class ResetToken {
+  ResetToken({this.sub, this.expiry, this.costFactor, this.costTarget});
+
+  final String? sub;
+
+  /// Milliseconds since the epoch
+  final int? expiry;
+  final int? costFactor;
+  final String? costTarget;
+
+  factory ResetToken.parse(String token) {
+    final parts = token.split('.');
+    if (parts.length != 3) {
+      throw KeeInvalidJWTException();
+    }
+    final Map<String, dynamic> claims;
+    try {
+      claims = json.decode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1])))) as Map<String, dynamic>;
+    } on FormatException {
+      throw KeeInvalidJWTException();
+    }
+    return ResetToken(
+      sub: claims['sub'] as String?,
+      expiry: claims['exp'] as int?,
+      costFactor: claims['costFactor'] as int?,
+      costTarget: claims['costTarget'] as String?,
+    );
+  }
+
+  /// Minutes left until the token expires, as claimed by the token itself. Zero if unknown or already expired.
+  static int allegedRemainingMinutes(String? token, {DateTime? now}) {
+    if (token == null || token.isEmpty) return 0;
+    try {
+      final expiry = ResetToken.parse(token).expiry;
+      if (expiry == null) return 0;
+      final remaining = ((expiry - (now ?? DateTime.now()).millisecondsSinceEpoch) / 60000).floor();
+      return remaining < 0 ? 0 : remaining;
+    } on KeeInvalidJWTException {
+      return 0;
     }
   }
 }

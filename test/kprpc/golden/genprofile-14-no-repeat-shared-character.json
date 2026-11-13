@@ -1,0 +1,1 @@
+{"id":1,"error":{"name":"JSONRPCError","message":"Password profile requiredCharSets cannot all be satisfied when noRepeatingCharacters is set, because some sets need the same character.","errors":[{"name":"ArgumentException","message":"Password profile requiredCharSets cannot all be satisfied when noRepeatingCharacters is set, because some sets need the same character."}]}}

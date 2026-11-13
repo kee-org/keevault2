@@ -1,9 +1,36 @@
 import 'dart:collection';
+
 import 'package:public_suffix/public_suffix.dart';
 
 class KeeVaultURL {
   PublicSuffix publicSuffixUrl;
   KeeVaultURL(this.publicSuffixUrl);
+
+  /// The domain to show and compare: the registrable domain, or the whole host for an IP literal. The public suffix
+  /// list would split 192.168.0.1 into "0.1", so an IP address has no registrable domain.
+  String? get domain {
+    final host = publicSuffixUrl.sourceUrl.host;
+    if (isIpHost(host)) return host;
+    return publicSuffixUrl.domain;
+  }
+
+  /// True for an IPv4 dotted quad or an IPv6 literal, with or without brackets. Uri's parsers accept exactly the
+  /// same forms (and work on web, unlike dart:io's InternetAddress).
+  static bool isIpHost(String host) {
+    final unbracketed = host.startsWith('[') && host.endsWith(']') ? host.substring(1, host.length - 1) : host;
+    try {
+      Uri.parseIPv4Address(unbracketed);
+      return true;
+    } on FormatException {
+      // not IPv4
+    }
+    try {
+      Uri.parseIPv6Address(unbracketed);
+      return true;
+    } on FormatException {
+      return false;
+    }
+  }
 }
 
 class Urls {

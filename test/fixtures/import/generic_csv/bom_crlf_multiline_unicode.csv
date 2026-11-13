@@ -1,0 +1,7 @@
+﻿Title,UserName,Password,URL,Notes
+"Multi-line, notes",léa,"pässwörd ✓",https://unicode.example.com/,"Line one
+Line two with ""quotes""
+Line three"
+
+日本語サイト,ユーザー,パスワード123,https://jp.example.com/,
+Emoji 🔐,zoë,🔑-key-🔑,https://emoji.example.com/,"Trailing spaces kept   "

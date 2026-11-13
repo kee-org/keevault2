@@ -1,11 +1,14 @@
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:keevault/logging/logger.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../config/app.dart';
 import '../config/routes.dart';
 import '../extension_methods.dart';
+
 import 'package:keevault/generated/l10n.dart';
 
 class DialogUtils {
@@ -89,9 +92,8 @@ class DialogUtils {
     if (!result) {
       final context = AppConfig.navigatorKey.currentContext;
       if (context != null && context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(S.of(context).urlOpenFailed), duration: Duration(seconds: 4)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(S.of(context).urlOpenFailed), duration: Duration(seconds: 4)));
       }
     }
     return result;
@@ -173,6 +175,15 @@ mixin DialogMixin<T> on Widget {
   );
 }
 
+/// An additional button for [SimplePromptDialog] that can produce the answer without the user typing it. If [run]
+/// returns a value the dialog closes with it, otherwise the dialog stays open.
+class PromptAction {
+  const PromptAction({required this.label, required this.icon, required this.run});
+  final String label;
+  final IconData icon;
+  final Future<String?> Function() run;
+}
+
 class SimplePromptDialog extends StatefulWidget with DialogMixin<String> {
   const SimplePromptDialog({
     super.key,
@@ -182,7 +193,13 @@ class SimplePromptDialog extends StatefulWidget with DialogMixin<String> {
     this.helperText,
     this.bodyText,
     this.icon,
+    this.extraActions = const [],
+    this.validator,
   });
+  final List<PromptAction> extraActions;
+
+  /// Returns an error message to show (and block OK) for the current text, or null when it is acceptable.
+  final String? Function(String value)? validator;
   final String? title;
   final String? labelText;
   final String? helperText;
@@ -200,6 +217,7 @@ class SimplePromptDialog extends StatefulWidget with DialogMixin<String> {
 class _SimplePromptDialogState extends State<SimplePromptDialog> with WidgetsBindingObserver {
   late TextEditingController _controller;
   AppLifecycleState? _previousState;
+  String? _error;
 
   @override
   void initState() {
@@ -247,17 +265,41 @@ class _SimplePromptDialogState extends State<SimplePromptDialog> with WidgetsBin
                   labelText: widget.labelText,
                   helperText: widget.helperText ?? '',
                   helperMaxLines: 1,
+                  errorText: _error,
+                  errorMaxLines: 2,
                 ),
+                onChanged: widget.validator == null
+                    ? null
+                    : (value) => setState(() => _error = widget.validator!(value)),
                 autofocus: true,
                 autocorrect: false,
                 enableSuggestions: false,
                 textCapitalization: TextCapitalization.none,
                 maxLines: 1,
                 onEditingComplete: () {
-                  Navigator.of(context).pop(_controller.text);
+                  if (_error == null) Navigator.of(context).pop(_controller.text);
                 },
               ),
             ),
+            if (widget.extraActions.isNotEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final action in widget.extraActions)
+                      OutlinedButton.icon(
+                        icon: Icon(action.icon),
+                        label: Text(action.label),
+                        onPressed: () async {
+                          final navigator = Navigator.of(context);
+                          final answer = await action.run();
+                          if (answer != null) navigator.pop(answer);
+                        },
+                      ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -270,9 +312,11 @@ class _SimplePromptDialogState extends State<SimplePromptDialog> with WidgetsBin
           child: Text(str.alertCancel.toUpperCase()),
         ),
         TextButton(
-          onPressed: () {
-            Navigator.of(context).pop(_controller.text);
-          },
+          onPressed: _error != null
+              ? null
+              : () {
+                  Navigator.of(context).pop(_controller.text);
+                },
           child: Text(str.alertOk.toUpperCase()),
         ),
       ],

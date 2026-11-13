@@ -1,0 +1,9 @@
+{
+  "AUTHENTIFIANT": [
+    {"domain": "bank.example.com", "email": "alice@example.com", "login": "alice@example.com", "note": "Branch: High Street", "password": "Correct-Horse-1", "secondaryLogin": "", "title": "Example Bank"},
+    {"domain": "mail.example.org", "email": "alice@example.com", "login": "", "note": "Line one\r\nLine two", "password": "Mail-Pa55word!", "secondaryLogin": "", "title": "Example Mail"}
+  ],
+  "SECURENOTE": [
+    {"category": "", "content": "Wifi key: wifi-secret", "title": "Wifi details"}
+  ]
+}

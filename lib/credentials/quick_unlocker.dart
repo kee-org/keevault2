@@ -1,20 +1,32 @@
 import 'dart:convert';
+
 import 'package:biometric_storage/biometric_storage.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:kdbx/kdbx.dart';
+
 import '../config/platform.dart';
+import '../config/platform_capabilities.dart';
 import '../kdf_cache.dart';
 import 'expiring_cached_credential_hash.dart';
 import 'expiring_cached_credential_hash_map.dart';
 import '../config/environment_config.dart';
 import '../logging/logger.dart';
+
 import 'package:keevault/generated/l10n.dart';
 
 class QuickUnlocker {
   Future<BiometricStorageFile>? _storageFileCached;
   bool? _supported;
   String? _currentUser;
+
+  /// What the platform calls the secret that can be used instead of biometrics, for use in user-facing text.
+  static String get deviceCredentialName {
+    if (KeeVaultPlatform.isIOS) return 'Passcode';
+    if (KeeVaultPlatform.isMacOS) return 'login password';
+    return 'PIN';
+  }
+
   final String localUserMagicString = 'localUserMagicString@v1';
   ExpiringCachedCredentials? _currentCreds;
   String? newUserPassKey;
@@ -67,6 +79,7 @@ class QuickUnlocker {
     }
     _currentCreds = null;
     _currentUser = null;
+    if (KeeVaultPlatform.isWeb) return QUStatus.unavailable;
     if (!(Settings.getValue<bool>('biometrics-enabled') ?? true)) {
       l.d('Quick unlock disabled by user');
       return QUStatus.unavailable;
@@ -120,6 +133,8 @@ class QuickUnlocker {
   }
 
   Future<bool> delete() async {
+    // Nothing is ever stored where quick unlock is unsupported, and on web the plugin would touch localStorage.
+    if (!PlatformCapabilities.current.supportsQuickUnlock) return true;
     try {
       final storage = await _storageFile();
       await storage.delete();
@@ -168,7 +183,7 @@ $stackTrace''');
           iosPromptInfo: IosPromptInfo(accessTitle: S.current.unlock, saveTitle: S.current.rememberVaultPassword),
           androidPromptInfo: AndroidPromptInfo(
             title: S.current.rememberVaultPassword,
-            description: S.current.biometricsStoreDescription(KeeVaultPlatform.isIOS ? 'Passcode' : 'PIN'),
+            description: S.current.biometricsStoreDescription(QuickUnlocker.deviceCredentialName),
           ),
         ),
       );
@@ -327,6 +342,11 @@ $stackTrace''');
   Future<bool> supportsBiometricKeyStore() async {
     if (_supported != null) {
       return _supported!;
+    }
+    // The biometric_storage web implementation stores plaintext in localStorage so must never be called there. The
+    // plugin is also not used where we have chosen not to offer quick unlock (Windows and Linux).
+    if (KeeVaultPlatform.isWeb || !PlatformCapabilities.current.supportsQuickUnlock) {
+      return _supported = false;
     }
     final canAuthenticate = await BiometricStorage().canAuthenticate();
     l.d('supportBiometricKeyStore: $canAuthenticate');

@@ -1,0 +1,5 @@
+Title,UserName,Password,URL,Notes,Group,Tags
+Example Bank,alice@example.com,Correct-Horse-1,https://bank.example.com/login,Branch: High Street,Finance,"banking,important"
+Example Mail,alice,Mail-Pa55word!,https://mail.example.org/,,Email,
+Router admin,admin,router-secret,http://192.168.1.1/,Bought 2024,Home/Network,home
+No group entry,bob,bobs-password,https://shop.example.net/,,,

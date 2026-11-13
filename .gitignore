@@ -34,7 +34,6 @@
 integration_test/test_bundle.dart
 
 # Web related
-lib/generated_plugin_registrant.dart
 
 # Symbolication related
 app.*.symbols
@@ -53,6 +52,7 @@ android/fastlane/report.xml
 ios/fastlane/.env.default
 ios/android/.env.default
 ios/Flutter/KeeVault-generated.xcconfig
+macos/Flutter/KeeVault-generated.xcconfig
 ios/fastlane/report.xml
 ios/Runner.app.dSYM.zip
 ios/Runner.ipa
@@ -66,3 +66,17 @@ android/app/.cxx/
 android/app/build/
 ios/Flutter/ephemeral/
 android/build/
+
+# Desktop generated files (recreated by `flutter pub get` / `flutter build`)
+/linux/flutter/generated_plugin_registrant.*
+/linux/flutter/generated_plugins.cmake
+/windows/flutter/generated_plugin_registrant.*
+/windows/flutter/generated_plugins.cmake
+/macos/Flutter/GeneratedPluginRegistrant.swift
+
+# Browser test tooling
+/tool/e2e_web/node_modules/
+/tool/e2e_web/.work/
+
+# Per-machine local web dev server settings (written by tool/dev_web.sh; may name private key paths)
+/web_dev_config.yaml

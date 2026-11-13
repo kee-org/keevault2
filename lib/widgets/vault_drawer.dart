@@ -5,12 +5,16 @@ import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/vault_backend/user.dart';
 import 'package:keevault/widgets/dialog_utils.dart';
+
 import '../cubit/interaction_cubit.dart';
 import '../generated/l10n.dart';
 import 'in_app_messenger.dart';
 
 class VaultDrawerWidget extends StatelessWidget {
-  const VaultDrawerWidget({super.key});
+  const VaultDrawerWidget({super.key, this.showActions = true});
+
+  /// Whether to offer Save and Lock here too. The wide layout has them in its toolbar, so only the status is shown.
+  final bool showActions;
 
   @override
   Widget build(BuildContext context) {
@@ -43,45 +47,47 @@ class VaultDrawerWidget extends StatelessWidget {
                     ),
                   ),
                 ),
-                FilledButton(
-                  onPressed: isSaveEnabled
-                      ? () async {
-                          final iam = InAppMessengerWidget.of(context);
-                          final accountCubit = BlocProvider.of<AccountCubit>(context);
-                          final vaultCubit = BlocProvider.of<VaultCubit>(context);
-                          await BlocProvider.of<InteractionCubit>(context).databaseSaved();
-                          await iam.showIfAppropriate(InAppMessageTrigger.vaultSaved);
-                          User? user = accountCubit.currentUserIfKnown;
-                          await vaultCubit.save(user);
-                        }
-                      : null,
-                  child: Text(str.save.toUpperCase()),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 16.0),
-                  child: FilledButton(
-                    onPressed: () async {
-                      final vaultCubit = BlocProvider.of<VaultCubit>(context);
-                      final accountCubit = BlocProvider.of<AccountCubit>(context);
-                      if (state is VaultLoaded && state.vault.files.current.isDirty) {
-                        final proceed = await DialogUtils.showConfirmDialog(
-                          context: context,
-                          params: ConfirmDialogParams(
-                            content: str.appCannotLock,
-                            negativeButtonText: str.alertNo,
-                            positiveButtonText: str.discardChanges,
-                          ),
-                        );
-                        if (!proceed) {
-                          return;
-                        }
-                      }
-                      vaultCubit.lock();
-                      await accountCubit.signout();
-                    },
-                    child: Text(str.lock.toUpperCase()),
+                if (showActions)
+                  FilledButton(
+                    onPressed: isSaveEnabled
+                        ? () async {
+                            final iam = InAppMessengerWidget.of(context);
+                            final accountCubit = BlocProvider.of<AccountCubit>(context);
+                            final vaultCubit = BlocProvider.of<VaultCubit>(context);
+                            await BlocProvider.of<InteractionCubit>(context).databaseSaved();
+                            await iam.showIfAppropriate(InAppMessageTrigger.vaultSaved);
+                            User? user = accountCubit.currentUserIfKnown;
+                            await vaultCubit.save(user);
+                          }
+                        : null,
+                    child: Text(str.save.toUpperCase()),
                   ),
-                ),
+                if (showActions)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 16.0),
+                    child: FilledButton(
+                      onPressed: () async {
+                        final vaultCubit = BlocProvider.of<VaultCubit>(context);
+                        final accountCubit = BlocProvider.of<AccountCubit>(context);
+                        if (state is VaultLoaded && state.vault.files.current.isDirty) {
+                          final proceed = await DialogUtils.showConfirmDialog(
+                            context: context,
+                            params: ConfirmDialogParams(
+                              content: str.appCannotLock,
+                              negativeButtonText: str.alertNo,
+                              positiveButtonText: str.discardChanges,
+                            ),
+                          );
+                          if (!proceed) {
+                            return;
+                          }
+                        }
+                        vaultCubit.lock();
+                        await accountCubit.signout();
+                      },
+                      child: Text(str.lock.toUpperCase()),
+                    ),
+                  ),
               ],
             );
           },

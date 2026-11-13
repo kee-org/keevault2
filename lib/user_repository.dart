@@ -4,6 +4,7 @@ import 'package:keevault/config/platform.dart';
 import 'package:keevault/extension_methods.dart';
 import 'package:keevault/vault_backend/subscription_service.dart';
 import 'package:keevault/vault_backend/user.dart';
+
 import 'credentials/quick_unlocker.dart';
 import 'vault_backend/exceptions.dart';
 import 'vault_backend/user_service.dart';

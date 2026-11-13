@@ -1,0 +1,6 @@
+"url","username","password","httpRealm","formActionOrigin","guid","timeCreated","timeLastUsed","timePasswordChanged"
+"https://bank.example.com","alice@example.com","Correct-Horse-1",,"https://bank.example.com","{9a1b2c3d-0000-4000-8000-000000000001}","1609459200000","1700000000000","1650000000000"
+"https://intranet.example.com","bob","basic-auth-pw","Example Intranet",,"{9a1b2c3d-0000-4000-8000-000000000002}","1612137600000","1612137600000","1612137600000"
+"chrome://FirefoxAccounts","a1b2c3d4e5f60718293a4b5c6d7e8f90","{""version"":1,""accountData"":{}}","Firefox Accounts credentials",,"{9a1b2c3d-0000-4000-8000-000000000003}","1600000000000","1600000000000","1600000000000"
+"https://shop.example.net","","pw-no-user",,"https://checkout.example.net","{9a1b2c3d-0000-4000-8000-000000000004}","1620000000000","1620000000000","1620000000000"
+"https://quote.example.com","carol","pa,ss""word",,"https://quote.example.com","{9a1b2c3d-0000-4000-8000-000000000005}","1630000000000","1630000000000","1630000000000"

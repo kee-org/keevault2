@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import 'intl/messages_all.dart';
@@ -460,10 +460,10 @@ class S {
     );
   }
 
-  /// `Show this entry in Kee browser extension (desktop), mobile apps and browsers`
+  /// `Offer this entry for autofill in the Kee browser extension on desktop, and in apps and browsers on mobile`
   String get showEntryInBrowsersAndApps {
     return Intl.message(
-      'Show this entry in Kee browser extension (desktop), mobile apps and browsers',
+      'Offer this entry for autofill in the Kee browser extension on desktop, and in apps and browsers on mobile',
       name: 'showEntryInBrowsersAndApps',
       desc: '',
       args: [],
@@ -575,6 +575,16 @@ class S {
     return Intl.message(
       'Long-press on a group to rename, move or delete it, or to create a new subgroup.',
       name: 'longPressGroupExplanation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Right-click on a group to rename, move or delete it, or to create a new subgroup.`
+  String get rightClickGroupExplanation {
+    return Intl.message(
+      'Right-click on a group to rename, move or delete it, or to create a new subgroup.',
+      name: 'rightClickGroupExplanation',
       desc: '',
       args: [],
     );
@@ -982,6 +992,16 @@ class S {
       name: 'unlockRequired',
       desc: '',
       args: [],
+    );
+  }
+
+  /// `Unlock your Vault ({email})`
+  String unlockRequiredForAccount(Object email) {
+    return Intl.message(
+      'Unlock your Vault ($email)',
+      name: 'unlockRequiredForAccount',
+      desc: '',
+      args: [email],
     );
   }
 
@@ -1905,6 +1925,16 @@ class S {
     );
   }
 
+  /// `This name is used by a built-in preset. Please choose a different name.`
+  String get presetNameReserved {
+    return Intl.message(
+      'This name is used by a built-in preset. Please choose a different name.',
+      name: 'presetNameReserved',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Search`
   String get search {
     return Intl.message('Search', name: 'search', desc: '', args: []);
@@ -2275,6 +2305,26 @@ class S {
     return Intl.message('Updated', name: 'detUpdated', desc: '', args: []);
   }
 
+  /// `Expires at`
+  String get detExpires {
+    return Intl.message('Expires at', name: 'detExpires', desc: '', args: []);
+  }
+
+  /// `Never`
+  String get detExpiresNever {
+    return Intl.message('Never', name: 'detExpiresNever', desc: '', args: []);
+  }
+
+  /// `Clear expiry date`
+  String get detExpiresClear {
+    return Intl.message(
+      'Clear expiry date',
+      name: 'detExpiresClear',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `New Field`
   String get detNetField {
     return Intl.message('New Field', name: 'detNetField', desc: '', args: []);
@@ -2440,6 +2490,11 @@ class S {
     );
   }
 
+  /// `Back`
+  String get back {
+    return Intl.message('Back', name: 'back', desc: '', args: []);
+  }
+
   /// `Choose a secure password to protect your Kee Vault. There are no "requirements" so just make it as strong as you can. Only you will know this password - it never leaves your device. It can not be reset so you must not forget it, but you can change it when you're signed in to Kee Vault.`
   String get registrationBlurb1 {
     return Intl.message(
@@ -2565,20 +2620,20 @@ class S {
     return Intl.message('Import', name: 'import', desc: '', args: []);
   }
 
-  /// `We'll add specialised support for some other password manager storage formats in future but won't ever be able to directly support every one of the hundreds available.`
+  /// `Kee Vault can import directly from the password managers listed below.`
   String get importOtherInstructions1 {
     return Intl.message(
-      'We\'ll add specialised support for some other password manager storage formats in future but won\'t ever be able to directly support every one of the hundreds available.',
+      'Kee Vault can import directly from the password managers listed below.',
       name: 'importOtherInstructions1',
       desc: '',
       args: [],
     );
   }
 
-  /// `If you don't already have a file in the KDBX format, you could use the desktop computer version of KeePass Password Safe 2 to import from your original source, save the KDBX file and then import that here using the kdbx import option.`
+  /// `Your app isn't listed? Export a CSV file and use the CSV option, or use KeePass to convert it to KDBX.`
   String get importOtherInstructions4 {
     return Intl.message(
-      'If you don\'t already have a file in the KDBX format, you could use the desktop computer version of KeePass Password Safe 2 to import from your original source, save the KDBX file and then import that here using the kdbx import option.',
+      'Your app isn\'t listed? Export a CSV file and use the CSV option, or use KeePass to convert it to KDBX.',
       name: 'importOtherInstructions4',
       desc: '',
       args: [],
@@ -3175,10 +3230,10 @@ class S {
     );
   }
 
-  /// `You can reset your password using the Kee Vault "Web App" (version 1).`
+  /// `If you have forgotten your password, you can reset your account to a new, empty Vault. We will email a link to the address of your account to confirm that it is you.`
   String get resetPasswordInstructions {
     return Intl.message(
-      'You can reset your password using the Kee Vault "Web App" (version 1).',
+      'If you have forgotten your password, you can reset your account to a new, empty Vault. We will email a link to the address of your account to confirm that it is you.',
       name: 'resetPasswordInstructions',
       desc: '',
       args: [],
@@ -3615,10 +3670,10 @@ class S {
     );
   }
 
-  /// `Fill into`
+  /// `Filling into`
   String get autofillFillInto {
     return Intl.message(
-      'Fill into',
+      'Filling into',
       name: 'autofillFillInto',
       desc: '',
       args: [],
@@ -3715,6 +3770,16 @@ class S {
     );
   }
 
+  /// `Tap the button below to sign in using Kee Vault`
+  String get autofillDialogHeader {
+    return Intl.message(
+      'Tap the button below to sign in using Kee Vault',
+      name: 'autofillDialogHeader',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `We'll link your choice to this site for next time.`
   String get autofillWillLinkSite {
     return Intl.message(
@@ -3765,9 +3830,64 @@ class S {
     );
   }
 
-  /// `Cancel`
+  /// `Cancel AutoFill`
   String get autofillCancel {
-    return Intl.message('Cancel', name: 'autofillCancel', desc: '', args: []);
+    return Intl.message(
+      'Cancel AutoFill',
+      name: 'autofillCancel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `How to choose an entry`
+  String get autofillHelpTitle {
+    return Intl.message(
+      'How to choose an entry',
+      name: 'autofillHelpTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap anywhere on a matching entry to fill it.`
+  String get autofillHelpMatching {
+    return Intl.message(
+      'Tap anywhere on a matching entry to fill it.',
+      name: 'autofillHelpMatching',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You can also pick an entry that doesn't match, but check carefully that it is the right one first.`
+  String get autofillHelpOther {
+    return Intl.message(
+      'You can also pick an entry that doesn\'t match, but check carefully that it is the right one first.',
+      name: 'autofillHelpOther',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use the search, filter and sort options as usual to find the entry you need.`
+  String get autofillHelpTools {
+    return Intl.message(
+      'Use the search, filter and sort options as usual to find the entry you need.',
+      name: 'autofillHelpTools',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Got it`
+  String get autofillHelpDismiss {
+    return Intl.message(
+      'Got it',
+      name: 'autofillHelpDismiss',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Matching entries for {target} ({count})`
@@ -4377,6 +4497,3156 @@ class S {
       name: 'autofillBadgeTooltipSelfReportedApp',
       desc: '',
       args: [appId],
+    );
+  }
+
+  /// `Download started`
+  String get downloadStarted {
+    return Intl.message(
+      'Download started',
+      name: 'downloadStarted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open with default app`
+  String get openWithDefaultApp {
+    return Intl.message(
+      'Open with default app',
+      name: 'openWithDefaultApp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sorry, we could not find an app to open this file with. Use Export to save it instead.`
+  String get openWithDefaultAppError {
+    return Intl.message(
+      'Sorry, we could not find an app to open this file with. Use Export to save it instead.',
+      name: 'openWithDefaultAppError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Paste the secret key (base32 text) or the full otpauth:// link that the website shows. If you only have a QR code, import it from an image file such as a screenshot.`
+  String get otpPasteExplainer {
+    return Intl.message(
+      'Paste the secret key (base32 text) or the full otpauth:// link that the website shows. If you only have a QR code, import it from an image file such as a screenshot.',
+      name: 'otpPasteExplainer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Import QR code from image...`
+  String get otpImportQrFromImage {
+    return Intl.message(
+      'Import QR code from image...',
+      name: 'otpImportQrFromImage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Paste QR code image`
+  String get otpPasteQrFromClipboard {
+    return Intl.message(
+      'Paste QR code image',
+      name: 'otpPasteQrFromClipboard',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `We could not find a QR code in that image. Try a clearer or larger image that contains only the QR code.`
+  String get otpQrImageNotFound {
+    return Intl.message(
+      'We could not find a QR code in that image. Try a clearer or larger image that contains only the QR code.',
+      name: 'otpQrImageNotFound',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `. We'll remember this until you uninstall the app or delete its data folder. You MUST avoid deleting that data or you will also delete the passwords, usernames and other data you store in the app!`
+  String get localOnlyAgree3Desktop {
+    return Intl.message(
+      '. We\'ll remember this until you uninstall the app or delete its data folder. You MUST avoid deleting that data or you will also delete the passwords, usernames and other data you store in the app!',
+      name: 'localOnlyAgree3Desktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `. We'll remember this until you clear the data that this website has stored in your browser. Your browser may also delete it on its own, for example in a private window or after a long time without a visit. You MUST avoid clearing site data or you will also delete the passwords, usernames and other data you store in the app!`
+  String get localOnlyAgree3Web {
+    return Intl.message(
+      '. We\'ll remember this until you clear the data that this website has stored in your browser. Your browser may also delete it on its own, for example in a private window or after a long time without a visit. You MUST avoid clearing site data or you will also delete the passwords, usernames and other data you store in the app!',
+      name: 'localOnlyAgree3Web',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee Vault supports one free user on your computer. The passwords you store into your Vault will be held securely on only this computer so you should ensure that you do not delete the app's data and that you take regular backups.`
+  String get localOnlyIntroDesktop {
+    return Intl.message(
+      'Kee Vault supports one free user on your computer. The passwords you store into your Vault will be held securely on only this computer so you should ensure that you do not delete the app\'s data and that you take regular backups.',
+      name: 'localOnlyIntroDesktop',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee Vault supports one free user in this browser. The passwords you store into your Vault will be held securely in only this browser, so you should ensure that you do not clear this website's data and that you take regular backups by exporting your Vault.`
+  String get localOnlyIntroWeb {
+    return Intl.message(
+      'Kee Vault supports one free user in this browser. The passwords you store into your Vault will be held securely in only this browser, so you should ensure that you do not clear this website\'s data and that you take regular backups by exporting your Vault.',
+      name: 'localOnlyIntroWeb',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This needs an internet connection. Please check your connection and try again.`
+  String get needsInternetConnection {
+    return Intl.message(
+      'This needs an internet connection. Please check your connection and try again.',
+      name: 'needsInternetConnection',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not available on dev`
+  String get accountManagementNotAvailableOnDev {
+    return Intl.message(
+      'Not available on dev',
+      name: 'accountManagementNotAvailableOnDev',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your browser blocked the new tab. Please allow pop-ups for this site and try again.`
+  String get accountManagementPopupBlocked {
+    return Intl.message(
+      'Your browser blocked the new tab. Please allow pop-ups for this site and try again.',
+      name: 'accountManagementPopupBlocked',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sorry, we could not open the account management site. Please try again in a moment, or sign out and in again if the problem continues.`
+  String get accountManagementFailed {
+    return Intl.message(
+      'Sorry, we could not open the account management site. Please try again in a moment, or sign out and in again if the problem continues.',
+      name: 'accountManagementFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Refresh subscription status`
+  String get refreshSubscriptionStatus {
+    return Intl.message(
+      'Refresh subscription status',
+      name: 'refreshSubscriptionStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Add payment details`
+  String get addPaymentDetails {
+    return Intl.message(
+      'Add payment details',
+      name: 'addPaymentDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reactivate subscription`
+  String get reactivateSubscription {
+    return Intl.message(
+      'Reactivate subscription',
+      name: 'reactivateSubscription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The Kee Vault service does cost us money to run so after a free trial we request a small yearly contribution. You can add your payment details at any time during the trial.`
+  String get trialRegistrationPricing {
+    return Intl.message(
+      'The Kee Vault service does cost us money to run so after a free trial we request a small yearly contribution. You can add your payment details at any time during the trial.',
+      name: 'trialRegistrationPricing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Welcome! Your free trial currently ends on {date}. Add your payment details any time before then to keep using Kee Vault.`
+  String trialRegistrationWelcome(Object date) {
+    return Intl.message(
+      'Welcome! Your free trial currently ends on $date. Add your payment details any time before then to keep using Kee Vault.',
+      name: 'trialRegistrationWelcome',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Subscription status updated`
+  String get subscriptionStatusRefreshed {
+    return Intl.message(
+      'Subscription status updated',
+      name: 'subscriptionStatusRefreshed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto-lock`
+  String get autoLockSettingsGroup {
+    return Intl.message(
+      'Auto-lock',
+      name: 'autoLockSettingsGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lock after being idle for`
+  String get autoLockIdle {
+    return Intl.message(
+      'Lock after being idle for',
+      name: 'autoLockIdle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Never`
+  String get autoLockNever {
+    return Intl.message('Never', name: 'autoLockNever', desc: '', args: []);
+  }
+
+  /// `{minutes, plural, =1{1 minute} other{{minutes} minutes}}`
+  String autoLockMinutes(num minutes) {
+    return Intl.plural(
+      minutes,
+      one: '1 minute',
+      other: '$minutes minutes',
+      name: 'autoLockMinutes',
+      desc: '',
+      args: [minutes],
+    );
+  }
+
+  /// `{hours, plural, =1{1 hour} other{{hours} hours}}`
+  String autoLockHours(num hours) {
+    return Intl.plural(
+      hours,
+      one: '1 hour',
+      other: '$hours hours',
+      name: 'autoLockHours',
+      desc: '',
+      args: [hours],
+    );
+  }
+
+  /// `Lock when the computer is locked`
+  String get autoLockOnOsLock {
+    return Intl.message(
+      'Lock when the computer is locked',
+      name: 'autoLockOnOsLock',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Lock when the window or tab is hidden`
+  String get autoLockOnHide {
+    return Intl.message(
+      'Lock when the window or tab is hidden',
+      name: 'autoLockOnHide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clipboard`
+  String get clipboardSettingsGroup {
+    return Intl.message(
+      'Clipboard',
+      name: 'clipboardSettingsGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear copied passwords after`
+  String get clipboardClearAfter {
+    return Intl.message(
+      'Clear copied passwords after',
+      name: 'clipboardClearAfter',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copied passwords and codes are removed from the clipboard after this time, if they are still there when it ends.`
+  String get clipboardClearDescription {
+    return Intl.message(
+      'Copied passwords and codes are removed from the clipboard after this time, if they are still there when it ends.',
+      name: 'clipboardClearDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Never`
+  String get clipboardClearNever {
+    return Intl.message(
+      'Never',
+      name: 'clipboardClearNever',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{seconds, plural, =1{1 second} other{{seconds} seconds}}`
+  String clipboardClearSeconds(num seconds) {
+    return Intl.plural(
+      seconds,
+      one: '1 second',
+      other: '$seconds seconds',
+      name: 'clipboardClearSeconds',
+      desc: '',
+      args: [seconds],
+    );
+  }
+
+  /// `{minutes, plural, =1{1 minute} other{{minutes} minutes}}`
+  String clipboardClearMinutes(num minutes) {
+    return Intl.plural(
+      minutes,
+      one: '1 minute',
+      other: '$minutes minutes',
+      name: 'clipboardClearMinutes',
+      desc: '',
+      args: [minutes],
+    );
+  }
+
+  /// `Kee Vault could not save your changes so it has not locked. Please save manually.`
+  String get autoLockSaveFailed {
+    return Intl.message(
+      'Kee Vault could not save your changes so it has not locked. Please save manually.',
+      name: 'autoLockSaveFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Saved during lock`
+  String get savedDuringLockLabel {
+    return Intl.message(
+      'Saved during lock',
+      name: 'savedDuringLockLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Opening your file. This may take a while.`
+  String get importMayTakeAWhile {
+    return Intl.message(
+      'Opening your file. This may take a while.',
+      name: 'importMayTakeAWhile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Forgot password`
+  String get accResetForgotPassword {
+    return Intl.message(
+      'Forgot password',
+      name: 'accResetForgotPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Oh no!`
+  String get accResetOhNo {
+    return Intl.message('Oh no!', name: 'accResetOhNo', desc: '', args: []);
+  }
+
+  /// `Unlike most online services, Kee Vault never knows your master password and can never access anything within your Vault so a forgotten password means the data inside your Vault is gone forever.`
+  String get accResetDesc1 {
+    return Intl.message(
+      'Unlike most online services, Kee Vault never knows your master password and can never access anything within your Vault so a forgotten password means the data inside your Vault is gone forever.',
+      name: 'accResetDesc1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There are no "back doors" we can open for you, no matter how much beer and cake you offer us!`
+  String get accResetDesc2 {
+    return Intl.message(
+      'There are no "back doors" we can open for you, no matter how much beer and cake you offer us!',
+      name: 'accResetDesc2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Maybe sleep on it and see if you can remember it later. If that doesn't help you can reset your account to a new and empty vault to get started again.`
+  String get accResetDesc3 {
+    return Intl.message(
+      'Maybe sleep on it and see if you can remember it later. If that doesn\'t help you can reset your account to a new and empty vault to get started again.',
+      name: 'accResetDesc3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `To start the reset process, enter your email address below.`
+  String get accResetDesc5 {
+    return Intl.message(
+      'To start the reset process, enter your email address below.',
+      name: 'accResetDesc5',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `An email will be sent to the address entered above providing the owner of the email account with instructions for the next step in the reset process.`
+  String get accResetDesc6 {
+    return Intl.message(
+      'An email will be sent to the address entered above providing the owner of the email account with instructions for the next step in the reset process.',
+      name: 'accResetDesc6',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `I understand that this operation will delete everything within my Kee Vault`
+  String get accResetIUnderstand {
+    return Intl.message(
+      'I understand that this operation will delete everything within my Kee Vault',
+      name: 'accResetIUnderstand',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send Reset email`
+  String get accResetSendEmail {
+    return Intl.message(
+      'Send Reset email',
+      name: 'accResetSendEmail',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reset Started`
+  String get accResetStarted {
+    return Intl.message(
+      'Reset Started',
+      name: 'accResetStarted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please check your emails to continue.`
+  String get accResetCheckEmails {
+    return Intl.message(
+      'Please check your emails to continue.',
+      name: 'accResetCheckEmails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Vault Reset`
+  String get accResetVaultReset {
+    return Intl.message(
+      'Vault Reset',
+      name: 'accResetVaultReset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You have {minutes} minutes to complete this final step.`
+  String accResetTimeLimit(Object minutes) {
+    return Intl.message(
+      'You have $minutes minutes to complete this final step.',
+      name: 'accResetTimeLimit',
+      desc: '',
+      args: [minutes],
+    );
+  }
+
+  /// `Choose a new secure (but memorable!) password and enter it twice below.`
+  String get accResetChooseNewPassword {
+    return Intl.message(
+      'Choose a new secure (but memorable!) password and enter it twice below.',
+      name: 'accResetChooseNewPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `I know that all passwords and information stored in my Kee Vault will be permanently deleted now.`
+  String get accResetIKnow {
+    return Intl.message(
+      'I know that all passwords and information stored in my Kee Vault will be permanently deleted now.',
+      name: 'accResetIKnow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reset my Kee Vault`
+  String get accResetResetMyVault {
+    return Intl.message(
+      'Reset my Kee Vault',
+      name: 'accResetResetMyVault',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Link expired`
+  String get accResetLinkExpired {
+    return Intl.message(
+      'Link expired',
+      name: 'accResetLinkExpired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sorry, the reset link you followed has expired so you will need to start the reset process again. Next time please complete the process within one hour.`
+  String get accResetLinkExpiredDetails {
+    return Intl.message(
+      'Sorry, the reset link you followed has expired so you will need to start the reset process again. Next time please complete the process within one hour.',
+      name: 'accResetLinkExpiredDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `We have reset your account but your subscription needs to be re-enabled before your new Vault can be created. Sign in again to continue.`
+  String get accResetNeedsSubscription {
+    return Intl.message(
+      'We have reset your account but your subscription needs to be re-enabled before your new Vault can be created. Sign in again to continue.',
+      name: 'accResetNeedsSubscription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your account has been reset. Sign in with your new password to open your new, empty Vault.`
+  String get accResetFinished {
+    return Intl.message(
+      'Your account has been reset. Sign in with your new password to open your new, empty Vault.',
+      name: 'accResetFinished',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Something went wrong and your account has not been reset. Please try again in a moment, and check your emails for confirmation if applicable. If it keeps happening ask on the community forum: https://forum.kee.pm`
+  String get accResetFailed {
+    return Intl.message(
+      'Something went wrong and your account has not been reset. Please try again in a moment, and check your emails for confirmation if applicable. If it keeps happening ask on the community forum: https://forum.kee.pm',
+      name: 'accResetFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Thanks! Email verification was successful`
+  String get startupLinkVerificationSuccess {
+    return Intl.message(
+      'Thanks! Email verification was successful',
+      name: 'startupLinkVerificationSuccess',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Email verification did not work. Please ensure the link you click on or copy/paste is not cut off and does not contain extra characters after the end.`
+  String get startupLinkVerificationFailure {
+    return Intl.message(
+      'Email verification did not work. Please ensure the link you click on or copy/paste is not cut off and does not contain extra characters after the end.',
+      name: 'startupLinkVerificationFailure',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The demo Vault is not available in this version yet.`
+  String get startupLinkDemoUnavailable {
+    return Intl.message(
+      'The demo Vault is not available in this version yet.',
+      name: 'startupLinkDemoUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please sign in to continue.`
+  String get startupLinkPleaseSignIn {
+    return Intl.message(
+      'Please sign in to continue.',
+      name: 'startupLinkPleaseSignIn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Select an entry`
+  String get selectAnEntry {
+    return Intl.message(
+      'Select an entry',
+      name: 'selectAnEntry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose an entry from the list to view or edit it, or create a new one.`
+  String get selectAnEntryHint {
+    return Intl.message(
+      'Choose an entry from the list to view or edit it, or create a new one.',
+      name: 'selectAnEntryHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copy username`
+  String get copyUsername {
+    return Intl.message(
+      'Copy username',
+      name: 'copyUsername',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copy password`
+  String get copyPassword {
+    return Intl.message(
+      'Copy password',
+      name: 'copyPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Copy URL`
+  String get copyUrl {
+    return Intl.message('Copy URL', name: 'copyUrl', desc: '', args: []);
+  }
+
+  /// `Copy one-time password`
+  String get copyTotp {
+    return Intl.message(
+      'Copy one-time password',
+      name: 'copyTotp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edit`
+  String get editEntry {
+    return Intl.message('Edit', name: 'editEntry', desc: '', args: []);
+  }
+
+  /// `Copied`
+  String get entryCopied {
+    return Intl.message('Copied', name: 'entryCopied', desc: '', args: []);
+  }
+
+  /// `There is nothing to copy`
+  String get nothingToCopy {
+    return Intl.message(
+      'There is nothing to copy',
+      name: 'nothingToCopy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delete this entry? It will be moved to the recycle bin unless it is already there, in which case it is deleted permanently.`
+  String get confirmDeleteEntry {
+    return Intl.message(
+      'Delete this entry? It will be moved to the recycle bin unless it is already there, in which case it is deleted permanently.',
+      name: 'confirmDeleteEntry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show filters`
+  String get showFilters {
+    return Intl.message(
+      'Show filters',
+      name: 'showFilters',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Hide filters`
+  String get hideFilters {
+    return Intl.message(
+      'Hide filters',
+      name: 'hideFilters',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Entries`
+  String get entryListPane {
+    return Intl.message('Entries', name: 'entryListPane', desc: '', args: []);
+  }
+
+  /// `Entry details`
+  String get entryDetailPane {
+    return Intl.message(
+      'Entry details',
+      name: 'entryDetailPane',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Filters`
+  String get filtersPane {
+    return Intl.message('Filters', name: 'filtersPane', desc: '', args: []);
+  }
+
+  /// `Entry`
+  String get menuEntry {
+    return Intl.message('Entry', name: 'menuEntry', desc: '', args: []);
+  }
+
+  /// `Vault`
+  String get menuVault {
+    return Intl.message('Vault', name: 'menuVault', desc: '', args: []);
+  }
+
+  /// `An update is ready. Restart Kee Vault to apply it.`
+  String get updateReadyBanner {
+    return Intl.message(
+      'An update is ready. Restart Kee Vault to apply it.',
+      name: 'updateReadyBanner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Restart`
+  String get updateRestart {
+    return Intl.message('Restart', name: 'updateRestart', desc: '', args: []);
+  }
+
+  /// `Your vault could not be saved and locked, so the update was not applied. Please save your changes and try again.`
+  String get updateNotApplied {
+    return Intl.message(
+      'Your vault could not be saved and locked, so the update was not applied. Please save your changes and try again.',
+      name: 'updateNotApplied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You have unsaved changes. Please save your vault first, then try again.`
+  String get accountChangeSaveFirst {
+    return Intl.message(
+      'You have unsaved changes. Please save your vault first, then try again.',
+      name: 'accountChangeSaveFirst',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please wait a moment until background vault updates have completed, then try again.`
+  String get accountChangeWaitForSync {
+    return Intl.message(
+      'Please wait a moment until background vault updates have completed, then try again.',
+      name: 'accountChangeWaitForSync',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Offline. Changes are saved on this device and will sync when you reconnect.`
+  String get offlineIndicator {
+    return Intl.message(
+      'Offline. Changes are saved on this device and will sync when you reconnect.',
+      name: 'offlineIndicator',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee Vault is open in another tab`
+  String get otherTabTitle {
+    return Intl.message(
+      'Kee Vault is open in another tab',
+      name: 'otherTabTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only one tab can work with your vault at a time, so that changes made in different tabs cannot overwrite each other.`
+  String get otherTabBody {
+    return Intl.message(
+      'Only one tab can work with your vault at a time, so that changes made in different tabs cannot overwrite each other.',
+      name: 'otherTabBody',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use here instead`
+  String get useHereInstead {
+    return Intl.message(
+      'Use here instead',
+      name: 'useHereInstead',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This screen could not be loaded.`
+  String get screenLoadFailed {
+    return Intl.message(
+      'This screen could not be loaded.',
+      name: 'screenLoadFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Storage in this browser`
+  String get webStorageGroup {
+    return Intl.message(
+      'Storage in this browser',
+      name: 'webStorageGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Protected. Your browser has agreed not to delete this site's data automatically.`
+  String get webStoragePersistent {
+    return Intl.message(
+      'Protected. Your browser has agreed not to delete this site\'s data automatically.',
+      name: 'webStoragePersistent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Partly protected. Your browser has agreed not to delete this site's data automatically, but it can still be lost, for example if you clear site data or lose this device. Export a backup regularly.`
+  String get webStoragePartlyProtectedFree {
+    return Intl.message(
+      'Partly protected. Your browser has agreed not to delete this site\'s data automatically, but it can still be lost, for example if you clear site data or lose this device. Export a backup regularly.',
+      name: 'webStoragePartlyProtectedFree',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not protected. Your browser may delete this site's data without asking, for example when it is short of space.`
+  String get webStorageNotPersistent {
+    return Intl.message(
+      'Not protected. Your browser may delete this site\'s data without asking, for example when it is short of space.',
+      name: 'webStorageNotPersistent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Checking whether your browser protects this site's data.`
+  String get webStorageUnknown {
+    return Intl.message(
+      'Checking whether your browser protects this site\'s data.',
+      name: 'webStorageUnknown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Last backup: {date}`
+  String freeVaultLastBackup(Object date) {
+    return Intl.message(
+      'Last backup: $date',
+      name: 'freeVaultLastBackup',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `You have not exported a backup of this vault yet.`
+  String get freeVaultNeverBackedUp {
+    return Intl.message(
+      'You have not exported a backup of this vault yet.',
+      name: 'freeVaultNeverBackedUp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Export backup`
+  String get freeVaultExportBackup {
+    return Intl.message(
+      'Export backup',
+      name: 'freeVaultExportBackup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your free vault exists only in this browser. Export a backup now, or create a Kee Vault account to keep a protected copy online.`
+  String get freeVaultBackupReminder {
+    return Intl.message(
+      'Your free vault exists only in this browser. Export a backup now, or create a Kee Vault account to keep a protected copy online.',
+      name: 'freeVaultBackupReminder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your free vault exists only in this browser, and the browser has not promised to keep it. Export a backup now, or create a Kee Vault account to keep a protected copy online.`
+  String get freeVaultBackupReminderUnprotected {
+    return Intl.message(
+      'Your free vault exists only in this browser, and the browser has not promised to keep it. Export a backup now, or create a Kee Vault account to keep a protected copy online.',
+      name: 'freeVaultBackupReminderUnprotected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Export backup now`
+  String get freeVaultBackupNow {
+    return Intl.message(
+      'Export backup now',
+      name: 'freeVaultBackupNow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Remind me tomorrow`
+  String get freeVaultRemindTomorrow {
+    return Intl.message(
+      'Remind me tomorrow',
+      name: 'freeVaultRemindTomorrow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Please read: this vault lives only in this browser`
+  String get webFreeVaultWarningTitle {
+    return Intl.message(
+      'Please read: this vault lives only in this browser',
+      name: 'webFreeVaultWarningTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The vault will exist only in this browser on this device.`
+  String get webFreeVaultWarning1 {
+    return Intl.message(
+      'The vault will exist only in this browser on this device.',
+      name: 'webFreeVaultWarning1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your browser may delete it, for example if you clear site data, use a private window, or (in Safari) do not visit for seven days.`
+  String get webFreeVaultWarning2 {
+    return Intl.message(
+      'Your browser may delete it, for example if you clear site data, use a private window, or (in Safari) do not visit for seven days.',
+      name: 'webFreeVaultWarning2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee Vault cannot recover a vault that has been deleted.`
+  String get webFreeVaultWarning3 {
+    return Intl.message(
+      'Kee Vault cannot recover a vault that has been deleted.',
+      name: 'webFreeVaultWarning3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Create a Kee Vault account, or export a backup regularly, to stay safe.`
+  String get webFreeVaultWarning4 {
+    return Intl.message(
+      'Create a Kee Vault account, or export a backup regularly, to stay safe.',
+      name: 'webFreeVaultWarning4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your browser refused to protect this vault from automatic deletion, so the risk is higher than usual.`
+  String get webFreeVaultPersistenceDenied {
+    return Intl.message(
+      'Your browser refused to protect this vault from automatic deletion, so the risk is higher than usual.',
+      name: 'webFreeVaultPersistenceDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your browser has agreed not to delete this site's data automatically. You can still lose the vault by clearing site data.`
+  String get webFreeVaultPersistenceGranted {
+    return Intl.message(
+      'Your browser has agreed not to delete this site\'s data automatically. You can still lose the vault by clearing site data.',
+      name: 'webFreeVaultPersistenceGranted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `I understand that this vault could be lost`
+  String get webFreeVaultAck {
+    return Intl.message(
+      'I understand that this vault could be lost',
+      name: 'webFreeVaultAck',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your changes could not be saved`
+  String get quitAnywayTitle {
+    return Intl.message(
+      'Your changes could not be saved',
+      name: 'quitAnywayTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee Vault could not save your latest changes to this computer. Quit anyway (discard changes)?`
+  String get quitAnywayContent {
+    return Intl.message(
+      'Kee Vault could not save your latest changes to this computer. Quit anyway (discard changes)?',
+      name: 'quitAnywayContent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Quit and discard`
+  String get quitAnywayConfirm {
+    return Intl.message(
+      'Quit and discard',
+      name: 'quitAnywayConfirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Keep open`
+  String get quitAnywayKeepOpen {
+    return Intl.message(
+      'Keep open',
+      name: 'quitAnywayKeepOpen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Window`
+  String get menuWindow {
+    return Intl.message('Window', name: 'menuWindow', desc: '', args: []);
+  }
+
+  /// `Main menu`
+  String get mainMenu {
+    return Intl.message('Main menu', name: 'mainMenu', desc: '', args: []);
+  }
+
+  /// `Sort entries`
+  String get sortEntries {
+    return Intl.message(
+      'Sort entries',
+      name: 'sortEntries',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Entry`
+  String get newEntryShort {
+    return Intl.message('Entry', name: 'newEntryShort', desc: '', args: []);
+  }
+
+  /// `Filter by group, label, colour and text`
+  String get introWideFilters {
+    return Intl.message(
+      'Filter by group, label, colour and text',
+      name: 'introWideFilters',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Show the filters to filter by group, label, colour and text`
+  String get introWideFiltersHidden {
+    return Intl.message(
+      'Show the filters to filter by group, label, colour and text',
+      name: 'introWideFiltersHidden',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search and sort your entries`
+  String get introWideSearchSort {
+    return Intl.message(
+      'Search and sort your entries',
+      name: 'introWideSearchSort',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your password entries`
+  String get introWideEntries {
+    return Intl.message(
+      'Your password entries',
+      name: 'introWideEntries',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Import from another app`
+  String get importFromAnotherApp {
+    return Intl.message(
+      'Import from another app',
+      name: 'importFromAnotherApp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passwords exported from another password manager, browser or spreadsheet.`
+  String get importFromAnotherAppSubtitle {
+    return Intl.message(
+      'Passwords exported from another password manager, browser or spreadsheet.',
+      name: 'importFromAnotherAppSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `CSV file`
+  String get importFormatCsv {
+    return Intl.message(
+      'CSV file',
+      name: 'importFormatCsv',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Any app or spreadsheet`
+  String get importFormatCsvSubtitle {
+    return Intl.message(
+      'Any app or spreadsheet',
+      name: 'importFormatCsvSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `1Password`
+  String get importFormat1Password {
+    return Intl.message(
+      '1Password',
+      name: 'importFormat1Password',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `.1pux or .csv`
+  String get importFormat1PasswordSubtitle {
+    return Intl.message(
+      '.1pux or .csv',
+      name: 'importFormat1PasswordSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Bitwarden`
+  String get importFormatBitwarden {
+    return Intl.message(
+      'Bitwarden',
+      name: 'importFormatBitwarden',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `.json or .csv`
+  String get importFormatBitwardenSubtitle {
+    return Intl.message(
+      '.json or .csv',
+      name: 'importFormatBitwardenSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Dashlane`
+  String get importFormatDashlane {
+    return Intl.message(
+      'Dashlane',
+      name: 'importFormatDashlane',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `.zip or .csv`
+  String get importFormatDashlaneSubtitle {
+    return Intl.message(
+      '.zip or .csv',
+      name: 'importFormatDashlaneSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `LastPass`
+  String get importFormatLastPass {
+    return Intl.message(
+      'LastPass',
+      name: 'importFormatLastPass',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `.csv`
+  String get importFormatLastPassSubtitle {
+    return Intl.message(
+      '.csv',
+      name: 'importFormatLastPassSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Google Password Manager / Chrome`
+  String get importFormatChrome {
+    return Intl.message(
+      'Google Password Manager / Chrome',
+      name: 'importFormatChrome',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Also Edge, Brave and other Chromium browsers (.csv)`
+  String get importFormatChromeSubtitle {
+    return Intl.message(
+      'Also Edge, Brave and other Chromium browsers (.csv)',
+      name: 'importFormatChromeSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Firefox`
+  String get importFormatFirefox {
+    return Intl.message(
+      'Firefox',
+      name: 'importFormatFirefox',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `.csv from desktop Firefox`
+  String get importFormatFirefoxSubtitle {
+    return Intl.message(
+      '.csv from desktop Firefox',
+      name: 'importFormatFirefoxSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Apple Passwords`
+  String get importFormatApple {
+    return Intl.message(
+      'Apple Passwords',
+      name: 'importFormatApple',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `.csv`
+  String get importFormatAppleSubtitle {
+    return Intl.message(
+      '.csv',
+      name: 'importFormatAppleSubtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose file`
+  String get importChooseFile {
+    return Intl.message(
+      'Choose file',
+      name: 'importChooseFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose a different file`
+  String get importChooseDifferentFile {
+    return Intl.message(
+      'Choose a different file',
+      name: 'importChooseDifferentFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Reading file…`
+  String get importReading {
+    return Intl.message(
+      'Reading file…',
+      name: 'importReading',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Importing…`
+  String get importing {
+    return Intl.message('Importing…', name: 'importing', desc: '', args: []);
+  }
+
+  /// `Nothing to import`
+  String get importNothingToImport {
+    return Intl.message(
+      'Nothing to import',
+      name: 'importNothingToImport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{count, plural, =1{1 entry} other{{count} entries}} in {groups, plural, =1{1 group} other{{groups} groups}}`
+  String importPreviewSummary(num count, num groups) {
+    return Intl.message(
+      '${Intl.plural(count, one: '1 entry', other: '$count entries')} in ${Intl.plural(groups, one: '1 group', other: '$groups groups')}',
+      name: 'importPreviewSummary',
+      desc: '',
+      args: [count, groups],
+    );
+  }
+
+  /// `{count, plural, =1{First entry} other{First {count} entries}}`
+  String importFirstTitles(num count) {
+    return Intl.plural(
+      count,
+      one: 'First entry',
+      other: 'First $count entries',
+      name: 'importFirstTitles',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Import {count, plural, =1{1 entry} other{{count} entries}}`
+  String importConfirm(num count) {
+    return Intl.message(
+      'Import ${Intl.plural(count, one: '1 entry', other: '$count entries')}',
+      name: 'importConfirm',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 item will not be imported} other{{count} items will not be imported}}`
+  String importSkippedSummary(num count) {
+    return Intl.plural(
+      count,
+      one: '1 item will not be imported',
+      other: '$count items will not be imported',
+      name: 'importSkippedSummary',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `Warnings`
+  String get importWarnings {
+    return Intl.message('Warnings', name: 'importWarnings', desc: '', args: []);
+  }
+
+  /// `{count, plural, =1{1 login} other{{count} logins}}`
+  String importKindLogin(num count) {
+    return Intl.plural(
+      count,
+      one: '1 login',
+      other: '$count logins',
+      name: 'importKindLogin',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 secure note} other{{count} secure notes}}`
+  String importKindNote(num count) {
+    return Intl.plural(
+      count,
+      one: '1 secure note',
+      other: '$count secure notes',
+      name: 'importKindNote',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 card} other{{count} cards}}`
+  String importKindCard(num count) {
+    return Intl.plural(
+      count,
+      one: '1 card',
+      other: '$count cards',
+      name: 'importKindCard',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 identity} other{{count} identities}}`
+  String importKindIdentity(num count) {
+    return Intl.plural(
+      count,
+      one: '1 identity',
+      other: '$count identities',
+      name: 'importKindIdentity',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 bank account} other{{count} bank accounts}}`
+  String importKindBankAccount(num count) {
+    return Intl.plural(
+      count,
+      one: '1 bank account',
+      other: '$count bank accounts',
+      name: 'importKindBankAccount',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 document} other{{count} documents}}`
+  String importKindDocument(num count) {
+    return Intl.plural(
+      count,
+      one: '1 document',
+      other: '$count documents',
+      name: 'importKindDocument',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 SSH key} other{{count} SSH keys}}`
+  String importKindSshKey(num count) {
+    return Intl.plural(
+      count,
+      one: '1 SSH key',
+      other: '$count SSH keys',
+      name: 'importKindSshKey',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 Wi-Fi network} other{{count} Wi-Fi networks}}`
+  String importKindWifi(num count) {
+    return Intl.plural(
+      count,
+      one: '1 Wi-Fi network',
+      other: '$count Wi-Fi networks',
+      name: 'importKindWifi',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `{count, plural, =1{1 other item} other{{count} other items}}`
+  String importKindOther(num count) {
+    return Intl.plural(
+      count,
+      one: '1 other item',
+      other: '$count other items',
+      name: 'importKindOther',
+      desc: '',
+      args: [count],
+    );
+  }
+
+  /// `File password`
+  String get importPasswordLabel {
+    return Intl.message(
+      'File password',
+      name: 'importPasswordLabel',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This file is protected with a password. Enter the password you chose when you exported it.`
+  String get importPasswordPrompt {
+    return Intl.message(
+      'This file is protected with a password. Enter the password you chose when you exported it.',
+      name: 'importPasswordPrompt',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `That password is not correct. Try again.`
+  String get importWrongPassword {
+    return Intl.message(
+      'That password is not correct. Try again.',
+      name: 'importWrongPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This looks like a {format} export.`
+  String importLooksLike(Object format) {
+    return Intl.message(
+      'This looks like a $format export.',
+      name: 'importLooksLike',
+      desc: '',
+      args: [format],
+    );
+  }
+
+  /// `Import as {format}`
+  String importAsFormat(Object format) {
+    return Intl.message(
+      'Import as $format',
+      name: 'importAsFormat',
+      desc: '',
+      args: [format],
+    );
+  }
+
+  /// `This file contains your passwords without any protection. Delete it (and empty the bin) once the import has finished.`
+  String get importPlaintextWarning {
+    return Intl.message(
+      'This file contains your passwords without any protection. Delete it (and empty the bin) once the import has finished.',
+      name: 'importPlaintextWarning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The file you exported contains your passwords without any protection. Delete it, and empty the bin, now that the import has finished.`
+  String get importDeleteExportReminder {
+    return Intl.message(
+      'The file you exported contains your passwords without any protection. Delete it, and empty the bin, now that the import has finished.',
+      name: 'importDeleteExportReminder',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The first line of the file must be a header line naming the columns below. Only the first four columns are required.`
+  String get importCsvColumnsIntro {
+    return Intl.message(
+      'The first line of the file must be a header line naming the columns below. Only the first four columns are required.',
+      name: 'importCsvColumnsIntro',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Column`
+  String get importCsvTableColumn {
+    return Intl.message(
+      'Column',
+      name: 'importCsvTableColumn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Required`
+  String get importCsvTableRequired {
+    return Intl.message(
+      'Required',
+      name: 'importCsvTableRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Becomes`
+  String get importCsvTableBecomes {
+    return Intl.message(
+      'Becomes',
+      name: 'importCsvTableBecomes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Also accepted`
+  String get importCsvTableAlternatives {
+    return Intl.message(
+      'Also accepted',
+      name: 'importCsvTableAlternatives',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Yes`
+  String get importCsvYes {
+    return Intl.message('Yes', name: 'importCsvYes', desc: '', args: []);
+  }
+
+  /// `No`
+  String get importCsvNo {
+    return Intl.message('No', name: 'importCsvNo', desc: '', args: []);
+  }
+
+  /// `The name of the entry`
+  String get importCsvDescTitle {
+    return Intl.message(
+      'The name of the entry',
+      name: 'importCsvDescTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The user name or login`
+  String get importCsvDescUserName {
+    return Intl.message(
+      'The user name or login',
+      name: 'importCsvDescUserName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The password`
+  String get importCsvDescPassword {
+    return Intl.message(
+      'The password',
+      name: 'importCsvDescPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The web address the entry is for`
+  String get importCsvDescUrl {
+    return Intl.message(
+      'The web address the entry is for',
+      name: 'importCsvDescUrl',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Free text, stored as the entry's notes`
+  String get importCsvDescNotes {
+    return Intl.message(
+      'Free text, stored as the entry\'s notes',
+      name: 'importCsvDescNotes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The group the entry goes in (a single level)`
+  String get importCsvDescGroup {
+    return Intl.message(
+      'The group the entry goes in (a single level)',
+      name: 'importCsvDescGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tags, separated by commas`
+  String get importCsvDescTags {
+    return Intl.message(
+      'Tags, separated by commas',
+      name: 'importCsvDescTags',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Any other column becomes a custom field with that name`
+  String get importCsvDescOther {
+    return Intl.message(
+      'Any other column becomes a custom field with that name',
+      name: 'importCsvDescOther',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The first line must be the header line.\nColumn order does not matter, and header names are not case-sensitive.\nCommas, semicolons or tabs are accepted as separators.\nA value that contains a comma, a double quote or a line break must be in double quotes, and a double quote inside it is written as two double quotes ("").\nUTF-8 is preferred.`
+  String get importCsvRules {
+    return Intl.message(
+      'The first line must be the header line.\nColumn order does not matter, and header names are not case-sensitive.\nCommas, semicolons or tabs are accepted as separators.\nA value that contains a comma, a double quote or a line break must be in double quotes, and a double quote inside it is written as two double quotes ("").\nUTF-8 is preferred.',
+      name: 'importCsvRules',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Example`
+  String get importCsvExampleTitle {
+    return Intl.message(
+      'Example',
+      name: 'importCsvExampleTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Most spreadsheet apps can save in this format: choose CSV UTF-8.`
+  String get importCsvSpreadsheetTip {
+    return Intl.message(
+      'Most spreadsheet apps can save in this format: choose CSV UTF-8.',
+      name: 'importCsvSpreadsheetTip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sign in to the LastPass web vault in a desktop browser.`
+  String get importLastPassInstructions1 {
+    return Intl.message(
+      'Sign in to the LastPass web vault in a desktop browser.',
+      name: 'importLastPassInstructions1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open Advanced Options (the More Options menu), then choose Advanced, then Export.`
+  String get importLastPassInstructions2 {
+    return Intl.message(
+      'Open Advanced Options (the More Options menu), then choose Advanced, then Export.',
+      name: 'importLastPassInstructions2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the option to export as a CSV file, enter your master password if asked, and save the file.`
+  String get importLastPassInstructions3 {
+    return Intl.message(
+      'Choose the option to export as a CSV file, enter your master password if asked, and save the file.',
+      name: 'importLastPassInstructions3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the saved file below.`
+  String get importLastPassInstructions4 {
+    return Intl.message(
+      'Choose the saved file below.',
+      name: 'importLastPassInstructions4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `In 1Password 8 on your computer, choose File, then Export.`
+  String get import1PasswordInstructions1 {
+    return Intl.message(
+      'In 1Password 8 on your computer, choose File, then Export.',
+      name: 'import1PasswordInstructions1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the account and vault to export, then choose the format: 1PUX or CSV. 1PUX keeps more of your data, including attachments. CSV does not.`
+  String get import1PasswordInstructions2 {
+    return Intl.message(
+      'Choose the account and vault to export, then choose the format: 1PUX or CSV. 1PUX keeps more of your data, including attachments. CSV does not.',
+      name: 'import1PasswordInstructions2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm with your account password or biometrics if asked, then save the file.`
+  String get import1PasswordInstructions3 {
+    return Intl.message(
+      'Confirm with your account password or biometrics if asked, then save the file.',
+      name: 'import1PasswordInstructions3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the saved file below.`
+  String get import1PasswordInstructions4 {
+    return Intl.message(
+      'Choose the saved file below.',
+      name: 'import1PasswordInstructions4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sign in to the Bitwarden web vault in a desktop browser.`
+  String get importBitwardenInstructions1 {
+    return Intl.message(
+      'Sign in to the Bitwarden web vault in a desktop browser.',
+      name: 'importBitwardenInstructions1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose Tools, then Export vault.`
+  String get importBitwardenInstructions2 {
+    return Intl.message(
+      'Choose Tools, then Export vault.',
+      name: 'importBitwardenInstructions2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the file format: .json, .csv, or encrypted .json. For encrypted .json, choose Password protected. Account restricted exports cannot be imported here.`
+  String get importBitwardenInstructions3 {
+    return Intl.message(
+      'Choose the file format: .json, .csv, or encrypted .json. For encrypted .json, choose Password protected. Account restricted exports cannot be imported here.',
+      name: 'importBitwardenInstructions3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter your master password to confirm, then save the file.`
+  String get importBitwardenInstructions4 {
+    return Intl.message(
+      'Enter your master password to confirm, then save the file.',
+      name: 'importBitwardenInstructions4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the saved file below.`
+  String get importBitwardenInstructions5 {
+    return Intl.message(
+      'Choose the saved file below.',
+      name: 'importBitwardenInstructions5',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `In the Dashlane app, open Settings, then choose Export data.`
+  String get importDashlaneInstructions1 {
+    return Intl.message(
+      'In the Dashlane app, open Settings, then choose Export data.',
+      name: 'importDashlaneInstructions1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose Export as CSV. This saves a .zip file. Do not use the encrypted .dash option, which Kee Vault cannot read.`
+  String get importDashlaneInstructions2 {
+    return Intl.message(
+      'Choose Export as CSV. This saves a .zip file. Do not use the encrypted .dash option, which Kee Vault cannot read.',
+      name: 'importDashlaneInstructions2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm with your master password if asked, then save the file.`
+  String get importDashlaneInstructions3 {
+    return Intl.message(
+      'Confirm with your master password if asked, then save the file.',
+      name: 'importDashlaneInstructions3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the saved file below.`
+  String get importDashlaneInstructions4 {
+    return Intl.message(
+      'Choose the saved file below.',
+      name: 'importDashlaneInstructions4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `In Chrome, open Google Password Manager at chrome://password-manager/settings, or at passwords.google.com.`
+  String get importChromeInstructions1 {
+    return Intl.message(
+      'In Chrome, open Google Password Manager at chrome://password-manager/settings, or at passwords.google.com.',
+      name: 'importChromeInstructions1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose Export passwords and confirm with your device or Google account if asked.`
+  String get importChromeInstructions2 {
+    return Intl.message(
+      'Choose Export passwords and confirm with your device or Google account if asked.',
+      name: 'importChromeInstructions2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Save the CSV file, then choose it below.`
+  String get importChromeInstructions3 {
+    return Intl.message(
+      'Save the CSV file, then choose it below.',
+      name: 'importChromeInstructions3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Edge, Brave, Opera, Vivaldi and Arc produce the same kind of file.`
+  String get importChromeInstructions4 {
+    return Intl.message(
+      'Edge, Brave, Opera, Vivaldi and Arc produce the same kind of file.',
+      name: 'importChromeInstructions4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `On a computer, open Firefox and go to about:logins.`
+  String get importFirefoxInstructions1 {
+    return Intl.message(
+      'On a computer, open Firefox and go to about:logins.',
+      name: 'importFirefoxInstructions1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the More options (...) menu, then Export Logins.`
+  String get importFirefoxInstructions2 {
+    return Intl.message(
+      'Choose the More options (...) menu, then Export Logins.',
+      name: 'importFirefoxInstructions2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm with your computer password if asked, then save the CSV file.`
+  String get importFirefoxInstructions3 {
+    return Intl.message(
+      'Confirm with your computer password if asked, then save the CSV file.',
+      name: 'importFirefoxInstructions3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Firefox on Android and iOS cannot export passwords. If your passwords are only there, sync them to desktop Firefox first, then export on the computer.`
+  String get importFirefoxInstructions4 {
+    return Intl.message(
+      'Firefox on Android and iOS cannot export passwords. If your passwords are only there, sync them to desktop Firefox first, then export on the computer.',
+      name: 'importFirefoxInstructions4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `On a Mac, open the Passwords app.`
+  String get importAppleInstructions1 {
+    return Intl.message(
+      'On a Mac, open the Passwords app.',
+      name: 'importAppleInstructions1',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose File, then Export All Passwords.`
+  String get importAppleInstructions2 {
+    return Intl.message(
+      'Choose File, then Export All Passwords.',
+      name: 'importAppleInstructions2',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Confirm with your Mac login password or Touch ID if asked, then save the CSV file.`
+  String get importAppleInstructions3 {
+    return Intl.message(
+      'Confirm with your Mac login password or Touch ID if asked, then save the CSV file.',
+      name: 'importAppleInstructions3',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose the saved file below.`
+  String get importAppleInstructions4 {
+    return Intl.message(
+      'Choose the saved file below.',
+      name: 'importAppleInstructions4',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The first line of this file has no column for {columns}. Check that the file has a header line naming these columns, then try again.`
+  String importErrorMissingColumns(Object columns) {
+    return Intl.message(
+      'The first line of this file has no column for $columns. Check that the file has a header line naming these columns, then try again.',
+      name: 'importErrorMissingColumns',
+      desc: '',
+      args: [columns],
+    );
+  }
+
+  /// `There are no rows to import in this file.`
+  String get importErrorNoRows {
+    return Intl.message(
+      'There are no rows to import in this file.',
+      name: 'importErrorNoRows',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This file should be a zip archive, but it could not be opened. Check that it was not damaged or changed when it was downloaded or copied.`
+  String get importErrorNotZip {
+    return Intl.message(
+      'This file should be a zip archive, but it could not be opened. Check that it was not damaged or changed when it was downloaded or copied.',
+      name: 'importErrorNotZip',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee Vault does not recognise this file. Check that you chose the export from the app you expected, or import it as a CSV file.`
+  String get importErrorUnrecognised {
+    return Intl.message(
+      'Kee Vault does not recognise this file. Check that you chose the export from the app you expected, or import it as a CSV file.',
+      name: 'importErrorUnrecognised',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This export is locked to your Bitwarden account. Export again choosing "Password protected" or unencrypted JSON.`
+  String get importErrorBitwardenAccountRestricted {
+    return Intl.message(
+      'This export is locked to your Bitwarden account. Export again choosing "Password protected" or unencrypted JSON.',
+      name: 'importErrorBitwardenAccountRestricted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This is Dashlane's encrypted archive. Export a CSV zip from Dashlane instead.`
+  String get importErrorDashlaneEncrypted {
+    return Intl.message(
+      'This is Dashlane\'s encrypted archive. Export a CSV zip from Dashlane instead.',
+      name: 'importErrorDashlaneEncrypted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This file is too large to import. Kee Vault can import files up to 100 MB, or zip archives that unpack to 200 MB or less.`
+  String get importErrorTooLarge {
+    return Intl.message(
+      'This file is too large to import. Kee Vault can import files up to 100 MB, or zip archives that unpack to 200 MB or less.',
+      name: 'importErrorTooLarge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A quoted value that starts on row {row} is never closed. Check the double quotes on that row and the rows after it.`
+  String importErrorUnterminatedQuote(Object row) {
+    return Intl.message(
+      'A quoted value that starts on row $row is never closed. Check the double quotes on that row and the rows after it.',
+      name: 'importErrorUnterminatedQuote',
+      desc: '',
+      args: [row],
+    );
+  }
+
+  /// `This file uses a text encoding that Kee Vault cannot read. Save it again as CSV UTF-8.`
+  String get importErrorUnsupportedEncoding {
+    return Intl.message(
+      'This file uses a text encoding that Kee Vault cannot read. Save it again as CSV UTF-8.',
+      name: 'importErrorUnsupportedEncoding',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sorry, this file could not be imported. Check that it is an export from the app you chose. If it keeps happening, ask on the community forum.`
+  String get importErrorGeneric {
+    return Intl.message(
+      'Sorry, this file could not be imported. Check that it is an export from the app you chose. If it keeps happening, ask on the community forum.',
+      name: 'importErrorGeneric',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This file is not UTF-8 encoded, so it was read as Windows text. Check passwords and names that contain accented or non-English characters.`
+  String get importIssueNotUtf8 {
+    return Intl.message(
+      'This file is not UTF-8 encoded, so it was read as Windows text. Check passwords and names that contain accented or non-English characters.',
+      name: 'importIssueNotUtf8',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Row {row} has fewer values than the header line. The missing values were left empty.`
+  String importIssueRowTooShort(Object row) {
+    return Intl.message(
+      'Row $row has fewer values than the header line. The missing values were left empty.',
+      name: 'importIssueRowTooShort',
+      desc: '',
+      args: [row],
+    );
+  }
+
+  /// `Row {row} has more values than the header line. The extra values were ignored.`
+  String importIssueRowTooLong(Object row) {
+    return Intl.message(
+      'Row $row has more values than the header line. The extra values were ignored.',
+      name: 'importIssueRowTooLong',
+      desc: '',
+      args: [row],
+    );
+  }
+
+  /// `Some one-time codes were not recognised. They were kept unchanged in a field named TOTP (not recognised).`
+  String get importIssueOtpNotRecognised {
+    return Intl.message(
+      'Some one-time codes were not recognised. They were kept unchanged in a field named TOTP (not recognised).',
+      name: 'importIssueOtpNotRecognised',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Some values in the URL column were not web addresses, so they were not imported as links.`
+  String get importIssueUrlNotRecognised {
+    return Intl.message(
+      'Some values in the URL column were not web addresses, so they were not imported as links.',
+      name: 'importIssueUrlNotRecognised',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Some values contained HTML codes such as &amp;. They were converted back to the characters they stand for.`
+  String get importIssueHtmlEntitiesDecoded {
+    return Intl.message(
+      'Some values contained HTML codes such as &amp;. They were converted back to the characters they stand for.',
+      name: 'importIssueHtmlEntitiesDecoded',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Empty rows were skipped.`
+  String get importIssueSkippedEmptyRow {
+    return Intl.message(
+      'Empty rows were skipped.',
+      name: 'importIssueSkippedEmptyRow',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Firefox Account sync records were not imported. They are not saved passwords.`
+  String get importIssueSkippedFirefoxAccount {
+    return Intl.message(
+      'Firefox Account sync records were not imported. They are not saved passwords.',
+      name: 'importIssueSkippedFirefoxAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Items in the trash or bin were not imported.`
+  String get importIssueSkippedTrashed {
+    return Intl.message(
+      'Items in the trash or bin were not imported.',
+      name: 'importIssueSkippedTrashed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passkeys were not imported.`
+  String get importIssueSkippedPasskey {
+    return Intl.message(
+      'Passkeys were not imported.',
+      name: 'importIssueSkippedPasskey',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Items of a type that Kee Vault cannot import were skipped.`
+  String get importIssueSkippedUnsupported {
+    return Intl.message(
+      'Items of a type that Kee Vault cannot import were skipped.',
+      name: 'importIssueSkippedUnsupported',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Passkeys were kept in their entries as KeePassXC-style attributes. Kee Vault cannot use them yet.`
+  String get importIssuePasskeyKept {
+    return Intl.message(
+      'Passkeys were kept in their entries as KeePassXC-style attributes. Kee Vault cannot use them yet.',
+      name: 'importIssuePasskeyKept',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Some Steam codes could not be converted to one-time codes, so they were kept as a custom field.`
+  String get importIssueSteamOtp {
+    return Intl.message(
+      'Some Steam codes could not be converted to one-time codes, so they were kept as a custom field.',
+      name: 'importIssueSteamOtp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `iOS app links were not imported, because Kee Vault only matches Android apps.`
+  String get importIssueIosAppDropped {
+    return Intl.message(
+      'iOS app links were not imported, because Kee Vault only matches Android apps.',
+      name: 'importIssueIosAppDropped',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Form-fill profiles (saved addresses and names) were not imported.`
+  String get importIssueFormFillProfiles {
+    return Intl.message(
+      'Form-fill profiles (saved addresses and names) were not imported.',
+      name: 'importIssueFormFillProfiles',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The attachments add more than 10 MB to your vault, which may slow down syncing.`
+  String get importIssueLargeAttachments {
+    return Intl.message(
+      'The attachments add more than 10 MB to your vault, which may slow down syncing.',
+      name: 'importIssueLargeAttachments',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Some invisible control characters were removed from values.`
+  String get importIssueControlCharsRemoved {
+    return Intl.message(
+      'Some invisible control characters were removed from values.',
+      name: 'importIssueControlCharsRemoved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Some values in this file could not be imported exactly as they are.`
+  String get importIssueOther {
+    return Intl.message(
+      'Some values in this file could not be imported exactly as they are.',
+      name: 'importIssueOther',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Imported from {source} {dateTime}`
+  String importGroupName(Object source, Object dateTime) {
+    return Intl.message(
+      'Imported from $source $dateTime',
+      name: 'importGroupName',
+      desc: '',
+      args: [source, dateTime],
+    );
+  }
+
+  /// `Kee browser extension`
+  String get keeBrowserExtensionGroup {
+    return Intl.message(
+      'Kee browser extension',
+      name: 'keeBrowserExtensionGroup',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Starting the connection to Kee.`
+  String get keeStatusStarting {
+    return Intl.message(
+      'Starting the connection to Kee.',
+      name: 'keeStatusStarting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Another Kee Vault tab is connected to Kee. Kee Vault uses Kee in one tab at a time.`
+  String get keeStatusInactive {
+    return Intl.message(
+      'Another Kee Vault tab is connected to Kee. Kee Vault uses Kee in one tab at a time.',
+      name: 'keeStatusInactive',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Looking for Kee in this browser.`
+  String get keeStatusWaiting {
+    return Intl.message(
+      'Looking for Kee in this browser.',
+      name: 'keeStatusWaiting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee was not found in this browser. Install it from one of these links, then keep this page open.`
+  String get keeStatusNotDetected {
+    return Intl.message(
+      'Kee was not found in this browser. Install it from one of these links, then keep this page open.',
+      name: 'keeStatusNotDetected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update Kee to the latest version`
+  String get keeStatusNeedsUpdate {
+    return Intl.message(
+      'Update Kee to the latest version',
+      name: 'keeStatusNeedsUpdate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connecting to Kee.`
+  String get keeStatusEnabling {
+    return Intl.message(
+      'Connecting to Kee.',
+      name: 'keeStatusEnabling',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected to Kee.`
+  String get keeStatusConnected {
+    return Intl.message(
+      'Connected to Kee.',
+      name: 'keeStatusConnected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Chrome, Edge, Brave and other Chromium browsers`
+  String get keeInstallChromium {
+    return Intl.message(
+      'Chrome, Edge, Brave and other Chromium browsers',
+      name: 'keeInstallChromium',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Firefox`
+  String get keeInstallFirefox {
+    return Intl.message(
+      'Firefox',
+      name: 'keeInstallFirefox',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tutorial`
+  String get keeTutorial {
+    return Intl.message('Tutorial', name: 'keeTutorial', desc: '', args: []);
+  }
+
+  /// `Keep Kee Vault open in a pinned tab or as an installed app. In Chrome you can also add this site to 'Always keep these sites active'.`
+  String get keeKeepOpenAdvice {
+    return Intl.message(
+      'Keep Kee Vault open in a pinned tab or as an installed app. In Chrome you can also add this site to \'Always keep these sites active\'.',
+      name: 'keeKeepOpenAdvice',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connect Kee to Kee Vault`
+  String get keeEnableTitle {
+    return Intl.message(
+      'Connect Kee to Kee Vault',
+      name: 'keeEnableTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Let the Kee browser extension connect to Kee Vault on this computer.`
+  String get keeEnableDescription {
+    return Intl.message(
+      'Let the Kee browser extension connect to Kee Vault on this computer.',
+      name: 'keeEnableDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Port`
+  String get keePortTitle {
+    return Intl.message('Port', name: 'keePortTitle', desc: '', args: []);
+  }
+
+  /// `Kee must use the same port. The default is 12546.`
+  String get keePortDescription {
+    return Intl.message(
+      'Kee must use the same port. The default is 12546.',
+      name: 'keePortDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter a port number from 1024 to 65535.`
+  String get keePortInvalid {
+    return Intl.message(
+      'Enter a port number from 1024 to 65535.',
+      name: 'keePortInvalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Off. Kee cannot connect to Kee Vault.`
+  String get keeServerStatusOff {
+    return Intl.message(
+      'Off. Kee cannot connect to Kee Vault.',
+      name: 'keeServerStatusOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Listening on port {port}. Connected Kee clients: {count}.`
+  String keeServerStatusRunning(Object port, Object count) {
+    return Intl.message(
+      'Listening on port $port. Connected Kee clients: $count.',
+      name: 'keeServerStatusRunning',
+      desc: '',
+      args: [port, count],
+    );
+  }
+
+  /// `Port {port} is used by another program, probably KeePass with KeePassRPC. Close that program, or choose another port.`
+  String keeServerStatusPortConflict(Object port) {
+    return Intl.message(
+      'Port $port is used by another program, probably KeePass with KeePassRPC. Close that program, or choose another port.',
+      name: 'keeServerStatusPortConflict',
+      desc: '',
+      args: [port],
+    );
+  }
+
+  /// `Kee Vault could not start the connection for Kee.`
+  String get keeServerStatusFailed {
+    return Intl.message(
+      'Kee Vault could not start the connection for Kee.',
+      name: 'keeServerStatusFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Paired Kee clients`
+  String get keePairedClientsTitle {
+    return Intl.message(
+      'Paired Kee clients',
+      name: 'keePairedClientsTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No Kee client is paired with Kee Vault.`
+  String get keePairedClientsNone {
+    return Intl.message(
+      'No Kee client is paired with Kee Vault.',
+      name: 'keePairedClientsNone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Expires {date}`
+  String keePairedClientExpiry(Object date) {
+    return Intl.message(
+      'Expires $date',
+      name: 'keePairedClientExpiry',
+      desc: '',
+      args: [date],
+    );
+  }
+
+  /// `Revoke`
+  String get keeRevoke {
+    return Intl.message('Revoke', name: 'keeRevoke', desc: '', args: []);
+  }
+
+  /// `Revoke ‘{client}’? Kee will have to be connected again before it can use Kee Vault.`
+  String keeRevokeConfirm(Object client) {
+    return Intl.message(
+      'Revoke ‘$client’? Kee will have to be connected again before it can use Kee Vault.',
+      name: 'keeRevokeConfirm',
+      desc: '',
+      args: [client],
+    );
+  }
+
+  /// `Your system has no secure storage for Kee's connection keys, so Kee must be connected again each time Kee Vault starts.`
+  String get keeNoSecureStorage {
+    return Intl.message(
+      'Your system has no secure storage for Kee\'s connection keys, so Kee must be connected again each time Kee Vault starts.',
+      name: 'keeNoSecureStorage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected to Kee`
+  String get keeIconConnected {
+    return Intl.message(
+      'Connected to Kee',
+      name: 'keeIconConnected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Waiting for Kee`
+  String get keeIconWaiting {
+    return Intl.message(
+      'Waiting for Kee',
+      name: 'keeIconWaiting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee was not found in this browser`
+  String get keeIconNotDetected {
+    return Intl.message(
+      'Kee was not found in this browser',
+      name: 'keeIconNotDetected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee needs to be updated`
+  String get keeIconNeedsUpdate {
+    return Intl.message(
+      'Kee needs to be updated',
+      name: 'keeIconNeedsUpdate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee cannot connect to Kee Vault. Open Settings for details.`
+  String get keeIconFailed {
+    return Intl.message(
+      'Kee cannot connect to Kee Vault. Open Settings for details.',
+      name: 'keeIconFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee wants to fill in a form. Unlock Kee Vault to continue.`
+  String get keeUnlockBanner {
+    return Intl.message(
+      'Kee wants to fill in a form. Unlock Kee Vault to continue.',
+      name: 'keeUnlockBanner',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connect Kee`
+  String get keePairingTitle {
+    return Intl.message(
+      'Connect Kee',
+      name: 'keePairingTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter this code in Kee to connect it to Kee Vault. Only do this if you just asked Kee to connect.`
+  String get keePairingExplanation {
+    return Intl.message(
+      'Enter this code in Kee to connect it to Kee Vault. Only do this if you just asked Kee to connect.',
+      name: 'keePairingExplanation',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A program that did not give a valid name. Be careful.`
+  String get keePairingUnnamedClient {
+    return Intl.message(
+      'A program that did not give a valid name. Be careful.',
+      name: 'keePairingUnnamedClient',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The program did not describe itself. Be careful.`
+  String get keePairingNoDescription {
+    return Intl.message(
+      'The program did not describe itself. Be careful.',
+      name: 'keePairingNoDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee could not use the URL settings of ‘{title}’: a regular expression is not valid.`
+  String keeProblemInvalidRegex(Object title) {
+    return Intl.message(
+      'Kee could not use the URL settings of ‘$title’: a regular expression is not valid.',
+      name: 'keeProblemInvalidRegex',
+      desc: '',
+      args: [title],
+    );
+  }
+
+  /// `Kee could not read the Kee settings of ‘{title}’, so it used the defaults.`
+  String keeProblemInvalidConfiguration(Object title) {
+    return Intl.message(
+      'Kee could not read the Kee settings of ‘$title’, so it used the defaults.',
+      name: 'keeProblemInvalidConfiguration',
+      desc: '',
+      args: [title],
+    );
+  }
+
+  /// `Kee cannot connect`
+  String get keePortConflictTitle {
+    return Intl.message(
+      'Kee cannot connect',
+      name: 'keePortConflictTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee Vault cannot listen for Kee on port {port} because another program, probably KeePass with KeePassRPC, is using it. Close that program, or choose another port in Settings (Kee must then use the same port).`
+  String keePortConflictBody(Object port) {
+    return Intl.message(
+      'Kee Vault cannot listen for Kee on port $port because another program, probably KeePass with KeePassRPC, is using it. Close that program, or choose another port in Settings (Kee must then use the same port).',
+      name: 'keePortConflictBody',
+      desc: '',
+      args: [port],
+    );
+  }
+
+  /// `Open Settings`
+  String get keeOpenSettings {
+    return Intl.message(
+      'Open Settings',
+      name: 'keeOpenSettings',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee Vault could not start the connection for Kee.`
+  String get keeServerFailed {
+    return Intl.message(
+      'Kee Vault could not start the connection for Kee.',
+      name: 'keeServerFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Private message to the Kee Vault team`
+  String get supportMessagesTitle {
+    return Intl.message(
+      'Private message to the Kee Vault team',
+      name: 'supportMessagesTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `If you need to contact the Kee Vault team about something that can't be discussed in public, you can send us a private message.`
+  String get supportMessagesHelpIntro {
+    return Intl.message(
+      'If you need to contact the Kee Vault team about something that can\'t be discussed in public, you can send us a private message.',
+      name: 'supportMessagesHelpIntro',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Private messages`
+  String get supportMessagesOpen {
+    return Intl.message(
+      'Private messages',
+      name: 'supportMessagesOpen',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Before you send a private message`
+  String get supportGateTitle {
+    return Intl.message(
+      'Before you send a private message',
+      name: 'supportGateTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The community forum is the right place for help, bug reports, feedback and feature requests. Many questions are already answered there and everyone benefits from the answers.`
+  String get supportGateForum {
+    return Intl.message(
+      'The community forum is the right place for help, bug reports, feedback and feature requests. Many questions are already answered there and everyone benefits from the answers.',
+      name: 'supportGateForum',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You don't need to contact us to change or cancel your subscription. You can do that yourself in Settings → Change or Cancel Subscription.`
+  String get supportGateSubscription {
+    return Intl.message(
+      'You don\'t need to contact us to change or cancel your subscription. You can do that yourself in Settings → Change or Cancel Subscription.',
+      name: 'supportGateSubscription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Only send a private message if your issue involves information that you can't share in public. We may not be able to reply to every message.`
+  String get supportGatePrivate {
+    return Intl.message(
+      'Only send a private message if your issue involves information that you can\'t share in public. We may not be able to reply to every message.',
+      name: 'supportGatePrivate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Manage subscription`
+  String get supportGateManageSubscription {
+    return Intl.message(
+      'Manage subscription',
+      name: 'supportGateManageSubscription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Continue to private messages`
+  String get supportGateContinue {
+    return Intl.message(
+      'Continue to private messages',
+      name: 'supportGateContinue',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your details`
+  String get supportYourDetails {
+    return Intl.message(
+      'Your details',
+      name: 'supportYourDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `First name`
+  String get supportFirstName {
+    return Intl.message(
+      'First name',
+      name: 'supportFirstName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Last name`
+  String get supportLastName {
+    return Intl.message(
+      'Last name',
+      name: 'supportLastName',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Email me when you reply`
+  String get supportEnableEmails {
+    return Intl.message(
+      'Email me when you reply',
+      name: 'supportEnableEmails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Update details`
+  String get supportSaveDetails {
+    return Intl.message(
+      'Update details',
+      name: 'supportSaveDetails',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Messages`
+  String get supportMessages {
+    return Intl.message(
+      'Messages',
+      name: 'supportMessages',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You can send the Kee Vault team a secure private message here. We may not be able to respond to all messages but will try to do so for anything that we decide could not reasonably be addressed on the community forum. If we reply you will see the message here, and receive an email notification if you have enabled it.`
+  String get supportMessagesExplainer {
+    return Intl.message(
+      'You can send the Kee Vault team a secure private message here. We may not be able to respond to all messages but will try to do so for anything that we decide could not reasonably be addressed on the community forum. If we reply you will see the message here, and receive an email notification if you have enabled it.',
+      name: 'supportMessagesExplainer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `You haven't sent us any messages yet.`
+  String get supportNoMessagesYet {
+    return Intl.message(
+      'You haven\'t sent us any messages yet.',
+      name: 'supportNoMessagesYet',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New message`
+  String get supportNewMessage {
+    return Intl.message(
+      'New message',
+      name: 'supportNewMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send message`
+  String get supportSendMessage {
+    return Intl.message(
+      'Send message',
+      name: 'supportSendMessage',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Me`
+  String get supportSenderMe {
+    return Intl.message('Me', name: 'supportSenderMe', desc: '', args: []);
+  }
+
+  /// `Kee Vault Support`
+  String get supportSenderTeam {
+    return Intl.message(
+      'Kee Vault Support',
+      name: 'supportSenderTeam',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `There's a message here but we can't display it right now. Please use the community forum for assistance.`
+  String get supportMessageUnavailable {
+    return Intl.message(
+      'There\'s a message here but we can\'t display it right now. Please use the community forum for assistance.',
+      name: 'supportMessageUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Something went wrong. Please try again in a moment, check your emails for confirmation if applicable, or ask for help on the community forum.`
+  String get supportCommsError {
+    return Intl.message(
+      'Something went wrong. Please try again in a moment, check your emails for confirmation if applicable, or ask for help on the community forum.',
+      name: 'supportCommsError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sorry, we couldn't load your messages. Please try again later or use the community forum.`
+  String get supportLoadError {
+    return Intl.message(
+      'Sorry, we couldn\'t load your messages. Please try again later or use the community forum.',
+      name: 'supportLoadError',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Message sent`
+  String get supportAccountCreatedTitle {
+    return Intl.message(
+      'Message sent',
+      name: 'supportAccountCreatedTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Your details have been saved.`
+  String get supportDetailsSaved {
+    return Intl.message(
+      'Your details have been saved.',
+      name: 'supportDetailsSaved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recovering changes from the previous version of Kee Vault...`
+  String get kv1RecoveryInProgress {
+    return Intl.message(
+      'Recovering changes from the previous version of Kee Vault...',
+      name: 'kv1RecoveryInProgress',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recovered changes from the previous version of Kee Vault`
+  String get kv1RecoveredChanges {
+    return Intl.message(
+      'Recovered changes from the previous version of Kee Vault',
+      name: 'kv1RecoveredChanges',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Some changes you made in the previous version of Kee Vault were never uploaded. Your password has changed since then, so enter the password you used at the time to recover them.`
+  String get kv1RecoveryPasswordRequired {
+    return Intl.message(
+      'Some changes you made in the previous version of Kee Vault were never uploaded. Your password has changed since then, so enter the password you used at the time to recover them.',
+      name: 'kv1RecoveryPasswordRequired',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enter old password`
+  String get kv1RecoveryEnterOldPassword {
+    return Intl.message(
+      'Enter old password',
+      name: 'kv1RecoveryEnterOldPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `That password did not open the saved changes. Please try again.`
+  String get kv1RecoveryWrongPassword {
+    return Intl.message(
+      'That password did not open the saved changes. Please try again.',
+      name: 'kv1RecoveryWrongPassword',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Recover`
+  String get kv1RecoveryRecover {
+    return Intl.message(
+      'Recover',
+      name: 'kv1RecoveryRecover',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Download file`
+  String get kv1RecoveryDownloadFile {
+    return Intl.message(
+      'Download file',
+      name: 'kv1RecoveryDownloadFile',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Skip`
+  String get kv1RecoverySkip {
+    return Intl.message('Skip', name: 'kv1RecoverySkip', desc: '', args: []);
+  }
+
+  /// `Some changes you made in the previous version of Kee Vault were never uploaded and could not be merged into your vault. You can download them as a file and open it with any KeePass compatible app, using the password you had at the time.`
+  String get kv1RecoveryUnmergeable {
+    return Intl.message(
+      'Some changes you made in the previous version of Kee Vault were never uploaded and could not be merged into your vault. You can download them as a file and open it with any KeePass compatible app, using the password you had at the time.',
+      name: 'kv1RecoveryUnmergeable',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Kee Vault has been updated`
+  String get kv1WelcomeTitle {
+    return Intl.message(
+      'Kee Vault has been updated',
+      name: 'kv1WelcomeTitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `It is the same account, the same password and the same vault, and the Kee browser extension works as before.`
+  String get kv1WelcomeSameAccount {
+    return Intl.message(
+      'It is the same account, the same password and the same vault, and the Kee browser extension works as before.',
+      name: 'kv1WelcomeSameAccount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the top left.`
+  String get kv1WelcomeMenuWide {
+    return Intl.message(
+      'Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the top left.',
+      name: 'kv1WelcomeMenuWide',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the bottom left.`
+  String get kv1WelcomeMenuCompact {
+    return Intl.message(
+      'Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the bottom left.',
+      name: 'kv1WelcomeMenuCompact',
+      desc: '',
+      args: [],
     );
   }
 }

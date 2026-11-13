@@ -6,18 +6,35 @@ import 'package:keevault/cubit/autofill_cubit.dart';
 import 'package:keevault/cubit/filter_cubit.dart';
 import 'package:keevault/vault_backend/user.dart';
 import 'package:keevault/widgets/vault_imported.dart';
+
 import '../cubit/account_cubit.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../cubit/interaction_cubit.dart';
 import '../cubit/vault_cubit.dart';
+
 import 'package:kdbx/kdbx.dart';
+
 import '../password_strength.dart';
 import 'import_credentials.dart';
+import 'layout/layout_class.dart';
 import 'loading_spinner.dart';
 import 'vault_password_credentials.dart';
 import '../generated/l10n.dart';
 import '../logging/logger.dart';
+
+/// The heading above the password field of the locked vault. Wide windows (web and desktop) have room to say which
+/// account's vault it is, so it includes the signed-in user's email address. Phones and narrow windows, and users with no
+/// account (the free vault), keep the plain text. The address is shown only, never logged.
+String unlockReason(BuildContext context) {
+  final str = S.of(context);
+  final email = BlocProvider.of<AccountCubit>(context).currentUserIfKnown?.email;
+  return useWideChrome(context) && email != null && email.isNotEmpty
+      ? str.unlockRequiredForAccount(email)
+      : str.unlockRequired;
+}
 
 class VaultLoaderWidget extends StatefulWidget {
   const VaultLoaderWidget({super.key});
@@ -112,13 +129,13 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
           return LoadingSpinner(tooltip: str.loading);
         } else if (state is VaultDownloadCredentialsRequired) {
           return VaultPasswordCredentialsWidget(
-            reason: str.unlockRequired,
+            reason: unlockReason(context),
             onSubmit: _downloadAuthenticate,
             showError: state.causedByInteraction,
           );
         } else if (state is VaultLocalFileCredentialsRequired) {
           return VaultPasswordCredentialsWidget(
-            reason: str.unlockRequired,
+            reason: unlockReason(context),
             onSubmit: _localAuthenticate,
             forceBiometric: _localAuthenticateWithStoredCreds,
             showError: state.causedByInteraction || state.quStatus == QUStatus.mapAvailable,
@@ -126,7 +143,7 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
           );
         } else if (state is VaultRemoteFileCredentialsRequired) {
           return VaultPasswordCredentialsWidget(
-            reason: str.unlockRequired,
+            reason: unlockReason(context),
             onSubmit: _remoteAuthenticate,
             showError: state.causedByInteraction,
           );

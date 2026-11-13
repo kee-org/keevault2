@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:fluro/fluro.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,10 +5,11 @@ import 'package:keevault/config/app.dart';
 import 'package:keevault/config/routes.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/model/password_generator_profile.dart';
+import 'package:keevault/password_generation.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
+
 import '../kee_clipboard.dart';
 import '../generated/l10n.dart';
-import '../phonetic.dart';
 import 'coloured_safe_area_widget.dart';
 
 S _str = S();
@@ -40,46 +39,7 @@ class _PasswordGeneratorWidgetState extends State<PasswordGeneratorWidget> with 
     }
   }
 
-  String _generate(PasswordGeneratorProfile profile) {
-    if (profile.name == 'Pronounceable') {
-      return generatePronounceable(profile.length);
-    } else if (profile.name == 'Mac') {
-      return generateMac();
-    }
-    // Users may supply grapheme clusters that comprise of multiple runes. The expectation would
-    //  be that each of these counts as 1 towards the desired length, and we must also beware of splitting
-    // them into constituent runes and shuffling the result since this is likely to result in unprintable
-    // and likely illogical user-perceived characters.
-    // Because direct index access to the stream of grapheme clusters ("Characters")
-    //  is not possible, we instead iterate through the list of candidates once and
-    // then directly access the desired characters. Maybe we could find a way to populate
-    // the relevant positions in the final password array when we first iterate to a selected
-    //  position index which will make generating very long passwords a touch more efficient
-    // but it probably won't be noticeable above the costs for random number generation anyway.
-
-    final candidateCharacterSets = StringBuffer(profile.include);
-    if (profile.ambiguous) candidateCharacterSets.write(PasswordGeneratorCharRanges.ambiguous);
-    if (profile.brackets) candidateCharacterSets.write(PasswordGeneratorCharRanges.brackets);
-    if (profile.digits) candidateCharacterSets.write(PasswordGeneratorCharRanges.digits);
-    if (profile.lower) candidateCharacterSets.write(PasswordGeneratorCharRanges.lower);
-    if (profile.upper) candidateCharacterSets.write(PasswordGeneratorCharRanges.upper);
-    if (profile.high) candidateCharacterSets.write(PasswordGeneratorCharRanges.high);
-    if (profile.special) candidateCharacterSets.write(PasswordGeneratorCharRanges.special);
-
-    final candidateCharacters = candidateCharacterSets.toString().characters.toList(growable: false);
-    if (candidateCharacters.isEmpty) {
-      return '';
-    }
-
-    final selectedCharacters = <String>[];
-    final randomness = Random.secure();
-
-    for (var i = 0; i < profile.length; i++) {
-      selectedCharacters.add(candidateCharacters[randomness.nextInt(candidateCharacters.length)]);
-    }
-
-    return selectedCharacters.join('');
-  }
+  String _generate(PasswordGeneratorProfile profile) => generatePasswordForProfile(profile);
 
   @override
   Widget build(BuildContext context) {
@@ -228,26 +188,6 @@ class _PasswordGeneratorWidgetState extends State<PasswordGeneratorWidget> with 
         ),
       ),
     );
-  }
-
-  String generateMac() {
-    final randomness = Random.secure();
-    final output = <String>[];
-    for (var i = 0; i < 6; i++) {
-      output.add(randomness.nextInt(255).toRadixString(16).padLeft(2, '0'));
-    }
-    return output.join(':');
-  }
-
-  String generatePronounceable(int length) {
-    //TODO:f: Split large strings into multiple "words" of random lengths between around 6 and 12 characters
-    // final wordLengths = [];
-    // int assignedLength = 0;
-    // do {
-    //   final nextLength = 6 + Random().nextInt(5);
-
-    // } while (assignedLength < length - 6);
-    return generate(Options(length: length, compoundSimplicity: 3, phoneticSimplicity: 3));
   }
 }
 

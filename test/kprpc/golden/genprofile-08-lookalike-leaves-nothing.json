@@ -1,0 +1,1 @@
+{"id":1,"error":{"name":"JSONRPCError","message":"Password profile allowedChars has no characters left after look-alike characters are excluded.","errors":[{"name":"ArgumentException","message":"Password profile allowedChars has no characters left after look-alike characters are excluded."}]}}

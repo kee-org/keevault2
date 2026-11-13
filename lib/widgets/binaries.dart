@@ -1,16 +1,16 @@
 import 'dart:convert';
-import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_file_dialog/flutter_file_dialog.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/logging/logger.dart';
 import 'package:keevault/model/entry.dart';
 import 'package:mime/mime.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+
+import '../files/attachment_opener.dart';
+import '../files/file_exporter.dart';
 import '../generated/l10n.dart';
 import '../permissions.dart';
 import 'dialog_utils.dart';
@@ -180,43 +180,36 @@ class BinaryCardWidget extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Builder(
-                  builder: (BuildContext context) {
-                    return TextButton.icon(
-                      onPressed: () async {
-                        final box = context.findRenderObject() as RenderBox?;
-                        WidgetsBinding.instance.addPostFrameCallback((_) async {
-                          final attachmentSource = AttachmentSourceKdbx();
-                          final bytes = await attachmentSource.readAttachmentBytes(attachment.value);
-                          final mimeType = lookupMimeType(
-                            attachment.key.key,
-                            headerBytes: bytes.length > defaultMagicNumbersMaxLength
-                                ? Uint8List.sublistView(bytes, 0, defaultMagicNumbersMaxLength)
-                                : null,
-                          );
-                          l.d('Sharing attachment with mimeType $mimeType');
-
-                          final tempDir = await getTemporaryDirectory();
-                          final file = File('${tempDir.path}/${attachment.key.key}');
-                          await file.create(recursive: true);
-                          await file.writeAsBytes(bytes, flush: true);
-                          try {
-                            final xFile = XFile(file.path, mimeType: mimeType);
-                            await Share.shareXFiles(
-                              [xFile],
-                              subject: 'Kee Vault attachment',
-                              sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
+                if (AttachmentOpener.instance.usesShareSheet)
+                  Builder(
+                    builder: (BuildContext context) {
+                      return TextButton.icon(
+                        onPressed: () async {
+                          final box = context.findRenderObject() as RenderBox?;
+                          WidgetsBinding.instance.addPostFrameCallback((_) async {
+                            final attachmentSource = AttachmentSourceKdbx();
+                            final bytes = await attachmentSource.readAttachmentBytes(attachment.value);
+                            final mimeType = lookupMimeType(
+                              attachment.key.key,
+                              headerBytes: bytes.length > defaultMagicNumbersMaxLength
+                                  ? Uint8List.sublistView(bytes, 0, defaultMagicNumbersMaxLength)
+                                  : null,
                             );
-                          } finally {
-                            await file.delete();
-                          }
-                        });
-                      },
-                      icon: Icon(Icons.share),
-                      label: Text(str.share.toUpperCase()),
-                    );
-                  },
-                ),
+                            l.d('Sharing attachment with mimeType $mimeType');
+                            await AttachmentOpener.instance.share(
+                              fileName: attachment.key.key,
+                              bytes: bytes,
+                              mimeType: mimeType,
+                              subject: 'Kee Vault attachment',
+                              origin: box!.localToGlobal(Offset.zero) & box.size,
+                            );
+                          });
+                        },
+                        icon: Icon(Icons.share),
+                        label: Text(str.share.toUpperCase()),
+                      );
+                    },
+                  ),
                 // TextButton.icon(
                 //   onPressed: () async {
                 //     final attachmentSource = AttachmentSourceKdbx();
@@ -251,8 +244,11 @@ class BinaryCardWidget extends StatelessWidget {
                             final attachmentSource = AttachmentSourceKdbx();
                             final bytes = await attachmentSource.readAttachmentBytes(attachment.value);
                             l.d('Exporting attachment');
-                            final params = SaveFileDialogParams(data: bytes, fileName: attachment.key.key);
-                            final outputFilename = await FlutterFileDialog.saveFile(params: params);
+                            final outputFilename = await FileExporter.instance.saveFile(
+                              fileName: attachment.key.key,
+                              data: bytes,
+                              mimeType: lookupMimeType(attachment.key.key) ?? 'application/octet-stream',
+                            );
                             if (outputFilename == null) {
                               l.d('File system integration reports that the export was cancelled.');
                               return;
@@ -262,7 +258,9 @@ class BinaryCardWidget extends StatelessWidget {
                               SnackBar(
                                 content: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [Text(str.exported)],
+                                  children: [
+                                    Text(FileExporter.instance.isDownload ? str.downloadStarted : str.exported),
+                                  ],
                                 ),
                                 duration: Duration(seconds: 3),
                               ),
@@ -285,6 +283,23 @@ class BinaryCardWidget extends StatelessWidget {
                       },
                       child: ListTile(leading: const Icon(Icons.download), title: Text(str.export)),
                     ),
+                    if (AttachmentOpener.instance.canOpenWithDefaultApp)
+                      PopupMenuItem(
+                        onTap: () async {
+                          WidgetsBinding.instance.addPostFrameCallback((_) async {
+                            final attachmentSource = AttachmentSourceKdbx();
+                            final bytes = await attachmentSource.readAttachmentBytes(attachment.value);
+                            final opened = await AttachmentOpener.instance.openWithDefaultApp(
+                              fileName: attachment.key.key,
+                              bytes: bytes,
+                            );
+                            if (!opened && context.mounted) {
+                              await DialogUtils.showErrorDialog(context, str.exportError, str.openWithDefaultAppError);
+                            }
+                          });
+                        },
+                        child: ListTile(leading: const Icon(Icons.open_in_new), title: Text(str.openWithDefaultApp)),
+                      ),
                     if (!readOnly)
                       PopupMenuItem(
                         onTap: () async {

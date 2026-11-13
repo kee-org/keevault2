@@ -1,0 +1,9 @@
+# Web icons only (the mobile icons come from the flutter_launcher_icons section of pubspec.yaml):
+#   dart run flutter_launcher_icons -f flutter_launcher_icons-web.yaml
+flutter_launcher_icons:
+  image_path: "assets/icon/v-light-key-512-no-transparency-1eighthpadding.png"
+  web:
+    generate: true
+    image_path: "assets/icon/v-light-key-512-no-transparency-1eighthpadding.png"
+    background_color: "#1A466B"
+    theme_color: "#1A466B"

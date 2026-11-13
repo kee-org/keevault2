@@ -9,6 +9,7 @@ import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/filter_cubit.dart';
 import 'package:keevault/extension_methods.dart';
 import 'package:keevault/widgets/in_app_messenger.dart';
+
 import '../cubit/account_cubit.dart';
 import '../cubit/interaction_cubit.dart';
 import '../cubit/vault_cubit.dart';
@@ -31,7 +32,7 @@ class NewEntryButton extends StatelessWidget {
             child: OpenContainer<bool>(
               key: ValueKey('new entry screen'),
               tappable: false,
-              closedShape: CircleBorder(),
+              closedShape: StadiumBorder(),
               closedElevation: 0,
               closedColor: Colors.transparent,
               transitionType: ContainerTransitionType.fade,
@@ -75,14 +76,15 @@ class NewEntryButton extends StatelessWidget {
                 }
               },
               closedBuilder: (context, open) {
-                return FloatingActionButton(
+                return FloatingActionButton.extended(
                   tooltip: str.createNewEntry,
                   onPressed: () {
                     FocusScope.of(context).unfocus();
                     BlocProvider.of<EntryCubit>(context).startCreating(currentFile);
                     open();
                   },
-                  child: Icon(Icons.add),
+                  icon: Icon(Icons.add),
+                  label: Text(str.newEntryShort),
                 );
               },
             ),

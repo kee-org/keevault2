@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
+
 import '../config/platform.dart';
 import '../generated/l10n.dart';
 import '../logging/logger.dart';
+import 'centered_max_width.dart';
 
 typedef SubmitCallback = Future<void> Function(String string);
 typedef BiometricCallback = Future<bool> Function();
@@ -60,22 +62,22 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
   Widget build(BuildContext context) {
     final str = S.of(context);
     final theme = Theme.of(context);
-    return Form(
-      key: _formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Text(widget.reason, style: theme.textTheme.titleLarge),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TextFormField(
+    return CenteredMaxWidth(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(widget.reason, style: theme.textTheme.titleLarge),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  TextFormField(
                     obscureText: password1Obscured,
                     autofillHints: KeeVaultPlatform.isIOS ? [AutofillHints.oneTimeCode] : null,
                     enableSuggestions: false,
@@ -114,43 +116,43 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                     autofocus: true,
                     keyboardType: TextInputType.visiblePassword,
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 16, top: 4),
-                  child: FilledButton(
-                    onPressed: () async {
-                      if (_formKey.currentState!.validate()) {
-                        _formKey.currentState!.save();
-                        await widget.onSubmit(submittedValue!);
-                      }
-                    },
-                    child: Text(str.unlock),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: FilledButton(
+                      onPressed: () async {
+                        if (_formKey.currentState!.validate()) {
+                          _formKey.currentState!.save();
+                          await widget.onSubmit(submittedValue!);
+                        }
+                      },
+                      child: Text(str.unlock),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          widget.showError && widget.quStatus == QUStatus.mapAvailable
-              ? Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Text(str.biometricsErrorExplanation(KeeVaultPlatform.isIOS ? 'Passcode' : 'PIN')),
-                )
-              : SizedBox.shrink(),
-          _showBiometricSigninButton
-              ? Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      if (!await widget.forceBiometric!()) {
-                        l.w('Failed to force biometric signin');
-                      }
-                    },
-                    label: Text(str.unlock_with_biometrics),
-                    icon: Icon(Icons.fingerprint),
-                  ),
-                )
-              : SizedBox.shrink(),
-        ],
+            widget.showError && widget.quStatus == QUStatus.mapAvailable
+                ? Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Text(str.biometricsErrorExplanation(QuickUnlocker.deviceCredentialName)),
+                  )
+                : SizedBox.shrink(),
+            _showBiometricSigninButton
+                ? Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        if (!await widget.forceBiometric!()) {
+                          l.w('Failed to force biometric signin');
+                        }
+                      },
+                      label: Text(str.unlock_with_biometrics),
+                      icon: Icon(Icons.fingerprint),
+                    ),
+                  )
+                : SizedBox.shrink(),
+          ],
+        ),
       ),
     );
   }

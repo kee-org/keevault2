@@ -1,9 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:keevault/vault_file.dart';
 import 'package:keevault/widgets/dialog_utils.dart';
+
 import '../cubit/account_cubit.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../cubit/vault_cubit.dart';
 import '../generated/l10n.dart';
 
@@ -35,6 +38,7 @@ class VaultImportedWidget extends StatelessWidget {
               child: Text(str.importComplete, style: theme.textTheme.headlineSmall),
             ),
             ...(vaultState.manual ? _manual(str, theme) : _free(str, theme)),
+            if (vaultState.fromPlaintext) _deleteExportReminder(str, theme),
             FilledButton(
               onPressed: () => {_loadVault(vaultState.vault, context)},
               child: Text(str.importedContinueToVault),
@@ -42,6 +46,32 @@ class VaultImportedWidget extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _deleteExportReminder(S str, ThemeData theme) {
+    final colours = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Card(
+        color: colours.errorContainer,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.warning_amber_rounded, color: colours.onErrorContainer),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  str.importDeleteExportReminder,
+                  style: theme.textTheme.bodyMedium!.copyWith(color: colours.onErrorContainer),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

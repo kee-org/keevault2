@@ -15,17 +15,25 @@ import 'package:keevault/widgets/in_app_messenger.dart';
 import 'package:keevault/autofill_matching.dart';
 import 'package:keevault/widgets/autofill_match_badge.dart';
 import 'package:keevault/widgets/autofill_target_card.dart';
+
 import '../config/app.dart';
 import '../config/routes.dart';
 import '../cubit/account_cubit.dart';
 import '../cubit/interaction_cubit.dart';
 import '../cubit/vault_cubit.dart';
+
 import 'package:animations/animations.dart';
 import 'package:collection/collection.dart';
+
 import 'loading_spinner.dart';
+
 import 'package:keevault/extension_methods.dart';
 import 'package:keevault/generated/l10n.dart';
+
 import 'dialog_utils.dart';
+import 'layout/entry_actions.dart';
+import 'layout/entry_selection.dart';
+import 'layout/vault_layout_controller.dart';
 
 /// Rebuild the list only when the request or its matches change, not for every state change (e.g. the "also link" switch)
 bool _autofillListNeedsRebuild(AutofillState previous, AutofillState current) {
@@ -36,7 +44,10 @@ bool _autofillListNeedsRebuild(AutofillState previous, AutofillState current) {
 }
 
 class EntryListWidget extends StatelessWidget {
-  const EntryListWidget({super.key});
+  const EntryListWidget({super.key, this.wide = false});
+
+  /// In the wide layouts a tap selects the entry for the detail pane instead of opening it full screen
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -86,9 +97,15 @@ class EntryListWidget extends StatelessWidget {
                   listItems.addAll(_buildAutofillSections(context, str, autofillState, sortedEntries));
                 } else {
                   // Normal mode - just show all entries
-                  listItems.addAll(sortedEntries.map((e) => EntryListItemWidget(uuid: e.uuid.uuid)));
+                  if (wide) {
+                    RepositoryProvider.of<VaultLayoutController>(context).visibleEntryUuids = [
+                      for (final e in sortedEntries) e.uuid.uuid,
+                    ];
+                  }
+                  listItems.addAll(sortedEntries.map((e) => EntryListItemWidget(uuid: e.uuid.uuid, wide: wide)));
                 }
               }
+              if (wide) return _WideEntryListView(children: listItems);
               return ListView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, children: listItems);
             },
           );
@@ -116,11 +133,23 @@ class EntryListWidget extends StatelessWidget {
     );
     final otherEntries = sortedEntries.where((e) => matches[e.uuid.uuid] == null).toList();
 
+    // Matched entries sit on a subtle accent tint; a Material (not a ColoredBox) keeps the tile's ink splash visible
+    final matchTint = theme.colorScheme.primaryContainer.withValues(alpha: 0.25);
+
     final items = <Widget>[];
     if (matchedEntries.isNotEmpty) {
-      items.add(_buildSectionHeader(theme, str.autofillMatchesHeader(targetName, matchedEntries.length)));
-      items.addAll(matchedEntries.map((e) => EntryListItemWidget(uuid: e.uuid.uuid)));
-      items.add(_buildSectionSeparator());
+      items.add(
+        _buildSectionHeader(
+          theme,
+          str.autofillMatchesHeader(targetName, matchedEntries.length),
+          background: theme.colorScheme.primaryContainer,
+          foreground: theme.colorScheme.onPrimaryContainer,
+        ),
+      );
+      items.addAll(
+        matchedEntries.map((e) => Material(color: matchTint, child: EntryListItemWidget(uuid: e.uuid.uuid))),
+      );
+      items.add(_buildSectionSeparator(theme));
     } else if (!matches.isEmpty) {
       items.add(_buildMutedLine(theme, str.autofillMatchesHiddenBySearch));
     } else {
@@ -140,6 +169,8 @@ class EntryListWidget extends StatelessWidget {
           helper: target.hasVerifiedSignal
               ? str.autofillOtherEntriesLinkedHint(targetName)
               : str.autofillOtherEntriesCautionHint(targetName),
+          background: theme.colorScheme.surfaceContainerHighest,
+          foreground: theme.colorScheme.onSurface,
         ),
       );
       items.addAll(otherEntries.map((e) => EntryListItemWidget(uuid: e.uuid.uuid)));
@@ -147,18 +178,27 @@ class EntryListWidget extends StatelessWidget {
     return items;
   }
 
-  Widget _buildSectionHeader(ThemeData theme, String title, {String? helper}) {
-    final color = theme.colorScheme.onSurfaceVariant;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+  /// A full-width band that divides the autofill sections: [background] and [foreground] pick the accent
+  Widget _buildSectionHeader(
+    ThemeData theme,
+    String title, {
+    String? helper,
+    required Color background,
+    required Color foreground,
+  }) {
+    return Container(
+      width: double.infinity,
+      color: background,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: color),
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, color: foreground),
           ),
-          if (helper != null) Text(helper, style: theme.textTheme.bodySmall?.copyWith(color: color)),
+          if (helper != null)
+            Text(helper, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         ],
       ),
     );
@@ -171,10 +211,10 @@ class EntryListWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionSeparator() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Divider(thickness: 2, height: 1),
+  Widget _buildSectionSeparator(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Divider(thickness: 3, height: 1, color: theme.colorScheme.outline),
     );
   }
 }
@@ -225,9 +265,44 @@ class EntryListHeaderWidget extends StatelessWidget {
   );
 }
 
+/// A list with a scrollbar that is always visible, as mouse users expect
+class _WideEntryListView extends StatefulWidget {
+  const _WideEntryListView({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  State<_WideEntryListView> createState() => _WideEntryListViewState();
+}
+
+class _WideEntryListViewState extends State<_WideEntryListView> {
+  final _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scrollbar(
+      controller: _scrollController,
+      thumbVisibility: true,
+      // Room to scroll the last entries clear of the new entry button that floats over the bottom of the list
+      child: ListView(
+        controller: _scrollController,
+        padding: const EdgeInsets.only(bottom: 88),
+        children: widget.children,
+      ),
+    );
+  }
+}
+
 class EntryListItemWidget extends StatelessWidget {
   final String uuid;
-  const EntryListItemWidget({super.key, required this.uuid});
+  final bool wide;
+  const EntryListItemWidget({super.key, required this.uuid, this.wide = false});
 
   @override
   Widget build(BuildContext context) {
@@ -306,6 +381,8 @@ class EntryListItemWidget extends StatelessWidget {
                       }
                     },
                   );
+                } else if (wide) {
+                  return _WideEntryTile(entry: entry, viewModel: entryListItemVM);
                 } else {
                   return OpenContainer<bool>(
                     key: ValueKey(uuid),
@@ -315,73 +392,8 @@ class EntryListItemWidget extends StatelessWidget {
                     closedColor: Colors.transparent,
                     transitionType: ContainerTransitionType.fade,
                     transitionDuration: const Duration(milliseconds: 300),
-                    openBuilder: (context, close) {
-                      return EntryWidget(
-                        savingViaAutofill: false,
-                        key: ValueKey('details'),
-                        endEditing: (bool keepChanges) {
-                          close(returnValue: keepChanges);
-                        },
-                        onDelete: () {
-                          close(returnValue: false);
-                          if (entry.isInRecycleBin) {
-                            entry.file!.deleteEntry(entry, true);
-                          } else {
-                            entry.file!.deleteEntry(entry);
-                          }
-                          vaultCubit.reemitLoadedState();
-                        },
-                        allCustomIcons: entry.file!.body.meta.customIcons.map(
-                          (key, value) => MapEntry(
-                            value,
-                            Image.memory(value.data, fit: BoxFit.contain, filterQuality: FilterQuality.low),
-                          ),
-                        ),
-                        revertTo: (int index) {
-                          final entryCubit = BlocProvider.of<EntryCubit>(context);
-                          entryCubit.revertToHistoryEntry(entry, index);
-                          final filterCubit = BlocProvider.of<FilterCubit>(context);
-                          filterCubit.reFilter(entry.file!.trimmedTags, entry.file!.body.rootGroup);
-                          close(returnValue: false);
-                          //TODO:f: Maybe one day we can automatically reopen the container with the updated information?
-                          //   BlocProvider.of<EntryCubit>(context).startEditing(entry);
-                          // open();
-                        },
-                        deleteAt: (int index) {
-                          final entryCubit = BlocProvider.of<EntryCubit>(context);
-                          entryCubit.removeHistoryEntry(entry, index);
-                          final filterCubit = BlocProvider.of<FilterCubit>(context);
-                          filterCubit.reFilter(entry.file!.trimmedTags, entry.file!.body.rootGroup);
-                          close(returnValue: false);
-                        },
-                      );
-                    },
-                    onClosed: (bool? keepChanges) async {
-                      if (!context.mounted) {
-                        l.e(
-                          "context not mounted so we can't tidy up or save the entry. Presumably something happened to make the underlying Vault go away, such as autofill save entry screen replacing the main vault.",
-                        );
-                        return;
-                      }
-                      final entryCubit = BlocProvider.of<EntryCubit>(context);
-                      final iam = InAppMessengerWidget.of(context);
-                      if ((keepChanges == null || keepChanges) && (entryCubit.state as EntryLoaded).entry.isDirty) {
-                        entryCubit.endEditing(entry);
-                        final filterCubit = BlocProvider.of<FilterCubit>(context);
-                        final autocompleteCubit = BlocProvider.of<AutocompleteCubit>(context);
-                        await BlocProvider.of<InteractionCubit>(context).entrySaved();
-                        autocompleteCubit.addUsername(entry.getString(KdbxKeyCommon.USER_NAME)?.getText().trim() ?? '');
-                        await iam.showIfAppropriate(InAppMessageTrigger.entryChanged);
-                        filterCubit.reFilter(entry.file!.trimmedTags, entry.file!.body.rootGroup);
-                        //TODO:f: A separate cubit to track state of ELIVMs might provide better performance and scroll position stability than recreating them all from scratch every time we re-filter?
-                      } else {
-                        entryCubit.endEditing(null);
-                        await vaultCubit.applyPendingChangesIfSafe(
-                          BlocProvider.of<AccountCubit>(context).currentUserIfKnown,
-                        );
-                        await iam.showIfAppropriate(InAppMessageTrigger.entryUnchanged);
-                      }
-                    },
+                    openBuilder: (context, close) => entryEditorPage(context, entry, close: close),
+                    onClosed: (bool? keepChanges) => unawaited(finishEntryEditing(context, entry, keepChanges)),
                     closedBuilder: (context, open) {
                       final url = entryListItemVM.website;
                       return ListTile(
@@ -417,5 +429,118 @@ class EntryListItemWidget extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// A row of the list in the wide layouts: tapping selects it, right-clicking offers the common actions
+class _WideEntryTile extends StatelessWidget {
+  const _WideEntryTile({required this.entry, required this.viewModel});
+
+  final KdbxEntry entry;
+  final EntryListItemViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = viewModel.website;
+    return BlocBuilder<EntryCubit, EntryState>(
+      buildWhen: (previous, current) {
+        String? uuidOf(EntryState s) => s is EntryLoaded ? s.entry.uuid?.uuid : null;
+        return uuidOf(previous) != uuidOf(current);
+      },
+      builder: (context, entryState) {
+        final selected = entryState is EntryLoaded && entryState.entry.uuid?.uuid == entry.uuid.uuid;
+        return GestureDetector(
+          onSecondaryTapDown: (details) =>
+              unawaited(EntryActions.showContextMenu(context, entry, details.globalPosition)),
+          child: ListTile(
+            key: ValueKey('summary${entry.uuid.uuid}'),
+            selected: selected,
+            selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
+            title: Text(viewModel.label),
+            isThreeLine: true,
+            subtitle: Text('${viewModel.username}\n${viewModel.domain ?? ''}'),
+            leading: viewModel.getIcon(32, Theme.of(context).brightness == Brightness.dark),
+            trailing: url != null
+                ? IconButton(
+                    icon: Icon(Icons.open_in_new),
+                    tooltip: S.of(context).openInBrowser,
+                    onPressed: () async => await DialogUtils.openUrl(url),
+                  )
+                : null,
+            onTap: () => unawaited(EntrySelection(context).select(entry)),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The full screen entry editor. The compact vault list opens it on a tap (through an `OpenContainer`), and Kee's
+/// `openEntry` opens it the same way, so the editor and its closing behaviour are defined once here.
+Widget entryEditorPage(BuildContext context, KdbxEntry entry, {required CloseContainerActionCallback<bool> close}) {
+  final vaultCubit = BlocProvider.of<VaultCubit>(context);
+  return EntryWidget(
+    savingViaAutofill: false,
+    key: ValueKey('details'),
+    endEditing: (bool keepChanges) {
+      close(returnValue: keepChanges);
+    },
+    onDelete: () {
+      close(returnValue: false);
+      if (entry.isInRecycleBin) {
+        entry.file!.deleteEntry(entry, true);
+      } else {
+        entry.file!.deleteEntry(entry);
+      }
+      vaultCubit.reemitLoadedState();
+    },
+    allCustomIcons: entry.file!.body.meta.customIcons.map(
+      (key, value) => MapEntry(value, Image.memory(value.data, fit: BoxFit.contain, filterQuality: FilterQuality.low)),
+    ),
+    revertTo: (int index) {
+      final entryCubit = BlocProvider.of<EntryCubit>(context);
+      entryCubit.revertToHistoryEntry(entry, index);
+      final filterCubit = BlocProvider.of<FilterCubit>(context);
+      filterCubit.reFilter(entry.file!.trimmedTags, entry.file!.body.rootGroup);
+      close(returnValue: false);
+      //TODO:f: Maybe one day we can automatically reopen the container with the updated information?
+      //   BlocProvider.of<EntryCubit>(context).startEditing(entry);
+      // open();
+    },
+    deleteAt: (int index) {
+      final entryCubit = BlocProvider.of<EntryCubit>(context);
+      entryCubit.removeHistoryEntry(entry, index);
+      final filterCubit = BlocProvider.of<FilterCubit>(context);
+      filterCubit.reFilter(entry.file!.trimmedTags, entry.file!.body.rootGroup);
+      close(returnValue: false);
+    },
+  );
+}
+
+/// What happens when the full screen entry editor closes. [keepChanges] is null when it was dismissed some other way
+/// (the system back button), which keeps the changes like a save does.
+Future<void> finishEntryEditing(BuildContext context, KdbxEntry entry, bool? keepChanges) async {
+  if (!context.mounted) {
+    l.e(
+      "context not mounted so we can't tidy up or save the entry. Presumably something happened to make the underlying Vault go away, such as autofill save entry screen replacing the main vault.",
+    );
+    return;
+  }
+  final vaultCubit = BlocProvider.of<VaultCubit>(context);
+  final entryCubit = BlocProvider.of<EntryCubit>(context);
+  final iam = InAppMessengerWidget.of(context);
+  if ((keepChanges == null || keepChanges) && (entryCubit.state as EntryLoaded).entry.isDirty) {
+    entryCubit.endEditing(entry);
+    final filterCubit = BlocProvider.of<FilterCubit>(context);
+    final autocompleteCubit = BlocProvider.of<AutocompleteCubit>(context);
+    await BlocProvider.of<InteractionCubit>(context).entrySaved();
+    autocompleteCubit.addUsername(entry.getString(KdbxKeyCommon.USER_NAME)?.getText().trim() ?? '');
+    await iam.showIfAppropriate(InAppMessageTrigger.entryChanged);
+    filterCubit.reFilter(entry.file!.trimmedTags, entry.file!.body.rootGroup);
+    //TODO:f: A separate cubit to track state of ELIVMs might provide better performance and scroll position stability than recreating them all from scratch every time we re-filter?
+  } else {
+    entryCubit.endEditing(null);
+    await vaultCubit.applyPendingChangesIfSafe(BlocProvider.of<AccountCubit>(context).currentUserIfKnown);
+    await iam.showIfAppropriate(InAppMessageTrigger.entryUnchanged);
   }
 }

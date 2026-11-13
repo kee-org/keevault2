@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Kee Vault (dev)
+GenericName=Password Manager
+Comment=Keep your passwords safe and synchronised
+Exec=keevault
+Icon=com.keevault.keevault.dev
+Terminal=false
+Categories=Utility;Security;
+Keywords=password;vault;keepass;kdbx;security;
+StartupWMClass=com.keevault.keevault.dev
+StartupNotify=true
