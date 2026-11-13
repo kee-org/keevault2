@@ -55,14 +55,17 @@ class EntryCubit extends Cubit<EntryState> {
     );
   }
 
-  void endCreating(KdbxFile? file) {
+  /// Adds the entry being created to [file] (or discards it if [file] is null). Returns the new entry, if there is one.
+  KdbxEntry? endCreating(KdbxFile? file) {
+    KdbxEntry? entry;
     if (file != null) {
       final vmEntry = (state as EntryLoaded).entry;
-      final entry = KdbxEntry.create(file, vmEntry.group);
+      entry = KdbxEntry.create(file, vmEntry.group);
       vmEntry.group.addEntry(entry);
       vmEntry.commit(entry);
     }
     emit(EntryInitial());
+    return entry;
   }
 
   void revertToHistoryEntry(KdbxEntry entry, int historyIndex) {
@@ -251,6 +254,13 @@ class EntryCubit extends Cubit<EntryState> {
     } else {
       updated.color = color;
     }
+    emit(EntryLoaded(updated));
+  }
+
+  /// Sets the expiry instant (UTC) and turns expiry on, or turns expiry off when [expiryTime] is null.
+  void changeExpiry(DateTime? expiryTime) {
+    final entry = (state as EntryLoaded).entry;
+    final updated = entry.copyWith(isDirty: true, expires: expiryTime != null, expiryTime: expiryTime?.toUtc());
     emit(EntryLoaded(updated));
   }
 

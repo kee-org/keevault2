@@ -1,0 +1,163 @@
+{
+  "accounts": [
+    {
+      "attrs": {
+        "accountName": "Example Family",
+        "name": "Alice Example",
+        "avatar": "",
+        "email": "alice@example.com",
+        "uuid": "ACCOUNTUUID0000000000000001",
+        "domain": "https://example-family.1password.com/"
+      },
+      "vaults": [
+        {
+          "attrs": {
+            "uuid": "VAULTUUIDPERSONAL000000001",
+            "desc": "",
+            "avatar": "",
+            "name": "Personal",
+            "type": "P"
+          },
+          "items": [
+            {
+              "uuid": "ITEMLOGIN00000000000000001",
+              "favIndex": 1,
+              "createdAt": 1609459200,
+              "updatedAt": 1700000000,
+              "state": "active",
+              "categoryUuid": "001",
+              "details": {
+                "loginFields": [
+                  { "value": "alice@example.com", "id": "", "name": "email", "fieldType": "E", "designation": "username" },
+                  { "value": "Correct-Horse-1", "id": "", "name": "password", "fieldType": "P", "designation": "password" },
+                  { "value": "✓", "id": "", "name": "remember", "fieldType": "C" }
+                ],
+                "notesPlain": "Branch: High Street",
+                "sections": [
+                  {
+                    "title": "Security",
+                    "name": "security",
+                    "fields": [
+                      { "title": "one-time password", "id": "TOTP_ABCDEF", "value": { "totp": "otpauth://totp/Example%20Bank:alice?secret=JBSWY3DPEHPK3PXP&issuer=Example%20Bank" }, "guarded": false },
+                      { "title": "PIN", "id": "pin1", "value": { "concealed": "4821" }, "guarded": true },
+                      { "title": "account opened", "id": "date1", "value": { "date": 1262304000 }, "guarded": false },
+                      { "title": "recovery email", "id": "email1", "value": { "email": { "email_address": "recovery@example.com", "provider": null } }, "guarded": false }
+                    ]
+                  }
+                ],
+                "passwordHistory": [
+                  { "value": "Old-Horse-0", "time": 1650000000 },
+                  { "value": "Older-Horse-00", "time": 1600000000 }
+                ]
+              },
+              "overview": {
+                "subtitle": "alice@example.com",
+                "urls": [
+                  { "label": "website", "url": "https://bank.example.com/login" },
+                  { "label": "mobile site", "url": "https://m.bank.example.com/" }
+                ],
+                "title": "Example Bank",
+                "url": "https://bank.example.com/login",
+                "ps": 87,
+                "pbe": 0,
+                "pgrng": false,
+                "tags": ["Finance", "important"]
+              }
+            },
+            {
+              "uuid": "ITEMNOTE000000000000000001",
+              "favIndex": 0,
+              "createdAt": 1612137600,
+              "updatedAt": 1612137600,
+              "state": "active",
+              "categoryUuid": "003",
+              "details": {
+                "loginFields": [],
+                "notesPlain": "SSID: ExampleNet\nKey: wifi-secret",
+                "sections": [],
+                "passwordHistory": []
+              },
+              "overview": { "subtitle": "", "title": "Wifi details", "url": "", "tags": [] }
+            },
+            {
+              "uuid": "ITEMARCHIVED00000000000001",
+              "favIndex": 0,
+              "createdAt": 1500000000,
+              "updatedAt": 1550000000,
+              "state": "archived",
+              "categoryUuid": "001",
+              "details": {
+                "loginFields": [
+                  { "value": "alice", "id": "", "name": "username", "fieldType": "T", "designation": "username" },
+                  { "value": "old-forum-pw", "id": "", "name": "password", "fieldType": "P", "designation": "password" }
+                ],
+                "notesPlain": "",
+                "sections": [],
+                "passwordHistory": []
+              },
+              "overview": { "subtitle": "alice", "urls": [{ "label": "", "url": "https://forum.example.com/" }], "title": "Old Forum", "url": "https://forum.example.com/", "tags": [] }
+            }
+          ]
+        },
+        {
+          "attrs": {
+            "uuid": "VAULTUUIDSHARED00000000001",
+            "desc": "Shared with family",
+            "avatar": "",
+            "name": "Family Shared",
+            "type": "E"
+          },
+          "items": [
+            {
+              "uuid": "ITEMCARD000000000000000001",
+              "favIndex": 0,
+              "createdAt": 1620000000,
+              "updatedAt": 1620000000,
+              "state": "active",
+              "categoryUuid": "002",
+              "details": {
+                "loginFields": [],
+                "notesPlain": "",
+                "sections": [
+                  {
+                    "title": "",
+                    "name": "",
+                    "fields": [
+                      { "title": "cardholder name", "id": "cardholder", "value": { "string": "Alice Example" }, "guarded": false },
+                      { "title": "type", "id": "type", "value": { "creditCardType": "visa" }, "guarded": false },
+                      { "title": "number", "id": "ccnum", "value": { "creditCardNumber": "4111111111111111" }, "guarded": false },
+                      { "title": "verification number", "id": "cvv", "value": { "concealed": "123" }, "guarded": true },
+                      { "title": "expiry date", "id": "expiry", "value": { "monthYear": 202712 }, "guarded": false }
+                    ]
+                  }
+                ],
+                "passwordHistory": []
+              },
+              "overview": { "subtitle": "Visa", "title": "Example Visa", "url": "", "tags": [] }
+            },
+            {
+              "uuid": "ITEMDOC0000000000000000001",
+              "favIndex": 0,
+              "createdAt": 1630000000,
+              "updatedAt": 1630000000,
+              "state": "active",
+              "categoryUuid": "006",
+              "details": {
+                "loginFields": [],
+                "notesPlain": "Printed copy is in the safe",
+                "sections": [],
+                "passwordHistory": [],
+                "documentAttributes": {
+                  "fileName": "recovery-codes.txt",
+                  "documentId": "doc1abcdefghijklmnopqrstuv",
+                  "decryptedSize": 63
+                }
+              },
+              "overview": { "subtitle": "", "title": "Recovery codes", "url": "", "tags": [] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

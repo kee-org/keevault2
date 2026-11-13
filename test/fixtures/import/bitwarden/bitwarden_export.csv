@@ -1,0 +1,6 @@
+folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp
+Finance,1,login,Example Bank,Branch: High Street,"PIN: 4821
+Branch code: 40-00-00",0,"https://bank.example.com/login,https://m.bank.example.com/",alice@example.com,Correct-Horse-1,JBSWY3DPEHPK3PXP
+Home/Network,,login,Router,,,0,http://192.168.1.1/,admin,router-secret,
+,,note,Wifi details,"SSID: ExampleNet
+Key: wifi-secret",,0,,,,

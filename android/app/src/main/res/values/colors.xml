@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Overrides the flutter_autofill_service fill dialog colours with Kee Vault's brand primary (light mode). -->
+    <!-- Contrast with white button text: 9.8:1 (WCAG AA needs 4.5:1). -->
+    <color name="flutter_autofill_fill_dialog_button">#FF1A466B</color>
+    <color name="flutter_autofill_fill_dialog_button_text">#FFFFFFFF</color>
+    <color name="flutter_autofill_fill_dialog_header_text">#FF5F6368</color>
+</resources>

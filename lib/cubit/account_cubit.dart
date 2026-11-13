@@ -7,6 +7,7 @@ import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/vault_backend/user.dart';
 import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../logging/logger.dart';
 import '../vault_backend/utils.dart';
 
@@ -86,6 +87,18 @@ class AccountCubit extends Cubit<AccountState> {
     emit(AccountLocalOnlyRequested());
   }
 
+  /// Shows the sign-in form rather than registration, if nobody is signed in or chosen yet
+  void preferSignIn() {
+    if (state is AccountUnknown) emit(const AccountUnknown(preferSignIn: true));
+  }
+
+  /// Backs out of the free-user password form before anything was stored (see [requestLocalOnly]).
+  void cancelLocalOnlyRequest() {
+    if (state is AccountLocalOnlyRequested) {
+      emit(AccountUnknown());
+    }
+  }
+
   Future<void> confirmLocalOnly() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('user.current.isFree', true);
@@ -154,6 +167,21 @@ class AccountCubit extends Cubit<AccountState> {
       emit(AccountSubscribeError(currentUser, 'Association error: $e'));
     }
     return false;
+  }
+
+  /// Registration where the backend has already granted a trial because no store subscription is involved (web and
+  /// desktop, `provider` 1). Continues as after a successful store subscription: create the initial vault, if
+  /// possible, and show the welcome step.
+  Future<void> trialRegistrationSuccess(User user, Future<void> Function() ensureRemoteCreated) async {
+    try {
+      await ensureRemoteCreated();
+    } catch (ex) {
+      l.w(
+        "Initial storage creation failed. Probably a network interruption or an unverified email address. We don't retry but it should all get sorted out automatically when the user signs in next time.: $ex",
+      );
+    } finally {
+      emit(AccountSubscribed(user));
+    }
   }
 
   void subscriptionError(String msg) {
@@ -461,6 +489,29 @@ class AccountCubit extends Cubit<AccountState> {
 
   void emailUnverified() {
     emit(AccountEmailNotVerified(currentUser));
+  }
+
+  /// Picks up a change made outside the app, for example in the Chargebee portal. Does nothing unless a user is signed
+  /// in and the state is one that can safely be re-evaluated, and never reports a failure to reach the server.
+  Future<void> refreshSubscriptionStatus() async {
+    final current = state;
+    if (current is! AccountAuthenticated || current is AccountSubscribing || current is AccountSubscribed) return;
+    final user = current.user;
+    final before = (user.subscriptionStatus, user.subscriptionId);
+    try {
+      user.tokens = await _userRepo.userService.refresh(user, false);
+      // Re-emitting an unchanged authenticated state could restart work that is already under way elsewhere
+      if (current is AccountExpired || (user.subscriptionStatus, user.subscriptionId) != before) {
+        emitAuthenticatedOrExpiredOrUnvalidated(user);
+      }
+    } on KeeServiceTransportException catch (e) {
+      l.i('Could not refresh the subscription status because the server is unreachable: $e');
+    } on KeeAccountUnverifiedException {
+      // The email verification flow takes care of this
+      emailUnverified();
+    } catch (e) {
+      l.w('Failed to refresh the subscription status', error: e);
+    }
   }
 
   Future<void> refreshUserAndTokens() async {

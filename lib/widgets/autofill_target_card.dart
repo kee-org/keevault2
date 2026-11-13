@@ -241,7 +241,28 @@ class AutofillTargetCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(str.autofillFillInto, style: theme.textTheme.labelLarge),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      str.autofillFillInto,
+                      style: theme.textTheme.labelLarge,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    onPressed: () => unawaited(cubit.cancelFill()),
+                    child: Text(str.autofillCancel, maxLines: 1, softWrap: false),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               ...rows,
               const SizedBox(height: 4),
@@ -254,11 +275,6 @@ class AutofillTargetCard extends StatelessWidget {
                   value: state.linkUnverifiedDomain,
                   onChanged: cubit.setLinkUnverifiedDomain,
                 ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(onPressed: () => unawaited(cubit.cancelFill()), child: Text(str.autofillCancel)),
-              ),
             ],
           ),
         ),

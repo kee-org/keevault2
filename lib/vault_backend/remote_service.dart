@@ -1,7 +1,11 @@
 import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/extension_methods.dart';
+import 'package:keevault/web/connectivity_monitor.dart';
+
 import 'tokens.dart';
 
 // ignore: constant_identifier_names
@@ -44,11 +48,18 @@ class RemoteService {
 
   RemoteService._(this._name, this._dio);
 
+  /// For tests: talks through the supplied [Dio] (for example one with a fake adapter) instead of the real endpoint.
+  @visibleForTesting
+  RemoteService.withDio(String name, Dio dio) : this._(name, dio);
+
   factory RemoteService(Stage? stage, String name) {
     var endpoint = endpoints[stage]![name]!;
     var options = BaseOptions(
       baseUrl: endpoint,
-      connectTimeout: Duration(milliseconds: 20000),
+      // On web, Dio's XHR adapter registers an `xhr.upload` listener for any request with a body when connectTimeout
+      // is set. That makes the request non-"simple" so the browser sends a CORS preflight (OPTIONS) first, which Kee
+      // Vault 1 deliberately avoided (latency and cost). The XHR-wide timeout (connect + receive) still applies.
+      connectTimeout: kIsWeb ? null : Duration(milliseconds: 20000),
       receiveTimeout: Duration(milliseconds: 30000),
       contentType: 'text/plain',
     );
@@ -123,6 +134,7 @@ class RemoteService {
           options: config,
           data: obj,
         );
+        ConnectivityMonitor.instance.noteSuccess();
         return response;
       } on DioException catch (e, s) {
         await e.handle(_name, s, retriesRemaining, () async {

@@ -1,0 +1,11 @@
+{
+  "name": "keevault-e2e-web",
+  "private": true,
+  "description": "Browser tests of the built web app: service worker, offline start, updates (spec 8.6.7). Run with `npm test` after tool/build_web.sh.",
+  "scripts": {
+    "test": "node run.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

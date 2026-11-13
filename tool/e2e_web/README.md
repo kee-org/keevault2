@@ -1,0 +1,47 @@
+# Real-browser checks of the web build
+
+Drives the built app in headless Chromium (puppeteer-core) against a small local server that sends the production headers
+from `web_hosting/headers.js` (COOP/COEP, CSP) and can fail files, go offline or "deploy" another build.
+
+```bash
+tool/build_web.sh dev                 # produces build/web: sw.js and the entry points at the root, the rest in b/<build id>/
+cd tool/e2e_web && npm install        # once
+node run.js                           # BUILD_DIR, CHROME (default /snap/bin/chromium), DART, ONLY=<name substring or several separated by |>, HEADFUL=1
+```
+
+Results are printed and written to `.work/results.json`. Variants of the build for update checks are generated into
+`.work/` with the real `tool/generate_sw.dart`.
+
+What is checked: install and precache contents (the shared files plus only the program and renderer the browser used,
+reported by the page); a group file that was not stored is stored with the rest of its group on first use; offline cold start with `crossOriginIsolated === true` and the Argon2
+worker running; the CSP in report-only mode (and what `style-src 'self'` alone would break) and enforced mode (nothing
+blocked, offline, Argon2 included); update flow (new version waits, `updateReady` is broadcast, nothing reloads by itself,
+applies only when alone or on request; the new version stores the groups the browser used with the old one, the JS build
+included, and starts offline); a 404 during install and a hash mismatch leave the previous version in charge;
+takeover from Kee Vault 1's worker and `kee-static-cache`, which waits until Kee Vault 1 hands over (its update button's
+`'skipWaiting'` message, or its worker on a single-tab load; `fixtures/kv1-sw.js` is a copy of `keevault/app/sw.js`); the rollback worker in `web_hosting/rollback/sw.js`; the layout (only `index.html`, `sw.js`, `manifest.json` and `version.json` at the root, the page's
+links and the manifest's icons pointing into `b/<build id>/`, immutable caching of that directory and `no-cache` for the entry points); and a deploy with two builds on one host
+(a visitor before, during and after the entry points are replaced gets files of one build only, and a tab of the old build keeps loading its own files, also after the new worker took over).
+
+The cut-over from Kee Vault 1 (same origin, its worker and `kee-static-cache`; the stand-in page can also reload on a worker change, as the real one does) is checked further for:
+- the banner clicked before Kee Vault 2's worker installed: v1's worker serves Kee Vault 2's page from its cache, with the headers cached with it (`crossOriginIsolated === true`). The server holds back a file the worker stores (`hold()` in `server.js`), which keeps the install running. The page's `register()` does not return until that install is done, so the app starts only then. With no other tab the page then reloads once, before the app exists (the waiting worker is applied); with another Kee Vault 1 tab open it does not reload at all and takes over without a reload once the other tab is closed. Neither leaves an update prompt (the worker takes over by itself).
+- a second tab: opened while a Kee Vault 1 tab is open and v2 waits (v1's worker hands over, the blank page refreshes into Kee Vault 2, and **the open Kee Vault 1 tab reloads**, losing anything unsaved in it: this is Kee Vault 1's own code, see its `clients.matchAll().length < 2`), opened while Kee Vault 2 runs under v1's worker (the running tab is not reloaded), and opened after Kee Vault 2 took over (nothing reloads). Each asserts that both tabs run Kee Vault 2, controlled by its worker, isolated, and that for 8 s afterwards no tab navigates and the server gets no request for `/`.
+- Kee Vault 1's data (`appSettings`, a `fileInfo<id>` key, KV1's `FilesCache` database): the first-visit page is skipped and the app starts (the remembered email address and the notice for Kee Vault 1 users are read from the accessibility tree); every pre-existing localStorage value is byte-for-byte the same, only `kv.` and `flutter.` keys (Kee Vault 2's own) are added, no `FilesCache` is created when there was none, and an existing one keeps its version and content. A clean profile still gets the first-visit page.
+
+Which program and renderer Flutter's loader chooses is predicted twice (the page, for the loading page's progress bar, and the worker, for what it stores when it has
+no record), by copies of the loader's rules (`chosenGroups()` in `web/flutter_bootstrap.js`, `predictedGroups()` in `web/sw.template.js`).
+`build choice` checks both against the files a real Chromium fetches, with and without WasmGC, and, with `navigator.vendor` and the user agent faked, that Firefox 147+
+gets the Wasm build with `skwasm_heavy` and Firefox 146 and Safari (not in the allow list) the JavaScript build. `test/web_build_choice_test.dart` fails when the Flutter SDK's loader changes.
+
+The Kee browser extension bridge (plan 7.1, K2) is checked under the enforced policy with a stand-in for the extension's
+link script (the page side only; the real extension's injected `chrome-extension://` script, open checks V-P1/V-P2 in
+`WEB_AND_DESKTOP_PORT.md` section 13, is not covered by it):
+- `kee bridge: the page detects the extension, sends its features and tokens, and pings only after ackinit`: the magic span, `KeeAddonEnabled`, the features and `{tokens: {}}`, and no ping before `ackinit`, then a ping after it.
+- `kee bridge: with no vault open, AllDatabases answers {dbs: [], config}, FindEntries answers null and asks for focus, and DTO v1 methods are refused`: the JSON-RPC replies over the bridge.
+- `kee bridge: the heartbeat is the worker kprpc/heartbeat_worker.js, fetched or cached, and it is created once connected`: the page creates a dedicated worker at that URL after `ackinit` (so not the timer fallback), and the file was fetched or is in the build cache.
+- `web tabs: a second tab does not insert the magic span while the first holds the active-tab lock`: the first tab holds the `keevault-active-tab` Web Lock in the same browser context, and a second tab leaves the span out. The negative is timing based (the second tab gets 5 s to start).
+
+Each of these also asserts no CSP reports and no page errors.
+
+Not covered (no such browsers here, or needs a human): Firefox and Safari (Firefox 160 was run once by hand through WebDriver BiDi, a real HTTPS origin, unlocking a vault through
+the Flutter canvas UI (the Argon2 worker, VaultStorage and cubit logic are covered by the Dart tests), the iOS PWA.

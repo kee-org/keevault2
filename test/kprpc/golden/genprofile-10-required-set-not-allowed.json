@@ -1,0 +1,1 @@
+{"id":1,"error":{"name":"JSONRPCError","message":"Password profile requiredCharSets[0] has no characters that are allowed by allowedChars.","errors":[{"name":"ArgumentException","message":"Password profile requiredCharSets[0] has no characters that are allowed by allowedChars."}]}}

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
 import 'dialog_utils.dart';
+
 import 'package:keevault/generated/l10n.dart';
 
 class FreeUserTermsDialog extends StatelessWidget with DialogMixin<bool> {

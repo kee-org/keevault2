@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keevault/config/platform.dart';
+import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/cubit/autofill_cubit.dart';
 import 'package:keevault/cubit/interaction_cubit.dart';
 import 'package:keevault/widgets/prc_dismiss_dialog.dart';
@@ -48,6 +49,7 @@ class InAppMessengerWidget extends InheritedWidget {
       potentialMessagesPrioritised.add('iamSavingVault');
     }
     for (var iamName in potentialMessagesPrioritised) {
+      if (iamName == 'iamAutofillDisabled' && !PlatformCapabilities.current.supportsOsAutofill) continue;
       final iam = (appSettingsState as AppSettingsBasic).iamFromName(iamName);
 
       final interactionState = (interactionCubit.state as InteractionBasic);

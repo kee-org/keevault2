@@ -1,45 +1,261 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    Fore more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-  -->
-  <base href="/">
+  <!-- Replaced at build time with the --base-href value ("/" for every Kee Vault host) -->
+  <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kee Vault | Secure, Open Source Password Management</title>
+  <meta name="description" content="Save time and hassle: sign in easily to websites and never reset a forgotten password again. Kee Vault is an open source password manager that protects your accounts with strong encryption on your own device.">
+  <meta name="theme-color" content="#1A466B">
+  <!-- tool/generate_sw.dart replaces what is between these markers for the stage it builds (indexing, canonical and
+       absolute URLs). As written here, for the development server, nothing is indexed. -->
+  <!-- kv-stage-head -->
+  <meta name="robots" content="noindex, nofollow">
+  <!-- /kv-stage-head -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kee Vault">
+  <meta property="og:title" content="Kee Vault: secure passwords, simply">
+  <meta property="og:description" content="Sign in easily to the websites you use every day, and protect yourself from hacked accounts. One strong password protects all your passwords.">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Data for search engines; not executed, so the content security policy does not apply to it.
+       Keep the price and trial in step with the page text (test/landing_page_test.dart checks). -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Kee Vault",
+    "description": "An open source password manager. One strong password protects all your passwords, which are encrypted on your own device and kept in the standard KeePass (KDBX) format. Works offline, and syncs to the apps for Android, iPhone and iPad.",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any modern web browser, Android, iOS",
+    "browserRequirements": "Requires JavaScript and WebAssembly",
+    "isAccessibleForFree": true,
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Kee Vault account, synced across your devices",
+        "description": "30 day free trial, then £20 per year",
+        "price": "20.00",
+        "priceCurrency": "GBP"
+      },
+      {
+        "@type": "Offer",
+        "name": "Free use on one device, without an account",
+        "price": "0",
+        "priceCurrency": "GBP"
+      }
+    ],
+    "publisher": { "@type": "Organization", "name": "Kee Vault Ltd", "url": "https://www.kee.pm" }
+  }
+  </script>
 
-  <!-- iOS meta tags & icons -->
+  <!-- iOS meta tags and icons (Add to Home Screen) -->
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="keevault">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kee Vault">
+  <!-- iOS fills transparent areas of the home screen icon with black, so this one has a background -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>keevault</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+
+  <!-- Synchronous on purpose: chooses between the first-visit page and the app before the first paint. The content
+       security policy only allows scripts from the site itself, so there are no inline scripts. -->
+  <script src="landing_mode.js"></script>
+  <style>
+    /* The logo is always the default dark-blue V (Icon-loading.png) in both colour schemes. It has no background of its own and is legible on both the light and dark page backgrounds. */
+    :root { --kv-primary: #1A466B; --kv-on-primary: #fff; --kv-bg: #fcfcfc; --kv-fg: #111; --kv-muted: #555;
+      --kv-card: #fff; --kv-line: #dde3ea; --kv-tint: #eaeef1; --kv-track: rgba(26,70,107,.25); }
+    @media (prefers-color-scheme: dark) {
+      :root { --kv-primary: #9FC9FF; --kv-on-primary: #080808; --kv-bg: #080808; --kv-fg: #f1f1f1; --kv-muted: #b5b5b5;
+        --kv-card: #141414; --kv-line: #2a2f35; --kv-tint: #101820; --kv-track: rgba(159,201,255,.25); }
+    }
+    html, body { margin: 0; background: var(--kv-bg); color: var(--kv-fg); font-family: Roboto, "Segoe UI", system-ui,
+      -apple-system, Arial, sans-serif; }
+
+    /* Which of the two is shown is decided by landing_mode.js (class kv-app) before the first paint */
+    html.kv-app #kv-landing { display: none; }
+    html:not(.kv-app) #kv-loading { display: none; }
+
+    /* ---- Loading screen (returning visitors, and between choosing an action and the app appearing) ---- */
+    html.kv-app, html.kv-app body { height: 100%; }
+    #kv-loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 24px; }
+    #kv-loading img { width: 96px; height: 96px; }
+    #kv-spinner { width: 32px; height: 32px; border: 4px solid var(--kv-track); border-top-color: var(--kv-primary);
+      border-radius: 50%; animation: kv-spin 1s linear infinite; }
+    #kv-progress { display: none; width: 200px; height: 6px; appearance: none; border: 0; border-radius: 3px;
+      background: var(--kv-track); color: var(--kv-primary); overflow: hidden; }
+    #kv-progress::-webkit-progress-bar { background: var(--kv-track); }
+    #kv-progress::-webkit-progress-value { background: var(--kv-primary); transition: width .2s; }
+    #kv-progress::-moz-progress-bar { background: var(--kv-primary); }
+    body.kv-downloading #kv-spinner { display: none; }
+    body.kv-downloading #kv-progress { display: block; }
+    @keyframes kv-spin { to { transform: rotate(360deg); } }
+    #kv-unsupported { display: none; max-width: 520px; padding: 24px; text-align: center; line-height: 1.5; }
+    #kv-unsupported a { color: var(--kv-primary); }
+    body.kv-unsupported #kv-spinner, body.kv-unsupported #kv-progress { display: none; }
+    body.kv-unsupported #kv-unsupported { display: block; }
+
+    /* ---- First-visit page ---- */
+    #kv-landing { line-height: 1.5; }
+    #kv-landing a { color: var(--kv-primary); }
+    .kv-wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    .kv-logo { display: block; width: auto; height: 48px; margin: 0 0 20px; }
+    .kv-hero { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; padding: 32px 0 48px; }
+    .kv-hero h1 { font-size: 44px; line-height: 1.15; margin: 0 0 20px; font-weight: 500; }
+    .kv-lead { font-size: 19px; margin: 0 0 12px; }
+    .kv-sub { color: var(--kv-muted); margin: 0; }
+    .kv-cta-card { background: var(--kv-card); border: 1px solid var(--kv-line); border-radius: 16px; padding: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+    .kv-price { font-size: 15px; margin: 0 0 18px; }
+    .kv-price strong { font-size: 22px; display: block; font-weight: 500; }
+    #kv-landing .kv-btn { display: block; text-align: center; text-decoration: none; font-weight: 500; font-size: 16px;
+      padding: 12px 20px; border-radius: 24px; margin-bottom: 12px; }
+    #kv-landing .kv-btn-primary { background: var(--kv-primary); color: var(--kv-on-primary); }
+    #kv-landing .kv-btn-outline { border: 1px solid var(--kv-primary); }
+    #kv-landing .kv-btn-text { padding: 8px; margin: 0; }
+    #kv-landing .kv-btn[aria-busy="true"] { opacity: .7; cursor: progress; }
+    .kv-existing { text-align: center; color: var(--kv-muted); font-size: 14px; margin: 0 0 8px; }
+    .kv-or { text-align: center; color: var(--kv-muted); font-size: 14px; margin: 8px 0 4px; }
+    .kv-status { margin-top: 16px; font-size: 13px; color: var(--kv-muted); min-height: 20px; text-align: center; }
+    #kv-status { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+    #kv-status[hidden] { display: none; }
+    #kv-status-progress { flex: 1; min-width: 60px; height: 4px; appearance: none; border: 0; border-radius: 2px;
+      background: var(--kv-line); color: var(--kv-primary); }
+    #kv-status-progress::-webkit-progress-bar { background: var(--kv-line); border-radius: 2px; }
+    #kv-status-progress::-webkit-progress-value { background: var(--kv-primary); border-radius: 2px; }
+    #kv-status-progress::-moz-progress-bar { background: var(--kv-primary); }
+    #kv-status[data-state="ready"] #kv-status-progress, #kv-status[data-state="error"] #kv-status-progress { display: none; }
+    .kv-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 8px 0 48px; margin: 0;
+      list-style: none; }
+    .kv-features li { background: var(--kv-tint); border-radius: 12px; padding: 20px; }
+    .kv-features h2 { font-size: 17px; margin: 10px 0 6px; font-weight: 500; }
+    .kv-features p { margin: 0; color: var(--kv-muted); font-size: 15px; }
+    .kv-features svg { width: 28px; height: 28px; fill: var(--kv-primary); }
+    .kv-opinions { padding: 0 0 40px; }
+    .kv-opinions h2 { font-size: 22px; font-weight: 500; margin: 0 0 16px; }
+    .kv-quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .kv-quotes blockquote { margin: 0; padding: 16px 20px; border-left: 3px solid var(--kv-primary); font-style: italic; }
+    .kv-note { color: var(--kv-muted); font-size: 13px; }
+    .kv-footer { border-top: 1px solid var(--kv-line); padding: 20px 0 32px; font-size: 14px; color: var(--kv-muted); }
+    .kv-footer p { margin: 0; }
+    @media (max-width: 760px) {
+      .kv-hero { grid-template-columns: 1fr; gap: 28px; padding: 16px 0 32px; }
+      .kv-hero h1 { font-size: 32px; }
+      .kv-lead { font-size: 17px; }
+      .kv-features, .kv-quotes { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-  <!-- This script installs service_worker.js to provide PWA functionality to
-       application. For more information, see:
-       https://developers.google.com/web/fundamentals/primers/service-workers -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('flutter-first-frame', function () {
-        navigator.serviceWorker.register('flutter_service_worker.js');
-      });
-    }
-  </script>
-  <script src="main.dart.js" type="application/javascript"></script>
+  <!-- First-visit page: plain HTML so that people, search engines and AI agents can read it without the app.
+       flutter_bootstrap.js downloads the app meanwhile and starts it when one of the #dest= links is chosen
+       (lib/config/startup_link.dart). Keep the price and trial in step with the JSON-LD above and llms.txt. -->
+  <div id="kv-landing">
+    <div class="kv-wrap">
+      <main>
+        <section class="kv-hero">
+          <div>
+            <img class="kv-logo" src="icons/vault-logo.png" alt="" width="210" height="48">
+            <h1>Secure passwords, simply</h1>
+            <p class="kv-lead"><strong>Save time and hassle: sign in easily to the websites you use every day and never go
+              through another password reset.</strong></p>
+            <p class="kv-lead"><strong>Protect yourself and the people you know from the nightmare of hacked
+              accounts.</strong></p>
+            <p class="kv-sub">One strong password protects all your passwords, using the latest secure encryption on your
+              own device. Use Kee Vault in your web browser and in the apps for Android, iPhone and iPad.</p>
+          </div>
+          <div class="kv-cta-card">
+            <p class="kv-price"><strong>Try it free for 30 days</strong>then just £20 per year, synced across all your
+              devices.</p>
+            <a class="kv-btn kv-btn-primary" href="#dest=register">Start free trial</a>
+            <a class="kv-btn kv-btn-outline" href="#dest=signin">Sign in</a>
+            <!-- TEMPORARY: remove a few months after the cut-over from Kee Vault 1. People whose Kee Vault 1 data is on
+                 this device are recognised by the app and skip this page; this line is for those who used it on another
+                 device or browser. -->
+            <p class="kv-existing">Already use Kee Vault? Sign in with your usual email and password.</p>
+            <p class="kv-or">or</p>
+            <a class="kv-btn kv-btn-text" href="#dest=free">Use for free on only this device</a>
+            <div class="kv-status">
+              <noscript>Kee Vault needs JavaScript to run. Please enable it for this site.</noscript>
+              <div id="kv-status" role="status" hidden>
+                <span id="kv-status-text">Getting Kee Vault ready…</span>
+                <progress id="kv-status-progress" max="1" aria-label="Downloading Kee Vault"></progress>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <ul class="kv-features">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <h2>Fills in passwords for you</h2>
+            <p>With the Kee browser extension, and autofill in the mobile apps, signing in takes a single click.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3 0 1.13-.64 2.11-1.56 2.62l1.45 1.45C23.16 18.16 24 16.68 24 15c0-2.64-2.05-4.78-4.65-4.96zM3 5.27l2.75 2.74C2.56 8.15 0 10.77 0 14c0 3.31 2.69 6 6 6h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z"/></svg>
+            <h2>Your passwords wherever you are</h2>
+            <p>Use Kee Vault in any modern web browser and in the apps for Android, iPhone and iPad, even when offline.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+            <h2>Automatic security upgrade</h2>
+            <p>If your Kee Vault password is not quite as strong as it could be, we’ll automatically enable increased protection for your Vault.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+            <h2>Open source</h2>
+            <p>Anyone can check how Kee Vault protects your passwords. The source code is public.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3L5 6.99h3V14h2V6.99h3L9 3zm7 14.01V10h-2v7.01h-3L15 21l4-3.99h-3z"/></svg>
+            <h2>Your data, in a standard format</h2>
+            <p>Vaults are KeePass (KDBX) files. Import from other password managers, and export whenever you like.</p>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+            <h2>Encrypted before it leaves your device</h2>
+            <p>Your vault is locked on your own device. Nobody else can read it, not even us.</p>
+          </li>
+        </ul>
+
+        <section class="kv-opinions" aria-labelledby="kv-opinions-heading">
+          <h2 id="kv-opinions-heading">Independent opinions</h2>
+          <div class="kv-quotes">
+            <blockquote>Saves me a lot of time, and no more lost passwords. Perfect. 11 out of 10.</blockquote>
+            <blockquote>Simple to use and configure.</blockquote>
+            <blockquote>Best password manager ever!</blockquote>
+          </div>
+          <p class="kv-note">These opinions come from users of the Kee browser extension.</p>
+        </section>
+      </main>
+
+      <footer class="kv-footer">
+        <p>Read all about the benefits of Kee Vault and download the free apps for Android, iPhone and iPad on
+          <a href="https://www.kee.pm">our home page</a>.</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Loading screen: returning visitors, and between choosing an action above and the app appearing -->
+  <div id="kv-loading">
+    <img src="icons/Icon-loading.png" alt="" width="96" height="96">
+    <div id="kv-spinner" role="progressbar" aria-label="Loading Kee Vault"></div>
+    <!-- Shown instead of the spinner while the app downloads, if its size is known (flutter_bootstrap.js) -->
+    <progress id="kv-progress" max="1" value="0" aria-label="Downloading Kee Vault"></progress>
+    <div id="kv-unsupported" role="alert">
+      <h2>Please update your browser</h2>
+      <p>Kee Vault needs a recent version of Chrome, Edge, Firefox or Safari. Please update your browser, or try a
+        different one, and then open this page again.</p>
+      <p id="kv-unsupported-detail"></p>
+    </div>
+    <noscript>
+      <p>Kee Vault needs JavaScript to run. Please enable it for this site.</p>
+    </noscript>
+  </div>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

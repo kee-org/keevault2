@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fluro/fluro.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keevault/widgets/bottom.dart';
@@ -7,6 +8,7 @@ import 'package:matomo_tracker/matomo_tracker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../config/app.dart';
+import '../config/environment_config.dart';
 import '../config/routes.dart';
 import '../cubit/account_cubit.dart';
 import '../cubit/vault_cubit.dart';
@@ -54,10 +56,11 @@ class _HelpWidgetState extends State<HelpWidget> with TraceableClientMixin {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final str = S.of(context);
+    final lead = wideAppBarLeading(context);
     return ColouredSafeArea(
       child: Scaffold(
         key: widget.key,
-        appBar: AppBar(title: Text(str.help)),
+        appBar: AppBar(leading: lead.leading, leadingWidth: lead.leadingWidth, title: Text(str.help)),
         body: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(16.0),
@@ -102,13 +105,7 @@ class _HelpWidgetState extends State<HelpWidget> with TraceableClientMixin {
                     padding: const EdgeInsets.only(top: 8.0, bottom: 16.0),
                     child: Text('Diagnostics', style: theme.textTheme.titleLarge),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0),
-                    child: Text(
-                      'For you or others to be able to help, you may need to refer to the information below.',
-                    ),
-                  ),
-                  Text('Application name: ${_packageInfo.appName}'),
+                  Text('Application name: ${EnvironmentConfig.diagnosticsAppName}'),
                   Text('Application version: ${_packageInfo.version}'),
                   Text('Build number: ${_packageInfo.buildNumber}'),
                   Text('Package ID: ${_packageInfo.packageName}'),
@@ -121,12 +118,13 @@ class _HelpWidgetState extends State<HelpWidget> with TraceableClientMixin {
                     ),
                   ),
                   PendingUpdateErrorRecoveryWidget(theme: theme),
+                  const _SupportMessagesSection(),
                 ],
               ),
             ),
           ),
         ),
-        bottomNavigationBar: BottomBarWidget(() => toggleBottomDrawerVisibility(context)),
+        bottomNavigationBar: mainBottomBar(context),
       ),
     );
   }
@@ -203,8 +201,7 @@ class _PendingUpdateErrorRecoveryWidgetState extends State<PendingUpdateErrorRec
                     final proceed = await DialogUtils.showConfirmDialog(
                       context: context,
                       params: ConfirmDialogParams(
-                        content:
-                            'If you delete this data we will attempt to re-download the latest version shortly after you next sign-in. After deleting this data, you must use your task manager to kill Kee Vault and then start it again (or restart your device if you are unsure how to do this). Ensure that you have resolved the underlying fault before proceeding (e.g. made more disk space available on your device or repaired the hardware fault on the device) and that you have a good network connection. Are you sure you want to delete the data?',
+                        content: 'If you delete this data we will attempt to re-download the latest version shortly after you next sign-in. After deleting this data, you must use your task manager to kill Kee Vault and then start it again (or restart your device if you are unsure how to do this). Ensure that you have resolved the underlying fault before proceeding (e.g. made more disk space available on your device or repaired the hardware fault on the device) and that you have a good network connection. Are you sure you want to delete the data?',
                         negativeButtonText: 'Keep',
                         positiveButtonText: 'Delete',
                         title: 'Delete version of your Kee Vault data that is pending merge',
@@ -223,6 +220,92 @@ class _PendingUpdateErrorRecoveryWidgetState extends State<PendingUpdateErrorRec
               ),
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+enum _SupportGateChoice { forum, subscription, message }
+
+class _SupportMessagesSection extends StatelessWidget {
+  const _SupportMessagesSection();
+
+  Future<void> _openGate(BuildContext context) async {
+    final choice = await showDialog<_SupportGateChoice>(
+      context: context,
+      routeSettings: const RouteSettings(name: '/dialog/supportGate'),
+      builder: (dialogContext) {
+        final dialogStr = S.of(dialogContext);
+        return AlertDialog(
+          scrollable: true,
+          title: Text(dialogStr.supportGateTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(dialogStr.supportGateForum),
+              SizedBox(height: 12),
+              Text(dialogStr.supportGateSubscription),
+              SizedBox(height: 12),
+              Text(dialogStr.supportGatePrivate),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(_SupportGateChoice.message),
+              child: Text(dialogStr.supportGateContinue),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(_SupportGateChoice.subscription),
+              child: Text(dialogStr.supportGateManageSubscription),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(_SupportGateChoice.forum),
+              child: Text(dialogStr.visitTheForum),
+            ),
+          ],
+        );
+      },
+    );
+    if (choice == null || !context.mounted) {
+      return;
+    }
+    switch (choice) {
+      case _SupportGateChoice.forum:
+        await DialogUtils.openUrl('https://forum.kee.pm');
+      case _SupportGateChoice.subscription:
+        await AppConfig.router.navigateTo(context, Routes.changeSubscription, transition: TransitionType.inFromRight);
+      case _SupportGateChoice.message:
+        await AppConfig.router.navigateTo(context, Routes.supportMessages, transition: TransitionType.inFromRight);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final str = S.of(context);
+    return BlocBuilder<AccountCubit, AccountState>(
+      builder: (context, state) {
+        if (!(state is AccountAuthenticated && state is! AccountEmailNotVerified)) {
+          return const SizedBox.shrink();
+        }
+        return Column(
+          children: [
+            Divider(),
+            Padding(
+              padding: const EdgeInsets.only(top: 8.0, bottom: 16.0),
+              child: Text(str.supportMessagesTitle, style: theme.textTheme.titleLarge),
+            ),
+            Text(str.supportMessagesHelpIntro),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: OutlinedButton(
+                onPressed: () async => await _openGate(context),
+                child: Text(str.supportMessagesOpen),
+              ),
+            ),
+          ],
         );
       },
     );

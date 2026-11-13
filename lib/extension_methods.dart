@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:typed_data';
+
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
@@ -9,8 +10,12 @@ import 'package:kdbx/kdbx.dart';
 import 'package:kdbx/src/kdbx_xml.dart';
 import 'package:keevault/config/platform.dart';
 import 'package:keevault/kdf_cache.dart';
+import 'package:keevault/logging/logger.dart';
+import 'package:keevault/web/browser_online.dart';
+import 'package:keevault/web/connectivity_monitor.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:argon2_ffi_base/argon2_ffi_base.dart';
+
 import 'colors.dart';
 
 extension StringExt on String {
@@ -145,6 +150,16 @@ extension DioHelperHandleException on DioException {
     } else {
       // Something happened in setting up or sending the request that triggered an Error
       if (type == DioExceptionType.connectionTimeout || type == DioExceptionType.connectionError) {
+        // A browser reports a CORS failure to the page in exactly the same way as a lack of connectivity and we would
+        // then silently fall back to offline mode, so leave a clue for support and development.
+        if (KeeVaultPlatform.isWeb && browserIsOnline == true) {
+          l.w(
+            '[$context] Connection failed although the browser reports being online. This is probably a CORS, '
+            'content security policy or tracker-blocker problem rather than a lack of connectivity. Request: '
+            '${requestOptions.uri.origin}',
+          );
+        }
+        ConnectivityMonitor.instance.noteTransportFailure();
         throw KeeServerUnreachableException();
       }
       if (type == DioExceptionType.receiveTimeout || type == DioExceptionType.sendTimeout) {

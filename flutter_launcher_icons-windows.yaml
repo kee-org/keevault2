@@ -1,0 +1,11 @@
+# Windows icon only (the mobile icons come from the flutter_launcher_icons section of pubspec.yaml):
+#   dart run flutter_launcher_icons -f flutter_launcher_icons-windows.yaml
+# Writes windows/runner/resources/app_icon.ico, which Runner.rc embeds. The tool writes a single 256 px image; the committed
+# icon was instead built with 7 sizes (16 to 256) from the same source image (Pillow's ICO writer) so that small icons in the
+# taskbar and title bar stay sharp. Re-run the same way if the source image changes.
+flutter_launcher_icons:
+  image_path: "assets/icon/v-light-key-512-no-transparency-1eighthpadding.png"
+  windows:
+    generate: true
+    image_path: "assets/icon/v-light-key-512-no-transparency-1eighthpadding.png"
+    icon_size: 256

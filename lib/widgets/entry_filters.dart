@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/widgets/text_filter.dart';
+
 import 'color_filter.dart';
 import 'group_tree.dart';
 import 'label_filter.dart';
@@ -8,7 +9,10 @@ import 'label_filter.dart';
 enum Category { all, accessories, clothing, home }
 
 class EntryFilters extends StatelessWidget {
-  const EntryFilters({super.key});
+  const EntryFilters({super.key, this.permanent = false});
+
+  /// Shown as a pane of the wide layout rather than in a drawer, so there is no drawer to close
+  final bool permanent;
 
   @override
   Widget build(BuildContext context) {
@@ -49,10 +53,11 @@ class EntryFilters extends StatelessWidget {
                 ),
               ),
             ),
-            Container(
-              padding: EdgeInsets.only(bottom: 8.0 + mq.padding.bottom),
-              child: FilledButton(child: Text('View Entries'), onPressed: () => Navigator.pop(context)),
-            ),
+            if (!permanent)
+              Container(
+                padding: EdgeInsets.only(bottom: 8.0 + mq.padding.bottom),
+                child: FilledButton(child: Text('View Entries'), onPressed: () => Navigator.pop(context)),
+              ),
           ],
         ),
       ),

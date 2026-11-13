@@ -2,9 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keevault/vault_backend/user.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../config/environment_config.dart';
+
+import '../account/account_management_launcher.dart';
 import '../cubit/account_cubit.dart';
 import '../generated/l10n.dart';
+import 'account_management_ui.dart';
+import 'centered_max_width.dart';
 import 'coloured_safe_area_widget.dart';
 import 'dialog_utils.dart';
 
@@ -38,7 +41,7 @@ class _ChangeSubscriptionWidgetState extends State<ChangeSubscriptionWidget> {
               '${subStatus == AccountSubscriptionStatus.current ? 'Thanks for being a Kee Vault Supporter! Your Subscription is' : 'You do not currently have an active Kee Vault account. Your Subscription was previously'} provided by ${accountState.user.subscriptionSource.displayName()}.',
             ),
           );
-          if (accountState.user.subscriptionSource == AccountSubscriptionSource.chargeBee) {
+          if (managesSubscriptionInPortal(accountState.user)) {
             children = [
               intro,
               Padding(
@@ -52,13 +55,14 @@ class _ChangeSubscriptionWidgetState extends State<ChangeSubscriptionWidget> {
                 child: TextButton.icon(
                   icon: Text(str.manageAccount),
                   label: Icon(Icons.open_in_new),
-                  onPressed: () async {
-                    await DialogUtils.openUrl(
-                      '${EnvironmentConfig.webUrl}/#pfEmail=${accountState.user.email},dest=manageAccount',
-                    );
-                  },
+                  onPressed: () async => await AccountManagementUi.open(
+                    context,
+                    accountState.user,
+                    AccountManagementDestination.manageAccount,
+                  ),
                 ),
               ),
+              Align(alignment: Alignment.center, child: AccountManagementUi.refreshButton(context)),
             ];
           } else if (accountState.user.subscriptionSource == AccountSubscriptionSource.googlePlay) {
             children = [
@@ -145,14 +149,16 @@ class _ChangeSubscriptionWidgetState extends State<ChangeSubscriptionWidget> {
         return ColouredSafeArea(
           child: Scaffold(
             key: widget.key,
-            appBar: AppBar(title: Text(str.yourSubscription)),
+            appBar: AppBar(title: centeredAppBarTitle(context, str.yourSubscription)),
             body: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: SafeArea(
-                  top: false,
-                  left: false,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+              child: CenteredMaxWidth(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: SafeArea(
+                    top: false,
+                    left: false,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+                  ),
                 ),
               ),
             ),

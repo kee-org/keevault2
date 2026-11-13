@@ -1,9 +1,20 @@
 import 'package:argon2_ffi_base/argon2_ffi_base.dart';
 import 'package:flutter/foundation.dart';
+import 'package:keevault/config/platform.dart';
 import 'package:keevault/logging/logger.dart';
 
+import 'argon2_native_loader.dart';
+
+Argon2 createArgon2() {
+  // The native library is bundled as a dynamic library on every platform other than the Apple ones, where the flag only
+  // changes how it is found. macOS must not force it: see loadNativeArgon2.
+  if (!KeeVaultPlatform.isMacOS) Argon2.resolveLibraryForceDynamic = true;
+  return FlutterArgon2();
+}
+
 class FlutterArgon2 extends Argon2 {
-  static final singleton = Argon2FfiFlutter();
+  // Loaded in whichever isolate runs the hash (static state is per isolate), see loadNativeArgon2
+  static final singleton = loadNativeArgon2();
 
   @override
   Uint8List argon2(Argon2Arguments args) {

@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:meta/meta.dart';
+
 import 'dart:convert';
 
 part 'interaction_state.dart';

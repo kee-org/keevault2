@@ -18,7 +18,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 2.7.0+60
 
 environment:
-  sdk: '>=3.12.0 <4.0.0'
+  sdk: '>=3.14.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -71,7 +71,7 @@ dependencies:
   flutter_treeview:
     git:
       url: https://github.com/kee-org/flutter_treeview.git
-      ref: 9cc99d5cd199383f2bfe659ffeb39823b764e1d1
+      ref: 8e0ee7a3f60b10ac0a64615f0ef2084a02f30424
   flutter_chips_input:
     git:
       url: https://github.com/kee-org/flutter_chips_input.git
@@ -113,6 +113,12 @@ dependencies:
   flutter_inapp_purchase: ^11.0.0
   rate_my_app: ^2.4.2
   archive: ^4.5.2
+  http_parser: ^4.1.2
+  web: ^1.1.2
+  zxing2: ^0.2.4
+  crypto: ^3.0.3
+  dbus: ^0.8.0
+  image: ^4.12.0
   device_info_plus: ^13.3.0
   barcode_scan2: ^4.8.2
   flex_color_scheme: ^9.0.0
@@ -123,20 +129,28 @@ dependencies:
 
   material_ui: ^1.8.0
   cupertino_ui: ^1.1.4
+  window_manager: ^0.5.1
+  screen_retriever: ^0.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_launcher_icons: "^0.14.4"
   flutter_lints: ^6.0.0
+  fake_async: ^1.3.3
+  xml: ^6.6.1
   dependency_validator: ^5.1.0
   flutter_native_splash: ^2.4.8
+  msix: ^3.18.0
   #patrol: ^2.2.3
 
 dependency_overrides:
+  # LOCAL TESTING ONLY: remove once the plugin change is pushed; CI fails while overrides point at local checkouts
+  flutter_autofill_service:
+    path: ../flutter_autofill_service
+  # flutter_treeview:
+  #   path: ../flutter_treeview/
   # kdbx:
   #   path: ../kdbx.dart/
-  # flutter_autofill_service:
-  #   path: ../flutter_autofill_service/
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -151,6 +165,21 @@ flutter:
   
   assets:
     - assets/
+    - assets/kprpc/
+
+  # Material's typeface for web and desktop (see lib/theme.dart). Copied from the Flutter SDK's material_fonts artifacts,
+  # Apache 2.0, see assets/fonts/LICENSE-Roboto.txt. Bundled because the web build must work offline and under a strict
+  # content security policy, so it cannot download the font at runtime. Not used by the Android and iOS apps.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Roboto-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Roboto-Italic.ttf
+          style: italic
   
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.
@@ -190,3 +219,20 @@ patrol:
     package_name: com.keevault.keevault
   ios:
     bundle_id: com.keevault.keevault.dev
+
+# Windows MSIX packaging (spec 10.5), used by tool/build_desktop.sh windows <stage>. The script passes the per-stage
+# display name and identity (com.keevault.keevault<suffix>) on the command line, so the values here are production's.
+# Signing is deferred. The script builds the MSIX unsigned unless MSIX_CERTIFICATE_PATH is given (the msix package would
+# otherwise sign with a certificate bundled in the package whose private key is public; that must never be trusted).
+# `publisher` below is the subject of the certificate when one is supplied; the unsigned path uses its own publisher.
+msix_config:
+  display_name: Kee Vault
+  publisher_display_name: Kee Vault
+  identity_name: com.keevault.keevault
+  publisher: CN=Kee Vault Test, O=Kee Vault, C=GB
+  logo_path: assets/icon/v-light-key-512.png
+  capabilities: internetClient
+  languages: en-gb
+  install_certificate: false
+  build_windows: false
+

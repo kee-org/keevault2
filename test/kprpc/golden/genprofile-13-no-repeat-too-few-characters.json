@@ -1,0 +1,1 @@
+{"id":1,"error":{"name":"JSONRPCError","message":"Password profile length 5 is greater than the 3 distinct allowed characters, but noRepeatingCharacters is set.","errors":[{"name":"ArgumentException","message":"Password profile length 5 is greater than the 3 distinct allowed characters, but noRepeatingCharacters is set."}]}}

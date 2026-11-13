@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keevault/cubit/app_settings_cubit.dart';
@@ -31,7 +32,7 @@ class _IntroVaultSummaryWidgetState extends State<IntroVaultSummaryWidget> with 
     return SizeTransition(
       sizeFactor: _animation,
       axis: Axis.vertical,
-      axisAlignment: 1,
+      alignment: const AlignmentDirectional(-1.0, 1.0),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 1.5, sigmaY: 1.5),
         child: Container(

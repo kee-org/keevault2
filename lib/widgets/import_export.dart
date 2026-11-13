@@ -6,19 +6,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:jiffy/jiffy.dart';
 import 'package:kdbx/kdbx.dart';
-import 'package:keevault/cubit/entry_cubit.dart';
+import 'package:keevault/config/app.dart';
+import 'package:keevault/config/routes.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/logging/logger.dart';
+import 'package:keevault/config/platform.dart';
 import 'package:keevault/widgets/bottom.dart';
 import 'package:keevault/widgets/dialog_utils.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../cubit/account_cubit.dart';
 import '../generated/l10n.dart';
-import 'package:flutter_file_dialog/flutter_file_dialog.dart';
+import '../files/file_exporter.dart';
+import '../files/vault_export.dart';
 import '../permissions.dart';
 import 'coloured_safe_area_widget.dart';
+import 'import/import_sources.dart';
 
 class ImportExportWidget extends StatefulWidget {
   const ImportExportWidget({super.key});
@@ -96,17 +101,20 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
                         'You can export it in KDBX format or force it to be destroyed immediately, only if you are certain that it contains no important information which has yet to be exported or imported into your current Vault.',
                       ),
                     ),
-                    OverflowBar(
-                      alignment: MainAxisAlignment.end,
-                      spacing: 8.0,
-                      children: [
-                        FilledButton(onPressed: () => {_exportFreeKdbx(context)}, child: Text(str.export)),
-                        FilledButton(
-                          onPressed: () => {_deleteFreeKdbx(context)},
-                          style: FilledButton.styleFrom(backgroundColor: theme.buttonTheme.colorScheme!.error),
-                          child: Text(str.detDelEntryPerm),
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+                      child: OverflowBar(
+                        alignment: MainAxisAlignment.end,
+                        spacing: 8.0,
+                        children: [
+                          FilledButton(onPressed: () => {_exportFreeKdbx(context)}, child: Text(str.export)),
+                          FilledButton(
+                            onPressed: () => {_deleteFreeKdbx(context)},
+                            style: FilledButton.styleFrom(backgroundColor: theme.buttonTheme.colorScheme!.error),
+                            child: Text(str.detDelEntryPerm),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -118,9 +126,10 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
       actionName: 'ImportExport',
       child: BlocBuilder<VaultCubit, VaultState>(
         builder: (context, state) {
+          final lead = wideAppBarLeading(context);
           return ColouredSafeArea(
             child: Scaffold(
-              appBar: AppBar(title: Text(str.importExport)),
+              appBar: AppBar(leading: lead.leading, leadingWidth: lead.leadingWidth, title: Text(str.importExport)),
               body: SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -139,8 +148,6 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
                           padding: const EdgeInsets.only(top: 8.0, bottom: 16.0),
                           child: Text(str.import, style: theme.textTheme.headlineMedium),
                         ),
-                        Padding(padding: const EdgeInsets.only(bottom: 8.0), child: Text(str.importOtherInstructions1)),
-                        Text(str.importOtherInstructions4),
                         Padding(
                           padding: const EdgeInsets.only(top: 8.0, bottom: 16.0),
                           child: Card(
@@ -150,19 +157,49 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
                               children: [
                                 ListTile(title: Text(str.importKdbx)),
                                 Padding(padding: const EdgeInsets.all(16.0), child: Text(str.willTrySamePasswordFirst)),
-                                OverflowBar(
-                                  alignment: MainAxisAlignment.end,
-                                  children: [
-                                    FilledButton(
-                                      onPressed: state is VaultLoaded ? () => {_import(context, state)} : null,
-                                      child: Text(str.import),
-                                    ),
-                                  ],
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+                                  child: OverflowBar(
+                                    alignment: MainAxisAlignment.end,
+                                    children: [
+                                      FilledButton(
+                                        onPressed: state is VaultLoaded ? () => {_import(context, state)} : null,
+                                        child: Text(str.import),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                         ),
+                        Padding(padding: const EdgeInsets.only(bottom: 8.0), child: Text(str.importOtherInstructions1)),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0, bottom: 16.0),
+                          child: Card(
+                            clipBehavior: Clip.antiAlias,
+                            elevation: 6,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ListTile(
+                                  title: Text(str.importFromAnotherApp),
+                                  subtitle: Text(str.importFromAnotherAppSubtitle),
+                                ),
+                                for (final source in importSources)
+                                  ListTile(
+                                    title: Text(source.name(str)),
+                                    subtitle: Text(source.subtitle(str)),
+                                    trailing: FilledButton(
+                                      onPressed: state is VaultLoaded ? () => _openImport(context, source) : null,
+                                      child: Text(str.import),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(padding: const EdgeInsets.only(bottom: 8.0), child: Text(str.importOtherInstructions4)),
                         Divider(),
                         Padding(
                           padding: const EdgeInsets.only(top: 8.0, bottom: 16.0),
@@ -184,14 +221,17 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
                                   padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
                                   child: Text(str.rememberExportsDoNotUpdate),
                                 ),
-                                OverflowBar(
-                                  alignment: MainAxisAlignment.end,
-                                  children: [
-                                    FilledButton(
-                                      onPressed: (state is VaultLoaded) ? () => {_export(context, state)} : null,
-                                      child: Text(str.export),
-                                    ),
-                                  ],
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 16.0, right: 16.0, bottom: 16.0),
+                                  child: OverflowBar(
+                                    alignment: MainAxisAlignment.end,
+                                    children: [
+                                      FilledButton(
+                                        onPressed: (state is VaultLoaded) ? () => {_export(context, state)} : null,
+                                        child: Text(str.export),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
@@ -203,12 +243,16 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
                   ),
                 ),
               ),
-              bottomNavigationBar: BottomBarWidget(() => toggleBottomDrawerVisibility(context)),
+              bottomNavigationBar: mainBottomBar(context),
             ),
           );
         },
       ),
     );
+  }
+
+  Future<void> _openImport(BuildContext context, ImportSource source) async {
+    await AppConfig.router.navigateTo(context, Routes.importFormatPath(source.id));
   }
 
   Future<void> _import(BuildContext context, VaultLoaded vaultState) async {
@@ -248,13 +292,51 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
         null,
         null,
       );
-      await vaultCubit.importKdbx(
-        vaultState.vault,
-        lockedSource,
-        vaultState.vault.files.current.credentials,
-        false,
-        true,
-      );
+      // The browser has no extra threads for the key derivation of older KDBX files so it can freeze the page for a
+      // while. Make sure the user sees why before it starts.
+      final navigator = KeeVaultPlatform.isWeb && context.mounted ? Navigator.of(context) : null;
+      // The import ends by clearing the navigator's stack, which removes this dialog too, so a plain pop() afterwards
+      // would pop a different route or fail an assertion. Remember the route and only remove it if it is still active.
+      ModalRoute<void>? waitRoute;
+      if (navigator != null && context.mounted) {
+        unawaited(
+          showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            routeSettings: const RouteSettings(name: '/dialog/wait/import'),
+            builder: (context) {
+              waitRoute = ModalRoute.of(context) as ModalRoute<void>?;
+              return PopScope(
+                canPop: false,
+                child: AlertDialog(
+                  content: Row(
+                    children: [
+                      const SizedBox(width: 32, height: 32, child: CircularProgressIndicator()),
+                      const SizedBox(width: 24),
+                      Flexible(child: Text(str.importMayTakeAWhile)),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      try {
+        await vaultCubit.importKdbx(
+          vaultState.vault,
+          lockedSource,
+          vaultState.vault.files.current.credentials,
+          false,
+          true,
+        );
+      } finally {
+        final route = waitRoute;
+        if (navigator != null && navigator.mounted && route != null && route.isActive) {
+          navigator.removeRoute(route);
+        }
+      }
       await cleanupFuture;
     } on KdbxUnsupportedException catch (e) {
       l.e('Import failed: $e');
@@ -277,62 +359,7 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
     }
   }
 
-  Future<void> _export(BuildContext context, VaultLoaded state) async {
-    final str = S.of(context);
-    final sm = ScaffoldMessenger.of(context);
-
-    final EntryState entryState = BlocProvider.of<EntryCubit>(context).state;
-    final loadedState = entryState is EntryLoaded ? entryState : null;
-    final bool entryBeingEdited = loadedState?.entry.isDirty ?? false;
-    if (state.vault.files.current.isDirty || entryBeingEdited) {
-      l.i('Vault is dirty before an export');
-      if (!await DialogUtils.showConfirmDialog(
-        context: context,
-        params: ConfirmDialogParams(
-          title: str.export,
-          content: str.exportDirtyFileWarning,
-          negativeButtonText: str.cancelExportOrImport(str.export.toLowerCase()),
-          positiveButtonText: str.exportAnyway,
-        ),
-      )) {
-        return;
-      }
-    }
-    if (!context.mounted) {
-      return;
-    }
-    try {
-      final params = SaveFileDialogParams(
-        data: state.vault.files.remoteMergeTargetLocked.kdbxBytes,
-        fileName: 'kee-vault-export-${DateTime.now().millisecondsSinceEpoch}.kdbx',
-      );
-      final outputFilename = await FlutterFileDialog.saveFile(params: params);
-      if (outputFilename == null) {
-        l.d('File system integration reports that the export was cancelled.');
-        return;
-      }
-      l.i('Exported vault to $outputFilename');
-      sm.showSnackBar(
-        SnackBar(
-          content: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text(str.exported)]),
-          duration: Duration(seconds: 3),
-        ),
-      );
-    } on Exception catch (e, st) {
-      l.e('Export failed', error: e, stackTrace: st);
-      if (e is PlatformException) {
-        if (e.code == 'read_external_storage_denied' && context.mounted) {
-          alertUserToPermissionsProblem(context, 'export');
-          return;
-        }
-      }
-      if (context.mounted) {
-        await DialogUtils.showErrorDialog(context, str.exportError, str.exportErrorDetails);
-      } else {
-        l.w('context was destroyed so could not notify user of previous error');
-      }
-    }
-  }
+  Future<void> _export(BuildContext context, VaultLoaded state) => exportOpenVault(context, state);
 
   Future<void> _exportFreeKdbx(BuildContext context) async {
     final str = S.of(context);
@@ -352,11 +379,10 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
     }
 
     try {
-      final params = SaveFileDialogParams(
+      final outputFilename = await FileExporter.instance.saveFile(
         data: bytes,
         fileName: 'kee-vault-export-${DateTime.now().millisecondsSinceEpoch}.kdbx',
       );
-      final outputFilename = await FlutterFileDialog.saveFile(params: params);
       if (outputFilename == null) {
         l.d('File system integration reports that the export was cancelled.');
         return;
@@ -364,7 +390,10 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
       l.i('Exported vault to $outputFilename');
       sm.showSnackBar(
         SnackBar(
-          content: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text(str.exported)]),
+          content: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [Text(FileExporter.instance.isDownload ? str.downloadStarted : str.exported)],
+          ),
           duration: Duration(seconds: 3),
         ),
       );

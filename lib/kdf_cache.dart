@@ -1,6 +1,9 @@
 import 'dart:typed_data';
+
 import 'package:kdbx/kdbx.dart';
+
 import 'vault_backend/utils.dart';
+
 import 'package:argon2_ffi_base/argon2_ffi_base.dart';
 
 class KeeVaultKdfCache extends KdfCache {
@@ -13,6 +16,9 @@ class KeeVaultKdfCache extends KdfCache {
   KeeVaultKdfCache._internal();
 
   final _cache = <String, Uint8List>{};
+
+  /// Forgets every derived key, for example when the vault auto-locks, so that unlocking needs the password again.
+  void clear() => _cache.clear();
 
   void putItemByKey(String key, Uint8List result) {
     _cache[key] = result;

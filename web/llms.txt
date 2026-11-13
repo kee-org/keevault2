@@ -1,0 +1,28 @@
+# Kee Vault
+
+> Kee Vault is a popular open source password manager. One strong password protects all your passwords, which are encrypted on your own device. It runs in any modern web browser at https://keevault.pm and in the apps for Android, iPhone and iPad.
+
+This file summarises the first page of https://keevault.pm for AI agents. The page itself is plain HTML with the same information; the Kee Vault app it opens needs JavaScript and WebAssembly.
+
+## Benefits
+
+- Save time and hassle: sign in easily to the websites you use every day and never go through another password reset.
+- Protect yourself and the people you know from the nightmare of hacked accounts.
+- Encrypted before it leaves your device: your vault is locked with your main password on your own device. Nobody else can read it, not even Kee.
+- Your passwords wherever you are: Use Kee Vault in any modern web browser and in the apps for Android, iPhone and iPad, even when offline. Syncs automatically when online.
+- Automatic security upgrade: If your Kee Vault password is not quite as strong as it could be, we’ll automatically enable increased protection for your Vault.
+- Your data, in a standard format: vaults are KeePass (KDBX) files. Import from other password managers, and export whenever you like.
+- Open source: anyone can check how Kee Vault protects your passwords.
+- Fills in passwords for you with the Kee browser extension, and with autofill in the mobile apps.
+
+## Price
+
+- Kee Vault account, synced across all your devices: 30 day free trial, then £20 per year.
+- Free use on one device, without an account.
+
+## Links
+
+- [Start a free trial](https://keevault.pm/#dest=register)
+- [Sign in](https://keevault.pm/#dest=signin)
+- [Use for free on this device, without an account](https://keevault.pm/#dest=free)
+- [About Kee Vault, and the mobile apps](https://www.kee.pm)

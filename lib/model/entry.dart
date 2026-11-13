@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:path/path.dart' as path;
 import 'package:base32/base32.dart';
 import 'package:collection/collection.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/logging/logger.dart';
 import 'package:keevault/urls.dart';
+
 import '../colors.dart';
 import '../extension_methods.dart';
 import '../otpauth.dart';
@@ -23,7 +25,7 @@ class EntryListItemViewModel {
   KeeVaultURL? _keeVaultUrl;
 
   String? get website => _url?.publicSuffixUrl.sourceUrl.toString();
-  String? get domain => _url?.publicSuffixUrl.domain;
+  String? get domain => _url?.domain;
   KeeVaultURL? get _url => _keeVaultUrl ??= urls.parse(entry.getString(KdbxKeyCommon.URL)?.getText().trim());
   final String label;
   final String labelComparable;
@@ -35,7 +37,7 @@ class EntryListItemViewModel {
   dynamic get username => usernameCustom;
 
   static List<String> _createGroupNames(KdbxGroup group) =>
-      group.breadcrumbs.map((e) => e.name.get()).whereNotNull().toList();
+      group.breadcrumbs.map((e) => e.name.get()).nonNulls.toList();
 
   Widget getIcon(double size, bool isDark) {
     return entry.customIcon != null
@@ -63,6 +65,12 @@ class EntryViewModel {
   List<String> androidPackageNames;
   List<MapEntry<KdbxKey, KdbxBinary>> binaryMapEntries;
 
+  /// KDBX `Times/Expires`: whether the entry expires at all. False means it never expires.
+  bool expires;
+
+  /// KDBX `Times/ExpiryTime`, always UTC. Only meaningful when [expires] is true, but kept when it is false.
+  DateTime? expiryTime;
+
   EntryViewModel(
     this.customIcon,
     this.icon,
@@ -75,8 +83,10 @@ class EntryViewModel {
     this.createdTime,
     this.modifiedTime,
     this.androidPackageNames,
-    this.binaryMapEntries,
-  );
+    this.binaryMapEntries, {
+    this.expires = false,
+    this.expiryTime,
+  });
 
   factory EntryViewModel.fromKdbxEntry(KdbxEntry entry) {
     return _kdbxEntryToViewModel(entry);
@@ -94,6 +104,8 @@ class EntryViewModel {
     final modified = entry.times.lastModificationTime.get() ?? created;
     final androidPackageNames = entry.androidPackageNames;
     final binaryMapEntries = entry.binaryEntries.toList();
+    final expires = entry.times.expires.get() ?? false;
+    final expiryTime = entry.times.expiryTime.get()?.toUtc();
 
     final userBrowserField = settings.fields?.firstWhereOrNull((field) => field.valuePath == 'UserName');
     final passBrowserField = settings.fields?.firstWhereOrNull((field) => field.valuePath == 'Password');
@@ -211,6 +223,8 @@ class EntryViewModel {
         modified,
         androidPackageNames,
         binaryMapEntries,
+        expires: expires,
+        expiryTime: expiryTime,
       );
     } else {
       return EditEntryViewModel(
@@ -229,6 +243,8 @@ class EntryViewModel {
         androidPackageNames,
         binaryMapEntries,
         entry.history.map((he) => _kdbxEntryToViewModel(he)).toList(),
+        expires: expires,
+        expiryTime: expiryTime,
       );
     }
   }
@@ -302,6 +318,8 @@ class EntryViewModel {
         other.uuid == uuid &&
         other.createdTime == createdTime &&
         other.modifiedTime == modifiedTime &&
+        other.expires == expires &&
+        other.expiryTime == expiryTime &&
         const ListEquality().equals(other._fields, _fields) &&
         const ListEquality().equals(other.tags, tags) &&
         const ListEquality().equals(other.androidPackageNames, androidPackageNames) &&
@@ -318,6 +336,8 @@ class EntryViewModel {
       uuid.hashCode ^
       createdTime.hashCode ^
       modifiedTime.hashCode ^
+      expires.hashCode ^
+      expiryTime.hashCode ^
       const ListEquality().hash(_fields) ^
       const ListEquality().hash(tags) ^
       const ListEquality().hash(androidPackageNames) ^
@@ -348,6 +368,8 @@ class EntryViewModel {
       modifiedTime ?? this.modifiedTime,
       androidPackageNames ?? this.androidPackageNames,
       binaryMapEntries ?? this.binaryMapEntries,
+      expires: expires,
+      expiryTime: expiryTime,
     );
   }
 }
@@ -375,21 +397,23 @@ class EditEntryViewModel extends EntryViewModel {
     DateTime modifiedTime,
     List<String> androidPackageNames,
     List<MapEntry<KdbxKey, KdbxBinary>> binaryMapEntries,
-    this.history,
-  ) : super(
-        customIcon,
-        icon,
-        uuid,
-        fields,
-        label,
-        color,
-        browserSettings,
-        tags,
-        createdTime,
-        modifiedTime,
-        androidPackageNames,
-        binaryMapEntries,
-      );
+    this.history, {
+    super.expires = false,
+    super.expiryTime,
+  }) : super(
+         customIcon,
+         icon,
+         uuid,
+         fields,
+         label,
+         color,
+         browserSettings,
+         tags,
+         createdTime,
+         modifiedTime,
+         androidPackageNames,
+         binaryMapEntries,
+       );
 
   factory EditEntryViewModel.create(KdbxGroup group) {
     const label = '';
@@ -441,7 +465,7 @@ class EditEntryViewModel extends EntryViewModel {
   }
 
   static List<String> _createGroupNames(KdbxGroup group) =>
-      group.breadcrumbs.map((g) => g.name.get()).whereNotNull().toList();
+      group.breadcrumbs.map((g) => g.name.get()).nonNulls.toList();
 
   void commit(KdbxEntry entry) {
     final Map<KdbxKey, StringValue> newFields = {};
@@ -474,6 +498,8 @@ class EditEntryViewModel extends EntryViewModel {
     entry.icon.set(icon);
     entry.customIcon = customIcon;
     entry.color = color;
+    entry.times.expires.set(expires);
+    if (expiryTime != null) entry.times.expiryTime.set(expiryTime!.toUtc());
     entry.tags.set(tags.map((t) => t.name).toList());
     entry.file!.clearTagsCache();
     entry.androidPackageNames = androidPackageNames;
@@ -535,6 +561,8 @@ class EditEntryViewModel extends EntryViewModel {
     List<String>? androidPackageNames,
     List<MapEntry<KdbxKey, KdbxBinary>>? binaryMapEntries,
     List<EntryViewModel>? history,
+    bool? expires,
+    DateTime? expiryTime,
   }) {
     return EditEntryViewModel(
       customIcon,
@@ -552,6 +580,8 @@ class EditEntryViewModel extends EntryViewModel {
       androidPackageNames ?? this.androidPackageNames,
       binaryMapEntries ?? this.binaryMapEntries,
       history ?? this.history,
+      expires: expires ?? this.expires,
+      expiryTime: expiryTime ?? this.expiryTime,
     );
   }
 

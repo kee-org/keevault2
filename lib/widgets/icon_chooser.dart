@@ -1,6 +1,7 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart' show FaIconData;
 import 'package:material_ui/material_ui.dart';
 import 'package:kdbx/kdbx.dart';
+
 import '../predefined_icons.dart';
 import '../generated/l10n.dart';
 
