@@ -75,7 +75,12 @@ class VaultImportingCredentialsRequired extends VaultState {
 class VaultImported extends VaultState {
   final LocalVaultFile vault;
   final bool manual;
-  const VaultImported(this.vault, this.manual);
+
+  /// True when the data came from an unprotected export file of another app, so the
+  /// completion screen reminds the user to delete that file.
+  final bool fromPlaintext;
+
+  const VaultImported(this.vault, this.manual, {this.fromPlaintext = false});
 }
 
 class VaultLoaded extends VaultState {

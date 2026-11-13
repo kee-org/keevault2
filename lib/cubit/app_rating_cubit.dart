@@ -1,18 +1,21 @@
 import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:keevault/config/app.dart';
 import 'package:keevault/widgets/dialog_utils.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
 import 'package:rate_my_app/rate_my_app.dart';
+
 import '../config/platform.dart';
+import '../config/platform_capabilities.dart';
 import '../logging/logger.dart';
 
 part 'app_rating_state.dart';
 
 class AppRatingCubit extends Cubit<AppRatingState> {
   AppRatingCubit() : super(AppRatingInitial()) {
-    unawaited(start());
+    if (PlatformCapabilities.current.supportsInAppRating) unawaited(start());
   }
 
   late RateMyApp _rateMyApp;
@@ -87,8 +90,7 @@ class AppRatingCubit extends Cubit<AppRatingState> {
     final result = await DialogUtils.showIgnorableConfirmDialog(
       context: AppConfig.navigatorKey.currentContext!,
       params: ConfirmDialogParams(
-        content:
-            'We\'re sorry to hear that Kee Vault is not yet a 5 star experience for you.\n\nSharing your feedback with our community really helps us to keep Kee Vault improving. Our community forum also contains a variety of documentation topics and previously answered questions which might help to improve your experience.',
+        content: 'We\'re sorry to hear that Kee Vault is not yet a 5 star experience for you.\n\nSharing your feedback with our community really helps us to keep Kee Vault improving. Our community forum also contains a variety of documentation topics and previously answered questions which might help to improve your experience.',
         negativeButtonText: 'BACK',
         positiveButtonText: 'Visit forum'.toUpperCase(),
         title: 'How can we improve?',

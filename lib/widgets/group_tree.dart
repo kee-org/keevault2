@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:animations/animations.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_treeview/flutter_treeview.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/cubit/filter_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/generated/l10n.dart';
 
 import 'dialog_utils.dart';
 import 'group_move_tree.dart';
+import 'group_tree_style.dart';
 
 enum GroupTreeMode { all, standardOnly }
 
@@ -89,7 +94,14 @@ class GroupTreeWidget extends StatelessWidget {
                           padding: const EdgeInsets.only(right: 8.0),
                           child: Icon(Icons.info, color: theme.textTheme.bodySmall!.color),
                         ),
-                        Expanded(child: Text(str.longPressGroupExplanation, style: theme.textTheme.bodySmall)),
+                        Expanded(
+                          child: Text(
+                            PlatformCapabilities.current.supportsSecondaryClick
+                                ? str.rightClickGroupExplanation
+                                : str.longPressGroupExplanation,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -101,6 +113,20 @@ class GroupTreeWidget extends StatelessWidget {
         return Container();
       },
     );
+  }
+}
+
+/// The browser context menu is a single global switch. Keep it off only while a group tree list is mounted, and
+/// reference count so that the two lists in the tree do not re-enable it for each other.
+class _BrowserContextMenuSuppression {
+  static int _count = 0;
+
+  static void acquire() {
+    if (_count++ == 0) unawaited(BrowserContextMenu.disableContextMenu());
+  }
+
+  static void release() {
+    if (--_count == 0) unawaited(BrowserContextMenu.enableContextMenu());
   }
 }
 
@@ -144,6 +170,22 @@ class GroupTreeListWidget extends StatefulWidget {
 class _GroupTreeListWidgetState extends State<GroupTreeListWidget> {
   late TreeViewController<GroupData> _treeViewController;
   String? _managedGroupUuid;
+  bool _suppressingContextMenu = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (PlatformCapabilities.current.suppressesBrowserContextMenu) {
+      _suppressingContextMenu = true;
+      _BrowserContextMenuSuppression.acquire();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_suppressingContextMenu) _BrowserContextMenuSuppression.release();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +197,7 @@ class _GroupTreeListWidgetState extends State<GroupTreeListWidget> {
           _treeViewController = TreeViewController<GroupData>(children: widget.nodes);
           TreeViewTheme treeViewTheme = TreeViewTheme(
             labelOverflow: TextOverflow.ellipsis,
-            colorScheme: theme.colorScheme.copyWith(primary: theme.focusColor, onPrimary: theme.colorScheme.secondary),
+            colorScheme: groupTreeColorScheme(context),
             expanderTheme: ExpanderThemeData(
               animated: true,
               position: ExpanderPosition.start,
@@ -183,15 +225,7 @@ class _GroupTreeListWidgetState extends State<GroupTreeListWidget> {
                   Node<GroupData>? selectedNode = _treeViewController.getNode(key);
                   BlocProvider.of<FilterCubit>(context).changeGroup(selectedNode!.data!.uuid);
                 },
-                onNodeLongPress: (key) {
-                  setState(() {
-                    if (_managedGroupUuid == key) {
-                      _managedGroupUuid = null;
-                    } else {
-                      _managedGroupUuid = key;
-                    }
-                  });
-                },
+                onNodeLongPress: _toggleManagedGroup,
                 onExpansionChanged: (String key, bool expanded) {
                   Node<GroupData>? node = _treeViewController.getNode(key);
                   if (node != null) {
@@ -218,37 +252,57 @@ class _GroupTreeListWidgetState extends State<GroupTreeListWidget> {
     TreeViewTheme theme = treeView!.theme;
     bool isSelected = treeView.controller.selectedKey != null && treeView.controller.selectedKey == node.key;
     List<StatefulWidget> buttons = node.data!.uuid == _managedGroupUuid ? _buildButtons(node, isSelected) : [];
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: theme.verticalSpacing ?? (theme.dense ? 10 : 15), horizontal: 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  node.label,
-                  softWrap: node.isParent ? theme.parentLabelOverflow == null : theme.labelOverflow == null,
-                  overflow: node.isParent ? theme.parentLabelOverflow : theme.labelOverflow,
-                  style: node.isParent
-                      ? theme.parentLabelStyle.copyWith(
-                          fontWeight: theme.parentLabelStyle.fontWeight,
-                          color: isSelected ? theme.colorScheme.onPrimary : theme.parentLabelStyle.color,
-                        )
-                      : theme.labelStyle.copyWith(
-                          fontWeight: theme.labelStyle.fontWeight,
-                          color: isSelected ? theme.colorScheme.onPrimary : null,
-                        ),
+    // Right-click does the same as long press (the package only exposes long press). Only the secondary button is
+    // matched here, so the primary tap and long press still go to the package's InkWell.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onSecondaryTap: () => _toggleManagedGroup(node.key),
+      child: Container(
+        padding: EdgeInsets.only(
+          left: 8,
+          top: theme.verticalSpacing ?? (theme.dense ? 10 : 15),
+          bottom: theme.verticalSpacing ?? (theme.dense ? 10 : 15),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    node.label,
+                    softWrap: node.isParent ? theme.parentLabelOverflow == null : theme.labelOverflow == null,
+                    overflow: node.isParent ? theme.parentLabelOverflow : theme.labelOverflow,
+                    style: node.isParent
+                        ? theme.parentLabelStyle.copyWith(
+                            fontWeight: theme.parentLabelStyle.fontWeight,
+                            color: isSelected ? theme.colorScheme.onPrimary : theme.parentLabelStyle.color,
+                          )
+                        : theme.labelStyle.copyWith(
+                            fontWeight: theme.labelStyle.fontWeight,
+                            color: isSelected ? theme.colorScheme.onPrimary : null,
+                          ),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          Wrap(spacing: 16, runSpacing: 0, children: [...buttons]),
-        ],
+              ],
+            ),
+            Wrap(spacing: 16, runSpacing: 0, children: [...buttons]),
+          ],
+        ),
       ),
     );
+  }
+
+  void _toggleManagedGroup(String key) {
+    setState(() {
+      if (_managedGroupUuid == key) {
+        _managedGroupUuid = null;
+      } else {
+        _managedGroupUuid = key;
+      }
+    });
   }
 
   List<StatefulWidget> _buildButtons(Node<GroupData> node, bool isSelected) {

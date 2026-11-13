@@ -1,0 +1,24 @@
+url,username,password,totp,extra,name,grouping,fav
+https://bank.example.com/login,alice@example.com,Correct-Horse-1,JBSWY3DPEHPK3PXP,Branch: High Street,Example Bank,Finance,1
+https://mail.example.org/,alice,Mail-Pa55word!,,,Example Mail,Email,0
+http://192.168.1.1/,admin,router-secret,,,Router,Home\Network,0
+https://shop.example.net/,bob,Shop &amp; Save,,Ampersand above is HTML-encoded as some LastPass exports do,Shop &amp; Save,(none),0
+http://sn,,,,"Wifi password is in the cupboard
+Second line of the note",Plain secure note,Notes,0
+http://sn,,,,"NoteType:Credit Card
+Language:en-US
+Name on Card:Alice Example
+Type:Visa
+Number:4111111111111111
+Security Code:123
+Start Date:January,2023
+Expiration Date:December,2027
+Notes:Card notes line one
+Card notes line two",Example Visa,Wallet,1
+http://sn,,,,"NoteType:Server
+Language:en-US
+Hostname:server.example.com
+Username:root
+Password:server-root-pw
+Notes:",Example Server,Servers,0
+,app-user,app-pw,,,App with empty URL,,0

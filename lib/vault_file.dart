@@ -1,10 +1,9 @@
-import 'package:argon2_ffi_base/argon2_ffi_base.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/extension_methods.dart';
 
 import 'package:keevault/locked_vault_file.dart';
 
-import 'kdbx_argon2_ffi.dart';
+import 'kdf/argon2_factory.dart';
 import 'kdf_cache.dart';
 import 'password_strength.dart';
 
@@ -128,8 +127,7 @@ abstract class VaultFile {
   }
 
   static KdbxFormat _kdbxFormat() {
-    Argon2.resolveLibraryForceDynamic = true;
-    return KdbxFormat(KeeVaultKdfCache(), FlutterArgon2());
+    return KdbxFormat(KeeVaultKdfCache(), createArgon2());
   }
 }
 

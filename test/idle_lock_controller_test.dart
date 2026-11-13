@@ -1,0 +1,175 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keevault/lock/idle_lock_controller.dart';
+
+void main() {
+  IdleLockSettings settings = const IdleLockSettings(
+    idleTimeout: Duration(minutes: 15),
+    lockOnOsLock: true,
+    lockOnHide: false,
+  );
+  late int lockCalls;
+  late List<bool> results;
+  late StreamController<void> osLock;
+  late IdleLockController controller;
+
+  setUp(() {
+    settings = const IdleLockSettings(idleTimeout: Duration(minutes: 15), lockOnOsLock: true, lockOnHide: false);
+    lockCalls = 0;
+    results = [true];
+    osLock = StreamController<void>.broadcast();
+  });
+  tearDown(() {
+    controller.dispose();
+    unawaited(osLock.close());
+  });
+
+  IdleLockController create() => controller = IdleLockController(
+    lock: () async {
+      final result = results.length > lockCalls ? results[lockCalls] : results.last;
+      lockCalls++;
+      return result;
+    },
+    settings: () => settings,
+    osLockSignal: osLock.stream,
+    retryDelay: const Duration(seconds: 10),
+  );
+
+  test('locks after the idle timeout', () {
+    fakeAsync((async) {
+      create().recordActivity();
+      async.elapse(const Duration(minutes: 14, seconds: 59));
+      expect(lockCalls, 0);
+      async.elapse(const Duration(seconds: 2));
+      expect(lockCalls, 1);
+    });
+  });
+
+  test('activity restarts the countdown', () {
+    fakeAsync((async) {
+      create().recordActivity();
+      async.elapse(const Duration(minutes: 10));
+      controller.recordActivity();
+      async.elapse(const Duration(minutes: 10));
+      expect(lockCalls, 0);
+      async.elapse(const Duration(minutes: 6));
+      expect(lockCalls, 1);
+    });
+  });
+
+  test('never locks when the timeout is Never', () {
+    settings = const IdleLockSettings(idleTimeout: null, lockOnOsLock: true, lockOnHide: false);
+    fakeAsync((async) {
+      create().recordActivity();
+      async.elapse(const Duration(days: 2));
+      expect(lockCalls, 0);
+    });
+  });
+
+  test('a changed setting applies from the next activity', () {
+    fakeAsync((async) {
+      create().recordActivity();
+      settings = const IdleLockSettings(idleTimeout: Duration(minutes: 1), lockOnOsLock: true, lockOnHide: false);
+      controller.settingsChanged();
+      async.elapse(const Duration(minutes: 1, seconds: 1));
+      expect(lockCalls, 1);
+    });
+  });
+
+  test('a lock that could not complete is retried until it does', () {
+    results = [false, false, true];
+    fakeAsync((async) {
+      create().recordActivity();
+      async.elapse(const Duration(minutes: 15, seconds: 1));
+      expect(lockCalls, 1);
+      async.elapse(const Duration(seconds: 10));
+      expect(lockCalls, 2);
+      async.elapse(const Duration(seconds: 10));
+      expect(lockCalls, 3);
+      async.elapse(const Duration(minutes: 5));
+      expect(lockCalls, 3);
+    });
+  });
+
+  test('activity while a retry is pending cancels it and restarts the idle countdown', () {
+    results = [false, true];
+    fakeAsync((async) {
+      create().recordActivity();
+      async.elapse(const Duration(minutes: 15, seconds: 1));
+      expect(lockCalls, 1);
+      controller.recordActivity();
+      async.elapse(const Duration(minutes: 14));
+      expect(lockCalls, 1);
+      async.elapse(const Duration(minutes: 2));
+      expect(lockCalls, 2);
+    });
+  });
+
+  test('an exception while locking is retried', () {
+    var calls = 0;
+    fakeAsync((async) {
+      controller = IdleLockController(
+        lock: () async {
+          calls++;
+          if (calls == 1) throw Exception('boom');
+          return true;
+        },
+        settings: () => settings,
+        retryDelay: const Duration(seconds: 10),
+      );
+      controller.recordActivity();
+      async.elapse(const Duration(minutes: 15, seconds: 1));
+      expect(calls, 1);
+      async.elapse(const Duration(seconds: 11));
+      expect(calls, 2);
+    });
+  });
+
+  test('the OS locking triggers a lock immediately when enabled', () {
+    fakeAsync((async) {
+      create();
+      osLock.add(null);
+      async.flushMicrotasks();
+      expect(lockCalls, 1);
+    });
+  });
+
+  test('the OS locking is ignored when disabled', () {
+    settings = const IdleLockSettings(idleTimeout: null, lockOnOsLock: false, lockOnHide: false);
+    fakeAsync((async) {
+      create();
+      osLock.add(null);
+      async.flushMicrotasks();
+      expect(lockCalls, 0);
+    });
+  });
+
+  test('hiding the window locks only when enabled; losing focus never does', () {
+    fakeAsync((async) {
+      create();
+      controller.onLifecycleChange(AppLifecycleState.hidden);
+      controller.onLifecycleChange(AppLifecycleState.inactive);
+      async.flushMicrotasks();
+      expect(lockCalls, 0);
+      settings = const IdleLockSettings(idleTimeout: null, lockOnOsLock: true, lockOnHide: true);
+      controller.onLifecycleChange(AppLifecycleState.inactive);
+      async.flushMicrotasks();
+      expect(lockCalls, 0);
+      controller.onLifecycleChange(AppLifecycleState.hidden);
+      async.flushMicrotasks();
+      expect(lockCalls, 1);
+    });
+  });
+
+  test('no further locks after dispose', () {
+    fakeAsync((async) {
+      create().recordActivity();
+      controller.dispose();
+      async.elapse(const Duration(hours: 1));
+      expect(lockCalls, 0);
+    });
+  });
+}

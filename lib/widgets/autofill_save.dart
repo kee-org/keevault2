@@ -15,6 +15,7 @@ import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/widgets/autofill_target_card.dart';
 import 'package:keevault/widgets/loading_spinner.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
+
 import '../logging/logger.dart';
 import 'coloured_safe_area_widget.dart';
 import 'entry.dart';

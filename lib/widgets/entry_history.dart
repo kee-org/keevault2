@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,11 +11,13 @@ import 'package:keevault/model/entry.dart';
 import 'package:keevault/model/field.dart';
 import 'package:keevault/widgets/binaries.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
+
 import '../kee_clipboard.dart';
 import '../generated/l10n.dart';
 import 'coloured_safe_area_widget.dart';
 import 'dialog_utils.dart';
 import 'entry.dart';
+import 'field_actions_menu.dart';
 
 class EntryHistoryWidget extends StatelessWidget {
   final Function(int index) revertTo;
@@ -215,7 +219,10 @@ class EntryHistoryItem extends StatelessWidget {
                   ),
                 ],
               ),
-              OutlinedButton(onPressed: revert, child: Text(str.resetEntryToThis)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 32.0),
+                child: OutlinedButton(onPressed: revert, child: Text(str.resetEntryToThis)),
+              ),
             ],
           ),
         ),
@@ -327,50 +334,28 @@ class _EntryHistoryFieldTextState extends State<EntryHistoryFieldText> {
         await copyValue();
         return false;
       },
-      child: Padding(
+      child: ResponsiveFieldRow<EntryAction>(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: <Widget>[
-            Expanded(child: _buildEntryFieldViewer()),
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              child: PopupMenuButton<EntryAction>(
-                icon: const Icon(Icons.more_vert),
-                offset: const Offset(0, 32),
-                onSelected: _handleMenuEntrySelected,
-                itemBuilder: _buildMenuEntries,
-              ),
-            ),
-          ],
-        ),
+        editor: _buildEntryFieldViewer(),
+        actions: _buildFieldActions(context),
+        onSelected: (action) => unawaited(_handleMenuEntrySelected(action)),
       ),
     );
   }
 
-  List<PopupMenuEntry<EntryAction>> _buildMenuEntries(BuildContext context) {
+  /// The actions of this field, in menu order: copy, then show/hide for protected fields. Rebuilt on every build so
+  /// the show/hide icon and label follow [_isValueObscured].
+  List<FieldAction<EntryAction>> _buildFieldActions(BuildContext context) {
     final str = S.of(context);
-    final immutableMenuItems = <PopupMenuEntry<EntryAction>>[
-      PopupMenuItem(
-        value: EntryAction.copy,
-        child: ListTile(leading: const Icon(Icons.content_copy), title: Text(str.alertCopy)),
-      ),
-    ];
-    final mutableMenuItems = <PopupMenuEntry<EntryAction>>[];
-
-    if (_isProtected) {
-      mutableMenuItems.add(
-        PopupMenuItem(
+    return [
+      FieldAction(value: EntryAction.copy, icon: Icons.content_copy, label: str.alertCopy),
+      if (_isProtected)
+        FieldAction(
           value: EntryAction.protect,
-          child: ListTile(
-            leading: Icon(_isValueObscured ? Icons.no_encryption : Icons.enhanced_encryption),
-            title: Text(_isValueObscured ? str.show : str.hide),
-          ),
+          icon: _isValueObscured ? Icons.visibility : Icons.visibility_off,
+          label: _isValueObscured ? str.show : str.hide,
         ),
-      );
-    }
-    return immutableMenuItems.followedBy(mutableMenuItems).toList();
+    ];
   }
 
   Future<void> _handleMenuEntrySelected(EntryAction entryAction) async {

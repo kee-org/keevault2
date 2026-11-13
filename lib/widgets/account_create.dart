@@ -7,11 +7,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_inapp_purchase/types.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:jiffy/jiffy.dart';
 import 'package:keevault/config/platform.dart';
+import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
 
 import 'package:keevault/vault_backend/user.dart';
 
+import '../account/account_management_launcher.dart';
 import '../config/app.dart';
 import '../config/routes.dart';
 import '../cubit/account_cubit.dart';
@@ -21,6 +24,8 @@ import '../logging/logger.dart';
 import '../payment_service.dart';
 import '../widgets/password_strength.dart';
 import 'blocking_overlay.dart';
+import 'account_management_ui.dart';
+import 'centered_max_width.dart';
 import 'coloured_safe_area_widget.dart';
 import 'subscriber_terms_dialog.dart';
 
@@ -66,6 +71,13 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
 
   Function(Purchase)? purchaseListenerCallback;
 
+  /// Subscriptions come from the Play Store or App Store. Otherwise the backend grants a trial at registration and
+  /// payment details are added later in the Chargebee portal.
+  bool get _usesStore => PlatformCapabilities.current.supportsStoreIap;
+
+  /// The store details are known (or irrelevant because there is no store)
+  bool get _purchaseReady => !_usesStore || (iap != null && iap!.formattedPrice != null);
+
   @override
   void initState() {
     super.initState();
@@ -75,7 +87,7 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
       _emailAddress.text = widget.emailAddress!;
     }
     unawaited(_detectFreeKdbx());
-    unawaited(initialiseIAP());
+    if (_usesStore) unawaited(initialiseIAP());
   }
 
   @override
@@ -301,7 +313,20 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text('Welcome! Thanks for subscribing.'),
+                          Text(_usesStore ? 'Welcome! Thanks for subscribing.' : _trialWelcomeText(state.user, str)),
+                          if (!_usesStore)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 16.0),
+                              child: OutlinedButton.icon(
+                                icon: Icon(Icons.open_in_new),
+                                label: Text(str.addPaymentDetails),
+                                onPressed: () async => await AccountManagementUi.open(
+                                  context,
+                                  state.user,
+                                  AccountManagementDestination.managePayment,
+                                ),
+                              ),
+                            ),
                           Padding(
                             padding: const EdgeInsets.all(16.0),
                             child: FilledButton(
@@ -348,8 +373,7 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
                               },
                           ),
                           TextSpan(
-                            text:
-                                '. You should recall that if your subscription has been expired for less than approximately 6 months, we may backdate any new subscription to the time that one expired, so that we can recover your protected password data.',
+                            text: '. You should recall that if your subscription has been expired for less than approximately 6 months, we may backdate any new subscription to the time that one expired, so that we can recover your protected password data.',
                           ),
                         ],
                       ),
@@ -357,7 +381,14 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
                   ),
                 ]
               : [];
-          final actionButton = state is AccountSubscribeError
+          final actionButton = !_usesStore
+              ? FilledButton.icon(
+                  icon: Icon(Icons.open_in_new),
+                  label: Text(str.reactivateSubscription),
+                  onPressed: () async =>
+                      await AccountManagementUi.open(context, state.user, AccountManagementDestination.manageAccount),
+                )
+              : state is AccountSubscribeError
               ? FilledButton(
                   onPressed: () async {
                     // sign out so user can see initial signin/register page again.
@@ -597,8 +628,7 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
                       child: Padding(
                         padding: const EdgeInsets.only(bottom: 16.0),
                         child: Text(
-                          registrationErrorMessage ??
-                              'There was a problem creating your account. Please try again in a moment when you have a more stable network connection.',
+                          registrationErrorMessage ?? 'There was a problem creating your account. Please try again in a moment when you have a more stable network connection.',
                           style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.error),
                         ),
                       ),
@@ -606,7 +636,7 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
                     Align(
                       alignment: Alignment.center,
                       child: FilledButton(
-                        onPressed: saving || !agreedToS || iap == null || iap!.formattedPrice == null
+                        onPressed: saving || !agreedToS || !_purchaseReady
                             ? null
                             : () async {
                                 setState(() {
@@ -638,21 +668,31 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
                                 padding: const EdgeInsets.all(2.0),
                                 child: const CircularProgressIndicator(strokeWidth: 3),
                               )
-                            : Text('Subscribe now'),
+                            : Text(_usesStore ? 'Subscribe now' : 'Start free trial'),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            mainTitle: 'Subscribe',
+            mainTitle: _usesStore ? 'Subscribe' : 'Register',
           );
         }
       },
     );
   }
 
+  String _trialWelcomeText(User user, S str) {
+    final validUntil = user.features?.validUntil;
+    if (validUntil == null) return 'Welcome!';
+    final end = Jiffy.parseFromMillisecondsSinceEpoch(validUntil);
+    return str.trialRegistrationWelcome('${end.yMMMMEEEEd} ${end.jm}');
+  }
+
   String pricingText() {
+    if (!_usesStore) {
+      return S.of(context).trialRegistrationPricing;
+    }
     if (iap == null) {
       return "We're working out the pricing details for your local currency, sales tax, etc. Just a second...";
     }
@@ -666,6 +706,9 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
   }
 
   String pricingTextRenewal() {
+    if (!_usesStore) {
+      return S.of(context).trialRegistrationPricing;
+    }
     if (iap == null) {
       return "We're working out the pricing details for your local currency, sales tax, etc. Just a second...";
     }
@@ -735,9 +778,10 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
     final blockingOverlay = BlockingOverlay.of(context);
     blockingOverlay.show(null, Duration(seconds: 1));
     final accountCubit = BlocProvider.of<AccountCubit>(context);
+    final vaultCubit = BlocProvider.of<VaultCubit>(context);
     User user;
     try {
-      user = await accountCubit.createUserAccount(email, password, marketingEmails, KeeVaultPlatform.isAndroid ? 2 : 3);
+      user = await accountCubit.createUserAccount(email, password, marketingEmails, _registrationProvider);
     } on KeeException catch (e) {
       setState(() {
         registrationErrorMessage = e.cause;
@@ -753,8 +797,18 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
       }
       return;
     }
+    if (!_usesStore) {
+      // The backend has already granted a trial so there is nothing to buy. The overlay is removed when the welcome
+      // step replaces this form.
+      await accountCubit.trialRegistrationSuccess(user, () => vaultCubit.ensureRemoteCreated(user, submittedPassword));
+      blockingOverlay.hide();
+      return;
+    }
     await subscribeUser(user);
   }
+
+  /// The backend's code for where the subscription comes from: 2 Google Play, 3 App Store, 1 Chargebee (trial)
+  int get _registrationProvider => _usesStore ? (KeeVaultPlatform.isAndroid ? 2 : 3) : 1;
 
   String resubscriptionNeededReason(AccountAuthenticated state) {
     if (state is AccountSubscribeError) {
@@ -843,7 +897,7 @@ class AccountCreateWrapperWidget extends StatelessWidget {
           child: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.all(16.0),
-              child: SafeArea(top: false, left: false, child: mainContent),
+              child: SafeArea(top: false, left: false, child: CenteredMaxWidth(child: mainContent)),
             ),
           ),
         ),

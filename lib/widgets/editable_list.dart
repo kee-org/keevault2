@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../generated/l10n.dart';
 
 class EditableListWidget<T> extends StatefulWidget {

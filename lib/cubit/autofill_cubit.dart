@@ -10,6 +10,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../autofill_matching.dart';
 import '../autofill_save_draft.dart';
 import '../config/platform.dart';
+import '../config/platform_capabilities.dart';
 import '../vault_file.dart';
 import 'vault_cubit.dart';
 
@@ -20,7 +21,11 @@ class AutofillCubit extends Cubit<AutofillState> {
 
   static const _autoFillMethodChannel = MethodChannel('com.keevault.keevault/autofill');
 
-  Future<void> refresh() async {
+  Future<void> refresh({String? dialogHeaderText}) async {
+    if (!PlatformCapabilities.current.supportsOsAutofill) {
+      emit(AutofillMissing());
+      return;
+    }
     if (KeeVaultPlatform.isIOS) {
       final iosAutofillStatus = await _autoFillMethodChannel.invokeMethod('getAutofillStatus');
       final iosAvailable = iosAutofillStatus > 0;
@@ -40,7 +45,7 @@ class AutofillCubit extends Cubit<AutofillState> {
       return;
     }
 
-    await ensureInAppSelectionPreferences();
+    await ensureInAppSelectionPreferences(dialogHeaderText: dialogHeaderText);
     _ownPackageName ??= (await PackageInfo.fromPlatform()).packageName;
 
     bool autofillRequested = await AutofillService().fillRequestedAutomatic;
@@ -212,17 +217,30 @@ class AutofillCubit extends Cubit<AutofillState> {
   }
 
   bool _inAppSelectionPreferencesEnsured = false;
+  String? _ensuredDialogHeader;
 
   /// Kee Vault always uses the plugin's select-in-app flow (one locked suggestion that opens our own entry picker).
   /// The service reads preferences on every fill request so this takes effect from the first request after the
   /// app has run once following an upgrade. Requests made before then use the legacy flow, which we also handle.
-  Future<void> ensureInAppSelectionPreferences() async {
-    if (_inAppSelectionPreferencesEnsured) return;
+  ///
+  /// [dialogHeaderText] is the localised fill dialog subtitle (`S.of(context).autofillDialogHeader`). Pass it
+  /// whenever a context is available. A change of text is written again even after the first call.
+  Future<void> ensureInAppSelectionPreferences({String? dialogHeaderText}) async {
+    final headerChanged = dialogHeaderText != null && dialogHeaderText != _ensuredDialogHeader;
+    if (_inAppSelectionPreferencesEnsured && !headerChanged) return;
     final prefs = await AutofillService().preferences;
-    if (!prefs.useInAppSelection || !prefs.useEphemeralDataset) {
-      await AutofillService().setPreferences(prefs.copyWith(useInAppSelection: true, useEphemeralDataset: true));
+    final headerDiffers = dialogHeaderText != null && prefs.dialogHeaderText != dialogHeaderText;
+    if (!prefs.useInAppSelection || !prefs.useEphemeralDataset || headerDiffers) {
+      await AutofillService().setPreferences(
+        prefs.copyWith(
+          useInAppSelection: true,
+          useEphemeralDataset: true,
+          dialogHeaderText: dialogHeaderText == null ? null : () => dialogHeaderText,
+        ),
+      );
     }
     _inAppSelectionPreferencesEnsured = true;
+    if (dialogHeaderText != null) _ensuredDialogHeader = dialogHeaderText;
   }
 
   /// Records the user's answer when we asked before filling. [kind] says why we asked.

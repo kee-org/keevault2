@@ -1,0 +1,3 @@
+collections,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp
+"Engineering,Engineering/Servers",login,Build server,,,0,https://ci.example.com/,builder,ci-pw,
+Marketing,login,Social account,Shared login,,0,https://social.example.com/,brand,social-pw,

@@ -62,7 +62,7 @@ class _TestVaultCubit extends VaultCubit {
   }
 
   @override
-  Future<void> save(User? user, {bool skipRemote = false}) async {
+  Future<void> save(User? user, {bool skipRemote = false, bool countsAsActivity = true}) async {
     saveCount++;
     titlesAtSave = currentVaultFile!.files.current.body.rootGroup
         .getAllEntries(enterRecycleBin: false)

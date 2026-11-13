@@ -1,0 +1,156 @@
+{
+  "encrypted": false,
+  "folders": [
+    { "id": "11111111-1111-4111-8111-111111111111", "name": "Finance" },
+    { "id": "22222222-2222-4222-8222-222222222222", "name": "Home/Network" }
+  ],
+  "items": [
+    {
+      "passwordHistory": [
+        { "lastUsedDate": "2024-03-01T10:00:00.000Z", "password": "Old-Horse-0" }
+      ],
+      "revisionDate": "2025-01-02T03:04:05.000Z",
+      "creationDate": "2021-01-01T00:00:00.000Z",
+      "deletedDate": null,
+      "id": "aaaaaaaa-0000-4000-8000-000000000001",
+      "organizationId": null,
+      "folderId": "11111111-1111-4111-8111-111111111111",
+      "type": 1,
+      "reprompt": 0,
+      "name": "Example Bank",
+      "notes": "Branch: High Street",
+      "favorite": true,
+      "fields": [
+        { "name": "PIN", "value": "4821", "type": 1, "linkedId": null },
+        { "name": "Branch code", "value": "40-00-00", "type": 0, "linkedId": null },
+        { "name": "Paperless", "value": "true", "type": 2, "linkedId": null },
+        { "name": "Linked username", "value": null, "type": 3, "linkedId": 100 }
+      ],
+      "login": {
+        "fido2Credentials": [],
+        "uris": [
+          { "match": null, "uri": "https://bank.example.com/login" },
+          { "match": 1, "uri": "https://m.bank.example.com/" },
+          { "match": null, "uri": "androidapp://com.example.bank" }
+        ],
+        "username": "alice@example.com",
+        "password": "Correct-Horse-1",
+        "totp": "JBSWY3DPEHPK3PXP"
+      },
+      "collectionIds": null
+    },
+    {
+      "passwordHistory": null,
+      "revisionDate": "2024-06-01T00:00:00.000Z",
+      "creationDate": "2024-06-01T00:00:00.000Z",
+      "deletedDate": null,
+      "id": "aaaaaaaa-0000-4000-8000-000000000002",
+      "organizationId": null,
+      "folderId": "22222222-2222-4222-8222-222222222222",
+      "type": 1,
+      "reprompt": 0,
+      "name": "Router",
+      "notes": null,
+      "favorite": false,
+      "login": {
+        "uris": [{ "match": null, "uri": "http://192.168.1.1/" }],
+        "username": "admin",
+        "password": "router-secret",
+        "totp": "otpauth://totp/Router:admin?secret=KRSXG5CTMVRXEZLUKN2XAZLSKNSWG4TFOQ&digits=8"
+      },
+      "collectionIds": null
+    },
+    {
+      "revisionDate": "2024-06-01T00:00:00.000Z",
+      "creationDate": "2024-06-01T00:00:00.000Z",
+      "deletedDate": null,
+      "id": "aaaaaaaa-0000-4000-8000-000000000003",
+      "organizationId": null,
+      "folderId": null,
+      "type": 2,
+      "reprompt": 0,
+      "name": "Wifi details",
+      "notes": "SSID: ExampleNet\nKey: wifi-secret",
+      "favorite": false,
+      "secureNote": { "type": 0 },
+      "collectionIds": null
+    },
+    {
+      "revisionDate": "2024-06-01T00:00:00.000Z",
+      "creationDate": "2024-06-01T00:00:00.000Z",
+      "deletedDate": null,
+      "id": "aaaaaaaa-0000-4000-8000-000000000004",
+      "organizationId": null,
+      "folderId": "11111111-1111-4111-8111-111111111111",
+      "type": 3,
+      "reprompt": 1,
+      "name": "Example Visa",
+      "notes": null,
+      "favorite": false,
+      "card": {
+        "cardholderName": "Alice Example",
+        "brand": "Visa",
+        "number": "4111111111111111",
+        "expMonth": "12",
+        "expYear": "2027",
+        "code": "123"
+      },
+      "collectionIds": null
+    },
+    {
+      "revisionDate": "2024-06-01T00:00:00.000Z",
+      "creationDate": "2024-06-01T00:00:00.000Z",
+      "deletedDate": null,
+      "id": "aaaaaaaa-0000-4000-8000-000000000005",
+      "organizationId": null,
+      "folderId": null,
+      "type": 4,
+      "reprompt": 0,
+      "name": "Alice identity",
+      "notes": null,
+      "favorite": false,
+      "identity": {
+        "title": "Ms", "firstName": "Alice", "middleName": null, "lastName": "Example",
+        "address1": "1 Example Street", "address2": null, "address3": null,
+        "city": "London", "state": null, "postalCode": "EX1 1AA", "country": "GB",
+        "company": null, "email": "alice@example.com", "phone": "+44 20 0000 0000",
+        "ssn": null, "username": "alice", "passportNumber": "123456789", "licenseNumber": null
+      },
+      "collectionIds": null
+    },
+    {
+      "revisionDate": "2025-01-01T00:00:00.000Z",
+      "creationDate": "2025-01-01T00:00:00.000Z",
+      "deletedDate": null,
+      "id": "aaaaaaaa-0000-4000-8000-000000000006",
+      "organizationId": null,
+      "folderId": null,
+      "type": 5,
+      "reprompt": 0,
+      "name": "Example SSH key",
+      "notes": null,
+      "favorite": false,
+      "sshKey": {
+        "privateKey": "-----BEGIN OPENSSH PRIVATE KEY-----\nTHIS-IS-NOT-A-REAL-KEY-IT-IS-TEST-DATA\n-----END OPENSSH PRIVATE KEY-----\n",
+        "publicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINOTAREALKEYNOTAREALKEYNOTAREALKEY00 alice@example",
+        "keyFingerprint": "SHA256:NOTAREALFINGERPRINTNOTAREALFINGERPRINT000"
+      },
+      "collectionIds": null
+    },
+    {
+      "revisionDate": "2025-02-01T00:00:00.000Z",
+      "creationDate": "2023-01-01T00:00:00.000Z",
+      "deletedDate": "2025-02-01T00:00:00.000Z",
+      "id": "aaaaaaaa-0000-4000-8000-000000000007",
+      "organizationId": null,
+      "folderId": null,
+      "type": 1,
+      "reprompt": 0,
+      "name": "Deleted login (in Bitwarden trash)",
+      "notes": null,
+      "favorite": false,
+      "login": { "uris": [], "username": "trash", "password": "trash-pw", "totp": null },
+      "collectionIds": null
+    }
+  ]
+}

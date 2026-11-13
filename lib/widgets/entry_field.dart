@@ -13,11 +13,13 @@ import 'package:keevault/cubit/autocomplete_cubit.dart';
 import 'package:clock/clock.dart';
 import 'package:keevault/model/field.dart';
 import 'package:otp/otp.dart';
+
 import '../kee_clipboard.dart';
 import '../otpauth.dart';
 import '../generated/l10n.dart';
 import 'dialog_utils.dart';
 import 'entry.dart';
+import 'field_actions_menu.dart';
 import 'entry_totp.dart';
 import '../extension_methods.dart';
 
@@ -65,44 +67,29 @@ class _SwitchEntryFieldState extends _EntryFieldState {
   @override
   Widget build(BuildContext context) {
     l.d('building ${widget.key} ($_checked)');
-    return Padding(
+    return ResponsiveFieldRow<EntryAction>(
       padding: const EdgeInsets.only(right: 16),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: ListTile(
-              title: Text(widget.field.name?.nullIfBlank() ?? '[no name]'),
-              leading: Switch(
-                key: _formFieldKey,
-                value: _checked,
-                onChanged: (bool? value) {
-                  final cubit = BlocProvider.of<EntryCubit>(context);
-                  cubit.updateField(
-                    null,
-                    widget.field.browserModel!.name,
-                    value: value! ? PlainValue('KEEFOX_CHECKED_FLAG_TRUE') : PlainValue('KEEFOX_CHECKED_FLAG_FALSE'),
-                    browserModel: widget.field.browserModel!.copyWith(
-                      value: value ? 'KEEFOX_CHECKED_FLAG_TRUE' : 'KEEFOX_CHECKED_FLAG_FALSE',
-                    ),
-                  );
-                  _checked = value;
-                },
+      editor: ListTile(
+        title: Text(widget.field.name?.nullIfBlank() ?? '[no name]'),
+        leading: Switch(
+          key: _formFieldKey,
+          value: _checked,
+          onChanged: (bool? value) {
+            final cubit = BlocProvider.of<EntryCubit>(context);
+            cubit.updateField(
+              null,
+              widget.field.browserModel!.name,
+              value: value! ? PlainValue('KEEFOX_CHECKED_FLAG_TRUE') : PlainValue('KEEFOX_CHECKED_FLAG_FALSE'),
+              browserModel: widget.field.browserModel!.copyWith(
+                value: value ? 'KEEFOX_CHECKED_FLAG_TRUE' : 'KEEFOX_CHECKED_FLAG_FALSE',
               ),
-            ),
-          ),
-          Container(
-            width: 48,
-            height: 48,
-            alignment: Alignment.center,
-            child: PopupMenuButton<EntryAction>(
-              icon: const Icon(Icons.more_vert),
-              offset: const Offset(0, 32),
-              onSelected: (EntryAction entryAction) async => await _handleMenuEntrySelected(context, entryAction),
-              itemBuilder: _buildMenuEntries,
-            ),
-          ),
-        ],
+            );
+            _checked = value;
+          },
+        ),
       ),
+      actions: _buildFieldActions(context),
+      onSelected: (action) => unawaited(_handleMenuEntrySelected(context, action)),
     );
   }
 
@@ -128,26 +115,15 @@ class _SwitchEntryFieldState extends _EntryFieldState {
     }
   }
 
-  List<PopupMenuEntry<EntryAction>> _buildMenuEntries(BuildContext context) {
+  List<FieldAction<EntryAction>> _buildFieldActions(BuildContext context) {
     final str = S.of(context);
-    final mutableMenuItems = <PopupMenuEntry<EntryAction>>[];
-
-    if (widget.field.keyChangeable) {
-      mutableMenuItems.addAll([
-        PopupMenuItem(
-          value: EntryAction.rename,
-          child: ListTile(leading: const Icon(Icons.edit), title: Text(str.tagRename)),
-        ),
-        PopupMenuItem(
-          value: EntryAction.delete,
-          child: ListTile(leading: const Icon(Icons.delete), title: Text(str.detDelEntry)),
-        ),
-      ]);
+    if (!widget.field.keyChangeable) {
+      return const [];
     }
-    if (mutableMenuItems.length > 1) {
-      mutableMenuItems.insert(0, const PopupMenuDivider());
-    }
-    return mutableMenuItems.toList();
+    return [
+      FieldAction(value: EntryAction.rename, icon: Icons.edit, label: str.tagRename),
+      FieldAction(value: EntryAction.delete, icon: Icons.delete, label: str.detDelEntry),
+    ];
   }
 
   @override
@@ -196,6 +172,9 @@ class _EntryTextFieldState extends _EntryFieldState implements FieldDelegate {
     _controller = TextEditingController(text: widget.field.textValue);
   }
 
+  // Shared by the text field and the suggestion overlay so that a pointer-down on a suggestion is not treated as a tap
+  // outside the field (which unfocuses it on web/desktop and would remove the overlay before the tap completes).
+  final Object _autocompleteTapGroup = Object();
   OverlayEntry? _autocompleteOverlay;
   List<String> _filteredUsernames = [];
   bool _showAutocomplete = false;
@@ -214,32 +193,35 @@ class _EntryTextFieldState extends _EntryFieldState implements FieldDelegate {
         left: offset.dx,
         top: offset.dy + (box?.size.height ?? 56),
         width: width,
-        child: Material(
-          elevation: 4.0,
-          color: Theme.of(context).colorScheme.surfaceContainer,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.4),
-            child: ListView.builder(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              itemCount: _filteredUsernames.length,
-              itemBuilder: (context, index) {
-                final option = _filteredUsernames[index];
-                return ListTile(
-                  title: Text(option),
-                  onTap: () {
-                    setState(() {
-                      _controller.text = option;
-                      _controller.selection = TextSelection.fromPosition(TextPosition(offset: option.length));
-                      _showAutocomplete = false;
-                      _filteredUsernames = [];
-                      _removeAutocompleteOverlay();
-                      _focusNode.unfocus();
-                      _onUsernameChanged(option);
-                    });
-                  },
-                );
-              },
+        child: TapRegion(
+          groupId: _autocompleteTapGroup,
+          child: Material(
+            elevation: 4.0,
+            color: Theme.of(context).colorScheme.surfaceContainer,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.4),
+              child: ListView.builder(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: _filteredUsernames.length,
+                itemBuilder: (context, index) {
+                  final option = _filteredUsernames[index];
+                  return ListTile(
+                    title: Text(option),
+                    onTap: () {
+                      setState(() {
+                        _controller.text = option;
+                        _controller.selection = TextSelection.fromPosition(TextPosition(offset: option.length));
+                        _showAutocomplete = false;
+                        _filteredUsernames = [];
+                        _removeAutocompleteOverlay();
+                        _focusNode.unfocus();
+                        _onUsernameChanged(option);
+                      });
+                    },
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -326,6 +308,7 @@ class _EntryTextFieldState extends _EntryFieldState implements FieldDelegate {
         controller: _controller,
         formFieldKey: _formFieldKey,
         focusNode: _focusNode,
+        tapRegionGroupId: _autocompleteTapGroup,
         delegate: this,
         field: widget.field,
       );
@@ -355,24 +338,11 @@ class _EntryTextFieldState extends _EntryFieldState implements FieldDelegate {
         await copyValue();
         return false;
       },
-      child: Padding(
+      child: ResponsiveFieldRow<EntryAction>(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: <Widget>[
-            Expanded(child: fieldEditor),
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              child: PopupMenuButton<EntryAction>(
-                icon: const Icon(Icons.more_vert),
-                offset: const Offset(0, 32),
-                onSelected: (EntryAction entryAction) async => await _handleMenuEntrySelected(context, entryAction),
-                itemBuilder: _buildMenuEntries,
-              ),
-            ),
-          ],
-        ),
+        editor: fieldEditor,
+        actions: _buildFieldActions(context),
+        onSelected: (action) => unawaited(_handleMenuEntrySelected(context, action)),
       ),
     );
   }
@@ -470,66 +440,44 @@ class _EntryTextFieldState extends _EntryFieldState implements FieldDelegate {
     }
   }
 
-  List<PopupMenuEntry<EntryAction>> _buildMenuEntries(BuildContext context) {
+  /// The actions of a text field, in menu order. The first (copy) is the immutable group; the rest are mutable and
+  /// start after a divider, but only when there is more than one of them.
+  List<FieldAction<EntryAction>> _buildFieldActions(BuildContext context) {
     final str = S.of(context);
-    final immutableMenuItems = <PopupMenuEntry<EntryAction>>[
-      PopupMenuItem(
-        value: EntryAction.copy,
-        child: ListTile(leading: const Icon(Icons.content_copy), title: Text(str.alertCopy)),
-      ),
-    ];
-    final mutableMenuItems = <PopupMenuEntry<EntryAction>>[];
+    final mutableActions = <FieldAction<EntryAction>>[];
 
     if (widget.field.name == KdbxKeyCommon.KEY_TITLE) {
-      mutableMenuItems.add(
-        PopupMenuItem(
-          value: EntryAction.changeIcon,
-          child: ListTile(leading: const Icon(Icons.check_box_outline_blank_rounded), title: Text(str.detSetIcon)),
-        ),
+      mutableActions.add(
+        FieldAction(value: EntryAction.changeIcon, icon: Icons.check_box_outline_blank_rounded, label: str.detSetIcon),
       );
     }
 
     if (widget.field.name == KdbxKeyCommon.KEY_URL && widget.field.textValue.isNotEmpty) {
-      mutableMenuItems.add(
-        PopupMenuItem(
-          value: EntryAction.openInBrowser,
-          child: ListTile(leading: const Icon(Icons.open_in_new), title: Text(str.openInBrowser)),
-        ),
+      mutableActions.add(
+        FieldAction(value: EntryAction.openInBrowser, icon: Icons.open_in_new, label: str.openInBrowser),
       );
     }
 
     if (widget.field.protectionChangeable) {
-      mutableMenuItems.add(
-        PopupMenuItem(
+      mutableActions.add(
+        FieldAction(
           value: EntryAction.protect,
-          child: ListTile(
-            leading: Icon(_isProtected ? Icons.no_encryption : Icons.enhanced_encryption),
-            title: Text(_isProtected ? str.unprotectField : str.protectField),
-          ),
+          icon: _isProtected ? Icons.no_encryption : Icons.enhanced_encryption,
+          label: _isProtected ? str.unprotectField : str.protectField,
         ),
       );
     }
     if (widget.field.keyChangeable) {
-      mutableMenuItems.add(
-        PopupMenuItem(
-          value: EntryAction.rename,
-          child: ListTile(leading: const Icon(Icons.edit), title: Text(str.tagRename)),
-        ),
-      );
+      mutableActions.add(FieldAction(value: EntryAction.rename, icon: Icons.edit, label: str.tagRename));
     }
     if (widget.field.keyChangeable || widget.field.isTotp) {
-      mutableMenuItems.add(
-        PopupMenuItem(
-          value: EntryAction.delete,
-          child: ListTile(leading: const Icon(Icons.delete), title: Text(str.detDelEntry)),
-        ),
-      );
+      mutableActions.add(FieldAction(value: EntryAction.delete, icon: Icons.delete, label: str.detDelEntry));
     }
 
-    if (mutableMenuItems.length > 1) {
-      mutableMenuItems.insert(0, const PopupMenuDivider());
+    if (mutableActions.length > 1) {
+      mutableActions[0] = mutableActions[0].copyWith(dividerBefore: true);
     }
-    return immutableMenuItems.followedBy(mutableMenuItems).toList();
+    return [FieldAction(value: EntryAction.copy, icon: Icons.content_copy, label: str.alertCopy), ...mutableActions];
   }
 
   @override
@@ -736,21 +684,14 @@ class _OtpEntryFieldState extends _EntryTextFieldState {
   }
 
   @override
-  List<PopupMenuEntry<EntryAction>> _buildMenuEntries(BuildContext context) {
+  List<FieldAction<EntryAction>> _buildFieldActions(BuildContext context) {
     final str = S.of(context);
     return super
-        ._buildMenuEntries(context)
-        .where(
-          (item) =>
-              item is PopupMenuItem &&
-              const [EntryAction.delete, EntryAction.copy].contains((item as PopupMenuItem).value),
-        )
-        .followedBy([
-          PopupMenuItem(
-            value: EntryAction.copyRawData,
-            child: ListTile(leading: Icon(Icons.code), title: Text(str.copySecret)),
-          ),
-        ])
+        ._buildFieldActions(context)
+        .where((action) => const [EntryAction.delete, EntryAction.copy].contains(action.value))
+        // The OTP menu never had dividers.
+        .map((action) => action.copyWith(dividerBefore: false))
+        .followedBy([FieldAction(value: EntryAction.copyRawData, icon: Icons.code, label: str.copySecret)])
         .toList();
   }
 }

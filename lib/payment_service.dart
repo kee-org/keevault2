@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_inapp_purchase/flutter_inapp_purchase.dart';
 import 'package:keevault/logging/logger.dart';
+
 import './config/platform.dart';
+import './config/platform_capabilities.dart';
 
 class PaymentService {
   /// We want singleton object of ``PaymentService`` so create private constructor
@@ -81,6 +83,7 @@ class PaymentService {
   /// Call this method at app startup to initialize connection
   /// with billing server and get all the necessary data
   Future<void> initConnection() async {
+    if (!PlatformCapabilities.current.supportsStoreIap) return;
     readyFuture = Future(() async {
       await FlutterInappPurchase.instance.initConnection();
       _purchaseUpdatedSubscription = FlutterInappPurchase.instance.purchaseUpdatedListener.listen(
@@ -95,6 +98,7 @@ class PaymentService {
   }
 
   Future<bool> ensureReady() async {
+    if (!PlatformCapabilities.current.supportsStoreIap) return false;
     if (readyFuture == null) {
       throw Exception('Call initConnection first!');
     }
@@ -108,6 +112,7 @@ class PaymentService {
 
   /// call when user close the app
   void dispose() async {
+    if (!PlatformCapabilities.current.supportsStoreIap) return;
     await _purchaseErrorSubscription?.cancel();
     await _purchaseUpdatedSubscription?.cancel();
     await FlutterInappPurchase.instance.endConnection();

@@ -5,6 +5,8 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 
+import 'group_tree_style.dart';
+
 //TODO:f: Find a way to reduce duplication with group_tree.dart
 class GroupMoveTreeWidget extends StatelessWidget {
   const GroupMoveTreeWidget({super.key, required this.initialSelectedUuid, required this.title});
@@ -104,7 +106,7 @@ abstract class _MoveTreeListWidgetState<T extends MoveTreeListWidget> extends St
         if (state is VaultLoaded) {
           TreeViewTheme treeViewTheme = TreeViewTheme(
             labelOverflow: TextOverflow.ellipsis,
-            colorScheme: theme.colorScheme.copyWith(primary: theme.focusColor, onPrimary: theme.colorScheme.secondary),
+            colorScheme: groupTreeColorScheme(context),
             expanderTheme: ExpanderThemeData(
               animated: true,
               position: ExpanderPosition.start,
@@ -118,7 +120,9 @@ abstract class _MoveTreeListWidgetState<T extends MoveTreeListWidget> extends St
             verticalSpacing: 15,
             parentLabelOverflow: TextOverflow.ellipsis,
           );
-          return Container(
+          // The tree is pushed as an OpenContainer page, whose Material is white by default, so this tree needs its
+          // own Material in the theme's surface colour (the rows' hover ink is painted on it too).
+          return Material(
             color: theme.colorScheme.surface,
             child: SafeArea(
               minimum: const EdgeInsets.all(8.0),
@@ -169,9 +173,8 @@ class _GroupMoveTreeListWidgetState extends _MoveTreeListWidgetState<GroupMoveTr
       supportParentDoubleTap: false,
       onNodeTap: (key) {
         Node<String>? selectedNode = _treeViewController.getNode(key);
-        BlocProvider.of<VaultCubit>(
-          context,
-        ).moveGroup(groupUuid: widget.initialSelectedUuid, newParentUuid: selectedNode!.data!);
+        BlocProvider.of<VaultCubit>(context)
+            .moveGroup(groupUuid: widget.initialSelectedUuid, newParentUuid: selectedNode!.data!);
         Navigator.of(context).pop(true);
       },
       onExpansionChanged: (String key, bool expanded) {
@@ -183,6 +186,7 @@ class _GroupMoveTreeListWidgetState extends _MoveTreeListWidgetState<GroupMoveTr
           });
         }
       },
+      nodeBuilder: buildPlainTreeNode<String>,
       theme: treeViewTheme,
     );
   }
@@ -225,6 +229,7 @@ class _EntryMoveTreeListWidgetState extends _MoveTreeListWidgetState<EntryMoveTr
               });
             }
           },
+          nodeBuilder: buildPlainTreeNode<String>,
           theme: treeViewTheme,
         );
       },

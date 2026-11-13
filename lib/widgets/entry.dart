@@ -8,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:jiffy/jiffy.dart';
 import 'package:kdbx/kdbx.dart';
-import 'package:barcode_scan2/barcode_scan2.dart' as barcode;
 import 'package:base32/base32.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 
@@ -22,17 +21,21 @@ import 'package:keevault/uuid_util.dart';
 import 'package:keevault/widgets/icon_chooser.dart';
 import 'package:keevault/widgets/labels.dart';
 import 'package:keevault/widgets/password_generator.dart';
-import 'package:permission_handler/permission_handler.dart' show Permission;
 
 import '../colors.dart';
 import '../generated/l10n.dart';
+import '../config/platform_capabilities.dart';
 import '../otpauth.dart';
 import '../permissions.dart';
+import '../qr/camera_scanner.dart';
+import '../qr/clipboard_image.dart';
+import '../qr/qr_image_decoder.dart';
 import 'coloured_safe_area_widget.dart';
 import 'binaries.dart';
 import 'bottom.dart';
 import 'color_chooser.dart';
 import 'dialog_utils.dart';
+import 'entry_expiry.dart';
 import 'entry_field.dart';
 import 'entry_history.dart';
 import 'entry_integration_settings.dart';
@@ -46,6 +49,10 @@ class EntryWidget extends StatelessWidget {
   final Function(int index) deleteAt;
   final bool savingViaAutofill;
 
+  /// Shown in the detail pane of the wider layouts rather than as a route of its own: no safe-area wrapper, no bottom
+  /// bar, a close button instead of the route's back button, and a save action in the app bar.
+  final bool embedded;
+
   /// Shown at the top of the screen when [savingViaAutofill]. Explains what will happen and any trust concerns.
   final Widget? autofillSaveHeader;
   const EntryWidget({
@@ -57,7 +64,32 @@ class EntryWidget extends StatelessWidget {
     required this.deleteAt,
     required this.savingViaAutofill,
     this.autofillSaveHeader,
+    this.embedded = false,
   });
+
+  Widget _maybeSafeArea(Widget child) => embedded ? child : ColouredSafeArea(child: child);
+
+  /// Closing the detail pane asks the same question as going back from the full-screen editor does
+  Future<void> closeEmbedded(BuildContext context, EditEntryViewModel entry) async {
+    // The wide layout's handler takes `close`, which keeps the pane from reopening the entry it was asked to close
+    if (!entry.isDirty) {
+      endEditing(false, close: true);
+      return;
+    }
+    final str = S.of(context);
+    final keep = await showDialog<bool>(
+      routeSettings: RouteSettings(),
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(str.keep_your_changes_question),
+        actions: <Widget>[
+          OutlinedButton(child: Text(str.keep.toUpperCase()), onPressed: () => Navigator.of(context).pop(true)),
+          OutlinedButton(child: Text(str.discard.toUpperCase()), onPressed: () => Navigator.of(context).pop(false)),
+        ],
+      ),
+    );
+    if (keep != null) endEditing(keep, close: true);
+  }
 
   void changeIcon(BuildContext context, EntryColor? color) async {
     final cubit = BlocProvider.of<EntryCubit>(context);
@@ -77,6 +109,11 @@ class EntryWidget extends StatelessWidget {
   void changeColor(BuildContext context, EntryColor color) async {
     final cubit = BlocProvider.of<EntryCubit>(context);
     cubit.changeColor(color);
+  }
+
+  void changeExpiry(BuildContext context, DateTime? expiryTime) {
+    final cubit = BlocProvider.of<EntryCubit>(context);
+    cubit.changeExpiry(expiryTime);
   }
 
   Future<void> _attachFile(BuildContext context) async {
@@ -144,6 +181,34 @@ class EntryWidget extends StatelessWidget {
     }
   }
 
+  Future<String?> _qrTextFromImageFile(BuildContext context) async {
+    final file = await FilePicker.pickFile(type: FileType.image);
+    if (file == null) return null;
+    // The picked file is not needed after it has been read
+    final cleanupFuture = FilePicker.clearTemporaryFiles();
+    try {
+      if (!context.mounted) return null;
+      return await _qrTextFromImageBytes(context, file.readAsBytes());
+    } finally {
+      await cleanupFuture;
+    }
+  }
+
+  /// Returns the text of the QR code in the image, or tells the user that there is none and returns null.
+  Future<String?> _qrTextFromImageBytes(BuildContext context, Future<Uint8List?> imageBytes) async {
+    final bytes = await imageBytes;
+    final text = bytes == null ? null : decodeQrFromImageBytes(bytes);
+    if (text == null && context.mounted) {
+      await DialogUtils.showSimpleAlertDialog(
+        context,
+        S.of(context).detOtpQrError,
+        S.of(context).otpQrImageNotFound,
+        routeAppend: 'totpQrImage',
+      );
+    }
+    return text;
+  }
+
   Future<OtpAuth?> _askForTotpSecret(BuildContext context) async {
     final str = S.of(context);
     Future<OtpAuth?> cleanOtpCodeCode(String totpCode) async {
@@ -161,33 +226,46 @@ class EntryWidget extends StatelessWidget {
       }
     }
 
-    final permissionResult = await tryToGetPermission(
-      context,
-      Permission.camera,
-      'Camera',
-      str.permissionReasonScanBarcodes,
-      str.detSetupOtpManualButton,
-    );
-    if (permissionResult == PermissionResult.pending) {
-      return null;
-    }
+    if (PlatformCapabilities.current.supportsCameraScan) {
+      final permission = await CameraScanner.ensurePermission(context);
+      if (permission == null) {
+        return null;
+      }
 
-    if (permissionResult == PermissionResult.approved) {
-      try {
-        bool tryManualCodeEntryNext = false;
-        while (!tryManualCodeEntryNext) {
-          l.d('Opening barcode scanner.');
+      if (permission) {
+        try {
+          bool tryManualCodeEntryNext = false;
+          while (!tryManualCodeEntryNext) {
+            l.d('Opening barcode scanner.');
 
-          final barcodeResult = await barcode.BarcodeScanner.scan();
-          if (barcodeResult.type == barcode.ResultType.Barcode) {
-            final result = await cleanOtpCodeCode(barcodeResult.rawContent);
-            if (!context.mounted) break;
-            if (result == null) {
+            final scan = await CameraScanner.scan();
+            if (scan.status == CameraScanStatus.scanned) {
+              final result = await cleanOtpCodeCode(scan.rawContent);
+              if (!context.mounted) break;
+              if (result == null) {
+                final tryAgain = await DialogUtils.showConfirmDialog(
+                  context: context,
+                  params: ConfirmDialogParams(
+                    title: str.detOtpQrWrong,
+                    content: str.detOtpQrWrongBody,
+                    positiveButtonText: str.tryAgain,
+                    negativeButtonText: str.detSetupOtpManualButton,
+                  ),
+                );
+                if (!tryAgain) {
+                  tryManualCodeEntryNext = true;
+                }
+              } else {
+                return result;
+              }
+            }
+            if (scan.status == CameraScanStatus.error) {
+              if (!context.mounted) break;
               final tryAgain = await DialogUtils.showConfirmDialog(
                 context: context,
                 params: ConfirmDialogParams(
-                  title: str.detOtpQrWrong,
-                  content: str.detOtpQrWrongBody,
+                  title: str.detOtpQrError,
+                  content: str.detOtpQrErrorBody,
                   positiveButtonText: str.tryAgain,
                   negativeButtonText: str.detSetupOtpManualButton,
                 ),
@@ -195,47 +273,28 @@ class EntryWidget extends StatelessWidget {
               if (!tryAgain) {
                 tryManualCodeEntryNext = true;
               }
-            } else {
-              return result;
             }
-          }
-          if (barcodeResult.type == barcode.ResultType.Error) {
-            if (!context.mounted) break;
-            final tryAgain = await DialogUtils.showConfirmDialog(
-              context: context,
-              params: ConfirmDialogParams(
-                title: str.detOtpQrError,
-                content: str.detOtpQrErrorBody,
-                positiveButtonText: str.tryAgain,
-                negativeButtonText: str.detSetupOtpManualButton,
-              ),
-            );
-            if (!tryAgain) {
+            if (scan.status == CameraScanStatus.cancelled) {
               tryManualCodeEntryNext = true;
             }
           }
-          if (barcodeResult.type == barcode.ResultType.Cancelled) {
-            tryManualCodeEntryNext = true;
-          }
-        }
-      } on PlatformException catch (e, stackTrace) {
-        if (e.code == barcode.BarcodeScanner.cameraAccessDenied) {
+        } on CameraAccessDeniedException catch (e) {
           // We already tried to get the user to grant permission so if they really don't want to
           // by this point, they'll have to enter the code manually.
           l.i('User denied camera permission.. Automatically continuing to manual code entry.', error: e);
-        } else {
+        } on PlatformException catch (e, stackTrace) {
           l.e(
             'Unknown PlatformException. Automatically continuing to manual code entry.',
             error: e,
             stackTrace: stackTrace,
           );
+        } catch (e, stackTrace) {
+          l.w(
+            'Error during barcode scanning. Automatically continuing to manual code entry.',
+            error: e,
+            stackTrace: stackTrace,
+          );
         }
-      } catch (e, stackTrace) {
-        l.w(
-          'Error during barcode scanning. Automatically continuing to manual code entry.',
-          error: e,
-          stackTrace: stackTrace,
-        );
       }
     }
 
@@ -243,9 +302,22 @@ class EntryWidget extends StatelessWidget {
       if (!context.mounted) return null;
       final totpCode = await SimplePromptDialog(
         title: str.otpManualTitle,
-        bodyText: str.otpExplainer1,
+        bodyText: PlatformCapabilities.current.supportsCameraScan ? str.otpExplainer1 : str.otpPasteExplainer,
         labelText: str.otpCodeLabel,
         icon: Icon(Icons.lock_clock),
+        extraActions: [
+          PromptAction(
+            label: str.otpImportQrFromImage,
+            icon: Icons.image_search,
+            run: () => _qrTextFromImageFile(context),
+          ),
+          if (canReadClipboardImage)
+            PromptAction(
+              label: str.otpPasteQrFromClipboard,
+              icon: Icons.content_paste,
+              run: () => _qrTextFromImageBytes(context, readClipboardImage()),
+            ),
+        ],
       ).show(context);
       if (totpCode == null) {
         return null;
@@ -277,8 +349,8 @@ class EntryWidget extends StatelessWidget {
           builder: (context, state) {
             final loadedState = state;
             if (loadedState is VaultLoaded) {
-              return ColouredSafeArea(
-                child: Scaffold(
+              return _maybeSafeArea(
+                Scaffold(
                   key: key,
                   appBar: savingViaAutofill
                       ? AppBar(
@@ -293,45 +365,72 @@ class EntryWidget extends StatelessWidget {
                             onPressed: () async => await Navigator.of(context).maybePop(),
                           ),
                         )
-                      : AppBar(
-                          actions: [
-                            Visibility(
-                              visible: onDelete != null,
-                              child: IconButton(
-                                icon: Icon(Icons.delete),
-                                onPressed: () {
-                                  onDelete!();
+                      : _PaneWidthAppBar(
+                          builder: (context, narrow) => AppBar(
+                            automaticallyImplyLeading: !embedded,
+                            leading: embedded
+                                ? IconButton(
+                                    icon: const Icon(Icons.close),
+                                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                                    // Same keep or discard question as the route's back button asks
+                                    onPressed: () async => await closeEmbedded(context, entry),
+                                  )
+                                : null,
+                            actions: [
+                              if (embedded && entry.isDirty)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                  // The detail pane can be too narrow for the labelled button next to the other actions
+                                  child: narrow
+                                      ? IconButton.filled(
+                                          icon: const Icon(Icons.check_circle),
+                                          tooltip: str.saveChanges,
+                                          onPressed: () => endEditing(true),
+                                        )
+                                      : FilledButton.icon(
+                                          icon: Icon(Icons.check_circle),
+                                          label: Text(str.saveChanges.toUpperCase()),
+                                          onPressed: () => endEditing(true),
+                                        ),
+                                ),
+                              Visibility(
+                                visible: onDelete != null,
+                                child: IconButton(
+                                  icon: Icon(Icons.delete),
+                                  onPressed: () {
+                                    onDelete!();
+                                  },
+                                ),
+                              ),
+                              OpenContainer<bool>(
+                                key: ValueKey('history view icon container'),
+                                tappable: false,
+                                closedShape: RoundedRectangleBorder(),
+                                closedElevation: 0,
+                                closedColor: Colors.transparent,
+                                transitionType: ContainerTransitionType.fade,
+                                transitionDuration: const Duration(milliseconds: 300),
+                                openBuilder: (context, close) {
+                                  return EntryHistoryWidget(
+                                    key: ValueKey('history view'),
+                                    revertTo: revertTo,
+                                    deleteAt: deleteAt,
+                                  );
+                                },
+                                closedBuilder: (context, open) {
+                                  return Visibility(
+                                    visible: entry.history.isNotEmpty,
+                                    child: IconButton(
+                                      icon: Icon(Icons.history),
+                                      onPressed: () {
+                                        open();
+                                      },
+                                    ),
+                                  );
                                 },
                               ),
-                            ),
-                            OpenContainer<bool>(
-                              key: ValueKey('history view icon container'),
-                              tappable: false,
-                              closedShape: RoundedRectangleBorder(),
-                              closedElevation: 0,
-                              closedColor: Colors.transparent,
-                              transitionType: ContainerTransitionType.fade,
-                              transitionDuration: const Duration(milliseconds: 300),
-                              openBuilder: (context, close) {
-                                return EntryHistoryWidget(
-                                  key: ValueKey('history view'),
-                                  revertTo: revertTo,
-                                  deleteAt: deleteAt,
-                                );
-                              },
-                              closedBuilder: (context, open) {
-                                return Visibility(
-                                  visible: entry.history.isNotEmpty,
-                                  child: IconButton(
-                                    icon: Icon(Icons.history),
-                                    onPressed: () {
-                                      open();
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                   body: PopScope(
                     canPop: !savingViaAutofill && !entry.isDirty,
@@ -498,11 +597,13 @@ class EntryWidget extends StatelessWidget {
                                           padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
                                           child: Text(str.color),
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.fromLTRB(0.0, 16.0, 0.0, 16.0),
-                                          child: ColorChooser(
-                                            currentColor: entry.color,
-                                            onChangeColor: (EntryColor color) => changeColor(context, color),
+                                        Expanded(
+                                          child: Padding(
+                                            padding: const EdgeInsets.fromLTRB(0.0, 16.0, 0.0, 16.0),
+                                            child: ColorChooser(
+                                              currentColor: entry.color,
+                                              onChangeColor: (EntryColor color) => changeColor(context, color),
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -536,6 +637,11 @@ class EntryWidget extends StatelessWidget {
                                         ),
                                       ],
                                     ),
+                                    EntryExpiryRow(
+                                      expires: entry.expires,
+                                      expiryTime: entry.expiryTime,
+                                      onChanged: (expiry) => changeExpiry(context, expiry),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -545,8 +651,13 @@ class EntryWidget extends StatelessWidget {
                         Visibility(
                           visible: (savingViaAutofill || entry.isDirty) && MediaQuery.of(context).viewInsets.bottom > 0,
                           child: Padding(
-                            padding: const EdgeInsets.only(bottom: 12.0, top: 4),
+                            padding: const EdgeInsets.only(bottom: 8.0, top: 4),
                             child: FilledButton.icon(
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(80, 56),
+                                padding: const EdgeInsets.only(left: 16, right: 20),
+                                iconSize: 24,
+                              ),
                               icon: Icon(Icons.check_circle),
                               label: Text((savingViaAutofill ? str.save : str.saveChanges).toUpperCase()),
                               onPressed: () => endEditing(true),
@@ -597,34 +708,45 @@ class EntryWidget extends StatelessWidget {
                     spacing: 3,
                     overlayColor: Colors.black,
                   ),
-                  floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
-                  bottomNavigationBar: BottomBarWidget(
-                    () {
-                      unawaited(
-                        showModalBottomSheet<void>(
-                          context: context,
-                          isScrollControlled: true,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(10.0),
-                              topRight: Radius.circular(10.0),
+                  floatingActionButtonLocation: embedded
+                      ? FloatingActionButtonLocation.endFloat
+                      : FloatingActionButtonLocation.endDocked,
+                  bottomNavigationBar: embedded
+                      ? null
+                      : BottomBarWidget(
+                          () {
+                            unawaited(
+                              showModalBottomSheet<void>(
+                                context: context,
+                                isScrollControlled: true,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(10.0),
+                                    topRight: Radius.circular(10.0),
+                                  ),
+                                ),
+                                builder: (BuildContext context) {
+                                  return BottomDrawerWidget();
+                                },
+                              ),
+                            );
+                          },
+                          centreButton: Visibility(
+                            visible:
+                                (entry.isDirty || savingViaAutofill) && MediaQuery.of(context).viewInsets.bottom <= 0,
+                            child: FilledButton.icon(
+                              // Sized like the extended floating action button (56 high, 80 wide at least)
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(80, 56),
+                                padding: const EdgeInsets.only(left: 16, right: 20),
+                                iconSize: 24,
+                              ),
+                              icon: Icon(Icons.check_circle),
+                              label: Text((savingViaAutofill ? str.save : str.saveChanges).toUpperCase()),
+                              onPressed: () => endEditing(true),
                             ),
                           ),
-                          builder: (BuildContext context) {
-                            return BottomDrawerWidget();
-                          },
                         ),
-                      );
-                    },
-                    centreButton: Visibility(
-                      visible: (entry.isDirty || savingViaAutofill) && MediaQuery.of(context).viewInsets.bottom <= 0,
-                      child: FilledButton.icon(
-                        icon: Icon(Icons.check_circle),
-                        label: Text((savingViaAutofill ? str.save : str.saveChanges).toUpperCase()),
-                        onPressed: () => endEditing(true),
-                      ),
-                    ),
-                  ),
                 ),
               );
             }
@@ -652,12 +774,14 @@ class StringEntryFieldEditor extends StatelessWidget {
     this.fieldKey,
     required this.delegate,
     required this.field,
+    this.tapRegionGroupId,
   });
 
   final Key formFieldKey;
   final FocusNode focusNode;
   final KdbxKey? fieldKey;
   final TextEditingController controller;
+  final Object? tapRegionGroupId;
   final FormFieldSetter<String> onChange;
   final FieldDelegate delegate;
   final FieldViewModel field;
@@ -673,6 +797,7 @@ class StringEntryFieldEditor extends StatelessWidget {
           maxLines: field.keyboardType == TextInputType.multiline ? 7 : 3,
           minLines: 1,
           focusNode: focusNode,
+          groupId: tapRegionGroupId ?? EditableText,
           decoration: InputDecoration(
             border: OutlineInputBorder(),
             labelText: field.name ?? fieldKey?.key,
@@ -786,3 +911,22 @@ class ObscuredEntryFieldEditor extends StatelessWidget {
 }
 
 enum EntryAction { changeIcon, copy, copyRawData, rename, protect, delete, openInBrowser }
+
+/// The app bar of the entry detail pane that knows how much width the pane has (the app bar fills it), so that its actions
+/// can drop their labels instead of overflowing when the wide layout leaves little room for the pane.
+class _PaneWidthAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _PaneWidthAppBar({required this.builder});
+
+  /// Room for the close button, a labelled "Confirm changes" button, delete and history, in the longer translations too
+  static const double narrowerThan = 480;
+
+  final Widget Function(BuildContext context, bool narrow) builder;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, constraints) => builder(context, constraints.maxWidth < narrowerThan));
+  }
+}

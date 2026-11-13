@@ -1,7 +1,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/model/search_options.dart';
+
 import '../colors.dart';
+
 import 'package:meta/meta.dart';
 import 'package:keevault/extension_methods.dart';
 
@@ -176,9 +178,16 @@ class FilterCubit extends Cubit<FilterState> {
         }
       }
     }
-    if (opts.urls && entry.browserSettings.includeUrls.any((p) => compare(p is RegExp ? p.pattern : p as String))) {
+    if (opts.urls && entry.browserSettings.includeUrls.any((p) => compare(_patternText(p)))) {
       return true;
     }
     return false;
   }
+
+  /// The text of a URL pattern: a regular expression's source (also one Dart could not compile), or the plain URL.
+  static String _patternText(Pattern p) => switch (p) {
+    RegExp() => p.pattern,
+    UnparsableRegExp() => p.pattern,
+    _ => p.toString(),
+  };
 }

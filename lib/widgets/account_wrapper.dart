@@ -1,21 +1,37 @@
+import 'dart:async';
+
 import 'package:fluro/fluro.dart';
 import 'package:keevault/widgets/vault_loader.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../config/app.dart';
 import '../config/routes.dart';
 import '../cubit/account_cubit.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../cubit/vault_cubit.dart';
 import 'account_email_change.dart';
 import 'account_email_not_verified.dart';
 import 'account_expired.dart';
+import 'kv1_welcome.dart';
 import 'loading_spinner.dart';
 import 'reset_account_prompt_dialog.dart';
 import 'vault_account_credentials.dart';
 import 'vault_local_password_create.dart';
 import 'vault_password_credentials.dart';
 import '../generated/l10n.dart';
+
+/// "Use for free": opens the free vault on this device if there is one, otherwise asks for a password for a new one
+Future<void> requestLocalOnlyUse(AccountCubit accountCubit, VaultCubit vaultCubit) async {
+  if (await vaultCubit.localFreeKdbxExists()) {
+    await accountCubit.confirmLocalOnly();
+    await vaultCubit.startupFreeMode(null);
+  } else {
+    accountCubit.requestLocalOnly();
+  }
+}
 
 class AccountWrapperWidget extends StatefulWidget {
   const AccountWrapperWidget({super.key});
@@ -54,15 +70,22 @@ class AccountWrapperState extends State<AccountWrapperWidget> {
     await BlocProvider.of<AccountCubit>(context).startRegistration(email);
   }
 
-  Future<void> _requestLocalOnly() async {
-    final accountCubit = BlocProvider.of<AccountCubit>(context);
-    final vaultCubit = BlocProvider.of<VaultCubit>(context);
-    if (await vaultCubit.localFreeKdbxExists()) {
-      await accountCubit.confirmLocalOnly();
-      await vaultCubit.startupFreeMode(null);
-    } else {
-      accountCubit.requestLocalOnly();
-    }
+  void _requestAccountReset(String? email) {
+    unawaited(
+      AppConfig.router.navigateTo(
+        context,
+        Routes.accountReset,
+        routeSettings: RouteSettings(name: Routes.accountReset, arguments: email),
+        transition: TransitionType.inFromRight,
+      ),
+    );
+  }
+
+  Future<void> _requestLocalOnly() =>
+      requestLocalOnlyUse(BlocProvider.of<AccountCubit>(context), BlocProvider.of<VaultCubit>(context));
+
+  void _cancelLocalOnlyRequest() {
+    BlocProvider.of<AccountCubit>(context).cancelLocalOnlyRequest();
   }
 
   Future<void> _createLocalOnlyVault(String newPassword) async {
@@ -83,18 +106,40 @@ class AccountWrapperState extends State<AccountWrapperWidget> {
             if (state is AccountInitial) {
               return LoadingSpinner(tooltip: str.loading);
             } else if (state is AccountUnknown) {
-              return VaultAccountCredentialsWidget(
-                onSignInRequest: _startSignin,
-                onLocalOnlyRequested: _requestLocalOnly,
-                onRegisterRequest: _startRegistration,
+              return Column(
+                children: [
+                  const Kv1WelcomeSignInNotice(),
+                  VaultAccountCredentialsWidget(
+                    // A new widget when the preferred tab changes, so that it starts on that tab
+                    key: ValueKey(state.preferSignIn),
+                    preferSignIn: state.preferSignIn,
+                    onSignInRequest: _startSignin,
+                    onLocalOnlyRequested: _requestLocalOnly,
+                    onRegisterRequest: _startRegistration,
+                    onResetRequest: _requestAccountReset,
+                  ),
+                ],
               );
             } else if (state is AccountLocalOnlyRequested) {
-              return VaultLocalOnlyCreateWidget(onSubmit: _createLocalOnlyVault, showError: false);
+              // System back (Android back gesture, browser back) returns to the sign in / free choice
+              // instead of leaving the app, the same as the Back button.
+              return PopScope(
+                canPop: false,
+                onPopInvokedWithResult: (bool didPop, Object? result) {
+                  if (!didPop) _cancelLocalOnlyRequest();
+                },
+                child: VaultLocalOnlyCreateWidget(
+                  onSubmit: _createLocalOnlyVault,
+                  onCancel: _cancelLocalOnlyRequest,
+                  showError: false,
+                ),
+              );
             } else if (state is AccountIdentifying) {
               return LoadingSpinner(tooltip: str.identifying);
             } else if (state is AccountIdentified) {
               return Column(
                 children: [
+                  const Kv1WelcomeSignInNotice(),
                   VaultPasswordCredentialsWidget(
                     reason: str.welcome_message(state.user.email ?? ''),
                     onSubmit: _initVault,
@@ -138,7 +183,8 @@ class AccountWrapperState extends State<AccountWrapperWidget> {
             } else if (state is AccountCreateRequested) {
               await AppConfig.router.navigateTo(
                 context,
-                Routes.createAccount.replaceFirst(':email', state.user.email ?? ''),
+                Routes.createAccount,
+                routeSettings: RouteSettings(name: Routes.createAccount, arguments: state.user.email ?? ''),
                 transition: TransitionType.inFromRight,
               );
             } else if (state is AccountAuthenticated && state is! AccountEmailChangeRequested) {

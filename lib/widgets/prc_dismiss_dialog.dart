@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'dialog_utils.dart';
+
 import 'package:keevault/generated/l10n.dart';
 
 class BannerDismissDialog extends StatelessWidget with DialogMixin<int> {

@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keevault/widgets/prc_privacy_dialog.dart';
+
+import '../config/app.dart';
 import '../config/environment_config.dart';
+import '../config/routes.dart';
 import '../cubit/app_settings_cubit.dart';
 import '../vault_backend/mailer_service.dart';
 import 'dialog_utils.dart';
+
 import 'package:keevault/generated/l10n.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:keevault/logging/logger.dart';
@@ -97,13 +101,17 @@ class _ResetAccountPromptDialogState extends State<ResetAccountPromptDialog> wit
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               Padding(padding: const EdgeInsets.symmetric(vertical: 12.0), child: Text(str.resetPasswordInstructions)),
-              TextButton.icon(
-                icon: Text(str.startAccountReset),
-                label: Icon(Icons.open_in_new),
+              TextButton(
+                child: Text(str.startAccountReset),
                 onPressed: () async {
+                  final email = widget.emailAddress;
                   final navigator = Navigator.of(context);
-                  await DialogUtils.openUrl('${EnvironmentConfig.webUrl}/#dest=resetPassword');
                   navigator.pop(true);
+                  await AppConfig.router.navigateTo(
+                    AppConfig.navigatorKey.currentContext!,
+                    Routes.accountReset,
+                    routeSettings: RouteSettings(name: Routes.accountReset, arguments: email),
+                  );
                 },
               ),
               Padding(

@@ -1,7 +1,9 @@
 // ignore_for_file: constant_identifier_names
 
 import 'dart:typed_data';
+
 import './extension_methods.dart';
+
 import 'package:base32/base32.dart';
 import 'package:collection/collection.dart' show IterableExtension;
 import 'package:otp/otp.dart';
@@ -68,6 +70,17 @@ class OtpAuth {
       PARAM_DIGITS: digits.toString(),
       PARAM_PERIOD: period.toString(),
     },
+  );
+
+  /// The code that is valid at [now]
+  String currentCode({DateTime? now}) => OTP.generateTOTPCodeString(
+    base32.encode(secret),
+    (now ?? DateTime.now()).millisecondsSinceEpoch,
+    algorithm: algorithm,
+    length: digits,
+    interval: period,
+    // do not pad OTP secret if it is not of correct length.
+    isGoogle: true,
   );
 
   @override

@@ -1,0 +1,2 @@
+Title,Url,Username,Password,Notes,OTPAuth
+legacy.example.com,https://legacy.example.com/,legacyuser,legacy-pw,Older Safari exports used "Url",
