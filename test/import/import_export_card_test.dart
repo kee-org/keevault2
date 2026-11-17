@@ -15,6 +15,7 @@ import 'package:keevault/cubit/autocomplete_cubit.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/locked_vault_file.dart';
@@ -126,7 +127,7 @@ void main() {
   );
 
   setUp(() async {
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     SharedPreferences.setMockInitialValues({});
     await Settings.init(cacheProvider: SharePreferenceCache());
     // AES-KDF so the test needs no native Argon2 library
@@ -179,7 +180,7 @@ void main() {
         navigatorKey: navigatorKey,
         navigatorObservers: [observer],
         localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-        supportedLocales: S.delegate.supportedLocales,
+        supportedLocales: S.supportedLocales,
         home: MultiBlocProvider(
           providers: [
             BlocProvider<VaultCubit>.value(value: vault),
@@ -194,7 +195,7 @@ void main() {
   }
 
   /// The row of the "Import from another app" card for [source].
-  Finder rowFor(ImportSource source) => find.widgetWithText(ListTile, source.name(S.current));
+  Finder rowFor(ImportSource source) => find.widgetWithText(ListTile, source.name(CurrentStrings.current));
 
   Finder importButtonFor(ImportSource source) =>
       find.descendant(of: rowFor(source), matching: find.byType(FilledButton));
@@ -208,7 +209,7 @@ void main() {
     group(window, () {
       testWidgets('the Import / Export screen lists every import format with an Import button', (tester) async {
         await pumpScreen(tester, wide: wide);
-        final s = S.current;
+        final s = CurrentStrings.current;
         expect(find.text(s.importFromAnotherApp), findsOneWidget);
         expect(importSources, hasLength(8));
         for (final source in importSources) {
@@ -224,7 +225,7 @@ void main() {
 
       testWidgets('the KDBX card is still there above the other formats', (tester) async {
         await pumpScreen(tester, wide: wide);
-        final s = S.current;
+        final s = CurrentStrings.current;
         expect(find.widgetWithText(ListTile, s.importKdbx), findsWidgets);
         expect(find.text(s.willTrySamePasswordFirst), findsOneWidget);
         final kdbxTop = tester.getTopLeft(find.text(s.willTrySamePasswordFirst)).dy;
@@ -276,7 +277,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-          supportedLocales: S.delegate.supportedLocales,
+          supportedLocales: S.supportedLocales,
           home: BlocProvider<VaultCubit>.value(
             value: vault,
             child: const Scaffold(body: SingleChildScrollView(child: VaultImportedWidget())),
@@ -288,13 +289,13 @@ void main() {
 
     testWidgets('shows the reminder to delete the export when the data came from a plaintext file', (tester) async {
       await pumpCompletion(tester, fromPlaintext: true);
-      expect(find.text(S.current.importDeleteExportReminder), findsOneWidget);
+      expect(find.text(CurrentStrings.current.importDeleteExportReminder), findsOneWidget);
       expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
     });
 
     testWidgets('does not show the reminder for other imports', (tester) async {
       await pumpCompletion(tester, fromPlaintext: false);
-      expect(find.text(S.current.importDeleteExportReminder), findsNothing);
+      expect(find.text(CurrentStrings.current.importDeleteExportReminder), findsNothing);
       expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
     });
   });

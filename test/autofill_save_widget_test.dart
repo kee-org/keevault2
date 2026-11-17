@@ -193,7 +193,7 @@ Future<void> main() async {
         ],
         child: MaterialApp(
           localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-          supportedLocales: S.delegate.supportedLocales,
+          supportedLocales: S.supportedLocales,
           // Like VaultWidget: a keyed save screen while saving, anything else when not
           home: BlocBuilder<AutofillCubit, AutofillState>(
             builder: (context, state) => state is AutofillSaving

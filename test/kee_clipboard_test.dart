@@ -11,6 +11,8 @@ class _FakeBackend implements ClipboardBackend {
   bool readFails = false;
 
   @override
+  Future<void> clear() async => content = '';
+  @override
   Future<String?> readText() async {
     if (readFails) throw Exception('no focus');
     return content;

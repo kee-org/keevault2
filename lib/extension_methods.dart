@@ -11,6 +11,7 @@ import 'package:kdbx/src/kdbx_xml.dart';
 import 'package:keevault/config/platform.dart';
 import 'package:keevault/kdf_cache.dart';
 import 'package:keevault/logging/logger.dart';
+import 'package:keevault/vault_settings/vault_display_name.dart';
 import 'package:keevault/web/browser_online.dart';
 import 'package:keevault/web/connectivity_monitor.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
@@ -41,6 +42,18 @@ extension KdbxFileUsernames on KdbxFile {
         .toList(growable: false);
     return usernames;
   }
+}
+
+extension KdbxFileDisplayName on KdbxFile {
+  /// The vault's name for display: the database name if not blank, else the root group name, else 'My Kee Vault'
+  String get displayName => vaultDisplayName(this);
+}
+
+extension KdbxObjectDeletion on KdbxObject {
+  /// Whether deleting this entry or group removes it for good (and so cannot be undone): it is already in the bin, or
+  /// the vault's bin is disabled. Otherwise deleting moves it to the bin. Delete confirmations choose their wording
+  /// with this.
+  bool get isDeletedPermanently => isInRecycleBin || !file!.isRecycleBinEnabled;
 }
 
 extension StringToInt on String {

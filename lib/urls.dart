@@ -82,3 +82,28 @@ class Urls {
 }
 
 final Urls urls = Urls.instance;
+
+/// The registrable domain (public suffix plus one label, e.g. `example.co.uk`) of [input], which may be a URL (with or
+/// without a scheme, port, path ...) or a bare host. Lower case. Null if there is none: empty or unparsable input, a
+/// host that is itself a public suffix (`co.uk`), a single label (`localhost`), an IP address, or anything with a
+/// user name or password in it (such as an email address).
+///
+/// Used to normalise the domains of the per-domain URL match accuracy overrides, which autofill and the Kee browser
+/// extension look up by exactly this value. Needs the public suffix list to have been initialised.
+String? registrableDomainOf(String input) {
+  final text = input.trim();
+  if (text.isEmpty || text.contains(RegExp(r'\s'))) return null;
+  final uri = Uri.tryParse(text.contains('://') ? text : 'https://$text');
+  if (uri == null || uri.userInfo.isNotEmpty) return null;
+  final host = uri.host.toLowerCase();
+  if (host.isEmpty || KeeVaultURL.isIpHost(host)) return null;
+  return urls.parse('https://$host')?.publicSuffixUrl.domain?.toLowerCase();
+}
+
+/// Like [registrableDomainOf] for a bare [host], but falls back to the (trimmed, lower case) host itself when it has no
+/// registrable domain, which includes IP addresses. For comparing two hosts, not for validating user input.
+String registrableDomainOrHost(String host) {
+  final h = host.trim().toLowerCase();
+  if (KeeVaultURL.isIpHost(h)) return h;
+  return urls.parse('https://$h')?.publicSuffixUrl.domain?.toLowerCase() ?? h;
+}

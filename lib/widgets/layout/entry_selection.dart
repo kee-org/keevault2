@@ -134,21 +134,18 @@ class EntrySelection {
   /// Deletes [entry] after asking. Deleting what is open clears the detail pane.
   Future<void> delete(KdbxEntry entry) async {
     final str = S.of(_context);
+    final permanent = entry.isDeletedPermanently;
     final confirmed = await DialogUtils.showConfirmDialog(
       context: _context,
       params: ConfirmDialogParams(
-        content: str.confirmDeleteEntry,
+        content: permanent ? str.confirmDeleteEntryPermanently : str.confirmDeleteEntry,
         negativeButtonText: str.alertCancel,
         positiveButtonText: str.delete,
       ),
     );
     if (!confirmed) return;
     if (selectedUuid == entry.uuid.uuid) _entryCubit.endEditing(null);
-    if (entry.isInRecycleBin) {
-      entry.file!.deleteEntry(entry, true);
-    } else {
-      entry.file!.deleteEntry(entry);
-    }
+    entry.file!.deleteEntry(entry, permanent);
     _vaultCubit.reemitLoadedState();
   }
 

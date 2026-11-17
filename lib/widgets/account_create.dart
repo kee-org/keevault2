@@ -28,6 +28,7 @@ import 'account_management_ui.dart';
 import 'centered_max_width.dart';
 import 'coloured_safe_area_widget.dart';
 import 'subscriber_terms_dialog.dart';
+import 'package:keevault/current_strings.dart';
 
 class IapDetails {
   List<ProductSubscription> products;
@@ -185,7 +186,7 @@ class _AccountCreateWidgetState extends State<AccountCreateWidget> {
           return;
         }
         if (accountCubit.state is AccountSubscribing) {
-          final str = S.current;
+          final str = CurrentStrings.current;
           await handlePurchaseItem(item, item.store == IapStore.Google, blockingOverlay, accountCubit, vaultCubit, str);
         } else {
           // We're not expecting this purchase so we will defer it until the user has

@@ -6,12 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:keevault/config/app.dart';
-import 'package:keevault/config/environment_config.dart';
 import 'package:keevault/config/routes.dart';
 import 'package:keevault/cubit/account_cubit.dart';
 import 'package:keevault/cubit/app_settings_cubit.dart';
 import 'package:keevault/cubit/autofill_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/extension_methods.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
 
@@ -131,38 +131,6 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
             accessChildren.add(
               SimpleSettingsTile(title: str.changePassword, subtitle: str.changePasswordDetail, onTap: changePassword),
             );
-            // This is the web app so there is no need to send the user to it
-            if (!KeeVaultPlatform.isWeb) {
-              accessChildren.add(
-                SettingsContainer(
-                  children: [
-                    Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
-                          child: Column(
-                            children: [
-                              Text(str.useWebAppForOtherSettings),
-                              TextButton.icon(
-                                icon: Text(str.openWebApp),
-                                label: Icon(Icons.open_in_new),
-                                onPressed: () async {
-                                  await DialogUtils.openUrl(
-                                    '${EnvironmentConfig.webUrl}/#pfEmail=$userEmail,dest=signin',
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                        Divider(height: 0.0),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            }
-
             accountChildren.add(
               SimpleSettingsTile(
                 title: str.changeEmailPrefs,
@@ -259,6 +227,26 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
               child: SettingsScreen(
                 title: str.settings,
                 children: [
+                  // Not an app setting: these are stored inside the vault itself, so only offered while one is open
+                  BlocBuilder<VaultCubit, VaultState>(
+                    builder: (context, vaultState) {
+                      if (vaultState is! VaultLoaded) return const SizedBox.shrink();
+                      return SettingsGroup(
+                        title: str.vaultSettingsSectionVault,
+                        children: [
+                          SimpleSettingsTile(
+                            title: str.vaultSettingsTitle(vaultState.vault.files.current.displayName),
+                            subtitle: str.vaultSettingsSubtitle,
+                            onTap: () async => await AppConfig.router.navigateTo(
+                              context,
+                              Routes.vaultSettings,
+                              transition: TransitionType.inFromRight,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                   SettingsGroup(
                     title: str.setGenTheme,
                     children: [

@@ -32,6 +32,11 @@ class MainActivity: FlutterFragmentActivity() {
                 } else {
                     result.error("INVALID_ARGUMENT", "Text cannot be null", null)
                 }
+            } else if (call.method == "clear") {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                // Unlike setting an empty clip, removing it does not trigger Android 13+'s "Copied" overlay.
+                clipboard.clearPrimaryClip()
+                result.success(null)
             } else {
                 result.notImplemented()
             }

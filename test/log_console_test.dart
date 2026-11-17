@@ -1,6 +1,7 @@
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/config/platform_capabilities.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/logging/log_buffer.dart';
 import 'package:keevault/logging/log_console.dart';
@@ -16,14 +17,14 @@ void main() {
     LogBuffer.init();
     SharedPreferences.setMockInitialValues({});
     await Settings.init(cacheProvider: SharePreferenceCache());
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-        supportedLocales: S.delegate.supportedLocales,
+        supportedLocales: S.supportedLocales,
         home: LogConsole(),
       ),
     );

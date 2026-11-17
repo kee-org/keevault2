@@ -2,7 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:jiffy/jiffy.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
-import 'package:keevault/generated/l10n.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/import/import_batch.dart';
 import 'package:keevault/import/import_exceptions.dart';
 import 'package:keevault/import/import_format.dart';
@@ -118,7 +118,7 @@ class ImportCubit extends Cubit<ImportState> {
         sourceTag: sourceName,
       );
       final dateTime = Jiffy.parseFromDateTime(now ?? DateTime.now()).format(pattern: 'd MMM yyyy HH:mm');
-      final groupName = S.current.importGroupName(sourceName, dateTime);
+      final groupName = CurrentStrings.current.importGroupName(sourceName, dateTime);
       l.i('Importing ${batch.items.length} items from ${_formatId.key} (${built.issues.length} build warnings)');
       await vaultCubit.importExternal(destination, built.file, groupName: groupName);
       _forget();

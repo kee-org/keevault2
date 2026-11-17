@@ -17,7 +17,7 @@ import 'package:keevault/cubit/autocomplete_cubit.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
-import 'package:keevault/generated/l10n.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/kprpc/kprpc_controller.dart';
 import 'package:keevault/kprpc/kprpc_features.dart';
 import 'package:keevault/kprpc/service/standard_icons.dart';
@@ -493,7 +493,7 @@ class AppTestHarness {
   static Future<AppTestHarness> create() async {
     // The same setting as main.dart: kdbx avoids 64-bit integer operations in the browser.
     KdbxFormat.dartWebWorkaround = kIsWeb;
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     SharedPreferences.setMockInitialValues({});
     await Settings.init(cacheProvider: SharePreferenceCache());
     final storage = MemoryVaultStorage();

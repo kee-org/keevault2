@@ -2,6 +2,7 @@ import 'package:fluro/fluro.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/config/app.dart';
 import 'package:keevault/config/routes.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/widgets/reset_account_prompt_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +29,7 @@ void main() {
   });
 
   setUp(() async {
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     resetScreenArguments = [];
     router = FluroRouter();
     router.define(
@@ -49,7 +50,7 @@ void main() {
       MaterialApp(
         navigatorKey: navigatorKey,
         localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-        supportedLocales: S.delegate.supportedLocales,
+        supportedLocales: S.supportedLocales,
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(

@@ -26,7 +26,7 @@ Future<void> _pump(WidgetTester tester, {required double width, required FieldVi
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-      supportedLocales: S.delegate.supportedLocales,
+      supportedLocales: S.supportedLocales,
       home: Scaffold(
         body: Center(
           child: SizedBox(

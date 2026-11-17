@@ -1,7676 +1,5325 @@
-// GENERATED CODE - DO NOT MODIFY BY HAND
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
 
-import 'intl/messages_all.dart';
+import 'l10n_en.dart';
 
-// **************************************************************************
-// Generator: Flutter Intl IDE plugin
-// Made by Localizely
-// **************************************************************************
+// ignore_for_file: type=lint
 
-// ignore_for_file: non_constant_identifier_names, lines_longer_than_80_chars
-// ignore_for_file: join_return_with_assignment, prefer_final_in_for_each
-// ignore_for_file: avoid_redundant_argument_values, avoid_escaping_inner_quotes
+/// Callers can lookup localized strings with an instance of S
+/// returned by `S.of(context)`.
+///
+/// Applications need to include `S.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/l10n.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: S.localizationsDelegates,
+///   supportedLocales: S.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the S.supportedLocales
+/// property.
+abstract class S {
+  S(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
-class S {
-  S();
-
-  static S? _current;
-
-  static S get current {
-    assert(
-      _current != null,
-      'No instance of S was loaded. Try to initialize the S delegate before accessing S.current.',
-    );
-    return _current!;
-  }
-
-  static const AppLocalizationDelegate delegate = AppLocalizationDelegate();
-
-  static Future<S> load(Locale locale) {
-    final name = (locale.countryCode?.isEmpty ?? false)
-        ? locale.languageCode
-        : locale.toString();
-    final localeName = Intl.canonicalizedLocale(name);
-    return initializeMessages(localeName).then((_) {
-      Intl.defaultLocale = localeName;
-      final instance = S();
-      S._current = instance;
-
-      return instance;
-    });
-  }
+  final String localeName;
 
   static S of(BuildContext context) {
-    final instance = S.maybeOf(context);
-    assert(
-      instance != null,
-      'No instance of S present in the widget tree. Did you add S.delegate in localizationsDelegates?',
-    );
-    return instance!;
-  }
-
-  static S? maybeOf(BuildContext context) {
-    return Localizations.of<S>(context, S);
-  }
-
-  /// `Loading`
-  String get loading {
-    return Intl.message('Loading', name: 'loading', desc: '', args: []);
-  }
-
-  /// `Downloading`
-  String get downloading {
-    return Intl.message('Downloading', name: 'downloading', desc: '', args: []);
-  }
-
-  /// `Opening`
-  String get opening {
-    return Intl.message('Opening', name: 'opening', desc: '', args: []);
-  }
-
-  /// `Merging`
-  String get merging {
-    return Intl.message('Merging', name: 'merging', desc: '', args: []);
-  }
-
-  /// `Identifying`
-  String get identifying {
-    return Intl.message('Identifying', name: 'identifying', desc: '', args: []);
-  }
-
-  /// `Authenticating`
-  String get authenticating {
-    return Intl.message(
-      'Authenticating',
-      name: 'authenticating',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Welcome {email}`
-  String welcome_message(Object email) {
-    return Intl.message(
-      'Welcome $email',
-      name: 'welcome_message',
-      desc: '',
-      args: [email],
-    );
-  }
-
-  /// `Enter your email address`
-  String get enter_your_email_address {
-    return Intl.message(
-      'Enter your email address',
-      name: 'enter_your_email_address',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter your account password`
-  String get enter_your_account_password {
-    return Intl.message(
-      'Enter your account password',
-      name: 'enter_your_account_password',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Email`
-  String get email {
-    return Intl.message('Email', name: 'email', desc: '', args: []);
-  }
-
-  /// `Password`
-  String get password {
-    return Intl.message('Password', name: 'password', desc: '', args: []);
-  }
-
-  /// `This field is required`
-  String get this_field_required {
-    return Intl.message(
-      'This field is required',
-      name: 'this_field_required',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unlock`
-  String get unlock {
-    return Intl.message('Unlock', name: 'unlock', desc: '', args: []);
-  }
-
-  /// `Save`
-  String get save {
-    return Intl.message('Save', name: 'save', desc: '', args: []);
-  }
-
-  /// `Save Vault`
-  String get saveVault {
-    return Intl.message('Save Vault', name: 'saveVault', desc: '', args: []);
-  }
-
-  /// `Lock`
-  String get lock {
-    return Intl.message('Lock', name: 'lock', desc: '', args: []);
-  }
-
-  /// `OTP`
-  String get otp {
-    return Intl.message('OTP', name: 'otp', desc: '', args: []);
-  }
-
-  /// `Showing all entries`
-  String get showing_all_entries {
-    return Intl.message(
-      'Showing all entries',
-      name: 'showing_all_entries',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unexpected error. Sorry! Please let us know, then close and restart the app. Details: {error}`
-  String unexpected_error(Object error) {
-    return Intl.message(
-      'Unexpected error. Sorry! Please let us know, then close and restart the app. Details: $error',
-      name: 'unexpected_error',
-      desc: '',
-      args: [error],
-    );
-  }
-
-  /// `Use biometrics`
-  String get unlock_with_biometrics {
-    return Intl.message(
-      'Use biometrics',
-      name: 'unlock_with_biometrics',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Do you want to keep your changes?`
-  String get keep_your_changes_question {
-    return Intl.message(
-      'Do you want to keep your changes?',
-      name: 'keep_your_changes_question',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Discard`
-  String get discard {
-    return Intl.message('Discard', name: 'discard', desc: '', args: []);
-  }
-
-  /// `Keep`
-  String get keep {
-    return Intl.message('Keep', name: 'keep', desc: '', args: []);
-  }
-
-  /// `Colour`
-  String get color {
-    return Intl.message('Colour', name: 'color', desc: '', args: []);
-  }
-
-  /// `Title`
-  String get sortTitle {
-    return Intl.message('Title', name: 'sortTitle', desc: '', args: []);
-  }
-
-  /// `Title - reversed`
-  String get sortTitleReversed {
-    return Intl.message(
-      'Title - reversed',
-      name: 'sortTitleReversed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Recently updated`
-  String get sortModified {
-    return Intl.message(
-      'Recently updated',
-      name: 'sortModified',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Least recently updated`
-  String get sortModifiedReversed {
-    return Intl.message(
-      'Least recently updated',
-      name: 'sortModifiedReversed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Newest`
-  String get sortCreated {
-    return Intl.message('Newest', name: 'sortCreated', desc: '', args: []);
-  }
-
-  /// `Oldest`
-  String get sortCreatedReversed {
-    return Intl.message(
-      'Oldest',
-      name: 'sortCreatedReversed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Manage your Kee Vault account`
-  String get manageAccountDetail {
-    return Intl.message(
-      'Manage your Kee Vault account',
-      name: 'manageAccountDetail',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Manage account`
-  String get manageAccount {
-    return Intl.message(
-      'Manage account',
-      name: 'manageAccount',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Not a valid email address. Please try again.`
-  String get emailValidationFail {
-    return Intl.message(
-      'Not a valid email address. Please try again.',
-      name: 'emailValidationFail',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enable Quick sign-in (biometrics)`
-  String get biometricSignIn {
-    return Intl.message(
-      'Enable Quick sign-in (biometrics)',
-      name: 'biometricSignIn',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You must change your device's Autofill provider to {appName}.`
-  String enableAutofillRequired(Object appName) {
-    return Intl.message(
-      'You must change your device\'s Autofill provider to $appName.',
-      name: 'enableAutofillRequired',
-      desc: '',
-      args: [appName],
-    );
-  }
-
-  /// `Kee Vault is correctly set as your device's Autofill provider.`
-  String get autofillEnabled {
-    return Intl.message(
-      'Kee Vault is correctly set as your device\'s Autofill provider.',
-      name: 'autofillEnabled',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// ` You need to add a Passcode, FaceId or TouchId to your device too!`
-  String get autofillRequiresQU {
-    return Intl.message(
-      ' You need to add a Passcode, FaceId or TouchId to your device too!',
-      name: 'autofillRequiresQU',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enable Autofill`
-  String get enableAutofill {
-    return Intl.message(
-      'Enable Autofill',
-      name: 'enableAutofill',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `1. Please switch to your device's Settings app and load the "Passwords" section.\n\n2. Click on "AutoFill passwords".\n\n3. Ensure the switch at the top is enabled.\n\n4. Deselect Keychain (or other selected items) and then select "{appName}".\n\nThen switch back to this Kee Vault App and click "OK" to confirm that you are finished.\n\nFinally, double check that the status information in the Kee Vault Settings page now says that AutoFill is enabled.\n\nApologies that we can't make this easier - Apple won't allow us to help you in this situation.`
-  String enableAutofillIosInstructions(Object appName) {
-    return Intl.message(
-      '1. Please switch to your device\'s Settings app and load the "Passwords" section.\n\n2. Click on "AutoFill passwords".\n\n3. Ensure the switch at the top is enabled.\n\n4. Deselect Keychain (or other selected items) and then select "$appName".\n\nThen switch back to this Kee Vault App and click "OK" to confirm that you are finished.\n\nFinally, double check that the status information in the Kee Vault Settings page now says that AutoFill is enabled.\n\nApologies that we can\'t make this easier - Apple won\'t allow us to help you in this situation.',
-      name: 'enableAutofillIosInstructions',
-      desc: '',
-      args: [appName],
-    );
-  }
-
-  /// `You can change some additional settings from the Kee Vault web app by using your web browser to sign in to Kee Vault.`
-  String get useWebAppForOtherSettings {
-    return Intl.message(
-      'You can change some additional settings from the Kee Vault web app by using your web browser to sign in to Kee Vault.',
-      name: 'useWebAppForOtherSettings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Open Kee Vault in your browser`
-  String get openWebApp {
-    return Intl.message(
-      'Open Kee Vault in your browser',
-      name: 'openWebApp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Edit your subscription, payment details or email contact preferences from the Kee Vault Account website.`
-  String get manageAccountSettingsDetail {
-    return Intl.message(
-      'Edit your subscription, payment details or email contact preferences from the Kee Vault Account website.',
-      name: 'manageAccountSettingsDetail',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Device AutoFill`
-  String get deviceAutoFill {
-    return Intl.message(
-      'Device AutoFill',
-      name: 'deviceAutoFill',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Quick sign-in`
-  String get quickSignIn {
-    return Intl.message(
-      'Quick sign-in',
-      name: 'quickSignIn',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Use device biometrics or {pinName} for faster sign-in`
-  String quickSignInExplainer(Object pinName) {
-    return Intl.message(
-      'Use device biometrics or $pinName for faster sign-in',
-      name: 'quickSignInExplainer',
-      desc: '',
-      args: [pinName],
-    );
-  }
-
-  /// `Integration settings`
-  String get integrationSettings {
-    return Intl.message(
-      'Integration settings',
-      name: 'integrationSettings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `These settings help you to refine when this entry is autofilled into other apps and websites. Some settings apply only to when you use Kee on a desktop computer and others only to specific mobile platforms (such as Android).`
-  String get integrationSettingsExplainer {
-    return Intl.message(
-      'These settings help you to refine when this entry is autofilled into other apps and websites. Some settings apply only to when you use Kee on a desktop computer and others only to specific mobile platforms (such as Android).',
-      name: 'integrationSettingsExplainer',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Additional URLs to match`
-  String get additionalUrlsToMatch {
-    return Intl.message(
-      'Additional URLs to match',
-      name: 'additionalUrlsToMatch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Android app technical names to match`
-  String get androidAppIdsToMatch {
-    return Intl.message(
-      'Android app technical names to match',
-      name: 'androidAppIdsToMatch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Offer this entry for autofill in the Kee browser extension on desktop, and in apps and browsers on mobile`
-  String get showEntryInBrowsersAndApps {
-    return Intl.message(
-      'Offer this entry for autofill in the Kee browser extension on desktop, and in apps and browsers on mobile',
-      name: 'showEntryInBrowsersAndApps',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `If you select Exact (for use on desktop web browsers) we'll use Hostname matching on mobile instead because Android and iOS do not permit Exact matching.`
-  String get minURLMatchAccuracyExactWarning {
-    return Intl.message(
-      'If you select Exact (for use on desktop web browsers) we\'ll use Hostname matching on mobile instead because Android and iOS do not permit Exact matching.',
-      name: 'minURLMatchAccuracyExactWarning',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Add`
-  String get add {
-    return Intl.message('Add', name: 'add', desc: '', args: []);
-  }
-
-  /// `The URL only needs to be part of the same domain to match.`
-  String get minimumMatchAccuracyDomainExplainer {
-    return Intl.message(
-      'The URL only needs to be part of the same domain to match.',
-      name: 'minimumMatchAccuracyDomainExplainer',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The URL must match the hostname (domain and subdomains) and port.`
-  String get minimumMatchAccuracyHostnameExplainer {
-    return Intl.message(
-      'The URL must match the hostname (domain and subdomains) and port.',
-      name: 'minimumMatchAccuracyHostnameExplainer',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The URL must match exactly including full path and query string.`
-  String get minimumMatchAccuracyExactExplainer {
-    return Intl.message(
-      'The URL must match exactly including full path and query string.',
-      name: 'minimumMatchAccuracyExactExplainer',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Set as default`
-  String get setDefault {
-    return Intl.message(
-      'Set as default',
-      name: 'setDefault',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Additional characters`
-  String get additionalCharacters {
-    return Intl.message(
-      'Additional characters',
-      name: 'additionalCharacters',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Preset`
-  String get preset {
-    return Intl.message('Preset', name: 'preset', desc: '', args: []);
-  }
-
-  /// `Manage presets`
-  String get managePresets {
-    return Intl.message(
-      'Manage presets',
-      name: 'managePresets',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Manage password presets`
-  String get managePasswordPresets {
-    return Intl.message(
-      'Manage password presets',
-      name: 'managePasswordPresets',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Move`
-  String get move {
-    return Intl.message('Move', name: 'move', desc: '', args: []);
-  }
-
-  /// `New Group`
-  String get newGroup {
-    return Intl.message('New Group', name: 'newGroup', desc: '', args: []);
-  }
-
-  /// `Long-press on a group to rename, move or delete it, or to create a new subgroup.`
-  String get longPressGroupExplanation {
-    return Intl.message(
-      'Long-press on a group to rename, move or delete it, or to create a new subgroup.',
-      name: 'longPressGroupExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Right-click on a group to rename, move or delete it, or to create a new subgroup.`
-  String get rightClickGroupExplanation {
-    return Intl.message(
-      'Right-click on a group to rename, move or delete it, or to create a new subgroup.',
-      name: 'rightClickGroupExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Restore`
-  String get restore {
-    return Intl.message('Restore', name: 'restore', desc: '', args: []);
-  }
-
-  /// `Enter the new name for the group`
-  String get groupNameRenameExplanation {
-    return Intl.message(
-      'Enter the new name for the group',
-      name: 'groupNameRenameExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter the name for the new group`
-  String get groupNameNewExplanation {
-    return Intl.message(
-      'Enter the name for the new group',
-      name: 'groupNameNewExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Delete the group and all entries within it?`
-  String get deleteGroupConfirm {
-    return Intl.message(
-      'Delete the group and all entries within it?',
-      name: 'deleteGroupConfirm',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Permanently delete the group and all entries within it?`
-  String get permanentlyDeleteGroupConfirm {
-    return Intl.message(
-      'Permanently delete the group and all entries within it?',
-      name: 'permanentlyDeleteGroupConfirm',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Select the new parent for the "{name}" group`
-  String chooseNewParentGroupForGroup(Object name) {
-    return Intl.message(
-      'Select the new parent for the "$name" group',
-      name: 'chooseNewParentGroupForGroup',
-      desc: '',
-      args: [name],
-    );
-  }
-
-  /// `Select the group for this entry`
-  String get chooseNewParentGroupForEntry {
-    return Intl.message(
-      'Select the group for this entry',
-      name: 'chooseNewParentGroupForEntry',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Select the group in which to restore this item`
-  String get chooseRestoreGroup {
-    return Intl.message(
-      'Select the group in which to restore this item',
-      name: 'chooseRestoreGroup',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Labels allow you to categorise your entries.`
-  String get labelsExplanation {
-    return Intl.message(
-      'Labels allow you to categorise your entries.',
-      name: 'labelsExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unlike Groups, each entry can be assigned more than one label.`
-  String get labelsExplanation2 {
-    return Intl.message(
-      'Unlike Groups, each entry can be assigned more than one label.',
-      name: 'labelsExplanation2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Add new or existing labels to entries by editing the entry.`
-  String get labelAssignmentExplanation {
-    return Intl.message(
-      'Add new or existing labels to entries by editing the entry.',
-      name: 'labelAssignmentExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Select labels above to display only entries with a matching label.`
-  String get labelFilteringHint {
-    return Intl.message(
-      'Select labels above to display only entries with a matching label.',
-      name: 'labelFilteringHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Label`
-  String get label {
-    return Intl.message('Label', name: 'label', desc: '', args: []);
-  }
-
-  /// `Labels`
-  String get labels {
-    return Intl.message('Labels', name: 'labels', desc: '', args: []);
-  }
-
-  /// `Colours allow you to categorise your entries in a more simplistic and visual way than Groups or Labels.`
-  String get colorsExplanation {
-    return Intl.message(
-      'Colours allow you to categorise your entries in a more simplistic and visual way than Groups or Labels.',
-      name: 'colorsExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Select colours above to display only entries with a matching colour.`
-  String get colorFilteringHint {
-    return Intl.message(
-      'Select colours above to display only entries with a matching colour.',
-      name: 'colorFilteringHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `These options change how Search uses your text input to find entries.`
-  String get textFilteringHint {
-    return Intl.message(
-      'These options change how Search uses your text input to find entries.',
-      name: 'textFilteringHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Search in these entry fields:`
-  String get searchSearchIn {
-    return Intl.message(
-      'Search in these entry fields:',
-      name: 'searchSearchIn',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Other standard fields`
-  String get searchOtherStandard {
-    return Intl.message(
-      'Other standard fields',
-      name: 'searchOtherStandard',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Other protected fields`
-  String get searchOtherSecure {
-    return Intl.message(
-      'Other protected fields',
-      name: 'searchOtherSecure',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Notes`
-  String get notes {
-    return Intl.message('Notes', name: 'notes', desc: '', args: []);
-  }
-
-  /// `Website`
-  String get website {
-    return Intl.message('Website', name: 'website', desc: '', args: []);
-  }
-
-  /// `Include entry history`
-  String get searchHistory {
-    return Intl.message(
-      'Include entry history',
-      name: 'searchHistory',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Colours`
-  String get colors {
-    return Intl.message('Colours', name: 'colors', desc: '', args: []);
-  }
-
-  /// `Filtered by {criteria}`
-  String filteredByCriteria(Object criteria) {
-    return Intl.message(
-      'Filtered by $criteria',
-      name: 'filteredByCriteria',
-      desc: '',
-      args: [criteria],
-    );
-  }
-
-  /// `Choose an icon`
-  String get chooseAnIcon {
-    return Intl.message(
-      'Choose an icon',
-      name: 'chooseAnIcon',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Generate single password`
-  String get generateSinglePassword {
-    return Intl.message(
-      'Generate single password',
-      name: 'generateSinglePassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Action needed`
-  String get vaultStatusActionNeeded {
-    return Intl.message(
-      'Action needed',
-      name: 'vaultStatusActionNeeded',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Uploading`
-  String get vaultStatusUploading {
-    return Intl.message(
-      'Uploading',
-      name: 'vaultStatusUploading',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Saving`
-  String get vaultStatusSaving {
-    return Intl.message(
-      'Saving',
-      name: 'vaultStatusSaving',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Refreshing`
-  String get vaultStatusRefreshing {
-    return Intl.message(
-      'Refreshing',
-      name: 'vaultStatusRefreshing',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Error`
-  String get vaultStatusError {
-    return Intl.message('Error', name: 'vaultStatusError', desc: '', args: []);
-  }
-
-  /// `Save needed`
-  String get vaultStatusSaveNeeded {
-    return Intl.message(
-      'Save needed',
-      name: 'vaultStatusSaveNeeded',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Loaded`
-  String get vaultStatusLoaded {
-    return Intl.message(
-      'Loaded',
-      name: 'vaultStatusLoaded',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unknown state`
-  String get vaultStatusUnknownState {
-    return Intl.message(
-      'Unknown state',
-      name: 'vaultStatusUnknownState',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your password has changed`
-  String get vaultStatusDescPasswordChanged {
-    return Intl.message(
-      'Your password has changed',
-      name: 'vaultStatusDescPasswordChanged',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Merging your changes from your other devices`
-  String get vaultStatusDescMerging {
-    return Intl.message(
-      'Merging your changes from your other devices',
-      name: 'vaultStatusDescMerging',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Uploading your changes`
-  String get vaultStatusDescUploading {
-    return Intl.message(
-      'Uploading your changes',
-      name: 'vaultStatusDescUploading',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Saving your changes`
-  String get vaultStatusDescSaving {
-    return Intl.message(
-      'Saving your changes',
-      name: 'vaultStatusDescSaving',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Checking for changes from your other devices`
-  String get vaultStatusDescRefreshing {
-    return Intl.message(
-      'Checking for changes from your other devices',
-      name: 'vaultStatusDescRefreshing',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `There are changes from other devices which will be merged with this device when you next save.`
-  String get vaultStatusDescSaveNeeded {
-    return Intl.message(
-      'There are changes from other devices which will be merged with this device when you next save.',
-      name: 'vaultStatusDescSaveNeeded',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your Vault is loaded and ready for use.`
-  String get vaultStatusDescLoaded {
-    return Intl.message(
-      'Your Vault is loaded and ready for use.',
-      name: 'vaultStatusDescLoaded',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `If this situation does not automatically resolve itself within a minute, please check the Console Log in the Help section, report the problem and restart the app.`
-  String get vaultStatusDescUnknown {
-    return Intl.message(
-      'If this situation does not automatically resolve itself within a minute, please check the Console Log in the Help section, report the problem and restart the app.',
-      name: 'vaultStatusDescUnknown',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unlock your Vault`
-  String get unlockRequired {
-    return Intl.message(
-      'Unlock your Vault',
-      name: 'unlockRequired',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unlock your Vault ({email})`
-  String unlockRequiredForAccount(Object email) {
-    return Intl.message(
-      'Unlock your Vault ($email)',
-      name: 'unlockRequiredForAccount',
-      desc: '',
-      args: [email],
-    );
-  }
-
-  /// `Try again`
-  String get tryAgain {
-    return Intl.message('Try again', name: 'tryAgain', desc: '', args: []);
-  }
-
-  /// `Not signed in`
-  String get notSignedIn {
-    return Intl.message(
-      'Not signed in',
-      name: 'notSignedIn',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please re-enter your password`
-  String get reenterYourPassword {
-    return Intl.message(
-      'Please re-enter your password',
-      name: 'reenterYourPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Reveal search options and other filters`
-  String get filterTooltipClosed {
-    return Intl.message(
-      'Reveal search options and other filters',
-      name: 'filterTooltipClosed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Show matching entries`
-  String get filterTooltipOpen {
-    return Intl.message(
-      'Show matching entries',
-      name: 'filterTooltipOpen',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `New profile`
-  String get newProfile {
-    return Intl.message('New profile', name: 'newProfile', desc: '', args: []);
-  }
-
-  /// `You need to agree to the `
-  String get localOnlyAgree1 {
-    return Intl.message(
-      'You need to agree to the ',
-      name: 'localOnlyAgree1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Terms of Service and Privacy Statement`
-  String get localOnlyAgree2 {
-    return Intl.message(
-      'Terms of Service and Privacy Statement',
-      name: 'localOnlyAgree2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `. We'll remember this until you uninstall the app or clear the app data. You MUST avoid clearing stored App data or you will also delete the passwords, usernames and other data you store in the app!`
-  String get localOnlyAgree3 {
-    return Intl.message(
-      '. We\'ll remember this until you uninstall the app or clear the app data. You MUST avoid clearing stored App data or you will also delete the passwords, usernames and other data you store in the app!',
-      name: 'localOnlyAgree3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `I understand and agree to the above`
-  String get localOnlyAgree4 {
-    return Intl.message(
-      'I understand and agree to the above',
-      name: 'localOnlyAgree4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Creating`
-  String get creating {
-    return Intl.message('Creating', name: 'creating', desc: '', args: []);
-  }
-
-  /// `By using this app for free without an associated Kee Vault account, you are bound by the same terms and privacy policy as a user with an Account.`
-  String get freeUserTermsPopup1 {
-    return Intl.message(
-      'By using this app for free without an associated Kee Vault account, you are bound by the same terms and privacy policy as a user with an Account.',
-      name: 'freeUserTermsPopup1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `However, some terms will obviously not be relevant to you immediately. To save time, you could skip these sections of the Terms of Service: B - Account Terms, E - Payment, F - Free Trial and G - Cancellation and Termination, although you might wish to review them anyway if you think that you may sign up for an Account one day in the future.`
-  String get freeUserTermsPopup2 {
-    return Intl.message(
-      'However, some terms will obviously not be relevant to you immediately. To save time, you could skip these sections of the Terms of Service: B - Account Terms, E - Payment, F - Free Trial and G - Cancellation and Termination, although you might wish to review them anyway if you think that you may sign up for an Account one day in the future.',
-      name: 'freeUserTermsPopup2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You can view the documents here:`
-  String get freeUserTermsPopup3 {
-    return Intl.message(
-      'You can view the documents here:',
-      name: 'freeUserTermsPopup3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You will be given a further opportunity to review these documents if you later create a Kee Vault account.`
-  String get freeUserTermsPopup4 {
-    return Intl.message(
-      'You will be given a further opportunity to review these documents if you later create a Kee Vault account.',
-      name: 'freeUserTermsPopup4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please choose a password`
-  String get chooseAPassword {
-    return Intl.message(
-      'Please choose a password',
-      name: 'chooseAPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault supports one free user on your device. The passwords you store into your Vault will be held securely on only this device so you should ensure that you do not delete the App's Data and that you take regular backups.`
-  String get localOnlyIntro {
-    return Intl.message(
-      'Kee Vault supports one free user on your device. The passwords you store into your Vault will be held securely on only this device so you should ensure that you do not delete the App\'s Data and that you take regular backups.',
-      name: 'localOnlyIntro',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You have no password entries yet. Create one using the + button below. If you have passwords already stored in the standard KDBX (KeePass) format you can import them.`
-  String get noEntriesCreateNewInstruction {
-    return Intl.message(
-      'You have no password entries yet. Create one using the + button below. If you have passwords already stored in the standard KDBX (KeePass) format you can import them.',
-      name: 'noEntriesCreateNewInstruction',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter your other password. This may be the old password you used on this device.`
-  String get importUnlockRequired {
-    return Intl.message(
-      'Enter your other password. This may be the old password you used on this device.',
-      name: 'importUnlockRequired',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Thanks for signing in to a Kee Vault account. You already had a locally stored Vault on this device.`
-  String get importedFree1 {
-    return Intl.message(
-      'Thanks for signing in to a Kee Vault account. You already had a locally stored Vault on this device.',
-      name: 'importedFree1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We have automatically imported your local passwords to a new Group in your Kee Vault account. You may wish to rename the group or manually remove/edit the entries to resolve any duplication. You can read more about this and find more detailed instructions in `
-  String get importedFree2 {
-    return Intl.message(
-      'We have automatically imported your local passwords to a new Group in your Kee Vault account. You may wish to rename the group or manually remove/edit the entries to resolve any duplication. You can read more about this and find more detailed instructions in ',
-      name: 'importedFree2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `this community forum topic`
-  String get thisCommunityForumTopic {
-    return Intl.message(
-      'this community forum topic',
-      name: 'thisCommunityForumTopic',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We have imported your passwords to a new Group in your Kee Vault. You may wish to rename the group or manually remove/edit the entries to resolve any duplication. You can read more about this and find more detailed instructions in `
-  String get importedManual {
-    return Intl.message(
-      'We have imported your passwords to a new Group in your Kee Vault. You may wish to rename the group or manually remove/edit the entries to resolve any duplication. You can read more about this and find more detailed instructions in ',
-      name: 'importedManual',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Import completed`
-  String get importComplete {
-    return Intl.message(
-      'Import completed',
-      name: 'importComplete',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Continue to your Vault`
-  String get importedContinueToVault {
-    return Intl.message(
-      'Continue to your Vault',
-      name: 'importedContinueToVault',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Export`
-  String get export {
-    return Intl.message('Export', name: 'export', desc: '', args: []);
-  }
-
-  /// `Import / Export`
-  String get importExport {
-    return Intl.message(
-      'Import / Export',
-      name: 'importExport',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `.kdbx file (Kee Vault, KeePass, etc.)`
-  String get importKdbx {
-    return Intl.message(
-      '.kdbx file (Kee Vault, KeePass, etc.)',
-      name: 'importKdbx',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We'll try using the same password you have used to open your current Kee Vault. If that doesn't work, you can type in the correct password in a moment.`
-  String get willTrySamePasswordFirst {
-    return Intl.message(
-      'We\'ll try using the same password you have used to open your current Kee Vault. If that doesn\'t work, you can type in the correct password in a moment.',
-      name: 'willTrySamePasswordFirst',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault uses a standard format to securely store your passwords. You are free to export your passwords in this format to create a backup of your data. You can also import additional passwords to your vault from this screen.`
-  String get keeVaultFormatExplainer {
-    return Intl.message(
-      'Kee Vault uses a standard format to securely store your passwords. You are free to export your passwords in this format to create a backup of your data. You can also import additional passwords to your vault from this screen.',
-      name: 'keeVaultFormatExplainer',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Exports are encrypted and can be unlocked using the same password you use to open your Kee Vault.`
-  String get exportUsesCurrentPassword {
-    return Intl.message(
-      'Exports are encrypted and can be unlocked using the same password you use to open your Kee Vault.',
-      name: 'exportUsesCurrentPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Remember that Exports do not automatically update. The information stored within and the password required to unlock it does not change after you create the export.`
-  String get rememberExportsDoNotUpdate {
-    return Intl.message(
-      'Remember that Exports do not automatically update. The information stored within and the password required to unlock it does not change after you create the export.',
-      name: 'rememberExportsDoNotUpdate',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Remember chosen filter group`
-  String get rememberFilterGroup {
-    return Intl.message(
-      'Remember chosen filter group',
-      name: 'rememberFilterGroup',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Show`
-  String get show {
-    return Intl.message('Show', name: 'show', desc: '', args: []);
-  }
-
-  /// `Hide`
-  String get hide {
-    return Intl.message('Hide', name: 'hide', desc: '', args: []);
-  }
-
-  /// `Reset entry to this state`
-  String get resetEntryToThis {
-    return Intl.message(
-      'Reset entry to this state',
-      name: 'resetEntryToThis',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Entry history`
-  String get entryHistory {
-    return Intl.message(
-      'Entry history',
-      name: 'entryHistory',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Old versions of this entry are listed below. If you need to revert to an older version, we will automatically add your latest saved version to this list.`
-  String get entryHistoryExplainer {
-    return Intl.message(
-      'Old versions of this entry are listed below. If you need to revert to an older version, we will automatically add your latest saved version to this list.',
-      name: 'entryHistoryExplainer',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your unsaved changes will be permanently lost if you change to this older version now. Do you want to discard your changes?`
-  String get revertUnsavedWarning {
-    return Intl.message(
-      'Your unsaved changes will be permanently lost if you change to this older version now. Do you want to discard your changes?',
-      name: 'revertUnsavedWarning',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Medium-sized file attachments like this one are allowed. However, including more than a small number of them in your Vault will significantly slow down common tasks such as signing-in to your Vault and saving changes. Try to keep your attachments below 20KB`
-  String get entryAttachmentSizeWarning {
-    return Intl.message(
-      'Medium-sized file attachments like this one are allowed. However, including more than a small number of them in your Vault will significantly slow down common tasks such as signing-in to your Vault and saving changes. Try to keep your attachments below 20KB',
-      name: 'entryAttachmentSizeWarning',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Large-sized file attachments like this one are not allowed because including them in your Vault will significantly slow down common tasks such as signing-in to your Vault and saving changes. Keep your attachments to a maximum of 250KB`
-  String get entryAttachmentSizeError {
-    return Intl.message(
-      'Large-sized file attachments like this one are not allowed because including them in your Vault will significantly slow down common tasks such as signing-in to your Vault and saving changes. Keep your attachments to a maximum of 250KB',
-      name: 'entryAttachmentSizeError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Add small attachment`
-  String get addAttachment {
-    return Intl.message(
-      'Add small attachment',
-      name: 'addAttachment',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `{count} bytes`
-  String sizeBytes(Object count) {
-    return Intl.message(
-      '$count bytes',
-      name: 'sizeBytes',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `Delete attachment`
-  String get deleteAttachment {
-    return Intl.message(
-      'Delete attachment',
-      name: 'deleteAttachment',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Share`
-  String get share {
-    return Intl.message('Share', name: 'share', desc: '', args: []);
-  }
-
-  /// `Are you sure you want to delete {name}`
-  String attachmentConfirmDelete(Object name) {
-    return Intl.message(
-      'Are you sure you want to delete $name',
-      name: 'attachmentConfirmDelete',
-      desc: '',
-      args: [name],
-    );
-  }
-
-  /// `Delete`
-  String get delete {
-    return Intl.message('Delete', name: 'delete', desc: '', args: []);
-  }
-
-  /// `Permission error`
-  String get permissionError {
-    return Intl.message(
-      'Permission error',
-      name: 'permissionError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we can't {action} unless you grant us permission. Please grant the permission in your settings and then try again.`
-  String permissionDeniedPermanentlyError(Object action) {
-    return Intl.message(
-      'Sorry, we can\'t $action unless you grant us permission. Please grant the permission in your settings and then try again.',
-      name: 'permissionDeniedPermanentlyError',
-      desc: '',
-      args: [action],
-    );
-  }
-
-  /// `Cancel {action}`
-  String cancelExportOrImport(Object action) {
-    return Intl.message(
-      'Cancel $action',
-      name: 'cancelExportOrImport',
-      desc: '',
-      args: [action],
-    );
-  }
-
-  /// `Open settings`
-  String get openSettings {
-    return Intl.message(
-      'Open settings',
-      name: 'openSettings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we can't {action} unless you grant us permission. Please try again.`
-  String permissionDeniedError(Object action) {
-    return Intl.message(
-      'Sorry, we can\'t $action unless you grant us permission. Please try again.',
-      name: 'permissionDeniedError',
-      desc: '',
-      args: [action],
-    );
-  }
-
-  /// `Export error`
-  String get exportError {
-    return Intl.message(
-      'Export error',
-      name: 'exportError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Import error`
-  String get importError {
-    return Intl.message(
-      'Import error',
-      name: 'importError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we were unable to export to this location. Please check that you have enabled the necessary permissions for Kee Vault to access the file. If you still have problems please report it on the community forum along with full details of your device so that we can investigate whether we can add support for your particular device in future.`
-  String get exportErrorDetails {
-    return Intl.message(
-      'Sorry, we were unable to export to this location. Please check that you have enabled the necessary permissions for Kee Vault to access the file. If you still have problems please report it on the community forum along with full details of your device so that we can investigate whether we can add support for your particular device in future.',
-      name: 'exportErrorDetails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we were unable to import this file. Please check that it is a valid KDBX file and that you have enabled the necessary permissions for Kee Vault to access the file. If you still have problems please report it on the community forum along with full details of your device so that we can investigate whether we can add support for your particular device in future.`
-  String get importErrorDetails {
-    return Intl.message(
-      'Sorry, we were unable to import this file. Please check that it is a valid KDBX file and that you have enabled the necessary permissions for Kee Vault to access the file. If you still have problems please report it on the community forum along with full details of your device so that we can investigate whether we can add support for your particular device in future.',
-      name: 'importErrorDetails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we were unable to import this KDBX file. You probably need to save it in a different way. More details: `
-  String get importErrorKdbx {
-    return Intl.message(
-      'Sorry, we were unable to import this KDBX file. You probably need to save it in a different way. More details: ',
-      name: 'importErrorKdbx',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We export the latest saved version of your Kee Vault. You may want to save your current changes before exporting.`
-  String get exportDirtyFileWarning {
-    return Intl.message(
-      'We export the latest saved version of your Kee Vault. You may want to save your current changes before exporting.',
-      name: 'exportDirtyFileWarning',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Export anyway`
-  String get exportAnyway {
-    return Intl.message(
-      'Export anyway',
-      name: 'exportAnyway',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Incorrect file`
-  String get incorrectFile {
-    return Intl.message(
-      'Incorrect file',
-      name: 'incorrectFile',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please select a KDBX file.`
-  String get selectKdbxFile {
-    return Intl.message(
-      'Please select a KDBX file.',
-      name: 'selectKdbxFile',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Invalid TOTP code`
-  String get otpManualError {
-    return Intl.message(
-      'Invalid TOTP code',
-      name: 'otpManualError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You did not enter a valid TOTP base32 code. Please try again.`
-  String get otpManualErrorBody {
-    return Intl.message(
-      'You did not enter a valid TOTP base32 code. Please try again.',
-      name: 'otpManualErrorBody',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Time-based One Time Password`
-  String get otpManualTitle {
-    return Intl.message(
-      'Time-based One Time Password',
-      name: 'otpManualTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `TOTP code (base32 format)`
-  String get otpCodeLabel {
-    return Intl.message(
-      'TOTP code (base32 format)',
-      name: 'otpCodeLabel',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, your device did not allow us to open the settings for this app. Please use your device settings app to find and change the permissions settings for Kee Vault and then return here to try again.`
-  String get permissionSettingsOpenError {
-    return Intl.message(
-      'Sorry, your device did not allow us to open the settings for this app. Please use your device settings app to find and change the permissions settings for Kee Vault and then return here to try again.',
-      name: 'permissionSettingsOpenError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Add field`
-  String get addField {
-    return Intl.message('Add field', name: 'addField', desc: '', args: []);
-  }
-
-  /// `Add TOTP / 2FA secret`
-  String get addTOTPSecret {
-    return Intl.message(
-      'Add TOTP / 2FA secret',
-      name: 'addTOTPSecret',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Exported`
-  String get exported {
-    return Intl.message('Exported', name: 'exported', desc: '', args: []);
-  }
-
-  /// `Visit the forum`
-  String get visitTheForum {
-    return Intl.message(
-      'Visit the forum',
-      name: 'visitTheForum',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter a number between {x} and {y}`
-  String enterNumberBetweenXAndY(Object x, Object y) {
-    return Intl.message(
-      'Enter a number between $x and $y',
-      name: 'enterNumberBetweenXAndY',
-      desc: '',
-      args: [x, y],
-    );
-  }
-
-  /// `Require full password every (days)`
-  String get requireFullPasswordEvery {
-    return Intl.message(
-      'Require full password every (days)',
-      name: 'requireFullPasswordEvery',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Automatically sign-in for (seconds)`
-  String get automaticallySignInFor {
-    return Intl.message(
-      'Automatically sign-in for (seconds)',
-      name: 'automaticallySignInFor',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `To access your passwords please confirm it's you`
-  String get confirmItsYou {
-    return Intl.message(
-      'To access your passwords please confirm it\'s you',
-      name: 'confirmItsYou',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Remember your Vault password?`
-  String get rememberVaultPassword {
-    return Intl.message(
-      'Remember your Vault password?',
-      name: 'rememberVaultPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Access Kee Vault faster by protecting your password with biometrics or your device {PINname}`
-  String biometricsStoreDescription(Object PINname) {
-    return Intl.message(
-      'Access Kee Vault faster by protecting your password with biometrics or your device $PINname',
-      name: 'biometricsStoreDescription',
-      desc: '',
-      args: [PINname],
-    );
-  }
-
-  /// `Hexadecimal`
-  String get hexadecimal {
-    return Intl.message('Hexadecimal', name: 'hexadecimal', desc: '', args: []);
-  }
-
-  /// `Share/view logs`
-  String get openLogConsole {
-    return Intl.message(
-      'Share/view logs',
-      name: 'openLogConsole',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Autofilling`
-  String get autofilling {
-    return Intl.message('Autofilling', name: 'autofilling', desc: '', args: []);
-  }
-
-  /// `attach a file`
-  String get permissionReasonAttachFile {
-    return Intl.message(
-      'attach a file',
-      name: 'permissionReasonAttachFile',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `quickly scan QR codes (barcodes)`
-  String get permissionReasonScanBarcodes {
-    return Intl.message(
-      'quickly scan QR codes (barcodes)',
-      name: 'permissionReasonScanBarcodes',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Attachment error`
-  String get attachmentError {
-    return Intl.message(
-      'Attachment error',
-      name: 'attachmentError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we were unable to attach this file. Please check that you have enabled the necessary permissions for Kee Vault to access the file. If you still have problems please report it on the community forum along with full details of your device so that we can investigate whether we can add support for your particular device in future.`
-  String get attachmentErrorDetails {
-    return Intl.message(
-      'Sorry, we were unable to attach this file. Please check that you have enabled the necessary permissions for Kee Vault to access the file. If you still have problems please report it on the community forum along with full details of your device so that we can investigate whether we can add support for your particular device in future.',
-      name: 'attachmentErrorDetails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// ` : A field in this entry is corrupt. Please check the 'Help > Console log' for details.`
-  String get errorCorruptField {
-    return Intl.message(
-      ' : A field in this entry is corrupt. Please check the \'Help > Console log\' for details.',
-      name: 'errorCorruptField',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Got it`
-  String get gotIt {
-    return Intl.message('Got it', name: 'gotIt', desc: '', args: []);
-  }
-
-  /// `Your password entries`
-  String get yourPasswordEntries {
-    return Intl.message(
-      'Your password entries',
-      name: 'yourPasswordEntries',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `\nSort your entries`
-  String get introSortYourEntries {
-    return Intl.message(
-      '\nSort your entries',
-      name: 'introSortYourEntries',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `\nFilter by group, label, colour and text`
-  String get introFilter {
-    return Intl.message(
-      '\nFilter by group, label, colour and text',
-      name: 'introFilter',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `View Entries`
-  String get viewEntries {
-    return Intl.message(
-      'View Entries',
-      name: 'viewEntries',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Create secure password`
-  String get createSecurePassword {
-    return Intl.message(
-      'Create secure password',
-      name: 'createSecurePassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Renaming field`
-  String get renamingField {
-    return Intl.message(
-      'Renaming field',
-      name: 'renamingField',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter the new name for the field`
-  String get renameFieldEnterNewName {
-    return Intl.message(
-      'Enter the new name for the field',
-      name: 'renameFieldEnterNewName',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Copy Secret`
-  String get copySecret {
-    return Intl.message('Copy Secret', name: 'copySecret', desc: '', args: []);
-  }
-
-  /// `New URL (include https://)`
-  String get entryIntegrationHintNewUrl {
-    return Intl.message(
-      'New URL (include https://)',
-      name: 'entryIntegrationHintNewUrl',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `New ID (e.g. com.example... )`
-  String get entryIntegrationHintNewId {
-    return Intl.message(
-      'New ID (e.g. com.example... )',
-      name: 'entryIntegrationHintNewId',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Protected field. Click to reveal.`
-  String get protectedClickToReveal {
-    return Intl.message(
-      'Protected field. Click to reveal.',
-      name: 'protectedClickToReveal',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Show protected field`
-  String get showProtectedField {
-    return Intl.message(
-      'Show protected field',
-      name: 'showProtectedField',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Renaming preset`
-  String get renamingPreset {
-    return Intl.message(
-      'Renaming preset',
-      name: 'renamingPreset',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter the new name for the preset`
-  String get enterNewPresetName {
-    return Intl.message(
-      'Enter the new name for the preset',
-      name: 'enterNewPresetName',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This name is used by a built-in preset. Please choose a different name.`
-  String get presetNameReserved {
-    return Intl.message(
-      'This name is used by a built-in preset. Please choose a different name.',
-      name: 'presetNameReserved',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Search`
-  String get search {
-    return Intl.message('Search', name: 'search', desc: '', args: []);
-  }
-
-  /// `name`
-  String get name {
-    return Intl.message('name', name: 'name', desc: '', args: []);
-  }
-
-  /// `title`
-  String get title {
-    return Intl.message('title', name: 'title', desc: '', args: []);
-  }
-
-  /// `user`
-  String get user {
-    return Intl.message('user', name: 'user', desc: '', args: []);
-  }
-
-  /// `User/Email`
-  String get userEmail {
-    return Intl.message('User/Email', name: 'userEmail', desc: '', args: []);
-  }
-
-  /// `group`
-  String get group {
-    return Intl.message('group', name: 'group', desc: '', args: []);
-  }
-
-  /// `Confirm changes`
-  String get saveChanges {
-    return Intl.message(
-      'Confirm changes',
-      name: 'saveChanges',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Discard changes`
-  String get discardChanges {
-    return Intl.message(
-      'Discard changes',
-      name: 'discardChanges',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Help`
-  String get help {
-    return Intl.message('Help', name: 'help', desc: '', args: []);
-  }
-
-  /// `Settings`
-  String get settings {
-    return Intl.message('Settings', name: 'settings', desc: '', args: []);
-  }
-
-  /// `Bin`
-  String get menuTrash {
-    return Intl.message('Bin', name: 'menuTrash', desc: '', args: []);
-  }
-
-  /// `General`
-  String get menuSetGeneral {
-    return Intl.message('General', name: 'menuSetGeneral', desc: '', args: []);
-  }
-
-  /// `Empty Bin`
-  String get menuEmptyTrash {
-    return Intl.message(
-      'Empty Bin',
-      name: 'menuEmptyTrash',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Empty Bin?`
-  String get menuEmptyTrashAlert {
-    return Intl.message(
-      'Empty Bin?',
-      name: 'menuEmptyTrashAlert',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You will not be able to get the entries back`
-  String get menuEmptyTrashAlertBody {
-    return Intl.message(
-      'You will not be able to get the entries back',
-      name: 'menuEmptyTrashAlertBody',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Yes`
-  String get alertYes {
-    return Intl.message('Yes', name: 'alertYes', desc: '', args: []);
-  }
-
-  /// `No`
-  String get alertNo {
-    return Intl.message('No', name: 'alertNo', desc: '', args: []);
-  }
-
-  /// `OK`
-  String get alertOk {
-    return Intl.message('OK', name: 'alertOk', desc: '', args: []);
-  }
-
-  /// `Cancel`
-  String get alertCancel {
-    return Intl.message('Cancel', name: 'alertCancel', desc: '', args: []);
-  }
-
-  /// `Copy`
-  String get alertCopy {
-    return Intl.message('Copy', name: 'alertCopy', desc: '', args: []);
-  }
-
-  /// `Close`
-  String get alertClose {
-    return Intl.message('Close', name: 'alertClose', desc: '', args: []);
-  }
-
-  /// `Generate`
-  String get footerTitleGen {
-    return Intl.message('Generate', name: 'footerTitleGen', desc: '', args: []);
-  }
-
-  /// `Length`
-  String get genLen {
-    return Intl.message('Length', name: 'genLen', desc: '', args: []);
-  }
-
-  /// `Pronounceable`
-  String get genPresetPronounceable {
-    return Intl.message(
-      'Pronounceable',
-      name: 'genPresetPronounceable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Medium security`
-  String get genPresetMed {
-    return Intl.message(
-      'Medium security',
-      name: 'genPresetMed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `High security`
-  String get genPresetHigh {
-    return Intl.message(
-      'High security',
-      name: 'genPresetHigh',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Very high security`
-  String get genPresetVeryHigh {
-    return Intl.message(
-      'Very high security',
-      name: 'genPresetVeryHigh',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `4-digit PIN`
-  String get genPresetPin4 {
-    return Intl.message(
-      '4-digit PIN',
-      name: 'genPresetPin4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `MAC address`
-  String get genPresetMac {
-    return Intl.message(
-      'MAC address',
-      name: 'genPresetMac',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Rename`
-  String get tagRename {
-    return Intl.message('Rename', name: 'tagRename', desc: '', args: []);
-  }
-
-  /// `Generator Presets`
-  String get genPsTitle {
-    return Intl.message(
-      'Generator Presets',
-      name: 'genPsTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Delete preset`
-  String get genPsDelete {
-    return Intl.message(
-      'Delete preset',
-      name: 'genPsDelete',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Selected by default`
-  String get genPsDefault {
-    return Intl.message(
-      'Selected by default',
-      name: 'genPsDefault',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Uppercase latin letters`
-  String get genPsUpper {
-    return Intl.message(
-      'Uppercase latin letters',
-      name: 'genPsUpper',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Lowercase latin letters`
-  String get genPsLower {
-    return Intl.message(
-      'Lowercase latin letters',
-      name: 'genPsLower',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Digits`
-  String get genPsDigits {
-    return Intl.message('Digits', name: 'genPsDigits', desc: '', args: []);
-  }
-
-  /// `Special symbols`
-  String get genPsSpecial {
-    return Intl.message(
-      'Special symbols',
-      name: 'genPsSpecial',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Brackets`
-  String get genPsBrackets {
-    return Intl.message('Brackets', name: 'genPsBrackets', desc: '', args: []);
-  }
-
-  /// `High ASCII characters`
-  String get genPsHigh {
-    return Intl.message(
-      'High ASCII characters',
-      name: 'genPsHigh',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Ambiguous symbols`
-  String get genPsAmbiguous {
-    return Intl.message(
-      'Ambiguous symbols',
-      name: 'genPsAmbiguous',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Match case`
-  String get searchCase {
-    return Intl.message('Match case', name: 'searchCase', desc: '', args: []);
-  }
-
-  /// `RegEx`
-  String get searchRegex {
-    return Intl.message('RegEx', name: 'searchRegex', desc: '', args: []);
-  }
-
-  /// `URL`
-  String get openUrl {
-    return Intl.message('URL', name: 'openUrl', desc: '', args: []);
-  }
-
-  /// `Error`
-  String get openError {
-    return Intl.message('Error', name: 'openError', desc: '', args: []);
-  }
-
-  /// `Revert to state`
-  String get detHistoryRevert {
-    return Intl.message(
-      'Revert to state',
-      name: 'detHistoryRevert',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Revert to this history state?`
-  String get detHistoryRevertAlert {
-    return Intl.message(
-      'Revert to this history state?',
-      name: 'detHistoryRevertAlert',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Change icon`
-  String get detSetIcon {
-    return Intl.message('Change icon', name: 'detSetIcon', desc: '', args: []);
-  }
-
-  /// `Delete`
-  String get detDelEntry {
-    return Intl.message('Delete', name: 'detDelEntry', desc: '', args: []);
-  }
-
-  /// `Delete permanently`
-  String get detDelEntryPerm {
-    return Intl.message(
-      'Delete permanently',
-      name: 'detDelEntryPerm',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Group`
-  String get detGroup {
-    return Intl.message('Group', name: 'detGroup', desc: '', args: []);
-  }
-
-  /// `Created`
-  String get detCreated {
-    return Intl.message('Created', name: 'detCreated', desc: '', args: []);
-  }
-
-  /// `Updated`
-  String get detUpdated {
-    return Intl.message('Updated', name: 'detUpdated', desc: '', args: []);
-  }
-
-  /// `Expires at`
-  String get detExpires {
-    return Intl.message('Expires at', name: 'detExpires', desc: '', args: []);
-  }
-
-  /// `Never`
-  String get detExpiresNever {
-    return Intl.message('Never', name: 'detExpiresNever', desc: '', args: []);
-  }
-
-  /// `Clear expiry date`
-  String get detExpiresClear {
-    return Intl.message(
-      'Clear expiry date',
-      name: 'detExpiresClear',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `New Field`
-  String get detNetField {
-    return Intl.message('New Field', name: 'detNetField', desc: '', args: []);
-  }
-
-  /// `Copied`
-  String get detFieldCopied {
-    return Intl.message('Copied', name: 'detFieldCopied', desc: '', args: []);
-  }
-
-  /// `"One Time Passwords" (OTP) are a feature some websites offer to improve security. It is a type of Two/Multi Factor Authentication (2FA/MFA).`
-  String get otpExplainer1 {
-    return Intl.message(
-      '"One Time Passwords" (OTP) are a feature some websites offer to improve security. It is a type of Two/Multi Factor Authentication (2FA/MFA).',
-      name: 'otpExplainer1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter code manually`
-  String get detSetupOtpManualButton {
-    return Intl.message(
-      'Enter code manually',
-      name: 'detSetupOtpManualButton',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `QR code scan error`
-  String get detOtpQrError {
-    return Intl.message(
-      'QR code scan error',
-      name: 'detOtpQrError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we could not read the QR code, please try once again or contact the app authors with error details.`
-  String get detOtpQrErrorBody {
-    return Intl.message(
-      'Sorry, we could not read the QR code, please try once again or contact the app authors with error details.',
-      name: 'detOtpQrErrorBody',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Wrong QR code`
-  String get detOtpQrWrong {
-    return Intl.message(
-      'Wrong QR code',
-      name: 'detOtpQrWrong',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your QR code was successfully scanned but it doesn't contain one-time password data.`
-  String get detOtpQrWrongBody {
-    return Intl.message(
-      'Your QR code was successfully scanned but it doesn\'t contain one-time password data.',
-      name: 'detOtpQrWrongBody',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You have unsaved changes that will be lost. Continue?`
-  String get appCannotLock {
-    return Intl.message(
-      'You have unsaved changes that will be lost. Continue?',
-      name: 'appCannotLock',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Theme`
-  String get setGenTheme {
-    return Intl.message('Theme', name: 'setGenTheme', desc: '', args: []);
-  }
-
-  /// `Light`
-  String get setGenThemeLt {
-    return Intl.message('Light', name: 'setGenThemeLt', desc: '', args: []);
-  }
-
-  /// `Dark`
-  String get setGenThemeDk {
-    return Intl.message('Dark', name: 'setGenThemeDk', desc: '', args: []);
-  }
-
-  /// `Default`
-  String get setGenTitlebarStyleDefault {
-    return Intl.message(
-      'Default',
-      name: 'setGenTitlebarStyleDefault',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Show entries from all subgroups`
-  String get setGenShowSubgroups {
-    return Intl.message(
-      'Show entries from all subgroups',
-      name: 'setGenShowSubgroups',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Passwords don't match, please type them again`
-  String get setFilePassNotMatch {
-    return Intl.message(
-      'Passwords don\'t match, please type them again',
-      name: 'setFilePassNotMatch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sign in`
-  String get signin {
-    return Intl.message('Sign in', name: 'signin', desc: '', args: []);
-  }
-
-  /// `Sign out`
-  String get signout {
-    return Intl.message('Sign out', name: 'signout', desc: '', args: []);
-  }
-
-  /// `New User`
-  String get newUser {
-    return Intl.message('New User', name: 'newUser', desc: '', args: []);
-  }
-
-  /// `Existing User`
-  String get existingUser {
-    return Intl.message(
-      'Existing User',
-      name: 'existingUser',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Register`
-  String get register {
-    return Intl.message('Register', name: 'register', desc: '', args: []);
-  }
-
-  /// `Create my Vault`
-  String get createVault {
-    return Intl.message(
-      'Create my Vault',
-      name: 'createVault',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Back`
-  String get back {
-    return Intl.message('Back', name: 'back', desc: '', args: []);
-  }
-
-  /// `Choose a secure password to protect your Kee Vault. There are no "requirements" so just make it as strong as you can. Only you will know this password - it never leaves your device. It can not be reset so you must not forget it, but you can change it when you're signed in to Kee Vault.`
-  String get registrationBlurb1 {
-    return Intl.message(
-      'Choose a secure password to protect your Kee Vault. There are no "requirements" so just make it as strong as you can. Only you will know this password - it never leaves your device. It can not be reset so you must not forget it, but you can change it when you\'re signed in to Kee Vault.',
-      name: 'registrationBlurb1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `New password`
-  String get newPassword {
-    return Intl.message(
-      'New password',
-      name: 'newPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `New password (please repeat)`
-  String get newPasswordRepeat {
-    return Intl.message(
-      'New password (please repeat)',
-      name: 'newPasswordRepeat',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Password (please repeat)`
-  String get passwordRepeat {
-    return Intl.message(
-      'Password (please repeat)',
-      name: 'passwordRepeat',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Change email preferences`
-  String get changeEmailPrefs {
-    return Intl.message(
-      'Change email preferences',
-      name: 'changeEmailPrefs',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Change or Cancel Subscription`
-  String get changeCancelSubscription {
-    return Intl.message(
-      'Change or Cancel Subscription',
-      name: 'changeCancelSubscription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Cancellation notes: If you cancel your subscription, once your current subscription term ends, we will delete your account in a way that protects your data at all times. After some time, your Kee Vault data will be permanently deleted so you must make sure that you have exported the latest copy of your data before you cancel your subscription. To continue using the app as a free user, you must first export your data to a KDBX file, then uninstall and reinstall the app. You can then import the exported KDBX file once you start using the app again as a free user. We recommend you plan carefully to minimise your risk of data loss.`
-  String get subscriptionCancellationNotes {
-    return Intl.message(
-      'Cancellation notes: If you cancel your subscription, once your current subscription term ends, we will delete your account in a way that protects your data at all times. After some time, your Kee Vault data will be permanently deleted so you must make sure that you have exported the latest copy of your data before you cancel your subscription. To continue using the app as a free user, you must first export your data to a KDBX file, then uninstall and reinstall the app. You can then import the exported KDBX file once you start using the app again as a free user. We recommend you plan carefully to minimise your risk of data loss.',
-      name: 'subscriptionCancellationNotes',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You don't need to delete your account. If you want to cancel your subscription, just do that using the information above. We'll then automatically delete your account, but if you really want to take additional steps to request the deletion of your account, we have created a way for you to do this on our website, which you can access by using the button below.`
-  String get accountDeletionNotes {
-    return Intl.message(
-      'You don\'t need to delete your account. If you want to cancel your subscription, just do that using the information above. We\'ll then automatically delete your account, but if you really want to take additional steps to request the deletion of your account, we have created a way for you to do this on our website, which you can access by using the button below.',
-      name: 'accountDeletionNotes',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Delete Account`
-  String get deleteAccount {
-    return Intl.message(
-      'Delete Account',
-      name: 'deleteAccount',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your Subscription`
-  String get yourSubscription {
-    return Intl.message(
-      'Your Subscription',
-      name: 'yourSubscription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You are not signed in so we cannot proceed. Try returning to the app home page or kill and re-open the app if you are having trouble reaching the sign-in screen again.`
-  String get settingsNotSignedInError {
-    return Intl.message(
-      'You are not signed in so we cannot proceed. Try returning to the app home page or kill and re-open the app if you are having trouble reaching the sign-in screen again.',
-      name: 'settingsNotSignedInError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sign in failed because the response we received from the server indicates that it may be compromised. The most likely explanation is that someone near you or at your internet service provider is attempting to interfere with the secure connection and connect you to a malicious server (A Miscreant In The Middle attack). Find a different internet connection immediately, shut down the Kee Vault app and try again. If it keeps happening, your local device may be compromised. The security of your Kee Vault remains intact so you need not panic. More information about the error is available at https://forum.kee.pm/`
-  String get serverMITMWarning {
-    return Intl.message(
-      'Sign in failed because the response we received from the server indicates that it may be compromised. The most likely explanation is that someone near you or at your internet service provider is attempting to interfere with the secure connection and connect you to a malicious server (A Miscreant In The Middle attack). Find a different internet connection immediately, shut down the Kee Vault app and try again. If it keeps happening, your local device may be compromised. The security of your Kee Vault remains intact so you need not panic. More information about the error is available at https://forum.kee.pm/',
-      name: 'serverMITMWarning',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Import`
-  String get import {
-    return Intl.message('Import', name: 'import', desc: '', args: []);
-  }
-
-  /// `Kee Vault can import directly from the password managers listed below.`
-  String get importOtherInstructions1 {
-    return Intl.message(
-      'Kee Vault can import directly from the password managers listed below.',
-      name: 'importOtherInstructions1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your app isn't listed? Export a CSV file and use the CSV option, or use KeePass to convert it to KDBX.`
-  String get importOtherInstructions4 {
-    return Intl.message(
-      'Your app isn\'t listed? Export a CSV file and use the CSV option, or use KeePass to convert it to KDBX.',
-      name: 'importOtherInstructions4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Domain`
-  String get domain {
-    return Intl.message('Domain', name: 'domain', desc: '', args: []);
-  }
-
-  /// `Exact`
-  String get exact {
-    return Intl.message('Exact', name: 'exact', desc: '', args: []);
-  }
-
-  /// `Hostname`
-  String get hostname {
-    return Intl.message('Hostname', name: 'hostname', desc: '', args: []);
-  }
-
-  /// `Minimum accuracy for a URL match`
-  String get minURLMatchAccuracy {
-    return Intl.message(
-      'Minimum accuracy for a URL match',
-      name: 'minURLMatchAccuracy',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Text`
-  String get text {
-    return Intl.message('Text', name: 'text', desc: '', args: []);
-  }
-
-  /// `Field name`
-  String get fieldName {
-    return Intl.message('Field name', name: 'fieldName', desc: '', args: []);
-  }
-
-  /// `Enabled`
-  String get enabled {
-    return Intl.message('Enabled', name: 'enabled', desc: '', args: []);
-  }
-
-  /// `Disabled`
-  String get disabled {
-    return Intl.message('Disabled', name: 'disabled', desc: '', args: []);
-  }
-
-  /// `Protect field`
-  String get protectField {
-    return Intl.message(
-      'Protect field',
-      name: 'protectField',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unprotect field`
-  String get unprotectField {
-    return Intl.message(
-      'Unprotect field',
-      name: 'unprotectField',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Apply`
-  String get apply {
-    return Intl.message('Apply', name: 'apply', desc: '', args: []);
-  }
-
-  /// `Saving...`
-  String get saveExplainerAlertTitle {
-    return Intl.message(
-      'Saving...',
-      name: 'saveExplainerAlertTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Create new entry`
-  String get createNewEntry {
-    return Intl.message(
-      'Create new entry',
-      name: 'createNewEntry',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Check the new entry below, then tap Save to add it to your vault. It has not been saved yet.`
-  String get autofillSaveHeaderTrusted {
-    return Intl.message(
-      'Check the new entry below, then tap Save to add it to your vault. It has not been saved yet.',
-      name: 'autofillSaveHeaderTrusted',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This entry has not been saved. Kee Vault could not verify the app or website that asked to save it, so it has not been linked to this entry. Only tap Save if you are sure it is genuine.`
-  String get autofillSaveHeaderUntrusted {
-    return Intl.message(
-      'This entry has not been saved. Kee Vault could not verify the app or website that asked to save it, so it has not been linked to this entry. Only tap Save if you are sure it is genuine.',
-      name: 'autofillSaveHeaderUntrusted',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This entry has not been saved. Kee Vault could not fully verify the app or website that asked to save it, so only the parts that could be verified have been linked to this entry. Only tap Save if you are sure it is genuine.`
-  String get autofillSaveHeaderPartlyTrusted {
-    return Intl.message(
-      'This entry has not been saved. Kee Vault could not fully verify the app or website that asked to save it, so only the parts that could be verified have been linked to this entry. Only tap Save if you are sure it is genuine.',
-      name: 'autofillSaveHeaderPartlyTrusted',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Android reported the same value for the username and password. Check both before saving.`
-  String get autofillSaveSameValueNotice {
-    return Intl.message(
-      'Android reported the same value for the username and password. Check both before saving.',
-      name: 'autofillSaveSameValueNotice',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Do you want to save this new entry?`
-  String get autofillSaveEntryQuestion {
-    return Intl.message(
-      'Do you want to save this new entry?',
-      name: 'autofillSaveEntryQuestion',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Offer to save passwords`
-  String get offerToSave {
-    return Intl.message(
-      'Offer to save passwords',
-      name: 'offerToSave',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Subscription expired`
-  String get subscriptionExpired {
-    return Intl.message(
-      'Subscription expired',
-      name: 'subscriptionExpired',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your subscription or trial period has ended. Provide up to date payment details and re-enable your subscription on the Kee Vault Account Management web site.`
-  String get subscriptionExpiredDetails {
-    return Intl.message(
-      'Your subscription or trial period has ended. Provide up to date payment details and re-enable your subscription on the Kee Vault Account Management web site.',
-      name: 'subscriptionExpiredDetails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your subscription or trial period has ended. Please restart your subscription to continue.`
-  String get subscriptionExpiredIapDetails {
-    return Intl.message(
-      'Your subscription or trial period has ended. Please restart your subscription to continue.',
-      name: 'subscriptionExpiredIapDetails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your subscription or trial period has ended. Please contact us to discuss options for renewal.`
-  String get subscriptionExpiredNoAction {
-    return Intl.message(
-      'Your subscription or trial period has ended. Please contact us to discuss options for renewal.',
-      name: 'subscriptionExpiredNoAction',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Restart subscription`
-  String get restartSubscription {
-    return Intl.message(
-      'Restart subscription',
-      name: 'restartSubscription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Welcome back to Kee Vault. You can enable a new 30 day free trial to see what has improved since you first created your Kee Vault account.`
-  String get subscriptionExpiredTrialAvailable {
-    return Intl.message(
-      'Welcome back to Kee Vault. You can enable a new 30 day free trial to see what has improved since you first created your Kee Vault account.',
-      name: 'subscriptionExpiredTrialAvailable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Start free trial`
-  String get startFreeTrial {
-    return Intl.message(
-      'Start free trial',
-      name: 'startFreeTrial',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we weren't able to restart your trial now. Please try again later and ask for help on the community forum if the problem continues.`
-  String get startNewTrialError {
-    return Intl.message(
-      'Sorry, we weren\'t able to restart your trial now. Please try again later and ask for help on the community forum if the problem continues.',
-      name: 'startNewTrialError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `All done!`
-  String get startNewTrialSuccess {
-    return Intl.message(
-      'All done!',
-      name: 'startNewTrialSuccess',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We take pride in how we protect your privacy and security, particularly in comparison to other password management services, so we highlight the most important information right here.`
-  String get privacySummaryExplainer {
-    return Intl.message(
-      'We take pride in how we protect your privacy and security, particularly in comparison to other password management services, so we highlight the most important information right here.',
-      name: 'privacySummaryExplainer',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your email address is securely sent to a Kee Vault server (a computer on the internet) and immediately encrypted so that no-one can view it, even if the Kee Vault account database is illegally accessed. Our advanced personal data protection solution means that even when you next sign in to Kee Vault, your email address is not transmitted.`
-  String get registrationBlurb2 {
-    return Intl.message(
-      'Your email address is securely sent to a Kee Vault server (a computer on the internet) and immediately encrypted so that no-one can view it, even if the Kee Vault account database is illegally accessed. Our advanced personal data protection solution means that even when you next sign in to Kee Vault, your email address is not transmitted.',
-      name: 'registrationBlurb2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We will share your email address only with 3rd parties that are essential to the operation of the Kee Vault service. For example, for payment processing. We demand the highest level of security and privacy from these recipients of your personal data.`
-  String get registrationBlurb3 {
-    return Intl.message(
-      'We will share your email address only with 3rd parties that are essential to the operation of the Kee Vault service. For example, for payment processing. We demand the highest level of security and privacy from these recipients of your personal data.',
-      name: 'registrationBlurb3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The Kee Vault servers are connected to the internet so various internet infrastructure companies may be in a position to view your email address. As explained above, we will encrypt it during transfer and storage, and follow all other best practice to minimise this risk.`
-  String get registrationBlurb4old {
-    return Intl.message(
-      'The Kee Vault servers are connected to the internet so various internet infrastructure companies may be in a position to view your email address. As explained above, we will encrypt it during transfer and storage, and follow all other best practice to minimise this risk.',
-      name: 'registrationBlurb4old',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Potentially personally identifiable information is only kept for as long as is needed for us to deliver the service to you and meet our legal obligations. For example, the server logs IP addresses as part of protecting your account from unauthorised access attempts.`
-  String get registrationBlurb4 {
-    return Intl.message(
-      'Potentially personally identifiable information is only kept for as long as is needed for us to deliver the service to you and meet our legal obligations. For example, the server logs IP addresses as part of protecting your account from unauthorised access attempts.',
-      name: 'registrationBlurb4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `To improve Kee Vault for you, we may record anonymous usage data across our apps, keevault.pm and our associated websites. This never includes personally identifiable information (or passwords!) and is never shared.`
-  String get registrationBlurb5 {
-    return Intl.message(
-      'To improve Kee Vault for you, we may record anonymous usage data across our apps, keevault.pm and our associated websites. This never includes personally identifiable information (or passwords!) and is never shared.',
-      name: 'registrationBlurb5',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The security of your information depends upon the security of the devices that you use to access Kee Vault. This is no different to every other online or offline app but we want to re-iterate that point here: any software or service that claims to protect you from a security breach on a local device is misleading you - it is your responsibility to keep your local device secure.`
-  String get registrationBlurb7 {
-    return Intl.message(
-      'The security of your information depends upon the security of the devices that you use to access Kee Vault. This is no different to every other online or offline app but we want to re-iterate that point here: any software or service that claims to protect you from a security breach on a local device is misleading you - it is your responsibility to keep your local device secure.',
-      name: 'registrationBlurb7',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We and/or our essential 3rd party partners will send you emails that relate to critical service or security issues as necessary. We'll send a handful of introductory emails with usage instructions and tips which are legitimately in your interest but you can unsubscribe any time from the emails themselves. Receiving marketing emails is optional. We recommend opting in to evaluate whether the frequency and content of emails is suitable for you because it's easy to unsubscribe at any time.`
-  String get registrationEmailUsage1 {
-    return Intl.message(
-      'We and/or our essential 3rd party partners will send you emails that relate to critical service or security issues as necessary. We\'ll send a handful of introductory emails with usage instructions and tips which are legitimately in your interest but you can unsubscribe any time from the emails themselves. Receiving marketing emails is optional. We recommend opting in to evaluate whether the frequency and content of emails is suitable for you because it\'s easy to unsubscribe at any time.',
-      name: 'registrationEmailUsage1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please send me occasional emails including new feature announcements and tips/advice on how to stay secure and get the most out of your Kee Vault account.`
-  String get occasionalNotifications {
-    return Intl.message(
-      'Please send me occasional emails including new feature announcements and tips/advice on how to stay secure and get the most out of your Kee Vault account.',
-      name: 'occasionalNotifications',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The information above is intended as simple guide to what we think are the most critical privacy and security concerns relating to your use of the Kee Vault service but they are not a substitute for our full Terms of Service and Privacy Statement. Also note that your Subscription (payment) agreement may be with a 3rd party and they will show you those additional terms and conditions at the appropriate point of your subscription sign-up.`
-  String get registrationPrivacyOverview1 {
-    return Intl.message(
-      'The information above is intended as simple guide to what we think are the most critical privacy and security concerns relating to your use of the Kee Vault service but they are not a substitute for our full Terms of Service and Privacy Statement. Also note that your Subscription (payment) agreement may be with a 3rd party and they will show you those additional terms and conditions at the appropriate point of your subscription sign-up.',
-      name: 'registrationPrivacyOverview1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Want to hear about new features?`
-  String get bannerMsg1TitleA {
-    return Intl.message(
-      'Want to hear about new features?',
-      name: 'bannerMsg1TitleA',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Want to hear about new features and how to register for automatic backups and access from your other devices?`
-  String get bannerMsg1TitleB {
-    return Intl.message(
-      'Want to hear about new features and how to register for automatic backups and access from your other devices?',
-      name: 'bannerMsg1TitleB',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The same privacy policy applies as when you started using the app. In brief, we'll protect (encrypt) your email address when we store it and will never share it or use it for anything you haven't agreed to. You can unsubscribe easily from each email we send to you.`
-  String get prcRegistrationPrivacy1 {
-    return Intl.message(
-      'The same privacy policy applies as when you started using the app. In brief, we\'ll protect (encrypt) your email address when we store it and will never share it or use it for anything you haven\'t agreed to. You can unsubscribe easily from each email we send to you.',
-      name: 'prcRegistrationPrivacy1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You can review the full policy here:`
-  String get prcRegistrationPrivacy2 {
-    return Intl.message(
-      'You can review the full policy here:',
-      name: 'prcRegistrationPrivacy2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sign up to receive emails`
-  String get prcRegistrationSignUpButton {
-    return Intl.message(
-      'Sign up to receive emails',
-      name: 'prcRegistrationSignUpButton',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Remind me...`
-  String get bannerReminderDelayRemindMe {
-    return Intl.message(
-      'Remind me...',
-      name: 'bannerReminderDelayRemindMe',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `in 3 days`
-  String get bannerReminderDelay3days {
-    return Intl.message(
-      'in 3 days',
-      name: 'bannerReminderDelay3days',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `in 3 weeks`
-  String get bannerReminderDelay3weeks {
-    return Intl.message(
-      'in 3 weeks',
-      name: 'bannerReminderDelay3weeks',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `in 3 months`
-  String get bannerReminderDelay3months {
-    return Intl.message(
-      'in 3 months',
-      name: 'bannerReminderDelay3months',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `never`
-  String get bannerReminderDelayNever {
-    return Intl.message(
-      'never',
-      name: 'bannerReminderDelayNever',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Privacy Statement`
-  String get privacyStatement {
-    return Intl.message(
-      'Privacy Statement',
-      name: 'privacyStatement',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Yes please`
-  String get alertYesPlease {
-    return Intl.message(
-      'Yes please',
-      name: 'alertYesPlease',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we weren't able to register your email address now. Please check that you have a good network connection and try again or ask for help on the community forum if the problem continues.`
-  String get prcRegistrationError {
-    return Intl.message(
-      'Sorry, we weren\'t able to register your email address now. Please check that you have a good network connection and try again or ask for help on the community forum if the problem continues.',
-      name: 'prcRegistrationError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Success! Please check your emails soon to confirm that you want to receive updates from us.`
-  String get prcRegistrationSuccess {
-    return Intl.message(
-      'Success! Please check your emails soon to confirm that you want to receive updates from us.',
-      name: 'prcRegistrationSuccess',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Entry updated. Don't forget to Save your Vault when you have finished creating and changing entries.`
-  String get makeMoreChangesOrSave1 {
-    return Intl.message(
-      'Entry updated. Don\'t forget to Save your Vault when you have finished creating and changing entries.',
-      name: 'makeMoreChangesOrSave1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You don't need to save after every change you make but make sure you save before closing the app or locking your Vault.`
-  String get makeMoreChangesOrSave2 {
-    return Intl.message(
-      'You don\'t need to save after every change you make but make sure you save before closing the app or locking your Vault.',
-      name: 'makeMoreChangesOrSave2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Beware that some devices will randomly delete unsaved data if you switch to using a different app for a little while.`
-  String get makeMoreChangesOrSave3 {
-    return Intl.message(
-      'Beware that some devices will randomly delete unsaved data if you switch to using a different app for a little while.',
-      name: 'makeMoreChangesOrSave3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your Vault is being saved when this lock icon is flashing at the bottom of the screen.`
-  String get bannerMsgSaving1 {
-    return Intl.message(
-      'Your Vault is being saved when this lock icon is flashing at the bottom of the screen.',
-      name: 'bannerMsgSaving1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Our high security protection is applied to your Vault every time you save it. This can take a little bit of time, and a slow internet connection can make it take longer too.`
-  String get bannerMsgSaving2 {
-    return Intl.message(
-      'Our high security protection is applied to your Vault every time you save it. This can take a little bit of time, and a slow internet connection can make it take longer too.',
-      name: 'bannerMsgSaving2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `For easier sign-in to your apps and websites, you need to change your device's Autofill provider to Kee Vault.`
-  String get bannerMsgAutofillDisabled {
-    return Intl.message(
-      'For easier sign-in to your apps and websites, you need to change your device\'s Autofill provider to Kee Vault.',
-      name: 'bannerMsgAutofillDisabled',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Everyone else is welcome to use the app for free without an account.`
-  String get everyoneElseCanUseForFree {
-    return Intl.message(
-      'Everyone else is welcome to use the app for free without an account.',
-      name: 'everyoneElseCanUseForFree',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `If you already have a Kee Vault account on the https://keevault.pm "Web App" you can sign-in below.`
-  String get existingUsersSignInBelow {
-    return Intl.message(
-      'If you already have a Kee Vault account on the https://keevault.pm "Web App" you can sign-in below.',
-      name: 'existingUsersSignInBelow',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Welcome to Kee Vault`
-  String get welcomeToKeeVault {
-    return Intl.message(
-      'Welcome to Kee Vault',
-      name: 'welcomeToKeeVault',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your Kee Vault is too large to save and sync to other devices. Delete some large file attachments, empty the bin, etc. and then try again.`
-  String get vaultTooLarge {
-    return Intl.message(
-      'Your Kee Vault is too large to save and sync to other devices. Delete some large file attachments, empty the bin, etc. and then try again.',
-      name: 'vaultTooLarge',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Forgot your password or unsure if you have a Kee Vault account?`
-  String get forgotPasswordOrCheckAccount {
-    return Intl.message(
-      'Forgot your password or unsure if you have a Kee Vault account?',
-      name: 'forgotPasswordOrCheckAccount',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `If you have forgotten your password, you can reset your account to a new, empty Vault. We will email a link to the address of your account to confirm that it is you.`
-  String get resetPasswordInstructions {
-    return Intl.message(
-      'If you have forgotten your password, you can reset your account to a new, empty Vault. We will email a link to the address of your account to confirm that it is you.',
-      name: 'resetPasswordInstructions',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Start account reset`
-  String get startAccountReset {
-    return Intl.message(
-      'Start account reset',
-      name: 'startAccountReset',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You can click the button below to agree to receive occasional marketing emails from us and allow us to check the status of any Kee Vault account associated with {email}`
-  String prcSignupOrAccountStatusCheck(Object email) {
-    return Intl.message(
-      'You can click the button below to agree to receive occasional marketing emails from us and allow us to check the status of any Kee Vault account associated with $email',
-      name: 'prcSignupOrAccountStatusCheck',
-      desc: '',
-      args: [email],
-    );
-  }
-
-  /// `Agree and check account status`
-  String get agreeAndCheckAccountStatus {
-    return Intl.message(
-      'Agree and check account status',
-      name: 'agreeAndCheckAccountStatus',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The "Big Tech" companies prohibit us from directly linking to the account registration page on our website.`
-  String get bigTechAntiCompetitionStatement {
-    return Intl.message(
-      'The "Big Tech" companies prohibit us from directly linking to the account registration page on our website.',
-      name: 'bigTechAntiCompetitionStatement',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Change Password`
-  String get changePassword {
-    return Intl.message(
-      'Change Password',
-      name: 'changePassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Change the password you use to sign in to Kee Vault`
-  String get changePasswordDetail {
-    return Intl.message(
-      'Change the password you use to sign in to Kee Vault',
-      name: 'changePasswordDetail',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `First, enter your current password.`
-  String get enterOldPassword {
-    return Intl.message(
-      'First, enter your current password.',
-      name: 'enterOldPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Current Password`
-  String get currentPassword {
-    return Intl.message(
-      'Current Password',
-      name: 'currentPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Current password is not correct`
-  String get currentPasswordNotCorrect {
-    return Intl.message(
-      'Current password is not correct',
-      name: 'currentPasswordNotCorrect',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Password changed. Use it when you next unlock Kee Vault.`
-  String get passwordChanged {
-    return Intl.message(
-      'Password changed. Use it when you next unlock Kee Vault.',
-      name: 'passwordChanged',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `View documentation`
-  String get viewDocumentation {
-    return Intl.message(
-      'View documentation',
-      name: 'viewDocumentation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please enter your password`
-  String get biometricsMaybeExpired {
-    return Intl.message(
-      'Please enter your password',
-      name: 'biometricsMaybeExpired',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your biometrics/{PINname} access needs refreshing so please enter your Kee Vault password above. This is usually because it has been quite a while since you last entered your full password. You can adjust this amount of time in the Settings once you're signed in but to help protect you against data loss, you can't avoid entering your password forever.`
-  String biometricsErrorExplanation(Object PINname) {
-    return Intl.message(
-      'Your biometrics/$PINname access needs refreshing so please enter your Kee Vault password above. This is usually because it has been quite a while since you last entered your full password. You can adjust this amount of time in the Settings once you\'re signed in but to help protect you against data loss, you can\'t avoid entering your password forever.',
-      name: 'biometricsErrorExplanation',
-      desc: '',
-      args: [PINname],
-    );
-  }
-
-  /// `Replace your old password with the new secure one shown above.`
-  String get createNewPasswordApplyExplanation {
-    return Intl.message(
-      'Replace your old password with the new secure one shown above.',
-      name: 'createNewPasswordApplyExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Copy the new secure password shown above to your device's copy/paste clipboard.`
-  String get createNewPasswordCopyExplanation {
-    return Intl.message(
-      'Copy the new secure password shown above to your device\'s copy/paste clipboard.',
-      name: 'createNewPasswordCopyExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Create a different password by choosing a preset and/or adjusting the settings below.`
-  String get createNewPasswordConfigurationExplanation {
-    return Intl.message(
-      'Create a different password by choosing a preset and/or adjusting the settings below.',
-      name: 'createNewPasswordConfigurationExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Password strength`
-  String get passwordStrength {
-    return Intl.message(
-      'Password strength',
-      name: 'passwordStrength',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your device stopped us opening that resource`
-  String get urlOpenFailed {
-    return Intl.message(
-      'Your device stopped us opening that resource',
-      name: 'urlOpenFailed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Nearly there. Your subscription is being processed and we are setting up your account. This usually takes a few seconds but can take longer at busy times. We'll keep trying for a minute so don't close the app or lock your phone before then.`
-  String get subscriptionAssociatingDescription {
-    return Intl.message(
-      'Nearly there. Your subscription is being processed and we are setting up your account. This usually takes a few seconds but can take longer at busy times. We\'ll keep trying for a minute so don\'t close the app or lock your phone before then.',
-      name: 'subscriptionAssociatingDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Email verification`
-  String get emailVerification {
-    return Intl.message(
-      'Email verification',
-      name: 'emailVerification',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please verify your email address. When you registered we sent you a verification link to {email}. Please now follow the instructions in that email. If you can't find it, you can request that we send a new one.`
-  String verificationRequest(Object email) {
-    return Intl.message(
-      'Please verify your email address. When you registered we sent you a verification link to $email. Please now follow the instructions in that email. If you can\'t find it, you can request that we send a new one.',
-      name: 'verificationRequest',
-      desc: '',
-      args: [email],
-    );
-  }
-
-  /// `Resend the verification link`
-  String get resendVerification {
-    return Intl.message(
-      'Resend the verification link',
-      name: 'resendVerification',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `When your email address is successfully verified you can click the button below to continue your sign-in.`
-  String get signInAgainWhenVerified {
-    return Intl.message(
-      'When your email address is successfully verified you can click the button below to continue your sign-in.',
-      name: 'signInAgainWhenVerified',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your subscription has just expired. Please click "Sign out" from the main menu below, then sign-in and follow the instructions. Your data is still available at the moment so don't panic.`
-  String get expiredWhileSignedIn {
-    return Intl.message(
-      'Your subscription has just expired. Please click "Sign out" from the main menu below, then sign-in and follow the instructions. Your data is still available at the moment so don\'t panic.',
-      name: 'expiredWhileSignedIn',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Open in browser`
-  String get openInBrowser {
-    return Intl.message(
-      'Open in browser',
-      name: 'openInBrowser',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Continue signing in`
-  String get continueSigningIn {
-    return Intl.message(
-      'Continue signing in',
-      name: 'continueSigningIn',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `No longer have access to your email address?`
-  String get noLongerHaveAccessToUnverifiedEmail {
-    return Intl.message(
-      'No longer have access to your email address?',
-      name: 'noLongerHaveAccessToUnverifiedEmail',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Change email address`
-  String get changeEmail {
-    return Intl.message(
-      'Change email address',
-      name: 'changeEmail',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your email address has a crucial role in the advanced security protections Kee Vault offers. Changing it securely is a far more complex task than for most of the places you might wish to change it. We are happy to finally offer this feature to you but please read the information carefully and don't proceed when you are in a rush.`
-  String get changeEmailInfo1 {
-    return Intl.message(
-      'Your email address has a crucial role in the advanced security protections Kee Vault offers. Changing it securely is a far more complex task than for most of the places you might wish to change it. We are happy to finally offer this feature to you but please read the information carefully and don\'t proceed when you are in a rush.',
-      name: 'changeEmailInfo1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your new email address will:`
-  String get changeEmailInfo2 {
-    return Intl.message(
-      'Your new email address will:',
-      name: 'changeEmailInfo2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `become your new sign-in ID`
-  String get changeEmailInfo2a {
-    return Intl.message(
-      'become your new sign-in ID',
-      name: 'changeEmailInfo2a',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `need to be verified to confirm it belongs to you`
-  String get changeEmailInfo2b {
-    return Intl.message(
-      'need to be verified to confirm it belongs to you',
-      name: 'changeEmailInfo2b',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We recommend that you:`
-  String get changeEmailInfo3 {
-    return Intl.message(
-      'We recommend that you:',
-      name: 'changeEmailInfo3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `1) Click the Cancel button below, sign in to Kee Vault again, Export your Vault to a KDBX file and store it somewhere safe as a backup.`
-  String get changeEmailInfo3a {
-    return Intl.message(
-      '1) Click the Cancel button below, sign in to Kee Vault again, Export your Vault to a KDBX file and store it somewhere safe as a backup.',
-      name: 'changeEmailInfo3a',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `2) Double check you enter the correct email address - you will need to type it exactly to sign in to your account in a moment.`
-  String get changeEmailInfo3b {
-    return Intl.message(
-      '2) Double check you enter the correct email address - you will need to type it exactly to sign in to your account in a moment.',
-      name: 'changeEmailInfo3b',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `3) Copy/paste what you have entered in the email address box and store somewhere like a note on your phone.`
-  String get changeEmailInfo3c {
-    return Intl.message(
-      '3) Copy/paste what you have entered in the email address box and store somewhere like a note on your phone.',
-      name: 'changeEmailInfo3c',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `If you make a mistake, you should be able to regain access to your Vault but in some cases you may need to create a new Kee Vault subscription and import from your previously exported KDBX file - this can result in additional hassle and costs since your old subscription would not be refundable.`
-  String get changeEmailInfo4 {
-    return Intl.message(
-      'If you make a mistake, you should be able to regain access to your Vault but in some cases you may need to create a new Kee Vault subscription and import from your previously exported KDBX file - this can result in additional hassle and costs since your old subscription would not be refundable.',
-      name: 'changeEmailInfo4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your password will remain the same throughout the process. If you want to change that too, we first recommend signing in on multiple devices using your new email address and waiting at least an hour.`
-  String get changeEmailInfo5 {
-    return Intl.message(
-      'Your password will remain the same throughout the process. If you want to change that too, we first recommend signing in on multiple devices using your new email address and waiting at least an hour.',
-      name: 'changeEmailInfo5',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `I have read the above warnings, mitigated the risks and wish to continue`
-  String get changeEmailConfirmCheckbox {
-    return Intl.message(
-      'I have read the above warnings, mitigated the risks and wish to continue',
-      name: 'changeEmailConfirmCheckbox',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Current email address`
-  String get currentEmailAddress {
-    return Intl.message(
-      'Current email address',
-      name: 'currentEmailAddress',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `New email address`
-  String get newEmailAddress {
-    return Intl.message(
-      'New email address',
-      name: 'newEmailAddress',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Email address changed`
-  String get emailChanged {
-    return Intl.message(
-      'Email address changed',
-      name: 'emailChanged',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You may lose data if you are signed in on any other devices now. Please cancel (press back) and then sign out of all other devices, including the Kee Vault 1 web app. Then wait a minute and start this process again.`
-  String get changePasswordWarning {
-    return Intl.message(
-      'You may lose data if you are signed in on any other devices now. Please cancel (press back) and then sign out of all other devices, including the Kee Vault 1 web app. Then wait a minute and start this process again.',
-      name: 'changePasswordWarning',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Filling into`
-  String get autofillFillInto {
-    return Intl.message(
-      'Filling into',
-      name: 'autofillFillInto',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unknown app or website`
-  String get autofillUnknownTarget {
-    return Intl.message(
-      'Unknown app or website',
-      name: 'autofillUnknownTarget',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Verified`
-  String get autofillChipVerified {
-    return Intl.message(
-      'Verified',
-      name: 'autofillChipVerified',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Android told us directly which app is asking for your details, so this can't be faked by what the app displays on screen.`
-  String get autofillChipVerifiedAppHint {
-    return Intl.message(
-      'Android told us directly which app is asking for your details, so this can\'t be faked by what the app displays on screen.',
-      name: 'autofillChipVerifiedAppHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Android or a browser we recognise has confirmed that this website address is genuine, so it can't be faked by what the page displays.`
-  String get autofillChipVerifiedSiteHint {
-    return Intl.message(
-      'Android or a browser we recognise has confirmed that this website address is genuine, so it can\'t be faked by what the page displays.',
-      name: 'autofillChipVerifiedSiteHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Not verified`
-  String get autofillChipNotVerified {
-    return Intl.message(
-      'Not verified',
-      name: 'autofillChipNotVerified',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Not the app's site`
-  String get autofillChipNotAppsSite {
-    return Intl.message(
-      'Not the app\'s site',
-      name: 'autofillChipNotAppsSite',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unrecognised browser`
-  String get autofillChipUnrecognisedBrowser {
-    return Intl.message(
-      'Unrecognised browser',
-      name: 'autofillChipUnrecognisedBrowser',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `in {appId}`
-  String autofillInApp(Object appId) {
-    return Intl.message(
-      'in $appId',
-      name: 'autofillInApp',
-      desc: '',
-      args: [appId],
-    );
-  }
-
-  /// `Matches are listed first. Tap any entry to fill it.`
-  String get autofillListedFirstHint {
-    return Intl.message(
-      'Matches are listed first. Tap any entry to fill it.',
-      name: 'autofillListedFirstHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Tap the button below to sign in using Kee Vault`
-  String get autofillDialogHeader {
-    return Intl.message(
-      'Tap the button below to sign in using Kee Vault',
-      name: 'autofillDialogHeader',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We'll link your choice to this site for next time.`
-  String get autofillWillLinkSite {
-    return Intl.message(
-      'We\'ll link your choice to this site for next time.',
-      name: 'autofillWillLinkSite',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We'll link your choice to this app for next time.`
-  String get autofillWillLinkApp {
-    return Intl.message(
-      'We\'ll link your choice to this app for next time.',
-      name: 'autofillWillLinkApp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We'll link your choice to this app and site for next time.`
-  String get autofillWillLinkAppAndSite {
-    return Intl.message(
-      'We\'ll link your choice to this app and site for next time.',
-      name: 'autofillWillLinkAppAndSite',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We won't link your choice to this target because we can't verify it.`
-  String get autofillWontLink {
-    return Intl.message(
-      'We won\'t link your choice to this target because we can\'t verify it.',
-      name: 'autofillWontLink',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Also link {domain}`
-  String autofillAlsoLinkDomain(Object domain) {
-    return Intl.message(
-      'Also link $domain',
-      name: 'autofillAlsoLinkDomain',
-      desc: '',
-      args: [domain],
-    );
-  }
-
-  /// `Cancel AutoFill`
-  String get autofillCancel {
-    return Intl.message(
-      'Cancel AutoFill',
-      name: 'autofillCancel',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `How to choose an entry`
-  String get autofillHelpTitle {
-    return Intl.message(
-      'How to choose an entry',
-      name: 'autofillHelpTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Tap anywhere on a matching entry to fill it.`
-  String get autofillHelpMatching {
-    return Intl.message(
-      'Tap anywhere on a matching entry to fill it.',
-      name: 'autofillHelpMatching',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You can also pick an entry that doesn't match, but check carefully that it is the right one first.`
-  String get autofillHelpOther {
-    return Intl.message(
-      'You can also pick an entry that doesn\'t match, but check carefully that it is the right one first.',
-      name: 'autofillHelpOther',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Use the search, filter and sort options as usual to find the entry you need.`
-  String get autofillHelpTools {
-    return Intl.message(
-      'Use the search, filter and sort options as usual to find the entry you need.',
-      name: 'autofillHelpTools',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Got it`
-  String get autofillHelpDismiss {
-    return Intl.message(
-      'Got it',
-      name: 'autofillHelpDismiss',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Matching entries for {target} ({count})`
-  String autofillMatchesHeader(Object target, Object count) {
-    return Intl.message(
-      'Matching entries for $target ($count)',
-      name: 'autofillMatchesHeader',
-      desc: '',
-      args: [target, count],
-    );
-  }
-
-  /// `No entries are linked to {target} yet.`
-  String autofillNoMatches(Object target) {
-    return Intl.message(
-      'No entries are linked to $target yet.',
-      name: 'autofillNoMatches',
-      desc: '',
-      args: [target],
-    );
-  }
-
-  /// `Your filter is hiding the entries that match this app or site.`
-  String get autofillMatchesHiddenBySearch {
-    return Intl.message(
-      'Your filter is hiding the entries that match this app or site.',
-      name: 'autofillMatchesHiddenBySearch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Other entries`
-  String get autofillOtherEntries {
-    return Intl.message(
-      'Other entries',
-      name: 'autofillOtherEntries',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Not linked to {target} yet.`
-  String autofillOtherEntriesLinkedHint(Object target) {
-    return Intl.message(
-      'Not linked to $target yet.',
-      name: 'autofillOtherEntriesLinkedHint',
-      desc: '',
-      args: [target],
-    );
-  }
-
-  /// `Not linked to {target}. Check carefully before choosing one.`
-  String autofillOtherEntriesCautionHint(Object target) {
-    return Intl.message(
-      'Not linked to $target. Check carefully before choosing one.',
-      name: 'autofillOtherEntriesCautionHint',
-      desc: '',
-      args: [target],
-    );
-  }
-
-  /// `App and site match`
-  String get autofillBadgeAppAndSiteMatch {
-    return Intl.message(
-      'App and site match',
-      name: 'autofillBadgeAppAndSiteMatch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `App match`
-  String get autofillBadgeAppMatch {
-    return Intl.message(
-      'App match',
-      name: 'autofillBadgeAppMatch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Exact match`
-  String get autofillBadgeExactMatch {
-    return Intl.message(
-      'Exact match',
-      name: 'autofillBadgeExactMatch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Domain match`
-  String get autofillBadgeDomainMatch {
-    return Intl.message(
-      'Domain match',
-      name: 'autofillBadgeDomainMatch',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Unverified`
-  String get autofillBadgeUnverified {
-    return Intl.message(
-      'Unverified',
-      name: 'autofillBadgeUnverified',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Linked to {appId} and saved for {host}`
-  String autofillBadgeTooltipAppAndSite(Object appId, Object host) {
-    return Intl.message(
-      'Linked to $appId and saved for $host',
-      name: 'autofillBadgeTooltipAppAndSite',
-      desc: '',
-      args: [appId, host],
-    );
-  }
-
-  /// `Linked to {appId}`
-  String autofillBadgeTooltipApp(Object appId) {
-    return Intl.message(
-      'Linked to $appId',
-      name: 'autofillBadgeTooltipApp',
-      desc: '',
-      args: [appId],
-    );
-  }
-
-  /// `Also saved for {host}, which this app doesn't own.`
-  String autofillBadgeTooltipAlsoSavedForUnowned(Object host) {
-    return Intl.message(
-      'Also saved for $host, which this app doesn\'t own.',
-      name: 'autofillBadgeTooltipAlsoSavedForUnowned',
-      desc: '',
-      args: [host],
-    );
-  }
-
-  /// `Saved for {host}`
-  String autofillBadgeTooltipExact(Object host) {
-    return Intl.message(
-      'Saved for $host',
-      name: 'autofillBadgeTooltipExact',
-      desc: '',
-      args: [host],
-    );
-  }
-
-  /// `Saved for {host}, a different address on the same domain`
-  String autofillBadgeTooltipDomain(Object host) {
-    return Intl.message(
-      'Saved for $host, a different address on the same domain',
-      name: 'autofillBadgeTooltipDomain',
-      desc: '',
-      args: [host],
-    );
-  }
-
-  /// `Saved for {host}, but we couldn't verify the app asking for it`
-  String autofillBadgeTooltipUnverifiedSite(Object host) {
-    return Intl.message(
-      'Saved for $host, but we couldn\'t verify the app asking for it',
-      name: 'autofillBadgeTooltipUnverifiedSite',
-      desc: '',
-      args: [host],
-    );
-  }
-
-  /// `Linked to {appId}, but we couldn't reliably identify this app`
-  String autofillBadgeTooltipUnverifiedApp(Object appId) {
-    return Intl.message(
-      'Linked to $appId, but we couldn\'t reliably identify this app',
-      name: 'autofillBadgeTooltipUnverifiedApp',
-      desc: '',
-      args: [appId],
-    );
-  }
-
-  /// `This app is showing a page from {domain}, which Android could not confirm it owns. That's normal for apps that use a separate sign-in service, but it is also how a fake app would look. Entries linked to this app are marked as matches. Entries linked only to {domain} are marked Unverified.`
-  String autofillWarningDomainNotOwnedByApp(Object domain) {
-    return Intl.message(
-      'This app is showing a page from $domain, which Android could not confirm it owns. That\'s normal for apps that use a separate sign-in service, but it is also how a fake app would look. Entries linked to this app are marked as matches. Entries linked only to $domain are marked Unverified.',
-      name: 'autofillWarningDomainNotOwnedByApp',
-      desc: '',
-      args: [domain],
-    );
-  }
-
-  /// `This browser isn't one we recognise, so we can't confirm the page really is {domain}. Check the app before filling.`
-  String autofillWarningUnrecognisedBrowser(Object domain) {
-    return Intl.message(
-      'This browser isn\'t one we recognise, so we can\'t confirm the page really is $domain. Check the app before filling.',
-      name: 'autofillWarningUnrecognisedBrowser',
-      desc: '',
-      args: [domain],
-    );
-  }
-
-  /// `Android didn't tell us which app this is. The ID shown is a best guess from the window title, which the app controls. Check the app is genuine before filling.`
-  String get autofillWarningAppIdFromTitle {
-    return Intl.message(
-      'Android didn\'t tell us which app this is. The ID shown is a best guess from the window title, which the app controls. Check the app is genuine before filling.',
-      name: 'autofillWarningAppIdFromTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This app shows web content that this version of Android cannot verify. Only entries linked to the app are shown as matches.`
-  String get autofillWarningWebContentNotVerifiable {
-    return Intl.message(
-      'This app shows web content that this version of Android cannot verify. Only entries linked to the app are shown as matches.',
-      name: 'autofillWarningWebContentNotVerifiable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Android did not tell us which app or website is asking.`
-  String get autofillWarningNoIdentity {
-    return Intl.message(
-      'Android did not tell us which app or website is asking.',
-      name: 'autofillWarningNoIdentity',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Fill into an unidentified target?`
-  String get autofillConfirmUnverifiedTitle {
-    return Intl.message(
-      'Fill into an unidentified target?',
-      name: 'autofillConfirmUnverifiedTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We can't tell which app or website will receive your details. Only continue if you are sure you want to share this entry with whatever is asking for it.`
-  String get autofillConfirmUnverifiedBody {
-    return Intl.message(
-      'We can\'t tell which app or website will receive your details. Only continue if you are sure you want to share this entry with whatever is asking for it.',
-      name: 'autofillConfirmUnverifiedBody',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Reported by app`
-  String get autofillChipReportedByApp {
-    return Intl.message(
-      'Reported by app',
-      name: 'autofillChipReportedByApp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Android didn't tell us which app this is, so this is the ID the app reported about itself. Any app can report any ID.`
-  String get autofillChipReportedByAppHint {
-    return Intl.message(
-      'Android didn\'t tell us which app this is, so this is the ID the app reported about itself. Any app can report any ID.',
-      name: 'autofillChipReportedByAppHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Best guess`
-  String get autofillChipBestGuess {
-    return Intl.message(
-      'Best guess',
-      name: 'autofillChipBestGuess',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Android didn't tell us which app this is, so this ID is a best guess from the window title, which the app controls.`
-  String get autofillChipBestGuessHint {
-    return Intl.message(
-      'Android didn\'t tell us which app this is, so this ID is a best guess from the window title, which the app controls.',
-      name: 'autofillChipBestGuessHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Link setting only`
-  String get autofillChipLinkSettingOnly {
-    return Intl.message(
-      'Link setting only',
-      name: 'autofillChipLinkSettingOnly',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You let this app open links for this website, but Android hasn't confirmed that the app owns it.`
-  String get autofillChipLinkSettingOnlyHint {
-    return Intl.message(
-      'You let this app open links for this website, but Android hasn\'t confirmed that the app owns it.',
-      name: 'autofillChipLinkSettingOnlyHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Can't check`
-  String get autofillChipCantCheck {
-    return Intl.message(
-      'Can\'t check',
-      name: 'autofillChipCantCheck',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Won't be filled`
-  String get autofillChipWontBeFilled {
-    return Intl.message(
-      'Won\'t be filled',
-      name: 'autofillChipWontBeFilled',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `in an app that says it is {appId}`
-  String autofillClaimsToBeApp(Object appId) {
-    return Intl.message(
-      'in an app that says it is $appId',
-      name: 'autofillClaimsToBeApp',
-      desc: '',
-      args: [appId],
-    );
-  }
-
-  /// `On a page that also shows {domains} (these won't be filled)`
-  String autofillAlsoOnPage(Object domains) {
-    return Intl.message(
-      'On a page that also shows $domains (these won\'t be filled)',
-      name: 'autofillAlsoOnPage',
-      desc: '',
-      args: [domains],
-    );
-  }
-
-  /// `On a page that also shows {domains} and {count} more (these won't be filled)`
-  String autofillAlsoOnPageMore(Object domains, Object count) {
-    return Intl.message(
-      'On a page that also shows $domains and $count more (these won\'t be filled)',
-      name: 'autofillAlsoOnPageMore',
-      desc: '',
-      args: [domains, count],
-    );
-  }
-
-  /// `Web content from {domains}`
-  String autofillWebContentFrom(Object domains) {
-    return Intl.message(
-      'Web content from $domains',
-      name: 'autofillWebContentFrom',
-      desc: '',
-      args: [domains],
-    );
-  }
-
-  /// `Web content from an unidentified website`
-  String get autofillWebContentUnidentified {
-    return Intl.message(
-      'Web content from an unidentified website',
-      name: 'autofillWebContentUnidentified',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your details will go to {focused}, not {other}. Entries saved only for {other} aren't matched.`
-  String autofillEmbeddedSiteHint(Object focused, Object other) {
-    return Intl.message(
-      'Your details will go to $focused, not $other. Entries saved only for $other aren\'t matched.',
-      name: 'autofillEmbeddedSiteHint',
-      desc: '',
-      args: [focused, other],
-    );
-  }
-
-  /// `This app reported its own ID ({appId}) because Android didn't supply one. A fake app could report any ID, so check it is genuine before filling.`
-  String autofillWarningAppIdSelfReported(Object appId) {
-    return Intl.message(
-      'This app reported its own ID ($appId) because Android didn\'t supply one. A fake app could report any ID, so check it is genuine before filling.',
-      name: 'autofillWarningAppIdSelfReported',
-      desc: '',
-      args: [appId],
-    );
-  }
-
-  /// `You allowed this app to open {domain} links, but Android hasn't confirmed the app owns {domain}. Any app can ask you to change that setting, so it isn't proof the page is genuine.`
-  String autofillWarningDomainUserSelectedOnly(Object domain) {
-    return Intl.message(
-      'You allowed this app to open $domain links, but Android hasn\'t confirmed the app owns $domain. Any app can ask you to change that setting, so it isn\'t proof the page is genuine.',
-      name: 'autofillWarningDomainUserSelectedOnly',
-      desc: '',
-      args: [domain],
-    );
-  }
-
-  /// `Android didn't tell us which app is showing {domain}, so we can't confirm the page is genuine.`
-  String autofillWarningDomainUncheckable(Object domain) {
-    return Intl.message(
-      'Android didn\'t tell us which app is showing $domain, so we can\'t confirm the page is genuine.',
-      name: 'autofillWarningDomainUncheckable',
-      desc: '',
-      args: [domain],
-    );
-  }
-
-  /// `This app also shows web content. Only the app's own fields will be filled, not the web pages.`
-  String get autofillWarningFocusedDomainUnknownApp {
-    return Intl.message(
-      'This app also shows web content. Only the app\'s own fields will be filled, not the web pages.',
-      name: 'autofillWarningFocusedDomainUnknownApp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We can't tell which website you are filling in, so fields on these web pages won't be filled.`
-  String get autofillWarningFocusedDomainUnknown {
-    return Intl.message(
-      'We can\'t tell which website you are filling in, so fields on these web pages won\'t be filled.',
-      name: 'autofillWarningFocusedDomainUnknown',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This version of Android can't tell us which website this browser is showing, so no entries are shown as matches. Check the address bar before filling.`
-  String get autofillWarningWebContentNotVerifiableBrowser {
-    return Intl.message(
-      'This version of Android can\'t tell us which website this browser is showing, so no entries are shown as matches. Check the address bar before filling.',
-      name: 'autofillWarningWebContentNotVerifiableBrowser',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This app is showing a page from {domain}, which Android could not confirm it owns. That's normal for apps that use a separate sign-in service, but it is also how a fake app would look. The new entry will be linked to this app but not to {domain}.`
-  String autofillSaveWarningDomainNotOwnedByApp(Object domain) {
-    return Intl.message(
-      'This app is showing a page from $domain, which Android could not confirm it owns. That\'s normal for apps that use a separate sign-in service, but it is also how a fake app would look. The new entry will be linked to this app but not to $domain.',
-      name: 'autofillSaveWarningDomainNotOwnedByApp',
-      desc: '',
-      args: [domain],
-    );
-  }
-
-  /// `This browser isn't one we recognise, so we can't confirm the page really is {domain}. The new entry won't be linked to {domain}.`
-  String autofillSaveWarningUnrecognisedBrowser(Object domain) {
-    return Intl.message(
-      'This browser isn\'t one we recognise, so we can\'t confirm the page really is $domain. The new entry won\'t be linked to $domain.',
-      name: 'autofillSaveWarningUnrecognisedBrowser',
-      desc: '',
-      args: [domain],
-    );
-  }
-
-  /// `You allowed this app to open {domain} links, but Android hasn't confirmed the app owns {domain}. Any app can ask you to change that setting, so the new entry won't be linked to {domain}.`
-  String autofillSaveWarningDomainUserSelectedOnly(Object domain) {
-    return Intl.message(
-      'You allowed this app to open $domain links, but Android hasn\'t confirmed the app owns $domain. Any app can ask you to change that setting, so the new entry won\'t be linked to $domain.',
-      name: 'autofillSaveWarningDomainUserSelectedOnly',
-      desc: '',
-      args: [domain],
-    );
-  }
-
-  /// `Android didn't tell us which app is showing {domain}, so we can't confirm the page is genuine. The new entry won't be linked to {domain}.`
-  String autofillSaveWarningDomainUncheckable(Object domain) {
-    return Intl.message(
-      'Android didn\'t tell us which app is showing $domain, so we can\'t confirm the page is genuine. The new entry won\'t be linked to $domain.',
-      name: 'autofillSaveWarningDomainUncheckable',
-      desc: '',
-      args: [domain],
-    );
-  }
-
-  /// `This app reported its own ID ({appId}) because Android didn't supply one. A fake app could report any ID, so the new entry won't be linked to it.`
-  String autofillSaveWarningAppIdSelfReported(Object appId) {
-    return Intl.message(
-      'This app reported its own ID ($appId) because Android didn\'t supply one. A fake app could report any ID, so the new entry won\'t be linked to it.',
-      name: 'autofillSaveWarningAppIdSelfReported',
-      desc: '',
-      args: [appId],
-    );
-  }
-
-  /// `Android didn't tell us which app this is. We could only guess from the window title, which the app controls, so the new entry won't be linked to any app.`
-  String get autofillSaveWarningAppIdFromTitle {
-    return Intl.message(
-      'Android didn\'t tell us which app this is. We could only guess from the window title, which the app controls, so the new entry won\'t be linked to any app.',
-      name: 'autofillSaveWarningAppIdFromTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This app shows web content that this version of Android cannot verify, so the new entry won't be linked to any website.`
-  String get autofillSaveWarningWebContentNotVerifiable {
-    return Intl.message(
-      'This app shows web content that this version of Android cannot verify, so the new entry won\'t be linked to any website.',
-      name: 'autofillSaveWarningWebContentNotVerifiable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This version of Android can't tell us which website this browser is showing, so the new entry won't be linked to any website.`
-  String get autofillSaveWarningWebContentNotVerifiableBrowser {
-    return Intl.message(
-      'This version of Android can\'t tell us which website this browser is showing, so the new entry won\'t be linked to any website.',
-      name: 'autofillSaveWarningWebContentNotVerifiableBrowser',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This app also shows web content. The new entry will be linked to the app only, not to any of the websites.`
-  String get autofillSaveWarningFocusedDomainUnknownApp {
-    return Intl.message(
-      'This app also shows web content. The new entry will be linked to the app only, not to any of the websites.',
-      name: 'autofillSaveWarningFocusedDomainUnknownApp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We can't tell which website these details were entered on, so the new entry won't be linked to any website.`
-  String get autofillSaveWarningFocusedDomainUnknown {
-    return Intl.message(
-      'We can\'t tell which website these details were entered on, so the new entry won\'t be linked to any website.',
-      name: 'autofillSaveWarningFocusedDomainUnknown',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Android did not tell us which app or website is asking to save these details, so the new entry won't be linked to either.`
-  String get autofillSaveWarningNoIdentity {
-    return Intl.message(
-      'Android did not tell us which app or website is asking to save these details, so the new entry won\'t be linked to either.',
-      name: 'autofillSaveWarningNoIdentity',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Fill into an unverified app or website?`
-  String get autofillConfirmUnverifiedTargetTitle {
-    return Intl.message(
-      'Fill into an unverified app or website?',
-      name: 'autofillConfirmUnverifiedTargetTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We couldn't verify that {target} is genuine. Only continue if you are sure you want to share this entry with it.`
-  String autofillConfirmUnverifiedTargetBody(Object target) {
-    return Intl.message(
-      'We couldn\'t verify that $target is genuine. Only continue if you are sure you want to share this entry with it.',
-      name: 'autofillConfirmUnverifiedTargetBody',
-      desc: '',
-      args: [target],
-    );
-  }
-
-  /// `This entry is saved for {host}, but Android couldn't confirm that {appId} owns that website. A fake app could show a copy of the site to collect your details. Only continue if you trust this app.`
-  String autofillConfirmUnverifiedSiteMatchBody(Object host, Object appId) {
-    return Intl.message(
-      'This entry is saved for $host, but Android couldn\'t confirm that $appId owns that website. A fake app could show a copy of the site to collect your details. Only continue if you trust this app.',
-      name: 'autofillConfirmUnverifiedSiteMatchBody',
-      desc: '',
-      args: [host, appId],
-    );
-  }
-
-  /// `Saved for {host}. You let this app open {host} links, but Android hasn't confirmed it owns that site.`
-  String autofillBadgeTooltipUnverifiedSiteUserSelected(Object host) {
-    return Intl.message(
-      'Saved for $host. You let this app open $host links, but Android hasn\'t confirmed it owns that site.',
-      name: 'autofillBadgeTooltipUnverifiedSiteUserSelected',
-      desc: '',
-      args: [host],
-    );
-  }
-
-  /// `Linked to {appId}, but that ID was reported by the app itself so it could be fake`
-  String autofillBadgeTooltipSelfReportedApp(Object appId) {
-    return Intl.message(
-      'Linked to $appId, but that ID was reported by the app itself so it could be fake',
-      name: 'autofillBadgeTooltipSelfReportedApp',
-      desc: '',
-      args: [appId],
-    );
-  }
-
-  /// `Download started`
-  String get downloadStarted {
-    return Intl.message(
-      'Download started',
-      name: 'downloadStarted',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Open with default app`
-  String get openWithDefaultApp {
-    return Intl.message(
-      'Open with default app',
-      name: 'openWithDefaultApp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we could not find an app to open this file with. Use Export to save it instead.`
-  String get openWithDefaultAppError {
-    return Intl.message(
-      'Sorry, we could not find an app to open this file with. Use Export to save it instead.',
-      name: 'openWithDefaultAppError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Paste the secret key (base32 text) or the full otpauth:// link that the website shows. If you only have a QR code, import it from an image file such as a screenshot.`
-  String get otpPasteExplainer {
-    return Intl.message(
-      'Paste the secret key (base32 text) or the full otpauth:// link that the website shows. If you only have a QR code, import it from an image file such as a screenshot.',
-      name: 'otpPasteExplainer',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Import QR code from image...`
-  String get otpImportQrFromImage {
-    return Intl.message(
-      'Import QR code from image...',
-      name: 'otpImportQrFromImage',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Paste QR code image`
-  String get otpPasteQrFromClipboard {
-    return Intl.message(
-      'Paste QR code image',
-      name: 'otpPasteQrFromClipboard',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We could not find a QR code in that image. Try a clearer or larger image that contains only the QR code.`
-  String get otpQrImageNotFound {
-    return Intl.message(
-      'We could not find a QR code in that image. Try a clearer or larger image that contains only the QR code.',
-      name: 'otpQrImageNotFound',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `. We'll remember this until you uninstall the app or delete its data folder. You MUST avoid deleting that data or you will also delete the passwords, usernames and other data you store in the app!`
-  String get localOnlyAgree3Desktop {
-    return Intl.message(
-      '. We\'ll remember this until you uninstall the app or delete its data folder. You MUST avoid deleting that data or you will also delete the passwords, usernames and other data you store in the app!',
-      name: 'localOnlyAgree3Desktop',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `. We'll remember this until you clear the data that this website has stored in your browser. Your browser may also delete it on its own, for example in a private window or after a long time without a visit. You MUST avoid clearing site data or you will also delete the passwords, usernames and other data you store in the app!`
-  String get localOnlyAgree3Web {
-    return Intl.message(
-      '. We\'ll remember this until you clear the data that this website has stored in your browser. Your browser may also delete it on its own, for example in a private window or after a long time without a visit. You MUST avoid clearing site data or you will also delete the passwords, usernames and other data you store in the app!',
-      name: 'localOnlyAgree3Web',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault supports one free user on your computer. The passwords you store into your Vault will be held securely on only this computer so you should ensure that you do not delete the app's data and that you take regular backups.`
-  String get localOnlyIntroDesktop {
-    return Intl.message(
-      'Kee Vault supports one free user on your computer. The passwords you store into your Vault will be held securely on only this computer so you should ensure that you do not delete the app\'s data and that you take regular backups.',
-      name: 'localOnlyIntroDesktop',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault supports one free user in this browser. The passwords you store into your Vault will be held securely in only this browser, so you should ensure that you do not clear this website's data and that you take regular backups by exporting your Vault.`
-  String get localOnlyIntroWeb {
-    return Intl.message(
-      'Kee Vault supports one free user in this browser. The passwords you store into your Vault will be held securely in only this browser, so you should ensure that you do not clear this website\'s data and that you take regular backups by exporting your Vault.',
-      name: 'localOnlyIntroWeb',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This needs an internet connection. Please check your connection and try again.`
-  String get needsInternetConnection {
-    return Intl.message(
-      'This needs an internet connection. Please check your connection and try again.',
-      name: 'needsInternetConnection',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Not available on dev`
-  String get accountManagementNotAvailableOnDev {
-    return Intl.message(
-      'Not available on dev',
-      name: 'accountManagementNotAvailableOnDev',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your browser blocked the new tab. Please allow pop-ups for this site and try again.`
-  String get accountManagementPopupBlocked {
-    return Intl.message(
-      'Your browser blocked the new tab. Please allow pop-ups for this site and try again.',
-      name: 'accountManagementPopupBlocked',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we could not open the account management site. Please try again in a moment, or sign out and in again if the problem continues.`
-  String get accountManagementFailed {
-    return Intl.message(
-      'Sorry, we could not open the account management site. Please try again in a moment, or sign out and in again if the problem continues.',
-      name: 'accountManagementFailed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Refresh subscription status`
-  String get refreshSubscriptionStatus {
-    return Intl.message(
-      'Refresh subscription status',
-      name: 'refreshSubscriptionStatus',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Add payment details`
-  String get addPaymentDetails {
-    return Intl.message(
-      'Add payment details',
-      name: 'addPaymentDetails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Reactivate subscription`
-  String get reactivateSubscription {
-    return Intl.message(
-      'Reactivate subscription',
-      name: 'reactivateSubscription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The Kee Vault service does cost us money to run so after a free trial we request a small yearly contribution. You can add your payment details at any time during the trial.`
-  String get trialRegistrationPricing {
-    return Intl.message(
-      'The Kee Vault service does cost us money to run so after a free trial we request a small yearly contribution. You can add your payment details at any time during the trial.',
-      name: 'trialRegistrationPricing',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Welcome! Your free trial currently ends on {date}. Add your payment details any time before then to keep using Kee Vault.`
-  String trialRegistrationWelcome(Object date) {
-    return Intl.message(
-      'Welcome! Your free trial currently ends on $date. Add your payment details any time before then to keep using Kee Vault.',
-      name: 'trialRegistrationWelcome',
-      desc: '',
-      args: [date],
-    );
-  }
-
-  /// `Subscription status updated`
-  String get subscriptionStatusRefreshed {
-    return Intl.message(
-      'Subscription status updated',
-      name: 'subscriptionStatusRefreshed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Auto-lock`
-  String get autoLockSettingsGroup {
-    return Intl.message(
-      'Auto-lock',
-      name: 'autoLockSettingsGroup',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Lock after being idle for`
-  String get autoLockIdle {
-    return Intl.message(
-      'Lock after being idle for',
-      name: 'autoLockIdle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Never`
-  String get autoLockNever {
-    return Intl.message('Never', name: 'autoLockNever', desc: '', args: []);
-  }
-
-  /// `{minutes, plural, =1{1 minute} other{{minutes} minutes}}`
-  String autoLockMinutes(num minutes) {
-    return Intl.plural(
-      minutes,
-      one: '1 minute',
-      other: '$minutes minutes',
-      name: 'autoLockMinutes',
-      desc: '',
-      args: [minutes],
-    );
-  }
-
-  /// `{hours, plural, =1{1 hour} other{{hours} hours}}`
-  String autoLockHours(num hours) {
-    return Intl.plural(
-      hours,
-      one: '1 hour',
-      other: '$hours hours',
-      name: 'autoLockHours',
-      desc: '',
-      args: [hours],
-    );
-  }
-
-  /// `Lock when the computer is locked`
-  String get autoLockOnOsLock {
-    return Intl.message(
-      'Lock when the computer is locked',
-      name: 'autoLockOnOsLock',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Lock when the window or tab is hidden`
-  String get autoLockOnHide {
-    return Intl.message(
-      'Lock when the window or tab is hidden',
-      name: 'autoLockOnHide',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Clipboard`
-  String get clipboardSettingsGroup {
-    return Intl.message(
-      'Clipboard',
-      name: 'clipboardSettingsGroup',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Clear copied passwords after`
-  String get clipboardClearAfter {
-    return Intl.message(
-      'Clear copied passwords after',
-      name: 'clipboardClearAfter',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Copied passwords and codes are removed from the clipboard after this time, if they are still there when it ends.`
-  String get clipboardClearDescription {
-    return Intl.message(
-      'Copied passwords and codes are removed from the clipboard after this time, if they are still there when it ends.',
-      name: 'clipboardClearDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Never`
-  String get clipboardClearNever {
-    return Intl.message(
-      'Never',
-      name: 'clipboardClearNever',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `{seconds, plural, =1{1 second} other{{seconds} seconds}}`
-  String clipboardClearSeconds(num seconds) {
-    return Intl.plural(
-      seconds,
-      one: '1 second',
-      other: '$seconds seconds',
-      name: 'clipboardClearSeconds',
-      desc: '',
-      args: [seconds],
-    );
-  }
-
-  /// `{minutes, plural, =1{1 minute} other{{minutes} minutes}}`
-  String clipboardClearMinutes(num minutes) {
-    return Intl.plural(
-      minutes,
-      one: '1 minute',
-      other: '$minutes minutes',
-      name: 'clipboardClearMinutes',
-      desc: '',
-      args: [minutes],
-    );
-  }
-
-  /// `Kee Vault could not save your changes so it has not locked. Please save manually.`
-  String get autoLockSaveFailed {
-    return Intl.message(
-      'Kee Vault could not save your changes so it has not locked. Please save manually.',
-      name: 'autoLockSaveFailed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Saved during lock`
-  String get savedDuringLockLabel {
-    return Intl.message(
-      'Saved during lock',
-      name: 'savedDuringLockLabel',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Opening your file. This may take a while.`
-  String get importMayTakeAWhile {
-    return Intl.message(
-      'Opening your file. This may take a while.',
-      name: 'importMayTakeAWhile',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Forgot password`
-  String get accResetForgotPassword {
-    return Intl.message(
-      'Forgot password',
-      name: 'accResetForgotPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Oh no!`
-  String get accResetOhNo {
-    return Intl.message('Oh no!', name: 'accResetOhNo', desc: '', args: []);
-  }
-
-  /// `Unlike most online services, Kee Vault never knows your master password and can never access anything within your Vault so a forgotten password means the data inside your Vault is gone forever.`
-  String get accResetDesc1 {
-    return Intl.message(
-      'Unlike most online services, Kee Vault never knows your master password and can never access anything within your Vault so a forgotten password means the data inside your Vault is gone forever.',
-      name: 'accResetDesc1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `There are no "back doors" we can open for you, no matter how much beer and cake you offer us!`
-  String get accResetDesc2 {
-    return Intl.message(
-      'There are no "back doors" we can open for you, no matter how much beer and cake you offer us!',
-      name: 'accResetDesc2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Maybe sleep on it and see if you can remember it later. If that doesn't help you can reset your account to a new and empty vault to get started again.`
-  String get accResetDesc3 {
-    return Intl.message(
-      'Maybe sleep on it and see if you can remember it later. If that doesn\'t help you can reset your account to a new and empty vault to get started again.',
-      name: 'accResetDesc3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `To start the reset process, enter your email address below.`
-  String get accResetDesc5 {
-    return Intl.message(
-      'To start the reset process, enter your email address below.',
-      name: 'accResetDesc5',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `An email will be sent to the address entered above providing the owner of the email account with instructions for the next step in the reset process.`
-  String get accResetDesc6 {
-    return Intl.message(
-      'An email will be sent to the address entered above providing the owner of the email account with instructions for the next step in the reset process.',
-      name: 'accResetDesc6',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `I understand that this operation will delete everything within my Kee Vault`
-  String get accResetIUnderstand {
-    return Intl.message(
-      'I understand that this operation will delete everything within my Kee Vault',
-      name: 'accResetIUnderstand',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Send Reset email`
-  String get accResetSendEmail {
-    return Intl.message(
-      'Send Reset email',
-      name: 'accResetSendEmail',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Reset Started`
-  String get accResetStarted {
-    return Intl.message(
-      'Reset Started',
-      name: 'accResetStarted',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please check your emails to continue.`
-  String get accResetCheckEmails {
-    return Intl.message(
-      'Please check your emails to continue.',
-      name: 'accResetCheckEmails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Vault Reset`
-  String get accResetVaultReset {
-    return Intl.message(
-      'Vault Reset',
-      name: 'accResetVaultReset',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You have {minutes} minutes to complete this final step.`
-  String accResetTimeLimit(Object minutes) {
-    return Intl.message(
-      'You have $minutes minutes to complete this final step.',
-      name: 'accResetTimeLimit',
-      desc: '',
-      args: [minutes],
-    );
-  }
-
-  /// `Choose a new secure (but memorable!) password and enter it twice below.`
-  String get accResetChooseNewPassword {
-    return Intl.message(
-      'Choose a new secure (but memorable!) password and enter it twice below.',
-      name: 'accResetChooseNewPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `I know that all passwords and information stored in my Kee Vault will be permanently deleted now.`
-  String get accResetIKnow {
-    return Intl.message(
-      'I know that all passwords and information stored in my Kee Vault will be permanently deleted now.',
-      name: 'accResetIKnow',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Reset my Kee Vault`
-  String get accResetResetMyVault {
-    return Intl.message(
-      'Reset my Kee Vault',
-      name: 'accResetResetMyVault',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Link expired`
-  String get accResetLinkExpired {
-    return Intl.message(
-      'Link expired',
-      name: 'accResetLinkExpired',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, the reset link you followed has expired so you will need to start the reset process again. Next time please complete the process within one hour.`
-  String get accResetLinkExpiredDetails {
-    return Intl.message(
-      'Sorry, the reset link you followed has expired so you will need to start the reset process again. Next time please complete the process within one hour.',
-      name: 'accResetLinkExpiredDetails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `We have reset your account but your subscription needs to be re-enabled before your new Vault can be created. Sign in again to continue.`
-  String get accResetNeedsSubscription {
-    return Intl.message(
-      'We have reset your account but your subscription needs to be re-enabled before your new Vault can be created. Sign in again to continue.',
-      name: 'accResetNeedsSubscription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your account has been reset. Sign in with your new password to open your new, empty Vault.`
-  String get accResetFinished {
-    return Intl.message(
-      'Your account has been reset. Sign in with your new password to open your new, empty Vault.',
-      name: 'accResetFinished',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Something went wrong and your account has not been reset. Please try again in a moment, and check your emails for confirmation if applicable. If it keeps happening ask on the community forum: https://forum.kee.pm`
-  String get accResetFailed {
-    return Intl.message(
-      'Something went wrong and your account has not been reset. Please try again in a moment, and check your emails for confirmation if applicable. If it keeps happening ask on the community forum: https://forum.kee.pm',
-      name: 'accResetFailed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Thanks! Email verification was successful`
-  String get startupLinkVerificationSuccess {
-    return Intl.message(
-      'Thanks! Email verification was successful',
-      name: 'startupLinkVerificationSuccess',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Email verification did not work. Please ensure the link you click on or copy/paste is not cut off and does not contain extra characters after the end.`
-  String get startupLinkVerificationFailure {
-    return Intl.message(
-      'Email verification did not work. Please ensure the link you click on or copy/paste is not cut off and does not contain extra characters after the end.',
-      name: 'startupLinkVerificationFailure',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The demo Vault is not available in this version yet.`
-  String get startupLinkDemoUnavailable {
-    return Intl.message(
-      'The demo Vault is not available in this version yet.',
-      name: 'startupLinkDemoUnavailable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please sign in to continue.`
-  String get startupLinkPleaseSignIn {
-    return Intl.message(
-      'Please sign in to continue.',
-      name: 'startupLinkPleaseSignIn',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Select an entry`
-  String get selectAnEntry {
-    return Intl.message(
-      'Select an entry',
-      name: 'selectAnEntry',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose an entry from the list to view or edit it, or create a new one.`
-  String get selectAnEntryHint {
-    return Intl.message(
-      'Choose an entry from the list to view or edit it, or create a new one.',
-      name: 'selectAnEntryHint',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Copy username`
-  String get copyUsername {
-    return Intl.message(
-      'Copy username',
-      name: 'copyUsername',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Copy password`
-  String get copyPassword {
-    return Intl.message(
-      'Copy password',
-      name: 'copyPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Copy URL`
-  String get copyUrl {
-    return Intl.message('Copy URL', name: 'copyUrl', desc: '', args: []);
-  }
-
-  /// `Copy one-time password`
-  String get copyTotp {
-    return Intl.message(
-      'Copy one-time password',
-      name: 'copyTotp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Edit`
-  String get editEntry {
-    return Intl.message('Edit', name: 'editEntry', desc: '', args: []);
-  }
-
-  /// `Copied`
-  String get entryCopied {
-    return Intl.message('Copied', name: 'entryCopied', desc: '', args: []);
-  }
-
-  /// `There is nothing to copy`
-  String get nothingToCopy {
-    return Intl.message(
-      'There is nothing to copy',
-      name: 'nothingToCopy',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Delete this entry? It will be moved to the recycle bin unless it is already there, in which case it is deleted permanently.`
-  String get confirmDeleteEntry {
-    return Intl.message(
-      'Delete this entry? It will be moved to the recycle bin unless it is already there, in which case it is deleted permanently.',
-      name: 'confirmDeleteEntry',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Show filters`
-  String get showFilters {
-    return Intl.message(
-      'Show filters',
-      name: 'showFilters',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Hide filters`
-  String get hideFilters {
-    return Intl.message(
-      'Hide filters',
-      name: 'hideFilters',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Entries`
-  String get entryListPane {
-    return Intl.message('Entries', name: 'entryListPane', desc: '', args: []);
-  }
-
-  /// `Entry details`
-  String get entryDetailPane {
-    return Intl.message(
-      'Entry details',
-      name: 'entryDetailPane',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Filters`
-  String get filtersPane {
-    return Intl.message('Filters', name: 'filtersPane', desc: '', args: []);
-  }
-
-  /// `Entry`
-  String get menuEntry {
-    return Intl.message('Entry', name: 'menuEntry', desc: '', args: []);
-  }
-
-  /// `Vault`
-  String get menuVault {
-    return Intl.message('Vault', name: 'menuVault', desc: '', args: []);
-  }
-
-  /// `An update is ready. Restart Kee Vault to apply it.`
-  String get updateReadyBanner {
-    return Intl.message(
-      'An update is ready. Restart Kee Vault to apply it.',
-      name: 'updateReadyBanner',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Restart`
-  String get updateRestart {
-    return Intl.message('Restart', name: 'updateRestart', desc: '', args: []);
-  }
-
-  /// `Your vault could not be saved and locked, so the update was not applied. Please save your changes and try again.`
-  String get updateNotApplied {
-    return Intl.message(
-      'Your vault could not be saved and locked, so the update was not applied. Please save your changes and try again.',
-      name: 'updateNotApplied',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You have unsaved changes. Please save your vault first, then try again.`
-  String get accountChangeSaveFirst {
-    return Intl.message(
-      'You have unsaved changes. Please save your vault first, then try again.',
-      name: 'accountChangeSaveFirst',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please wait a moment until background vault updates have completed, then try again.`
-  String get accountChangeWaitForSync {
-    return Intl.message(
-      'Please wait a moment until background vault updates have completed, then try again.',
-      name: 'accountChangeWaitForSync',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Offline. Changes are saved on this device and will sync when you reconnect.`
-  String get offlineIndicator {
-    return Intl.message(
-      'Offline. Changes are saved on this device and will sync when you reconnect.',
-      name: 'offlineIndicator',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault is open in another tab`
-  String get otherTabTitle {
-    return Intl.message(
-      'Kee Vault is open in another tab',
-      name: 'otherTabTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Only one tab can work with your vault at a time, so that changes made in different tabs cannot overwrite each other.`
-  String get otherTabBody {
-    return Intl.message(
-      'Only one tab can work with your vault at a time, so that changes made in different tabs cannot overwrite each other.',
-      name: 'otherTabBody',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Use here instead`
-  String get useHereInstead {
-    return Intl.message(
-      'Use here instead',
-      name: 'useHereInstead',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This screen could not be loaded.`
-  String get screenLoadFailed {
-    return Intl.message(
-      'This screen could not be loaded.',
-      name: 'screenLoadFailed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Storage in this browser`
-  String get webStorageGroup {
-    return Intl.message(
-      'Storage in this browser',
-      name: 'webStorageGroup',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Protected. Your browser has agreed not to delete this site's data automatically.`
-  String get webStoragePersistent {
-    return Intl.message(
-      'Protected. Your browser has agreed not to delete this site\'s data automatically.',
-      name: 'webStoragePersistent',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Partly protected. Your browser has agreed not to delete this site's data automatically, but it can still be lost, for example if you clear site data or lose this device. Export a backup regularly.`
-  String get webStoragePartlyProtectedFree {
-    return Intl.message(
-      'Partly protected. Your browser has agreed not to delete this site\'s data automatically, but it can still be lost, for example if you clear site data or lose this device. Export a backup regularly.',
-      name: 'webStoragePartlyProtectedFree',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Not protected. Your browser may delete this site's data without asking, for example when it is short of space.`
-  String get webStorageNotPersistent {
-    return Intl.message(
-      'Not protected. Your browser may delete this site\'s data without asking, for example when it is short of space.',
-      name: 'webStorageNotPersistent',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Checking whether your browser protects this site's data.`
-  String get webStorageUnknown {
-    return Intl.message(
-      'Checking whether your browser protects this site\'s data.',
-      name: 'webStorageUnknown',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Last backup: {date}`
-  String freeVaultLastBackup(Object date) {
-    return Intl.message(
-      'Last backup: $date',
-      name: 'freeVaultLastBackup',
-      desc: '',
-      args: [date],
-    );
-  }
-
-  /// `You have not exported a backup of this vault yet.`
-  String get freeVaultNeverBackedUp {
-    return Intl.message(
-      'You have not exported a backup of this vault yet.',
-      name: 'freeVaultNeverBackedUp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Export backup`
-  String get freeVaultExportBackup {
-    return Intl.message(
-      'Export backup',
-      name: 'freeVaultExportBackup',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your free vault exists only in this browser. Export a backup now, or create a Kee Vault account to keep a protected copy online.`
-  String get freeVaultBackupReminder {
-    return Intl.message(
-      'Your free vault exists only in this browser. Export a backup now, or create a Kee Vault account to keep a protected copy online.',
-      name: 'freeVaultBackupReminder',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your free vault exists only in this browser, and the browser has not promised to keep it. Export a backup now, or create a Kee Vault account to keep a protected copy online.`
-  String get freeVaultBackupReminderUnprotected {
-    return Intl.message(
-      'Your free vault exists only in this browser, and the browser has not promised to keep it. Export a backup now, or create a Kee Vault account to keep a protected copy online.',
-      name: 'freeVaultBackupReminderUnprotected',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Export backup now`
-  String get freeVaultBackupNow {
-    return Intl.message(
-      'Export backup now',
-      name: 'freeVaultBackupNow',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Remind me tomorrow`
-  String get freeVaultRemindTomorrow {
-    return Intl.message(
-      'Remind me tomorrow',
-      name: 'freeVaultRemindTomorrow',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Please read: this vault lives only in this browser`
-  String get webFreeVaultWarningTitle {
-    return Intl.message(
-      'Please read: this vault lives only in this browser',
-      name: 'webFreeVaultWarningTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The vault will exist only in this browser on this device.`
-  String get webFreeVaultWarning1 {
-    return Intl.message(
-      'The vault will exist only in this browser on this device.',
-      name: 'webFreeVaultWarning1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your browser may delete it, for example if you clear site data, use a private window, or (in Safari) do not visit for seven days.`
-  String get webFreeVaultWarning2 {
-    return Intl.message(
-      'Your browser may delete it, for example if you clear site data, use a private window, or (in Safari) do not visit for seven days.',
-      name: 'webFreeVaultWarning2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault cannot recover a vault that has been deleted.`
-  String get webFreeVaultWarning3 {
-    return Intl.message(
-      'Kee Vault cannot recover a vault that has been deleted.',
-      name: 'webFreeVaultWarning3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Create a Kee Vault account, or export a backup regularly, to stay safe.`
-  String get webFreeVaultWarning4 {
-    return Intl.message(
-      'Create a Kee Vault account, or export a backup regularly, to stay safe.',
-      name: 'webFreeVaultWarning4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your browser refused to protect this vault from automatic deletion, so the risk is higher than usual.`
-  String get webFreeVaultPersistenceDenied {
-    return Intl.message(
-      'Your browser refused to protect this vault from automatic deletion, so the risk is higher than usual.',
-      name: 'webFreeVaultPersistenceDenied',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your browser has agreed not to delete this site's data automatically. You can still lose the vault by clearing site data.`
-  String get webFreeVaultPersistenceGranted {
-    return Intl.message(
-      'Your browser has agreed not to delete this site\'s data automatically. You can still lose the vault by clearing site data.',
-      name: 'webFreeVaultPersistenceGranted',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `I understand that this vault could be lost`
-  String get webFreeVaultAck {
-    return Intl.message(
-      'I understand that this vault could be lost',
-      name: 'webFreeVaultAck',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your changes could not be saved`
-  String get quitAnywayTitle {
-    return Intl.message(
-      'Your changes could not be saved',
-      name: 'quitAnywayTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault could not save your latest changes to this computer. Quit anyway (discard changes)?`
-  String get quitAnywayContent {
-    return Intl.message(
-      'Kee Vault could not save your latest changes to this computer. Quit anyway (discard changes)?',
-      name: 'quitAnywayContent',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Quit and discard`
-  String get quitAnywayConfirm {
-    return Intl.message(
-      'Quit and discard',
-      name: 'quitAnywayConfirm',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Keep open`
-  String get quitAnywayKeepOpen {
-    return Intl.message(
-      'Keep open',
-      name: 'quitAnywayKeepOpen',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Window`
-  String get menuWindow {
-    return Intl.message('Window', name: 'menuWindow', desc: '', args: []);
-  }
-
-  /// `Main menu`
-  String get mainMenu {
-    return Intl.message('Main menu', name: 'mainMenu', desc: '', args: []);
-  }
-
-  /// `Sort entries`
-  String get sortEntries {
-    return Intl.message(
-      'Sort entries',
-      name: 'sortEntries',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Entry`
-  String get newEntryShort {
-    return Intl.message('Entry', name: 'newEntryShort', desc: '', args: []);
-  }
-
-  /// `Filter by group, label, colour and text`
-  String get introWideFilters {
-    return Intl.message(
-      'Filter by group, label, colour and text',
-      name: 'introWideFilters',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Show the filters to filter by group, label, colour and text`
-  String get introWideFiltersHidden {
-    return Intl.message(
-      'Show the filters to filter by group, label, colour and text',
-      name: 'introWideFiltersHidden',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Search and sort your entries`
-  String get introWideSearchSort {
-    return Intl.message(
-      'Search and sort your entries',
-      name: 'introWideSearchSort',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your password entries`
-  String get introWideEntries {
-    return Intl.message(
-      'Your password entries',
-      name: 'introWideEntries',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Import from another app`
-  String get importFromAnotherApp {
-    return Intl.message(
-      'Import from another app',
-      name: 'importFromAnotherApp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Passwords exported from another password manager, browser or spreadsheet.`
-  String get importFromAnotherAppSubtitle {
-    return Intl.message(
-      'Passwords exported from another password manager, browser or spreadsheet.',
-      name: 'importFromAnotherAppSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `CSV file`
-  String get importFormatCsv {
-    return Intl.message(
-      'CSV file',
-      name: 'importFormatCsv',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Any app or spreadsheet`
-  String get importFormatCsvSubtitle {
-    return Intl.message(
-      'Any app or spreadsheet',
-      name: 'importFormatCsvSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `1Password`
-  String get importFormat1Password {
-    return Intl.message(
-      '1Password',
-      name: 'importFormat1Password',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `.1pux or .csv`
-  String get importFormat1PasswordSubtitle {
-    return Intl.message(
-      '.1pux or .csv',
-      name: 'importFormat1PasswordSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Bitwarden`
-  String get importFormatBitwarden {
-    return Intl.message(
-      'Bitwarden',
-      name: 'importFormatBitwarden',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `.json or .csv`
-  String get importFormatBitwardenSubtitle {
-    return Intl.message(
-      '.json or .csv',
-      name: 'importFormatBitwardenSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Dashlane`
-  String get importFormatDashlane {
-    return Intl.message(
-      'Dashlane',
-      name: 'importFormatDashlane',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `.zip or .csv`
-  String get importFormatDashlaneSubtitle {
-    return Intl.message(
-      '.zip or .csv',
-      name: 'importFormatDashlaneSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `LastPass`
-  String get importFormatLastPass {
-    return Intl.message(
-      'LastPass',
-      name: 'importFormatLastPass',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `.csv`
-  String get importFormatLastPassSubtitle {
-    return Intl.message(
-      '.csv',
-      name: 'importFormatLastPassSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Google Password Manager / Chrome`
-  String get importFormatChrome {
-    return Intl.message(
-      'Google Password Manager / Chrome',
-      name: 'importFormatChrome',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Also Edge, Brave and other Chromium browsers (.csv)`
-  String get importFormatChromeSubtitle {
-    return Intl.message(
-      'Also Edge, Brave and other Chromium browsers (.csv)',
-      name: 'importFormatChromeSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Firefox`
-  String get importFormatFirefox {
-    return Intl.message(
-      'Firefox',
-      name: 'importFormatFirefox',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `.csv from desktop Firefox`
-  String get importFormatFirefoxSubtitle {
-    return Intl.message(
-      '.csv from desktop Firefox',
-      name: 'importFormatFirefoxSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Apple Passwords`
-  String get importFormatApple {
-    return Intl.message(
-      'Apple Passwords',
-      name: 'importFormatApple',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `.csv`
-  String get importFormatAppleSubtitle {
-    return Intl.message(
-      '.csv',
-      name: 'importFormatAppleSubtitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose file`
-  String get importChooseFile {
-    return Intl.message(
-      'Choose file',
-      name: 'importChooseFile',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose a different file`
-  String get importChooseDifferentFile {
-    return Intl.message(
-      'Choose a different file',
-      name: 'importChooseDifferentFile',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Reading file…`
-  String get importReading {
-    return Intl.message(
-      'Reading file…',
-      name: 'importReading',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Importing…`
-  String get importing {
-    return Intl.message('Importing…', name: 'importing', desc: '', args: []);
-  }
-
-  /// `Nothing to import`
-  String get importNothingToImport {
-    return Intl.message(
-      'Nothing to import',
-      name: 'importNothingToImport',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `{count, plural, =1{1 entry} other{{count} entries}} in {groups, plural, =1{1 group} other{{groups} groups}}`
-  String importPreviewSummary(num count, num groups) {
-    return Intl.message(
-      '${Intl.plural(count, one: '1 entry', other: '$count entries')} in ${Intl.plural(groups, one: '1 group', other: '$groups groups')}',
-      name: 'importPreviewSummary',
-      desc: '',
-      args: [count, groups],
-    );
-  }
-
-  /// `{count, plural, =1{First entry} other{First {count} entries}}`
-  String importFirstTitles(num count) {
-    return Intl.plural(
-      count,
-      one: 'First entry',
-      other: 'First $count entries',
-      name: 'importFirstTitles',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `Import {count, plural, =1{1 entry} other{{count} entries}}`
-  String importConfirm(num count) {
-    return Intl.message(
-      'Import ${Intl.plural(count, one: '1 entry', other: '$count entries')}',
-      name: 'importConfirm',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count, plural, =1{1 item will not be imported} other{{count} items will not be imported}}`
-  String importSkippedSummary(num count) {
-    return Intl.plural(
-      count,
-      one: '1 item will not be imported',
-      other: '$count items will not be imported',
-      name: 'importSkippedSummary',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `Warnings`
-  String get importWarnings {
-    return Intl.message('Warnings', name: 'importWarnings', desc: '', args: []);
-  }
-
-  /// `{count, plural, =1{1 login} other{{count} logins}}`
-  String importKindLogin(num count) {
-    return Intl.plural(
-      count,
-      one: '1 login',
-      other: '$count logins',
-      name: 'importKindLogin',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count, plural, =1{1 secure note} other{{count} secure notes}}`
-  String importKindNote(num count) {
-    return Intl.plural(
-      count,
-      one: '1 secure note',
-      other: '$count secure notes',
-      name: 'importKindNote',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count, plural, =1{1 card} other{{count} cards}}`
-  String importKindCard(num count) {
-    return Intl.plural(
-      count,
-      one: '1 card',
-      other: '$count cards',
-      name: 'importKindCard',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count, plural, =1{1 identity} other{{count} identities}}`
-  String importKindIdentity(num count) {
-    return Intl.plural(
-      count,
-      one: '1 identity',
-      other: '$count identities',
-      name: 'importKindIdentity',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count, plural, =1{1 bank account} other{{count} bank accounts}}`
-  String importKindBankAccount(num count) {
-    return Intl.plural(
-      count,
-      one: '1 bank account',
-      other: '$count bank accounts',
-      name: 'importKindBankAccount',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count, plural, =1{1 document} other{{count} documents}}`
-  String importKindDocument(num count) {
-    return Intl.plural(
-      count,
-      one: '1 document',
-      other: '$count documents',
-      name: 'importKindDocument',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count, plural, =1{1 SSH key} other{{count} SSH keys}}`
-  String importKindSshKey(num count) {
-    return Intl.plural(
-      count,
-      one: '1 SSH key',
-      other: '$count SSH keys',
-      name: 'importKindSshKey',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count, plural, =1{1 Wi-Fi network} other{{count} Wi-Fi networks}}`
-  String importKindWifi(num count) {
-    return Intl.plural(
-      count,
-      one: '1 Wi-Fi network',
-      other: '$count Wi-Fi networks',
-      name: 'importKindWifi',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `{count, plural, =1{1 other item} other{{count} other items}}`
-  String importKindOther(num count) {
-    return Intl.plural(
-      count,
-      one: '1 other item',
-      other: '$count other items',
-      name: 'importKindOther',
-      desc: '',
-      args: [count],
-    );
-  }
-
-  /// `File password`
-  String get importPasswordLabel {
-    return Intl.message(
-      'File password',
-      name: 'importPasswordLabel',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This file is protected with a password. Enter the password you chose when you exported it.`
-  String get importPasswordPrompt {
-    return Intl.message(
-      'This file is protected with a password. Enter the password you chose when you exported it.',
-      name: 'importPasswordPrompt',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `That password is not correct. Try again.`
-  String get importWrongPassword {
-    return Intl.message(
-      'That password is not correct. Try again.',
-      name: 'importWrongPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This looks like a {format} export.`
-  String importLooksLike(Object format) {
-    return Intl.message(
-      'This looks like a $format export.',
-      name: 'importLooksLike',
-      desc: '',
-      args: [format],
-    );
-  }
-
-  /// `Import as {format}`
-  String importAsFormat(Object format) {
-    return Intl.message(
-      'Import as $format',
-      name: 'importAsFormat',
-      desc: '',
-      args: [format],
-    );
-  }
-
-  /// `This file contains your passwords without any protection. Delete it (and empty the bin) once the import has finished.`
-  String get importPlaintextWarning {
-    return Intl.message(
-      'This file contains your passwords without any protection. Delete it (and empty the bin) once the import has finished.',
-      name: 'importPlaintextWarning',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The file you exported contains your passwords without any protection. Delete it, and empty the bin, now that the import has finished.`
-  String get importDeleteExportReminder {
-    return Intl.message(
-      'The file you exported contains your passwords without any protection. Delete it, and empty the bin, now that the import has finished.',
-      name: 'importDeleteExportReminder',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The first line of the file must be a header line naming the columns below. Only the first four columns are required.`
-  String get importCsvColumnsIntro {
-    return Intl.message(
-      'The first line of the file must be a header line naming the columns below. Only the first four columns are required.',
-      name: 'importCsvColumnsIntro',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Column`
-  String get importCsvTableColumn {
-    return Intl.message(
-      'Column',
-      name: 'importCsvTableColumn',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Required`
-  String get importCsvTableRequired {
-    return Intl.message(
-      'Required',
-      name: 'importCsvTableRequired',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Becomes`
-  String get importCsvTableBecomes {
-    return Intl.message(
-      'Becomes',
-      name: 'importCsvTableBecomes',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Also accepted`
-  String get importCsvTableAlternatives {
-    return Intl.message(
-      'Also accepted',
-      name: 'importCsvTableAlternatives',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Yes`
-  String get importCsvYes {
-    return Intl.message('Yes', name: 'importCsvYes', desc: '', args: []);
-  }
-
-  /// `No`
-  String get importCsvNo {
-    return Intl.message('No', name: 'importCsvNo', desc: '', args: []);
-  }
-
-  /// `The name of the entry`
-  String get importCsvDescTitle {
-    return Intl.message(
-      'The name of the entry',
-      name: 'importCsvDescTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The user name or login`
-  String get importCsvDescUserName {
-    return Intl.message(
-      'The user name or login',
-      name: 'importCsvDescUserName',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The password`
-  String get importCsvDescPassword {
-    return Intl.message(
-      'The password',
-      name: 'importCsvDescPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The web address the entry is for`
-  String get importCsvDescUrl {
-    return Intl.message(
-      'The web address the entry is for',
-      name: 'importCsvDescUrl',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Free text, stored as the entry's notes`
-  String get importCsvDescNotes {
-    return Intl.message(
-      'Free text, stored as the entry\'s notes',
-      name: 'importCsvDescNotes',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The group the entry goes in (a single level)`
-  String get importCsvDescGroup {
-    return Intl.message(
-      'The group the entry goes in (a single level)',
-      name: 'importCsvDescGroup',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Tags, separated by commas`
-  String get importCsvDescTags {
-    return Intl.message(
-      'Tags, separated by commas',
-      name: 'importCsvDescTags',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Any other column becomes a custom field with that name`
-  String get importCsvDescOther {
-    return Intl.message(
-      'Any other column becomes a custom field with that name',
-      name: 'importCsvDescOther',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The first line must be the header line.\nColumn order does not matter, and header names are not case-sensitive.\nCommas, semicolons or tabs are accepted as separators.\nA value that contains a comma, a double quote or a line break must be in double quotes, and a double quote inside it is written as two double quotes ("").\nUTF-8 is preferred.`
-  String get importCsvRules {
-    return Intl.message(
-      'The first line must be the header line.\nColumn order does not matter, and header names are not case-sensitive.\nCommas, semicolons or tabs are accepted as separators.\nA value that contains a comma, a double quote or a line break must be in double quotes, and a double quote inside it is written as two double quotes ("").\nUTF-8 is preferred.',
-      name: 'importCsvRules',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Example`
-  String get importCsvExampleTitle {
-    return Intl.message(
-      'Example',
-      name: 'importCsvExampleTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Most spreadsheet apps can save in this format: choose CSV UTF-8.`
-  String get importCsvSpreadsheetTip {
-    return Intl.message(
-      'Most spreadsheet apps can save in this format: choose CSV UTF-8.',
-      name: 'importCsvSpreadsheetTip',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sign in to the LastPass web vault in a desktop browser.`
-  String get importLastPassInstructions1 {
-    return Intl.message(
-      'Sign in to the LastPass web vault in a desktop browser.',
-      name: 'importLastPassInstructions1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Open Advanced Options (the More Options menu), then choose Advanced, then Export.`
-  String get importLastPassInstructions2 {
-    return Intl.message(
-      'Open Advanced Options (the More Options menu), then choose Advanced, then Export.',
-      name: 'importLastPassInstructions2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose the option to export as a CSV file, enter your master password if asked, and save the file.`
-  String get importLastPassInstructions3 {
-    return Intl.message(
-      'Choose the option to export as a CSV file, enter your master password if asked, and save the file.',
-      name: 'importLastPassInstructions3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose the saved file below.`
-  String get importLastPassInstructions4 {
-    return Intl.message(
-      'Choose the saved file below.',
-      name: 'importLastPassInstructions4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `In 1Password 8 on your computer, choose File, then Export.`
-  String get import1PasswordInstructions1 {
-    return Intl.message(
-      'In 1Password 8 on your computer, choose File, then Export.',
-      name: 'import1PasswordInstructions1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose the account and vault to export, then choose the format: 1PUX or CSV. 1PUX keeps more of your data, including attachments. CSV does not.`
-  String get import1PasswordInstructions2 {
-    return Intl.message(
-      'Choose the account and vault to export, then choose the format: 1PUX or CSV. 1PUX keeps more of your data, including attachments. CSV does not.',
-      name: 'import1PasswordInstructions2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Confirm with your account password or biometrics if asked, then save the file.`
-  String get import1PasswordInstructions3 {
-    return Intl.message(
-      'Confirm with your account password or biometrics if asked, then save the file.',
-      name: 'import1PasswordInstructions3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose the saved file below.`
-  String get import1PasswordInstructions4 {
-    return Intl.message(
-      'Choose the saved file below.',
-      name: 'import1PasswordInstructions4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sign in to the Bitwarden web vault in a desktop browser.`
-  String get importBitwardenInstructions1 {
-    return Intl.message(
-      'Sign in to the Bitwarden web vault in a desktop browser.',
-      name: 'importBitwardenInstructions1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose Tools, then Export vault.`
-  String get importBitwardenInstructions2 {
-    return Intl.message(
-      'Choose Tools, then Export vault.',
-      name: 'importBitwardenInstructions2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose the file format: .json, .csv, or encrypted .json. For encrypted .json, choose Password protected. Account restricted exports cannot be imported here.`
-  String get importBitwardenInstructions3 {
-    return Intl.message(
-      'Choose the file format: .json, .csv, or encrypted .json. For encrypted .json, choose Password protected. Account restricted exports cannot be imported here.',
-      name: 'importBitwardenInstructions3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter your master password to confirm, then save the file.`
-  String get importBitwardenInstructions4 {
-    return Intl.message(
-      'Enter your master password to confirm, then save the file.',
-      name: 'importBitwardenInstructions4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose the saved file below.`
-  String get importBitwardenInstructions5 {
-    return Intl.message(
-      'Choose the saved file below.',
-      name: 'importBitwardenInstructions5',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `In the Dashlane app, open Settings, then choose Export data.`
-  String get importDashlaneInstructions1 {
-    return Intl.message(
-      'In the Dashlane app, open Settings, then choose Export data.',
-      name: 'importDashlaneInstructions1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose Export as CSV. This saves a .zip file. Do not use the encrypted .dash option, which Kee Vault cannot read.`
-  String get importDashlaneInstructions2 {
-    return Intl.message(
-      'Choose Export as CSV. This saves a .zip file. Do not use the encrypted .dash option, which Kee Vault cannot read.',
-      name: 'importDashlaneInstructions2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Confirm with your master password if asked, then save the file.`
-  String get importDashlaneInstructions3 {
-    return Intl.message(
-      'Confirm with your master password if asked, then save the file.',
-      name: 'importDashlaneInstructions3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose the saved file below.`
-  String get importDashlaneInstructions4 {
-    return Intl.message(
-      'Choose the saved file below.',
-      name: 'importDashlaneInstructions4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `In Chrome, open Google Password Manager at chrome://password-manager/settings, or at passwords.google.com.`
-  String get importChromeInstructions1 {
-    return Intl.message(
-      'In Chrome, open Google Password Manager at chrome://password-manager/settings, or at passwords.google.com.',
-      name: 'importChromeInstructions1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose Export passwords and confirm with your device or Google account if asked.`
-  String get importChromeInstructions2 {
-    return Intl.message(
-      'Choose Export passwords and confirm with your device or Google account if asked.',
-      name: 'importChromeInstructions2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Save the CSV file, then choose it below.`
-  String get importChromeInstructions3 {
-    return Intl.message(
-      'Save the CSV file, then choose it below.',
-      name: 'importChromeInstructions3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Edge, Brave, Opera, Vivaldi and Arc produce the same kind of file.`
-  String get importChromeInstructions4 {
-    return Intl.message(
-      'Edge, Brave, Opera, Vivaldi and Arc produce the same kind of file.',
-      name: 'importChromeInstructions4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `On a computer, open Firefox and go to about:logins.`
-  String get importFirefoxInstructions1 {
-    return Intl.message(
-      'On a computer, open Firefox and go to about:logins.',
-      name: 'importFirefoxInstructions1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose the More options (...) menu, then Export Logins.`
-  String get importFirefoxInstructions2 {
-    return Intl.message(
-      'Choose the More options (...) menu, then Export Logins.',
-      name: 'importFirefoxInstructions2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Confirm with your computer password if asked, then save the CSV file.`
-  String get importFirefoxInstructions3 {
-    return Intl.message(
-      'Confirm with your computer password if asked, then save the CSV file.',
-      name: 'importFirefoxInstructions3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Firefox on Android and iOS cannot export passwords. If your passwords are only there, sync them to desktop Firefox first, then export on the computer.`
-  String get importFirefoxInstructions4 {
-    return Intl.message(
-      'Firefox on Android and iOS cannot export passwords. If your passwords are only there, sync them to desktop Firefox first, then export on the computer.',
-      name: 'importFirefoxInstructions4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `On a Mac, open the Passwords app.`
-  String get importAppleInstructions1 {
-    return Intl.message(
-      'On a Mac, open the Passwords app.',
-      name: 'importAppleInstructions1',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose File, then Export All Passwords.`
-  String get importAppleInstructions2 {
-    return Intl.message(
-      'Choose File, then Export All Passwords.',
-      name: 'importAppleInstructions2',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Confirm with your Mac login password or Touch ID if asked, then save the CSV file.`
-  String get importAppleInstructions3 {
-    return Intl.message(
-      'Confirm with your Mac login password or Touch ID if asked, then save the CSV file.',
-      name: 'importAppleInstructions3',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Choose the saved file below.`
-  String get importAppleInstructions4 {
-    return Intl.message(
-      'Choose the saved file below.',
-      name: 'importAppleInstructions4',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The first line of this file has no column for {columns}. Check that the file has a header line naming these columns, then try again.`
-  String importErrorMissingColumns(Object columns) {
-    return Intl.message(
-      'The first line of this file has no column for $columns. Check that the file has a header line naming these columns, then try again.',
-      name: 'importErrorMissingColumns',
-      desc: '',
-      args: [columns],
-    );
-  }
-
-  /// `There are no rows to import in this file.`
-  String get importErrorNoRows {
-    return Intl.message(
-      'There are no rows to import in this file.',
-      name: 'importErrorNoRows',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This file should be a zip archive, but it could not be opened. Check that it was not damaged or changed when it was downloaded or copied.`
-  String get importErrorNotZip {
-    return Intl.message(
-      'This file should be a zip archive, but it could not be opened. Check that it was not damaged or changed when it was downloaded or copied.',
-      name: 'importErrorNotZip',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault does not recognise this file. Check that you chose the export from the app you expected, or import it as a CSV file.`
-  String get importErrorUnrecognised {
-    return Intl.message(
-      'Kee Vault does not recognise this file. Check that you chose the export from the app you expected, or import it as a CSV file.',
-      name: 'importErrorUnrecognised',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This export is locked to your Bitwarden account. Export again choosing "Password protected" or unencrypted JSON.`
-  String get importErrorBitwardenAccountRestricted {
-    return Intl.message(
-      'This export is locked to your Bitwarden account. Export again choosing "Password protected" or unencrypted JSON.',
-      name: 'importErrorBitwardenAccountRestricted',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This is Dashlane's encrypted archive. Export a CSV zip from Dashlane instead.`
-  String get importErrorDashlaneEncrypted {
-    return Intl.message(
-      'This is Dashlane\'s encrypted archive. Export a CSV zip from Dashlane instead.',
-      name: 'importErrorDashlaneEncrypted',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This file is too large to import. Kee Vault can import files up to 100 MB, or zip archives that unpack to 200 MB or less.`
-  String get importErrorTooLarge {
-    return Intl.message(
-      'This file is too large to import. Kee Vault can import files up to 100 MB, or zip archives that unpack to 200 MB or less.',
-      name: 'importErrorTooLarge',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `A quoted value that starts on row {row} is never closed. Check the double quotes on that row and the rows after it.`
-  String importErrorUnterminatedQuote(Object row) {
-    return Intl.message(
-      'A quoted value that starts on row $row is never closed. Check the double quotes on that row and the rows after it.',
-      name: 'importErrorUnterminatedQuote',
-      desc: '',
-      args: [row],
-    );
-  }
-
-  /// `This file uses a text encoding that Kee Vault cannot read. Save it again as CSV UTF-8.`
-  String get importErrorUnsupportedEncoding {
-    return Intl.message(
-      'This file uses a text encoding that Kee Vault cannot read. Save it again as CSV UTF-8.',
-      name: 'importErrorUnsupportedEncoding',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, this file could not be imported. Check that it is an export from the app you chose. If it keeps happening, ask on the community forum.`
-  String get importErrorGeneric {
-    return Intl.message(
-      'Sorry, this file could not be imported. Check that it is an export from the app you chose. If it keeps happening, ask on the community forum.',
-      name: 'importErrorGeneric',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This file is not UTF-8 encoded, so it was read as Windows text. Check passwords and names that contain accented or non-English characters.`
-  String get importIssueNotUtf8 {
-    return Intl.message(
-      'This file is not UTF-8 encoded, so it was read as Windows text. Check passwords and names that contain accented or non-English characters.',
-      name: 'importIssueNotUtf8',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Row {row} has fewer values than the header line. The missing values were left empty.`
-  String importIssueRowTooShort(Object row) {
-    return Intl.message(
-      'Row $row has fewer values than the header line. The missing values were left empty.',
-      name: 'importIssueRowTooShort',
-      desc: '',
-      args: [row],
-    );
-  }
-
-  /// `Row {row} has more values than the header line. The extra values were ignored.`
-  String importIssueRowTooLong(Object row) {
-    return Intl.message(
-      'Row $row has more values than the header line. The extra values were ignored.',
-      name: 'importIssueRowTooLong',
-      desc: '',
-      args: [row],
-    );
-  }
-
-  /// `Some one-time codes were not recognised. They were kept unchanged in a field named TOTP (not recognised).`
-  String get importIssueOtpNotRecognised {
-    return Intl.message(
-      'Some one-time codes were not recognised. They were kept unchanged in a field named TOTP (not recognised).',
-      name: 'importIssueOtpNotRecognised',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Some values in the URL column were not web addresses, so they were not imported as links.`
-  String get importIssueUrlNotRecognised {
-    return Intl.message(
-      'Some values in the URL column were not web addresses, so they were not imported as links.',
-      name: 'importIssueUrlNotRecognised',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Some values contained HTML codes such as &amp;. They were converted back to the characters they stand for.`
-  String get importIssueHtmlEntitiesDecoded {
-    return Intl.message(
-      'Some values contained HTML codes such as &amp;. They were converted back to the characters they stand for.',
-      name: 'importIssueHtmlEntitiesDecoded',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Empty rows were skipped.`
-  String get importIssueSkippedEmptyRow {
-    return Intl.message(
-      'Empty rows were skipped.',
-      name: 'importIssueSkippedEmptyRow',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Firefox Account sync records were not imported. They are not saved passwords.`
-  String get importIssueSkippedFirefoxAccount {
-    return Intl.message(
-      'Firefox Account sync records were not imported. They are not saved passwords.',
-      name: 'importIssueSkippedFirefoxAccount',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Items in the trash or bin were not imported.`
-  String get importIssueSkippedTrashed {
-    return Intl.message(
-      'Items in the trash or bin were not imported.',
-      name: 'importIssueSkippedTrashed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Passkeys were not imported.`
-  String get importIssueSkippedPasskey {
-    return Intl.message(
-      'Passkeys were not imported.',
-      name: 'importIssueSkippedPasskey',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Items of a type that Kee Vault cannot import were skipped.`
-  String get importIssueSkippedUnsupported {
-    return Intl.message(
-      'Items of a type that Kee Vault cannot import were skipped.',
-      name: 'importIssueSkippedUnsupported',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Passkeys were kept in their entries as KeePassXC-style attributes. Kee Vault cannot use them yet.`
-  String get importIssuePasskeyKept {
-    return Intl.message(
-      'Passkeys were kept in their entries as KeePassXC-style attributes. Kee Vault cannot use them yet.',
-      name: 'importIssuePasskeyKept',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Some Steam codes could not be converted to one-time codes, so they were kept as a custom field.`
-  String get importIssueSteamOtp {
-    return Intl.message(
-      'Some Steam codes could not be converted to one-time codes, so they were kept as a custom field.',
-      name: 'importIssueSteamOtp',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `iOS app links were not imported, because Kee Vault only matches Android apps.`
-  String get importIssueIosAppDropped {
-    return Intl.message(
-      'iOS app links were not imported, because Kee Vault only matches Android apps.',
-      name: 'importIssueIosAppDropped',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Form-fill profiles (saved addresses and names) were not imported.`
-  String get importIssueFormFillProfiles {
-    return Intl.message(
-      'Form-fill profiles (saved addresses and names) were not imported.',
-      name: 'importIssueFormFillProfiles',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The attachments add more than 10 MB to your vault, which may slow down syncing.`
-  String get importIssueLargeAttachments {
-    return Intl.message(
-      'The attachments add more than 10 MB to your vault, which may slow down syncing.',
-      name: 'importIssueLargeAttachments',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Some invisible control characters were removed from values.`
-  String get importIssueControlCharsRemoved {
-    return Intl.message(
-      'Some invisible control characters were removed from values.',
-      name: 'importIssueControlCharsRemoved',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Some values in this file could not be imported exactly as they are.`
-  String get importIssueOther {
-    return Intl.message(
-      'Some values in this file could not be imported exactly as they are.',
-      name: 'importIssueOther',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Imported from {source} {dateTime}`
-  String importGroupName(Object source, Object dateTime) {
-    return Intl.message(
-      'Imported from $source $dateTime',
-      name: 'importGroupName',
-      desc: '',
-      args: [source, dateTime],
-    );
-  }
-
-  /// `Kee browser extension`
-  String get keeBrowserExtensionGroup {
-    return Intl.message(
-      'Kee browser extension',
-      name: 'keeBrowserExtensionGroup',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Starting the connection to Kee.`
-  String get keeStatusStarting {
-    return Intl.message(
-      'Starting the connection to Kee.',
-      name: 'keeStatusStarting',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Another Kee Vault tab is connected to Kee. Kee Vault uses Kee in one tab at a time.`
-  String get keeStatusInactive {
-    return Intl.message(
-      'Another Kee Vault tab is connected to Kee. Kee Vault uses Kee in one tab at a time.',
-      name: 'keeStatusInactive',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Looking for Kee in this browser.`
-  String get keeStatusWaiting {
-    return Intl.message(
-      'Looking for Kee in this browser.',
-      name: 'keeStatusWaiting',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee was not found in this browser. Install it from one of these links, then keep this page open.`
-  String get keeStatusNotDetected {
-    return Intl.message(
-      'Kee was not found in this browser. Install it from one of these links, then keep this page open.',
-      name: 'keeStatusNotDetected',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Update Kee to the latest version`
-  String get keeStatusNeedsUpdate {
-    return Intl.message(
-      'Update Kee to the latest version',
-      name: 'keeStatusNeedsUpdate',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connecting to Kee.`
-  String get keeStatusEnabling {
-    return Intl.message(
-      'Connecting to Kee.',
-      name: 'keeStatusEnabling',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connected to Kee.`
-  String get keeStatusConnected {
-    return Intl.message(
-      'Connected to Kee.',
-      name: 'keeStatusConnected',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Chrome, Edge, Brave and other Chromium browsers`
-  String get keeInstallChromium {
-    return Intl.message(
-      'Chrome, Edge, Brave and other Chromium browsers',
-      name: 'keeInstallChromium',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Firefox`
-  String get keeInstallFirefox {
-    return Intl.message(
-      'Firefox',
-      name: 'keeInstallFirefox',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Tutorial`
-  String get keeTutorial {
-    return Intl.message('Tutorial', name: 'keeTutorial', desc: '', args: []);
-  }
-
-  /// `Keep Kee Vault open in a pinned tab or as an installed app. In Chrome you can also add this site to 'Always keep these sites active'.`
-  String get keeKeepOpenAdvice {
-    return Intl.message(
-      'Keep Kee Vault open in a pinned tab or as an installed app. In Chrome you can also add this site to \'Always keep these sites active\'.',
-      name: 'keeKeepOpenAdvice',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connect Kee to Kee Vault`
-  String get keeEnableTitle {
-    return Intl.message(
-      'Connect Kee to Kee Vault',
-      name: 'keeEnableTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Let the Kee browser extension connect to Kee Vault on this computer.`
-  String get keeEnableDescription {
-    return Intl.message(
-      'Let the Kee browser extension connect to Kee Vault on this computer.',
-      name: 'keeEnableDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Port`
-  String get keePortTitle {
-    return Intl.message('Port', name: 'keePortTitle', desc: '', args: []);
-  }
-
-  /// `Kee must use the same port. The default is 12546.`
-  String get keePortDescription {
-    return Intl.message(
-      'Kee must use the same port. The default is 12546.',
-      name: 'keePortDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter a port number from 1024 to 65535.`
-  String get keePortInvalid {
-    return Intl.message(
-      'Enter a port number from 1024 to 65535.',
-      name: 'keePortInvalid',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Off. Kee cannot connect to Kee Vault.`
-  String get keeServerStatusOff {
-    return Intl.message(
-      'Off. Kee cannot connect to Kee Vault.',
-      name: 'keeServerStatusOff',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Listening on port {port}. Connected Kee clients: {count}.`
-  String keeServerStatusRunning(Object port, Object count) {
-    return Intl.message(
-      'Listening on port $port. Connected Kee clients: $count.',
-      name: 'keeServerStatusRunning',
-      desc: '',
-      args: [port, count],
-    );
-  }
-
-  /// `Port {port} is used by another program, probably KeePass with KeePassRPC. Close that program, or choose another port.`
-  String keeServerStatusPortConflict(Object port) {
-    return Intl.message(
-      'Port $port is used by another program, probably KeePass with KeePassRPC. Close that program, or choose another port.',
-      name: 'keeServerStatusPortConflict',
-      desc: '',
-      args: [port],
-    );
-  }
-
-  /// `Kee Vault could not start the connection for Kee.`
-  String get keeServerStatusFailed {
-    return Intl.message(
-      'Kee Vault could not start the connection for Kee.',
-      name: 'keeServerStatusFailed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Paired Kee clients`
-  String get keePairedClientsTitle {
-    return Intl.message(
-      'Paired Kee clients',
-      name: 'keePairedClientsTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `No Kee client is paired with Kee Vault.`
-  String get keePairedClientsNone {
-    return Intl.message(
-      'No Kee client is paired with Kee Vault.',
-      name: 'keePairedClientsNone',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Expires {date}`
-  String keePairedClientExpiry(Object date) {
-    return Intl.message(
-      'Expires $date',
-      name: 'keePairedClientExpiry',
-      desc: '',
-      args: [date],
-    );
-  }
-
-  /// `Revoke`
-  String get keeRevoke {
-    return Intl.message('Revoke', name: 'keeRevoke', desc: '', args: []);
-  }
-
-  /// `Revoke ‘{client}’? Kee will have to be connected again before it can use Kee Vault.`
-  String keeRevokeConfirm(Object client) {
-    return Intl.message(
-      'Revoke ‘$client’? Kee will have to be connected again before it can use Kee Vault.',
-      name: 'keeRevokeConfirm',
-      desc: '',
-      args: [client],
-    );
-  }
-
-  /// `Your system has no secure storage for Kee's connection keys, so Kee must be connected again each time Kee Vault starts.`
-  String get keeNoSecureStorage {
-    return Intl.message(
-      'Your system has no secure storage for Kee\'s connection keys, so Kee must be connected again each time Kee Vault starts.',
-      name: 'keeNoSecureStorage',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connected to Kee`
-  String get keeIconConnected {
-    return Intl.message(
-      'Connected to Kee',
-      name: 'keeIconConnected',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Waiting for Kee`
-  String get keeIconWaiting {
-    return Intl.message(
-      'Waiting for Kee',
-      name: 'keeIconWaiting',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee was not found in this browser`
-  String get keeIconNotDetected {
-    return Intl.message(
-      'Kee was not found in this browser',
-      name: 'keeIconNotDetected',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee needs to be updated`
-  String get keeIconNeedsUpdate {
-    return Intl.message(
-      'Kee needs to be updated',
-      name: 'keeIconNeedsUpdate',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee cannot connect to Kee Vault. Open Settings for details.`
-  String get keeIconFailed {
-    return Intl.message(
-      'Kee cannot connect to Kee Vault. Open Settings for details.',
-      name: 'keeIconFailed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee wants to fill in a form. Unlock Kee Vault to continue.`
-  String get keeUnlockBanner {
-    return Intl.message(
-      'Kee wants to fill in a form. Unlock Kee Vault to continue.',
-      name: 'keeUnlockBanner',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Connect Kee`
-  String get keePairingTitle {
-    return Intl.message(
-      'Connect Kee',
-      name: 'keePairingTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter this code in Kee to connect it to Kee Vault. Only do this if you just asked Kee to connect.`
-  String get keePairingExplanation {
-    return Intl.message(
-      'Enter this code in Kee to connect it to Kee Vault. Only do this if you just asked Kee to connect.',
-      name: 'keePairingExplanation',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `A program that did not give a valid name. Be careful.`
-  String get keePairingUnnamedClient {
-    return Intl.message(
-      'A program that did not give a valid name. Be careful.',
-      name: 'keePairingUnnamedClient',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The program did not describe itself. Be careful.`
-  String get keePairingNoDescription {
-    return Intl.message(
-      'The program did not describe itself. Be careful.',
-      name: 'keePairingNoDescription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee could not use the URL settings of ‘{title}’: a regular expression is not valid.`
-  String keeProblemInvalidRegex(Object title) {
-    return Intl.message(
-      'Kee could not use the URL settings of ‘$title’: a regular expression is not valid.',
-      name: 'keeProblemInvalidRegex',
-      desc: '',
-      args: [title],
-    );
-  }
-
-  /// `Kee could not read the Kee settings of ‘{title}’, so it used the defaults.`
-  String keeProblemInvalidConfiguration(Object title) {
-    return Intl.message(
-      'Kee could not read the Kee settings of ‘$title’, so it used the defaults.',
-      name: 'keeProblemInvalidConfiguration',
-      desc: '',
-      args: [title],
-    );
-  }
-
-  /// `Kee cannot connect`
-  String get keePortConflictTitle {
-    return Intl.message(
-      'Kee cannot connect',
-      name: 'keePortConflictTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault cannot listen for Kee on port {port} because another program, probably KeePass with KeePassRPC, is using it. Close that program, or choose another port in Settings (Kee must then use the same port).`
-  String keePortConflictBody(Object port) {
-    return Intl.message(
-      'Kee Vault cannot listen for Kee on port $port because another program, probably KeePass with KeePassRPC, is using it. Close that program, or choose another port in Settings (Kee must then use the same port).',
-      name: 'keePortConflictBody',
-      desc: '',
-      args: [port],
-    );
-  }
-
-  /// `Open Settings`
-  String get keeOpenSettings {
-    return Intl.message(
-      'Open Settings',
-      name: 'keeOpenSettings',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault could not start the connection for Kee.`
-  String get keeServerFailed {
-    return Intl.message(
-      'Kee Vault could not start the connection for Kee.',
-      name: 'keeServerFailed',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Private message to the Kee Vault team`
-  String get supportMessagesTitle {
-    return Intl.message(
-      'Private message to the Kee Vault team',
-      name: 'supportMessagesTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `If you need to contact the Kee Vault team about something that can't be discussed in public, you can send us a private message.`
-  String get supportMessagesHelpIntro {
-    return Intl.message(
-      'If you need to contact the Kee Vault team about something that can\'t be discussed in public, you can send us a private message.',
-      name: 'supportMessagesHelpIntro',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Private messages`
-  String get supportMessagesOpen {
-    return Intl.message(
-      'Private messages',
-      name: 'supportMessagesOpen',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Before you send a private message`
-  String get supportGateTitle {
-    return Intl.message(
-      'Before you send a private message',
-      name: 'supportGateTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `The community forum is the right place for help, bug reports, feedback and feature requests. Many questions are already answered there and everyone benefits from the answers.`
-  String get supportGateForum {
-    return Intl.message(
-      'The community forum is the right place for help, bug reports, feedback and feature requests. Many questions are already answered there and everyone benefits from the answers.',
-      name: 'supportGateForum',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You don't need to contact us to change or cancel your subscription. You can do that yourself in Settings → Change or Cancel Subscription.`
-  String get supportGateSubscription {
-    return Intl.message(
-      'You don\'t need to contact us to change or cancel your subscription. You can do that yourself in Settings → Change or Cancel Subscription.',
-      name: 'supportGateSubscription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Only send a private message if your issue involves information that you can't share in public. We may not be able to reply to every message.`
-  String get supportGatePrivate {
-    return Intl.message(
-      'Only send a private message if your issue involves information that you can\'t share in public. We may not be able to reply to every message.',
-      name: 'supportGatePrivate',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Manage subscription`
-  String get supportGateManageSubscription {
-    return Intl.message(
-      'Manage subscription',
-      name: 'supportGateManageSubscription',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Continue to private messages`
-  String get supportGateContinue {
-    return Intl.message(
-      'Continue to private messages',
-      name: 'supportGateContinue',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your details`
-  String get supportYourDetails {
-    return Intl.message(
-      'Your details',
-      name: 'supportYourDetails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `First name`
-  String get supportFirstName {
-    return Intl.message(
-      'First name',
-      name: 'supportFirstName',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Last name`
-  String get supportLastName {
-    return Intl.message(
-      'Last name',
-      name: 'supportLastName',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Email me when you reply`
-  String get supportEnableEmails {
-    return Intl.message(
-      'Email me when you reply',
-      name: 'supportEnableEmails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Update details`
-  String get supportSaveDetails {
-    return Intl.message(
-      'Update details',
-      name: 'supportSaveDetails',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Messages`
-  String get supportMessages {
-    return Intl.message(
-      'Messages',
-      name: 'supportMessages',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You can send the Kee Vault team a secure private message here. We may not be able to respond to all messages but will try to do so for anything that we decide could not reasonably be addressed on the community forum. If we reply you will see the message here, and receive an email notification if you have enabled it.`
-  String get supportMessagesExplainer {
-    return Intl.message(
-      'You can send the Kee Vault team a secure private message here. We may not be able to respond to all messages but will try to do so for anything that we decide could not reasonably be addressed on the community forum. If we reply you will see the message here, and receive an email notification if you have enabled it.',
-      name: 'supportMessagesExplainer',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `You haven't sent us any messages yet.`
-  String get supportNoMessagesYet {
-    return Intl.message(
-      'You haven\'t sent us any messages yet.',
-      name: 'supportNoMessagesYet',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `New message`
-  String get supportNewMessage {
-    return Intl.message(
-      'New message',
-      name: 'supportNewMessage',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Send message`
-  String get supportSendMessage {
-    return Intl.message(
-      'Send message',
-      name: 'supportSendMessage',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Me`
-  String get supportSenderMe {
-    return Intl.message('Me', name: 'supportSenderMe', desc: '', args: []);
-  }
-
-  /// `Kee Vault Support`
-  String get supportSenderTeam {
-    return Intl.message(
-      'Kee Vault Support',
-      name: 'supportSenderTeam',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `There's a message here but we can't display it right now. Please use the community forum for assistance.`
-  String get supportMessageUnavailable {
-    return Intl.message(
-      'There\'s a message here but we can\'t display it right now. Please use the community forum for assistance.',
-      name: 'supportMessageUnavailable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Something went wrong. Please try again in a moment, check your emails for confirmation if applicable, or ask for help on the community forum.`
-  String get supportCommsError {
-    return Intl.message(
-      'Something went wrong. Please try again in a moment, check your emails for confirmation if applicable, or ask for help on the community forum.',
-      name: 'supportCommsError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Sorry, we couldn't load your messages. Please try again later or use the community forum.`
-  String get supportLoadError {
-    return Intl.message(
-      'Sorry, we couldn\'t load your messages. Please try again later or use the community forum.',
-      name: 'supportLoadError',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Message sent`
-  String get supportAccountCreatedTitle {
-    return Intl.message(
-      'Message sent',
-      name: 'supportAccountCreatedTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Your details have been saved.`
-  String get supportDetailsSaved {
-    return Intl.message(
-      'Your details have been saved.',
-      name: 'supportDetailsSaved',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Recovering changes from the previous version of Kee Vault...`
-  String get kv1RecoveryInProgress {
-    return Intl.message(
-      'Recovering changes from the previous version of Kee Vault...',
-      name: 'kv1RecoveryInProgress',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Recovered changes from the previous version of Kee Vault`
-  String get kv1RecoveredChanges {
-    return Intl.message(
-      'Recovered changes from the previous version of Kee Vault',
-      name: 'kv1RecoveredChanges',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Some changes you made in the previous version of Kee Vault were never uploaded. Your password has changed since then, so enter the password you used at the time to recover them.`
-  String get kv1RecoveryPasswordRequired {
-    return Intl.message(
-      'Some changes you made in the previous version of Kee Vault were never uploaded. Your password has changed since then, so enter the password you used at the time to recover them.',
-      name: 'kv1RecoveryPasswordRequired',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Enter old password`
-  String get kv1RecoveryEnterOldPassword {
-    return Intl.message(
-      'Enter old password',
-      name: 'kv1RecoveryEnterOldPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `That password did not open the saved changes. Please try again.`
-  String get kv1RecoveryWrongPassword {
-    return Intl.message(
-      'That password did not open the saved changes. Please try again.',
-      name: 'kv1RecoveryWrongPassword',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Recover`
-  String get kv1RecoveryRecover {
-    return Intl.message(
-      'Recover',
-      name: 'kv1RecoveryRecover',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Download file`
-  String get kv1RecoveryDownloadFile {
-    return Intl.message(
-      'Download file',
-      name: 'kv1RecoveryDownloadFile',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Skip`
-  String get kv1RecoverySkip {
-    return Intl.message('Skip', name: 'kv1RecoverySkip', desc: '', args: []);
-  }
-
-  /// `Some changes you made in the previous version of Kee Vault were never uploaded and could not be merged into your vault. You can download them as a file and open it with any KeePass compatible app, using the password you had at the time.`
-  String get kv1RecoveryUnmergeable {
-    return Intl.message(
-      'Some changes you made in the previous version of Kee Vault were never uploaded and could not be merged into your vault. You can download them as a file and open it with any KeePass compatible app, using the password you had at the time.',
-      name: 'kv1RecoveryUnmergeable',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Kee Vault has been updated`
-  String get kv1WelcomeTitle {
-    return Intl.message(
-      'Kee Vault has been updated',
-      name: 'kv1WelcomeTitle',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `It is the same account, the same password and the same vault, and the Kee browser extension works as before.`
-  String get kv1WelcomeSameAccount {
-    return Intl.message(
-      'It is the same account, the same password and the same vault, and the Kee browser extension works as before.',
-      name: 'kv1WelcomeSameAccount',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the top left.`
-  String get kv1WelcomeMenuWide {
-    return Intl.message(
-      'Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the top left.',
-      name: 'kv1WelcomeMenuWide',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the bottom left.`
-  String get kv1WelcomeMenuCompact {
-    return Intl.message(
-      'Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the bottom left.',
-      name: 'kv1WelcomeMenuCompact',
-      desc: '',
-      args: [],
-    );
-  }
+    return Localizations.of<S>(context, S)!;
+  }
+
+  static const LocalizationsDelegate<S> delegate = _SDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[Locale('en')];
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading'**
+  String get downloading;
+
+  /// No description provided for @opening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening'**
+  String get opening;
+
+  /// No description provided for @merging.
+  ///
+  /// In en, this message translates to:
+  /// **'Merging'**
+  String get merging;
+
+  /// No description provided for @identifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Identifying'**
+  String get identifying;
+
+  /// No description provided for @authenticating.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticating'**
+  String get authenticating;
+
+  /// No description provided for @welcome_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome {email}'**
+  String welcome_message(Object email);
+
+  /// No description provided for @enter_your_email_address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address'**
+  String get enter_your_email_address;
+
+  /// No description provided for @enter_your_account_password.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account password'**
+  String get enter_your_account_password;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @this_field_required.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get this_field_required;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @saveVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Vault'**
+  String get saveVault;
+
+  /// No description provided for @lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get lock;
+
+  /// No description provided for @otp.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP'**
+  String get otp;
+
+  /// No description provided for @showing_all_entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing all entries'**
+  String get showing_all_entries;
+
+  /// No description provided for @unexpected_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Unexpected error. Sorry! Please let us know, then close and restart the app. Details: {error}'**
+  String unexpected_error(Object error);
+
+  /// No description provided for @unlock_with_biometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometrics'**
+  String get unlock_with_biometrics;
+
+  /// No description provided for @keep_your_changes_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to keep your changes?'**
+  String get keep_your_changes_question;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get keep;
+
+  /// No description provided for @color.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get color;
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sortTitle;
+
+  /// No description provided for @sortTitleReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Title - reversed'**
+  String get sortTitleReversed;
+
+  /// No description provided for @sortModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently updated'**
+  String get sortModified;
+
+  /// No description provided for @sortModifiedReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Least recently updated'**
+  String get sortModifiedReversed;
+
+  /// No description provided for @sortCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get sortCreated;
+
+  /// No description provided for @sortCreatedReversed.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get sortCreatedReversed;
+
+  /// No description provided for @manageAccountDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your Kee Vault account'**
+  String get manageAccountDetail;
+
+  /// No description provided for @manageAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage account'**
+  String get manageAccount;
+
+  /// No description provided for @emailValidationFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid email address. Please try again.'**
+  String get emailValidationFail;
+
+  /// No description provided for @biometricSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Quick sign-in (biometrics)'**
+  String get biometricSignIn;
+
+  /// No description provided for @enableAutofillRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You must change your device\'s Autofill provider to {appName}.'**
+  String enableAutofillRequired(Object appName);
+
+  /// No description provided for @autofillEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault is correctly set as your device\'s Autofill provider.'**
+  String get autofillEnabled;
+
+  /// No description provided for @autofillRequiresQU.
+  ///
+  /// In en, this message translates to:
+  /// **' You need to add a Passcode, FaceId or TouchId to your device too!'**
+  String get autofillRequiresQU;
+
+  /// No description provided for @enableAutofill.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Autofill'**
+  String get enableAutofill;
+
+  /// No description provided for @enableAutofillIosInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Please switch to your device\'s Settings app and load the \"Passwords\" section.\n\n2. Click on \"AutoFill passwords\".\n\n3. Ensure the switch at the top is enabled.\n\n4. Deselect Keychain (or other selected items) and then select \"{appName}\".\n\nThen switch back to this Kee Vault App and click \"OK\" to confirm that you are finished.\n\nFinally, double check that the status information in the Kee Vault Settings page now says that AutoFill is enabled.\n\nApologies that we can\'t make this easier - Apple won\'t allow us to help you in this situation.'**
+  String enableAutofillIosInstructions(Object appName);
+
+  /// No description provided for @manageAccountSettingsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your subscription, payment details or email contact preferences from the Kee Vault Account website.'**
+  String get manageAccountSettingsDetail;
+
+  /// No description provided for @deviceAutoFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Device AutoFill'**
+  String get deviceAutoFill;
+
+  /// No description provided for @quickSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sign-in'**
+  String get quickSignIn;
+
+  /// No description provided for @quickSignInExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Use device biometrics or {pinName} for faster sign-in'**
+  String quickSignInExplainer(Object pinName);
+
+  /// No description provided for @integrationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Integration settings'**
+  String get integrationSettings;
+
+  /// No description provided for @integrationSettingsExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'These settings help you to refine when this entry is autofilled into other apps and websites. Some settings apply only to when you use Kee on a desktop computer and others only to specific mobile platforms (such as Android).'**
+  String get integrationSettingsExplainer;
+
+  /// No description provided for @additionalUrlsToMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional URLs to match'**
+  String get additionalUrlsToMatch;
+
+  /// No description provided for @androidAppIdsToMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Android app technical names to match'**
+  String get androidAppIdsToMatch;
+
+  /// No description provided for @showEntryInBrowsersAndApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer this entry for autofill in the Kee browser extension on desktop, and in apps and browsers on mobile'**
+  String get showEntryInBrowsersAndApps;
+
+  /// No description provided for @minURLMatchAccuracyExactWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'If you select Exact (for use on desktop web browsers) we\'ll use Hostname matching on mobile instead because Android and iOS do not permit Exact matching.'**
+  String get minURLMatchAccuracyExactWarning;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @minimumMatchAccuracyDomainExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'The URL only needs to be part of the same domain to match.'**
+  String get minimumMatchAccuracyDomainExplainer;
+
+  /// No description provided for @minimumMatchAccuracyHostnameExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'The URL must match the hostname (domain and subdomains) and port.'**
+  String get minimumMatchAccuracyHostnameExplainer;
+
+  /// No description provided for @minimumMatchAccuracyExactExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'The URL must match exactly including full path and query string.'**
+  String get minimumMatchAccuracyExactExplainer;
+
+  /// No description provided for @setDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default'**
+  String get setDefault;
+
+  /// No description provided for @additionalCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional characters'**
+  String get additionalCharacters;
+
+  /// No description provided for @preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset'**
+  String get preset;
+
+  /// No description provided for @managePresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage presets'**
+  String get managePresets;
+
+  /// No description provided for @managePasswordPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage password presets'**
+  String get managePasswordPresets;
+
+  /// No description provided for @move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get move;
+
+  /// No description provided for @newGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New Group'**
+  String get newGroup;
+
+  /// No description provided for @longPressGroupExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press on a group to rename, move or delete it, or to create a new subgroup.'**
+  String get longPressGroupExplanation;
+
+  /// No description provided for @rightClickGroupExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Right-click on a group to rename, move or delete it, or to create a new subgroup.'**
+  String get rightClickGroupExplanation;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @groupNameRenameExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the new name for the group'**
+  String get groupNameRenameExplanation;
+
+  /// No description provided for @groupNameNewExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name for the new group'**
+  String get groupNameNewExplanation;
+
+  /// No description provided for @deleteGroupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the group and all entries within it?'**
+  String get deleteGroupConfirm;
+
+  /// No description provided for @permanentlyDeleteGroupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete the group and all entries within it? This cannot be undone.'**
+  String get permanentlyDeleteGroupConfirm;
+
+  /// No description provided for @chooseNewParentGroupForGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the new parent for the \"{name}\" group'**
+  String chooseNewParentGroupForGroup(Object name);
+
+  /// No description provided for @chooseNewParentGroupForEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the group for this entry'**
+  String get chooseNewParentGroupForEntry;
+
+  /// No description provided for @chooseRestoreGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the group in which to restore this item'**
+  String get chooseRestoreGroup;
+
+  /// No description provided for @labelsExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels allow you to categorise your entries.'**
+  String get labelsExplanation;
+
+  /// No description provided for @labelsExplanation2.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlike Groups, each entry can be assigned more than one label.'**
+  String get labelsExplanation2;
+
+  /// No description provided for @labelAssignmentExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new or existing labels to entries by editing the entry.'**
+  String get labelAssignmentExplanation;
+
+  /// No description provided for @labelFilteringHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select labels above to display only entries with a matching label.'**
+  String get labelFilteringHint;
+
+  /// No description provided for @label.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get label;
+
+  /// No description provided for @labels.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels'**
+  String get labels;
+
+  /// No description provided for @colorsExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours allow you to categorise your entries in a more simplistic and visual way than Groups or Labels.'**
+  String get colorsExplanation;
+
+  /// No description provided for @colorFilteringHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select colours above to display only entries with a matching colour.'**
+  String get colorFilteringHint;
+
+  /// No description provided for @textFilteringHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These options change how Search uses your text input to find entries.'**
+  String get textFilteringHint;
+
+  /// No description provided for @searchSearchIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in these entry fields:'**
+  String get searchSearchIn;
+
+  /// No description provided for @searchOtherStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Other standard fields'**
+  String get searchOtherStandard;
+
+  /// No description provided for @searchOtherSecure.
+  ///
+  /// In en, this message translates to:
+  /// **'Other protected fields'**
+  String get searchOtherSecure;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @website.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get website;
+
+  /// No description provided for @searchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Include entry history'**
+  String get searchHistory;
+
+  /// No description provided for @colors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get colors;
+
+  /// No description provided for @filteredByCriteria.
+  ///
+  /// In en, this message translates to:
+  /// **'Filtered by {criteria}'**
+  String filteredByCriteria(Object criteria);
+
+  /// No description provided for @chooseAnIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an icon'**
+  String get chooseAnIcon;
+
+  /// No description provided for @generateSinglePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate single password'**
+  String get generateSinglePassword;
+
+  /// No description provided for @vaultStatusActionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Action needed'**
+  String get vaultStatusActionNeeded;
+
+  /// No description provided for @vaultStatusUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading'**
+  String get vaultStatusUploading;
+
+  /// No description provided for @vaultStatusSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving'**
+  String get vaultStatusSaving;
+
+  /// No description provided for @vaultStatusRefreshing.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing'**
+  String get vaultStatusRefreshing;
+
+  /// No description provided for @vaultStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get vaultStatusError;
+
+  /// No description provided for @vaultStatusSaveNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Save needed'**
+  String get vaultStatusSaveNeeded;
+
+  /// No description provided for @vaultStatusLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded'**
+  String get vaultStatusLoaded;
+
+  /// No description provided for @vaultStatusUnknownState.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown state'**
+  String get vaultStatusUnknownState;
+
+  /// No description provided for @vaultStatusDescPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password has changed'**
+  String get vaultStatusDescPasswordChanged;
+
+  /// No description provided for @vaultStatusDescMerging.
+  ///
+  /// In en, this message translates to:
+  /// **'Merging your changes from your other devices'**
+  String get vaultStatusDescMerging;
+
+  /// No description provided for @vaultStatusDescUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading your changes'**
+  String get vaultStatusDescUploading;
+
+  /// No description provided for @vaultStatusDescSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving your changes'**
+  String get vaultStatusDescSaving;
+
+  /// No description provided for @vaultStatusDescRefreshing.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for changes from your other devices'**
+  String get vaultStatusDescRefreshing;
+
+  /// No description provided for @vaultStatusDescSaveNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'There are changes from other devices which will be merged with this device when you next save.'**
+  String get vaultStatusDescSaveNeeded;
+
+  /// No description provided for @vaultStatusDescLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Vault is loaded and ready for use.'**
+  String get vaultStatusDescLoaded;
+
+  /// No description provided for @vaultStatusDescUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'If this situation does not automatically resolve itself within a minute, please check the Console Log in the Help section, report the problem and restart the app.'**
+  String get vaultStatusDescUnknown;
+
+  /// No description provided for @unlockRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your Vault'**
+  String get unlockRequired;
+
+  /// No description provided for @unlockRequiredForAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your Vault ({email})'**
+  String unlockRequiredForAccount(Object email);
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @notSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get notSignedIn;
+
+  /// No description provided for @reenterYourPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please re-enter your password'**
+  String get reenterYourPassword;
+
+  /// No description provided for @filterTooltipClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal search options and other filters'**
+  String get filterTooltipClosed;
+
+  /// No description provided for @filterTooltipOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Show matching entries'**
+  String get filterTooltipOpen;
+
+  /// No description provided for @newProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'New profile'**
+  String get newProfile;
+
+  /// No description provided for @localOnlyAgree1.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to agree to the '**
+  String get localOnlyAgree1;
+
+  /// No description provided for @localOnlyAgree2.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service and Privacy Statement'**
+  String get localOnlyAgree2;
+
+  /// No description provided for @localOnlyAgree3.
+  ///
+  /// In en, this message translates to:
+  /// **'. We\'ll remember this until you uninstall the app or clear the app data. You MUST avoid clearing stored App data or you will also delete the passwords, usernames and other data you store in the app!'**
+  String get localOnlyAgree3;
+
+  /// No description provided for @localOnlyAgree4.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand and agree to the above'**
+  String get localOnlyAgree4;
+
+  /// No description provided for @creating.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating'**
+  String get creating;
+
+  /// No description provided for @freeUserTermsPopup1.
+  ///
+  /// In en, this message translates to:
+  /// **'By using this app for free without an associated Kee Vault account, you are bound by the same terms and privacy policy as a user with an Account.'**
+  String get freeUserTermsPopup1;
+
+  /// No description provided for @freeUserTermsPopup2.
+  ///
+  /// In en, this message translates to:
+  /// **'However, some terms will obviously not be relevant to you immediately. To save time, you could skip these sections of the Terms of Service: B - Account Terms, E - Payment, F - Free Trial and G - Cancellation and Termination, although you might wish to review them anyway if you think that you may sign up for an Account one day in the future.'**
+  String get freeUserTermsPopup2;
+
+  /// No description provided for @freeUserTermsPopup3.
+  ///
+  /// In en, this message translates to:
+  /// **'You can view the documents here:'**
+  String get freeUserTermsPopup3;
+
+  /// No description provided for @freeUserTermsPopup4.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be given a further opportunity to review these documents if you later create a Kee Vault account.'**
+  String get freeUserTermsPopup4;
+
+  /// No description provided for @chooseAPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a password'**
+  String get chooseAPassword;
+
+  /// No description provided for @localOnlyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault supports one free user on your device. The passwords you store into your Vault will be held securely on only this device so you should ensure that you do not delete the App\'s Data and that you take regular backups.'**
+  String get localOnlyIntro;
+
+  /// No description provided for @noEntriesCreateNewInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no password entries yet. Create one using the + button below. If you have passwords already stored in the standard KDBX (KeePass) format you can import them.'**
+  String get noEntriesCreateNewInstruction;
+
+  /// No description provided for @importUnlockRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your other password. This may be the old password you used on this device.'**
+  String get importUnlockRequired;
+
+  /// No description provided for @importedFree1.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for signing in to a Kee Vault account. You already had a locally stored Vault on this device.'**
+  String get importedFree1;
+
+  /// No description provided for @importedFree2.
+  ///
+  /// In en, this message translates to:
+  /// **'We have automatically imported your local passwords to a new Group in your Kee Vault account. You may wish to rename the group or manually remove/edit the entries to resolve any duplication. You can read more about this and find more detailed instructions in '**
+  String get importedFree2;
+
+  /// No description provided for @thisCommunityForumTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'this community forum topic'**
+  String get thisCommunityForumTopic;
+
+  /// No description provided for @importedManual.
+  ///
+  /// In en, this message translates to:
+  /// **'We have imported your passwords to a new Group in your Kee Vault. You may wish to rename the group or manually remove/edit the entries to resolve any duplication. You can read more about this and find more detailed instructions in '**
+  String get importedManual;
+
+  /// No description provided for @importComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Import completed'**
+  String get importComplete;
+
+  /// No description provided for @importedContinueToVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to your Vault'**
+  String get importedContinueToVault;
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get export;
+
+  /// No description provided for @importExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import / Export'**
+  String get importExport;
+
+  /// No description provided for @importKdbx.
+  ///
+  /// In en, this message translates to:
+  /// **'.kdbx file (Kee Vault, KeePass, etc.)'**
+  String get importKdbx;
+
+  /// No description provided for @willTrySamePasswordFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll try using the same password you have used to open your current Kee Vault. If that doesn\'t work, you can type in the correct password in a moment.'**
+  String get willTrySamePasswordFirst;
+
+  /// No description provided for @keeVaultFormatExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault uses a standard format to securely store your passwords. You are free to export your passwords in this format to create a backup of your data. You can also import additional passwords to your vault from this screen.'**
+  String get keeVaultFormatExplainer;
+
+  /// No description provided for @exportUsesCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports are encrypted and can be unlocked using the same password you use to open your Kee Vault.'**
+  String get exportUsesCurrentPassword;
+
+  /// No description provided for @rememberExportsDoNotUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember that Exports do not automatically update. The information stored within and the password required to unlock it does not change after you create the export.'**
+  String get rememberExportsDoNotUpdate;
+
+  /// No description provided for @rememberFilterGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember chosen filter group'**
+  String get rememberFilterGroup;
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get show;
+
+  /// No description provided for @hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hide;
+
+  /// No description provided for @resetEntryToThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset entry to this state'**
+  String get resetEntryToThis;
+
+  /// No description provided for @entryHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry history'**
+  String get entryHistory;
+
+  /// No description provided for @entryHistoryExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Old versions of this entry are listed below. If you need to revert to an older version, we will automatically add your latest saved version to this list.'**
+  String get entryHistoryExplainer;
+
+  /// No description provided for @revertUnsavedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your unsaved changes will be permanently lost if you change to this older version now. Do you want to discard your changes?'**
+  String get revertUnsavedWarning;
+
+  /// No description provided for @entryAttachmentSizeWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium-sized file attachments like this one are allowed. However, including more than a small number of them in your Vault will significantly slow down common tasks such as signing-in to your Vault and saving changes. Try to keep your attachments below 20KB'**
+  String get entryAttachmentSizeWarning;
+
+  /// No description provided for @entryAttachmentSizeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Large-sized file attachments like this one are not allowed because including them in your Vault will significantly slow down common tasks such as signing-in to your Vault and saving changes. Keep your attachments to a maximum of 250KB'**
+  String get entryAttachmentSizeError;
+
+  /// No description provided for @addAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Add small attachment'**
+  String get addAttachment;
+
+  /// No description provided for @sizeBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} bytes'**
+  String sizeBytes(Object count);
+
+  /// No description provided for @deleteAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete attachment'**
+  String get deleteAttachment;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @attachmentConfirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete {name}'**
+  String attachmentConfirmDelete(Object name);
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @permissionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission error'**
+  String get permissionError;
+
+  /// No description provided for @permissionDeniedPermanentlyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we can\'t {action} unless you grant us permission. Please grant the permission in your settings and then try again.'**
+  String permissionDeniedPermanentlyError(Object action);
+
+  /// No description provided for @cancelExportOrImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {action}'**
+  String cancelExportOrImport(Object action);
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @permissionDeniedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we can\'t {action} unless you grant us permission. Please try again.'**
+  String permissionDeniedError(Object action);
+
+  /// No description provided for @exportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Export error'**
+  String get exportError;
+
+  /// No description provided for @importError.
+  ///
+  /// In en, this message translates to:
+  /// **'Import error'**
+  String get importError;
+
+  /// No description provided for @exportErrorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we were unable to export to this location. Please check that you have enabled the necessary permissions for Kee Vault to access the file. If you still have problems please report it on the community forum along with full details of your device so that we can investigate whether we can add support for your particular device in future.'**
+  String get exportErrorDetails;
+
+  /// No description provided for @importErrorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we were unable to import this file. Please check that it is a valid KDBX file and that you have enabled the necessary permissions for Kee Vault to access the file. If you still have problems please report it on the community forum along with full details of your device so that we can investigate whether we can add support for your particular device in future.'**
+  String get importErrorDetails;
+
+  /// No description provided for @importErrorKdbx.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we were unable to import this KDBX file. You probably need to save it in a different way. More details: '**
+  String get importErrorKdbx;
+
+  /// No description provided for @exportDirtyFileWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'We export the latest saved version of your Kee Vault. You may want to save your current changes before exporting.'**
+  String get exportDirtyFileWarning;
+
+  /// No description provided for @exportAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Export anyway'**
+  String get exportAnyway;
+
+  /// No description provided for @incorrectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect file'**
+  String get incorrectFile;
+
+  /// No description provided for @selectKdbxFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a KDBX file.'**
+  String get selectKdbxFile;
+
+  /// No description provided for @otpManualError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid TOTP code'**
+  String get otpManualError;
+
+  /// No description provided for @otpManualErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You did not enter a valid TOTP base32 code. Please try again.'**
+  String get otpManualErrorBody;
+
+  /// No description provided for @otpManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-based One Time Password'**
+  String get otpManualTitle;
+
+  /// No description provided for @otpCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTP code (base32 format)'**
+  String get otpCodeLabel;
+
+  /// No description provided for @permissionSettingsOpenError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, your device did not allow us to open the settings for this app. Please use your device settings app to find and change the permissions settings for Kee Vault and then return here to try again.'**
+  String get permissionSettingsOpenError;
+
+  /// No description provided for @addField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add field'**
+  String get addField;
+
+  /// No description provided for @addTOTPSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Add TOTP / 2FA secret'**
+  String get addTOTPSecret;
+
+  /// No description provided for @exported.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported'**
+  String get exported;
+
+  /// No description provided for @visitTheForum.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit the forum'**
+  String get visitTheForum;
+
+  /// No description provided for @enterNumberBetweenXAndY.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number between {x} and {y}'**
+  String enterNumberBetweenXAndY(Object x, Object y);
+
+  /// No description provided for @requireFullPasswordEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Require full password every (days)'**
+  String get requireFullPasswordEvery;
+
+  /// No description provided for @automaticallySignInFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically sign-in for (seconds)'**
+  String get automaticallySignInFor;
+
+  /// No description provided for @confirmItsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'To access your passwords please confirm it\'s you'**
+  String get confirmItsYou;
+
+  /// No description provided for @rememberVaultPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember your Vault password?'**
+  String get rememberVaultPassword;
+
+  /// No description provided for @biometricsStoreDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Access Kee Vault faster by protecting your password with biometrics or your device {PINname}'**
+  String biometricsStoreDescription(Object PINname);
+
+  /// No description provided for @hexadecimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Hexadecimal'**
+  String get hexadecimal;
+
+  /// No description provided for @openLogConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Share/view logs'**
+  String get openLogConsole;
+
+  /// No description provided for @autofilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofilling'**
+  String get autofilling;
+
+  /// No description provided for @permissionReasonAttachFile.
+  ///
+  /// In en, this message translates to:
+  /// **'attach a file'**
+  String get permissionReasonAttachFile;
+
+  /// No description provided for @permissionReasonScanBarcodes.
+  ///
+  /// In en, this message translates to:
+  /// **'quickly scan QR codes (barcodes)'**
+  String get permissionReasonScanBarcodes;
+
+  /// No description provided for @attachmentError.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment error'**
+  String get attachmentError;
+
+  /// No description provided for @attachmentErrorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we were unable to attach this file. Please check that you have enabled the necessary permissions for Kee Vault to access the file. If you still have problems please report it on the community forum along with full details of your device so that we can investigate whether we can add support for your particular device in future.'**
+  String get attachmentErrorDetails;
+
+  /// No description provided for @errorCorruptField.
+  ///
+  /// In en, this message translates to:
+  /// **' : A field in this entry is corrupt. Please check the \'Help > Console log\' for details.'**
+  String get errorCorruptField;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
+
+  /// No description provided for @yourPasswordEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password entries'**
+  String get yourPasswordEntries;
+
+  /// No description provided for @introSortYourEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'\nSort your entries'**
+  String get introSortYourEntries;
+
+  /// No description provided for @introFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'\nFilter by group, label, colour and text'**
+  String get introFilter;
+
+  /// No description provided for @viewEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'View Entries'**
+  String get viewEntries;
+
+  /// No description provided for @createSecurePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create secure password'**
+  String get createSecurePassword;
+
+  /// No description provided for @renamingField.
+  ///
+  /// In en, this message translates to:
+  /// **'Renaming field'**
+  String get renamingField;
+
+  /// No description provided for @renameFieldEnterNewName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the new name for the field'**
+  String get renameFieldEnterNewName;
+
+  /// No description provided for @copySecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Secret'**
+  String get copySecret;
+
+  /// No description provided for @entryIntegrationHintNewUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'New URL (include https://)'**
+  String get entryIntegrationHintNewUrl;
+
+  /// No description provided for @entryIntegrationHintNewId.
+  ///
+  /// In en, this message translates to:
+  /// **'New ID (e.g. com.example... )'**
+  String get entryIntegrationHintNewId;
+
+  /// No description provided for @protectedClickToReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected field. Click to reveal.'**
+  String get protectedClickToReveal;
+
+  /// No description provided for @showProtectedField.
+  ///
+  /// In en, this message translates to:
+  /// **'Show protected field'**
+  String get showProtectedField;
+
+  /// No description provided for @renamingPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Renaming preset'**
+  String get renamingPreset;
+
+  /// No description provided for @enterNewPresetName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the new name for the preset'**
+  String get enterNewPresetName;
+
+  /// No description provided for @presetNameReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is used by a built-in preset. Please choose a different name.'**
+  String get presetNameReserved;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'name'**
+  String get name;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'title'**
+  String get title;
+
+  /// No description provided for @user.
+  ///
+  /// In en, this message translates to:
+  /// **'user'**
+  String get user;
+
+  /// No description provided for @userEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'User/Email'**
+  String get userEmail;
+
+  /// No description provided for @group.
+  ///
+  /// In en, this message translates to:
+  /// **'group'**
+  String get group;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm changes'**
+  String get saveChanges;
+
+  /// No description provided for @discardChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get discardChanges;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @menuTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Bin'**
+  String get menuTrash;
+
+  /// No description provided for @menuSetGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get menuSetGeneral;
+
+  /// No description provided for @menuEmptyTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty Bin'**
+  String get menuEmptyTrash;
+
+  /// No description provided for @menuEmptyTrashAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty Bin?'**
+  String get menuEmptyTrashAlert;
+
+  /// No description provided for @menuEmptyTrashAlertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not be able to get the entries back'**
+  String get menuEmptyTrashAlertBody;
+
+  /// No description provided for @alertYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get alertYes;
+
+  /// No description provided for @alertNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get alertNo;
+
+  /// No description provided for @alertOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get alertOk;
+
+  /// No description provided for @alertCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get alertCancel;
+
+  /// No description provided for @alertCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get alertCopy;
+
+  /// No description provided for @alertClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get alertClose;
+
+  /// No description provided for @footerTitleGen.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get footerTitleGen;
+
+  /// No description provided for @genLen.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get genLen;
+
+  /// No description provided for @genPresetPronounceable.
+  ///
+  /// In en, this message translates to:
+  /// **'Pronounceable'**
+  String get genPresetPronounceable;
+
+  /// No description provided for @genPresetMed.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium security'**
+  String get genPresetMed;
+
+  /// No description provided for @genPresetHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High security'**
+  String get genPresetHigh;
+
+  /// No description provided for @genPresetVeryHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Very high security'**
+  String get genPresetVeryHigh;
+
+  /// No description provided for @genPresetPin4.
+  ///
+  /// In en, this message translates to:
+  /// **'4-digit PIN'**
+  String get genPresetPin4;
+
+  /// No description provided for @genPresetMac.
+  ///
+  /// In en, this message translates to:
+  /// **'MAC address'**
+  String get genPresetMac;
+
+  /// No description provided for @tagRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get tagRename;
+
+  /// No description provided for @genPsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Generator Presets'**
+  String get genPsTitle;
+
+  /// No description provided for @genPsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete preset'**
+  String get genPsDelete;
+
+  /// No description provided for @genPsDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected by default'**
+  String get genPsDefault;
+
+  /// No description provided for @genPsUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'Uppercase latin letters'**
+  String get genPsUpper;
+
+  /// No description provided for @genPsLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase latin letters'**
+  String get genPsLower;
+
+  /// No description provided for @genPsDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get genPsDigits;
+
+  /// No description provided for @genPsSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Special symbols'**
+  String get genPsSpecial;
+
+  /// No description provided for @genPsBrackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Brackets'**
+  String get genPsBrackets;
+
+  /// No description provided for @genPsHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High ASCII characters'**
+  String get genPsHigh;
+
+  /// No description provided for @genPsAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambiguous symbols'**
+  String get genPsAmbiguous;
+
+  /// No description provided for @searchCase.
+  ///
+  /// In en, this message translates to:
+  /// **'Match case'**
+  String get searchCase;
+
+  /// No description provided for @searchRegex.
+  ///
+  /// In en, this message translates to:
+  /// **'RegEx'**
+  String get searchRegex;
+
+  /// No description provided for @openUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get openUrl;
+
+  /// No description provided for @openError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get openError;
+
+  /// No description provided for @detHistoryRevert.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert to state'**
+  String get detHistoryRevert;
+
+  /// No description provided for @detHistoryRevertAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Revert to this history state?'**
+  String get detHistoryRevertAlert;
+
+  /// No description provided for @detSetIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Change icon'**
+  String get detSetIcon;
+
+  /// No description provided for @detDelEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get detDelEntry;
+
+  /// No description provided for @detDelEntryPerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get detDelEntryPerm;
+
+  /// No description provided for @detGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get detGroup;
+
+  /// No description provided for @detCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get detCreated;
+
+  /// No description provided for @detUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get detUpdated;
+
+  /// No description provided for @detExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires at'**
+  String get detExpires;
+
+  /// No description provided for @detExpiresNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get detExpiresNever;
+
+  /// No description provided for @detExpiresClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear expiry date'**
+  String get detExpiresClear;
+
+  /// No description provided for @detNetField.
+  ///
+  /// In en, this message translates to:
+  /// **'New Field'**
+  String get detNetField;
+
+  /// No description provided for @detFieldCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get detFieldCopied;
+
+  /// No description provided for @otpExplainer1.
+  ///
+  /// In en, this message translates to:
+  /// **'\"One Time Passwords\" (OTP) are a feature some websites offer to improve security. It is a type of Two/Multi Factor Authentication (2FA/MFA).'**
+  String get otpExplainer1;
+
+  /// No description provided for @detSetupOtpManualButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code manually'**
+  String get detSetupOtpManualButton;
+
+  /// No description provided for @detOtpQrError.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code scan error'**
+  String get detOtpQrError;
+
+  /// No description provided for @detOtpQrErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we could not read the QR code, please try once again or contact the app authors with error details.'**
+  String get detOtpQrErrorBody;
+
+  /// No description provided for @detOtpQrWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong QR code'**
+  String get detOtpQrWrong;
+
+  /// No description provided for @detOtpQrWrongBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your QR code was successfully scanned but it doesn\'t contain one-time password data.'**
+  String get detOtpQrWrongBody;
+
+  /// No description provided for @appCannotLock.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes that will be lost. Continue?'**
+  String get appCannotLock;
+
+  /// No description provided for @setGenTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get setGenTheme;
+
+  /// No description provided for @setGenThemeLt.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get setGenThemeLt;
+
+  /// No description provided for @setGenThemeDk.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get setGenThemeDk;
+
+  /// No description provided for @setGenTitlebarStyleDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get setGenTitlebarStyleDefault;
+
+  /// No description provided for @setGenShowSubgroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Show entries from all subgroups'**
+  String get setGenShowSubgroups;
+
+  /// No description provided for @setFilePassNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords don\'t match, please type them again'**
+  String get setFilePassNotMatch;
+
+  /// No description provided for @signin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signin;
+
+  /// No description provided for @signout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signout;
+
+  /// No description provided for @newUser.
+  ///
+  /// In en, this message translates to:
+  /// **'New User'**
+  String get newUser;
+
+  /// No description provided for @existingUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing User'**
+  String get existingUser;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get register;
+
+  /// No description provided for @createVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Create my Vault'**
+  String get createVault;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @registrationBlurb1.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a secure password to protect your Kee Vault. There are no \"requirements\" so just make it as strong as you can. Only you will know this password - it never leaves your device. It can not be reset so you must not forget it, but you can change it when you\'re signed in to Kee Vault.'**
+  String get registrationBlurb1;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @newPasswordRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'New password (please repeat)'**
+  String get newPasswordRepeat;
+
+  /// No description provided for @passwordRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (please repeat)'**
+  String get passwordRepeat;
+
+  /// No description provided for @changeEmailPrefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email preferences'**
+  String get changeEmailPrefs;
+
+  /// No description provided for @changeCancelSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Change or Cancel Subscription'**
+  String get changeCancelSubscription;
+
+  /// No description provided for @subscriptionCancellationNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancellation notes: If you cancel your subscription, once your current subscription term ends, we will delete your account in a way that protects your data at all times. After some time, your Kee Vault data will be permanently deleted so you must make sure that you have exported the latest copy of your data before you cancel your subscription. To continue using the app as a free user, you must first export your data to a KDBX file, then uninstall and reinstall the app. You can then import the exported KDBX file once you start using the app again as a free user. We recommend you plan carefully to minimise your risk of data loss.'**
+  String get subscriptionCancellationNotes;
+
+  /// No description provided for @accountDeletionNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t need to delete your account. If you want to cancel your subscription, just do that using the information above. We\'ll then automatically delete your account, but if you really want to take additional steps to request the deletion of your account, we have created a way for you to do this on our website, which you can access by using the button below.'**
+  String get accountDeletionNotes;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get deleteAccount;
+
+  /// No description provided for @yourSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Subscription'**
+  String get yourSubscription;
+
+  /// No description provided for @settingsNotSignedInError.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not signed in so we cannot proceed. Try returning to the app home page or kill and re-open the app if you are having trouble reaching the sign-in screen again.'**
+  String get settingsNotSignedInError;
+
+  /// No description provided for @serverMITMWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in failed because the response we received from the server indicates that it may be compromised. The most likely explanation is that someone near you or at your internet service provider is attempting to interfere with the secure connection and connect you to a malicious server (A Miscreant In The Middle attack). Find a different internet connection immediately, shut down the Kee Vault app and try again. If it keeps happening, your local device may be compromised. The security of your Kee Vault remains intact so you need not panic. More information about the error is available at https://forum.kee.pm/'**
+  String get serverMITMWarning;
+
+  /// No description provided for @import.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get import;
+
+  /// No description provided for @importOtherInstructions1.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault can import directly from the password managers listed below.'**
+  String get importOtherInstructions1;
+
+  /// No description provided for @importOtherInstructions4.
+  ///
+  /// In en, this message translates to:
+  /// **'Your app isn\'t listed? Export a CSV file and use the CSV option, or use KeePass to convert it to KDBX.'**
+  String get importOtherInstructions4;
+
+  /// No description provided for @domain.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain'**
+  String get domain;
+
+  /// No description provided for @exact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact'**
+  String get exact;
+
+  /// No description provided for @hostname.
+  ///
+  /// In en, this message translates to:
+  /// **'Hostname'**
+  String get hostname;
+
+  /// No description provided for @minURLMatchAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum accuracy for a URL match'**
+  String get minURLMatchAccuracy;
+
+  /// No description provided for @text.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get text;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Field name'**
+  String get fieldName;
+
+  /// No description provided for @enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get enabled;
+
+  /// No description provided for @disabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get disabled;
+
+  /// No description provided for @protectField.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect field'**
+  String get protectField;
+
+  /// No description provided for @unprotectField.
+  ///
+  /// In en, this message translates to:
+  /// **'Unprotect field'**
+  String get unprotectField;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @saveExplainerAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get saveExplainerAlertTitle;
+
+  /// No description provided for @createNewEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new entry'**
+  String get createNewEntry;
+
+  /// No description provided for @autofillSaveHeaderTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the new entry below, then tap Save to add it to your vault. It has not been saved yet.'**
+  String get autofillSaveHeaderTrusted;
+
+  /// No description provided for @autofillSaveHeaderUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry has not been saved. Kee Vault could not verify the app or website that asked to save it, so it has not been linked to this entry. Only tap Save if you are sure it is genuine.'**
+  String get autofillSaveHeaderUntrusted;
+
+  /// No description provided for @autofillSaveHeaderPartlyTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry has not been saved. Kee Vault could not fully verify the app or website that asked to save it, so only the parts that could be verified have been linked to this entry. Only tap Save if you are sure it is genuine.'**
+  String get autofillSaveHeaderPartlyTrusted;
+
+  /// No description provided for @autofillSaveSameValueNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Android reported the same value for the username and password. Check both before saving.'**
+  String get autofillSaveSameValueNotice;
+
+  /// No description provided for @autofillSaveEntryQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to save this new entry?'**
+  String get autofillSaveEntryQuestion;
+
+  /// No description provided for @offerToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer to save passwords'**
+  String get offerToSave;
+
+  /// No description provided for @subscriptionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription expired'**
+  String get subscriptionExpired;
+
+  /// No description provided for @subscriptionExpiredDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription or trial period has ended. Provide up to date payment details and re-enable your subscription on the Kee Vault Account Management web site.'**
+  String get subscriptionExpiredDetails;
+
+  /// No description provided for @subscriptionExpiredIapDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription or trial period has ended. Please restart your subscription to continue.'**
+  String get subscriptionExpiredIapDetails;
+
+  /// No description provided for @subscriptionExpiredNoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription or trial period has ended. Please contact us to discuss options for renewal.'**
+  String get subscriptionExpiredNoAction;
+
+  /// No description provided for @restartSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart subscription'**
+  String get restartSubscription;
+
+  /// No description provided for @subscriptionExpiredTrialAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back to Kee Vault. You can enable a new 30 day free trial to see what has improved since you first created your Kee Vault account.'**
+  String get subscriptionExpiredTrialAvailable;
+
+  /// No description provided for @startFreeTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Start free trial'**
+  String get startFreeTrial;
+
+  /// No description provided for @startNewTrialError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we weren\'t able to restart your trial now. Please try again later and ask for help on the community forum if the problem continues.'**
+  String get startNewTrialError;
+
+  /// No description provided for @startNewTrialSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'All done!'**
+  String get startNewTrialSuccess;
+
+  /// No description provided for @privacySummaryExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'We take pride in how we protect your privacy and security, particularly in comparison to other password management services, so we highlight the most important information right here.'**
+  String get privacySummaryExplainer;
+
+  /// No description provided for @registrationBlurb2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email address is securely sent to a Kee Vault server (a computer on the internet) and immediately encrypted so that no-one can view it, even if the Kee Vault account database is illegally accessed. Our advanced personal data protection solution means that even when you next sign in to Kee Vault, your email address is not transmitted.'**
+  String get registrationBlurb2;
+
+  /// No description provided for @registrationBlurb3.
+  ///
+  /// In en, this message translates to:
+  /// **'We will share your email address only with 3rd parties that are essential to the operation of the Kee Vault service. For example, for payment processing. We demand the highest level of security and privacy from these recipients of your personal data.'**
+  String get registrationBlurb3;
+
+  /// No description provided for @registrationBlurb4old.
+  ///
+  /// In en, this message translates to:
+  /// **'The Kee Vault servers are connected to the internet so various internet infrastructure companies may be in a position to view your email address. As explained above, we will encrypt it during transfer and storage, and follow all other best practice to minimise this risk.'**
+  String get registrationBlurb4old;
+
+  /// No description provided for @registrationBlurb4.
+  ///
+  /// In en, this message translates to:
+  /// **'Potentially personally identifiable information is only kept for as long as is needed for us to deliver the service to you and meet our legal obligations. For example, the server logs IP addresses as part of protecting your account from unauthorised access attempts.'**
+  String get registrationBlurb4;
+
+  /// No description provided for @registrationBlurb5.
+  ///
+  /// In en, this message translates to:
+  /// **'To improve Kee Vault for you, we may record anonymous usage data across our apps, keevault.pm and our associated websites. This never includes personally identifiable information (or passwords!) and is never shared.'**
+  String get registrationBlurb5;
+
+  /// No description provided for @registrationBlurb7.
+  ///
+  /// In en, this message translates to:
+  /// **'The security of your information depends upon the security of the devices that you use to access Kee Vault. This is no different to every other online or offline app but we want to re-iterate that point here: any software or service that claims to protect you from a security breach on a local device is misleading you - it is your responsibility to keep your local device secure.'**
+  String get registrationBlurb7;
+
+  /// No description provided for @registrationEmailUsage1.
+  ///
+  /// In en, this message translates to:
+  /// **'We and/or our essential 3rd party partners will send you emails that relate to critical service or security issues as necessary. We\'ll send a handful of introductory emails with usage instructions and tips which are legitimately in your interest but you can unsubscribe any time from the emails themselves. Receiving marketing emails is optional. We recommend opting in to evaluate whether the frequency and content of emails is suitable for you because it\'s easy to unsubscribe at any time.'**
+  String get registrationEmailUsage1;
+
+  /// No description provided for @occasionalNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Please send me occasional emails including new feature announcements and tips/advice on how to stay secure and get the most out of your Kee Vault account.'**
+  String get occasionalNotifications;
+
+  /// No description provided for @registrationPrivacyOverview1.
+  ///
+  /// In en, this message translates to:
+  /// **'The information above is intended as simple guide to what we think are the most critical privacy and security concerns relating to your use of the Kee Vault service but they are not a substitute for our full Terms of Service and Privacy Statement. Also note that your Subscription (payment) agreement may be with a 3rd party and they will show you those additional terms and conditions at the appropriate point of your subscription sign-up.'**
+  String get registrationPrivacyOverview1;
+
+  /// No description provided for @bannerMsg1TitleA.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to hear about new features?'**
+  String get bannerMsg1TitleA;
+
+  /// No description provided for @bannerMsg1TitleB.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to hear about new features and how to register for automatic backups and access from your other devices?'**
+  String get bannerMsg1TitleB;
+
+  /// No description provided for @prcRegistrationPrivacy1.
+  ///
+  /// In en, this message translates to:
+  /// **'The same privacy policy applies as when you started using the app. In brief, we\'ll protect (encrypt) your email address when we store it and will never share it or use it for anything you haven\'t agreed to. You can unsubscribe easily from each email we send to you.'**
+  String get prcRegistrationPrivacy1;
+
+  /// No description provided for @prcRegistrationPrivacy2.
+  ///
+  /// In en, this message translates to:
+  /// **'You can review the full policy here:'**
+  String get prcRegistrationPrivacy2;
+
+  /// No description provided for @prcRegistrationSignUpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up to receive emails'**
+  String get prcRegistrationSignUpButton;
+
+  /// No description provided for @bannerReminderDelayRemindMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me...'**
+  String get bannerReminderDelayRemindMe;
+
+  /// No description provided for @bannerReminderDelay3days.
+  ///
+  /// In en, this message translates to:
+  /// **'in 3 days'**
+  String get bannerReminderDelay3days;
+
+  /// No description provided for @bannerReminderDelay3weeks.
+  ///
+  /// In en, this message translates to:
+  /// **'in 3 weeks'**
+  String get bannerReminderDelay3weeks;
+
+  /// No description provided for @bannerReminderDelay3months.
+  ///
+  /// In en, this message translates to:
+  /// **'in 3 months'**
+  String get bannerReminderDelay3months;
+
+  /// No description provided for @bannerReminderDelayNever.
+  ///
+  /// In en, this message translates to:
+  /// **'never'**
+  String get bannerReminderDelayNever;
+
+  /// No description provided for @privacyStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Statement'**
+  String get privacyStatement;
+
+  /// No description provided for @alertYesPlease.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes please'**
+  String get alertYesPlease;
+
+  /// No description provided for @prcRegistrationError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we weren\'t able to register your email address now. Please check that you have a good network connection and try again or ask for help on the community forum if the problem continues.'**
+  String get prcRegistrationError;
+
+  /// No description provided for @prcRegistrationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success! Please check your emails soon to confirm that you want to receive updates from us.'**
+  String get prcRegistrationSuccess;
+
+  /// No description provided for @makeMoreChangesOrSave1.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry updated. Don\'t forget to Save your Vault when you have finished creating and changing entries.'**
+  String get makeMoreChangesOrSave1;
+
+  /// No description provided for @makeMoreChangesOrSave2.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t need to save after every change you make but make sure you save before closing the app or locking your Vault.'**
+  String get makeMoreChangesOrSave2;
+
+  /// No description provided for @makeMoreChangesOrSave3.
+  ///
+  /// In en, this message translates to:
+  /// **'Beware that some devices will randomly delete unsaved data if you switch to using a different app for a little while.'**
+  String get makeMoreChangesOrSave3;
+
+  /// No description provided for @bannerMsgSaving1.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Vault is being saved when this lock icon is flashing at the bottom of the screen.'**
+  String get bannerMsgSaving1;
+
+  /// No description provided for @bannerMsgSaving2.
+  ///
+  /// In en, this message translates to:
+  /// **'Our high security protection is applied to your Vault every time you save it. This can take a little bit of time, and a slow internet connection can make it take longer too.'**
+  String get bannerMsgSaving2;
+
+  /// No description provided for @bannerMsgAutofillDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'For easier sign-in to your apps and websites, you need to change your device\'s Autofill provider to Kee Vault.'**
+  String get bannerMsgAutofillDisabled;
+
+  /// No description provided for @everyoneElseCanUseForFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone else is welcome to use the app for free without an account.'**
+  String get everyoneElseCanUseForFree;
+
+  /// No description provided for @existingUsersSignInBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'If you already have a Kee Vault account on the https://keevault.pm \"Web App\" you can sign-in below.'**
+  String get existingUsersSignInBelow;
+
+  /// No description provided for @welcomeToKeeVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Kee Vault'**
+  String get welcomeToKeeVault;
+
+  /// No description provided for @vaultTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Kee Vault is too large to save and sync to other devices. Delete some large file attachments, empty the bin, etc. and then try again.'**
+  String get vaultTooLarge;
+
+  /// No description provided for @forgotPasswordOrCheckAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password or unsure if you have a Kee Vault account?'**
+  String get forgotPasswordOrCheckAccount;
+
+  /// No description provided for @resetPasswordInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'If you have forgotten your password, you can reset your account to a new, empty Vault. We will email a link to the address of your account to confirm that it is you.'**
+  String get resetPasswordInstructions;
+
+  /// No description provided for @startAccountReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Start account reset'**
+  String get startAccountReset;
+
+  /// No description provided for @prcSignupOrAccountStatusCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'You can click the button below to agree to receive occasional marketing emails from us and allow us to check the status of any Kee Vault account associated with {email}'**
+  String prcSignupOrAccountStatusCheck(Object email);
+
+  /// No description provided for @agreeAndCheckAccountStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and check account status'**
+  String get agreeAndCheckAccountStatus;
+
+  /// No description provided for @bigTechAntiCompetitionStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'The \"Big Tech\" companies prohibit us from directly linking to the account registration page on our website.'**
+  String get bigTechAntiCompetitionStatement;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePassword;
+
+  /// No description provided for @changePasswordDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the password you use to sign in to Kee Vault'**
+  String get changePasswordDetail;
+
+  /// No description provided for @enterOldPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'First, enter your current password.'**
+  String get enterOldPassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Password'**
+  String get currentPassword;
+
+  /// No description provided for @currentPasswordNotCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is not correct'**
+  String get currentPasswordNotCorrect;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Use it when you next unlock Kee Vault.'**
+  String get passwordChanged;
+
+  /// No description provided for @viewDocumentation.
+  ///
+  /// In en, this message translates to:
+  /// **'View documentation'**
+  String get viewDocumentation;
+
+  /// No description provided for @biometricsMaybeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password'**
+  String get biometricsMaybeExpired;
+
+  /// No description provided for @biometricsErrorExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your biometrics/{PINname} access needs refreshing so please enter your Kee Vault password above. This is usually because it has been quite a while since you last entered your full password. You can adjust this amount of time in the Settings once you\'re signed in but to help protect you against data loss, you can\'t avoid entering your password forever.'**
+  String biometricsErrorExplanation(Object PINname);
+
+  /// No description provided for @createNewPasswordApplyExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your old password with the new secure one shown above.'**
+  String get createNewPasswordApplyExplanation;
+
+  /// No description provided for @createNewPasswordCopyExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the new secure password shown above to your device\'s copy/paste clipboard.'**
+  String get createNewPasswordCopyExplanation;
+
+  /// No description provided for @createNewPasswordConfigurationExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a different password by choosing a preset and/or adjusting the settings below.'**
+  String get createNewPasswordConfigurationExplanation;
+
+  /// No description provided for @passwordStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password strength'**
+  String get passwordStrength;
+
+  /// No description provided for @urlOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device stopped us opening that resource'**
+  String get urlOpenFailed;
+
+  /// No description provided for @subscriptionAssociatingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearly there. Your subscription is being processed and we are setting up your account. This usually takes a few seconds but can take longer at busy times. We\'ll keep trying for a minute so don\'t close the app or lock your phone before then.'**
+  String get subscriptionAssociatingDescription;
+
+  /// No description provided for @emailVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verification'**
+  String get emailVerification;
+
+  /// No description provided for @verificationRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Please verify your email address. When you registered we sent you a verification link to {email}. Please now follow the instructions in that email. If you can\'t find it, you can request that we send a new one.'**
+  String verificationRequest(Object email);
+
+  /// No description provided for @resendVerification.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend the verification link'**
+  String get resendVerification;
+
+  /// No description provided for @signInAgainWhenVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'When your email address is successfully verified you can click the button below to continue your sign-in.'**
+  String get signInAgainWhenVerified;
+
+  /// No description provided for @expiredWhileSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription has just expired. Please click \"Sign out\" from the main menu below, then sign-in and follow the instructions. Your data is still available at the moment so don\'t panic.'**
+  String get expiredWhileSignedIn;
+
+  /// No description provided for @openInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get openInBrowser;
+
+  /// No description provided for @continueSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue signing in'**
+  String get continueSigningIn;
+
+  /// No description provided for @noLongerHaveAccessToUnverifiedEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer have access to your email address?'**
+  String get noLongerHaveAccessToUnverifiedEmail;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email address'**
+  String get changeEmail;
+
+  /// No description provided for @changeEmailInfo1.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email address has a crucial role in the advanced security protections Kee Vault offers. Changing it securely is a far more complex task than for most of the places you might wish to change it. We are happy to finally offer this feature to you but please read the information carefully and don\'t proceed when you are in a rush.'**
+  String get changeEmailInfo1;
+
+  /// No description provided for @changeEmailInfo2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new email address will:'**
+  String get changeEmailInfo2;
+
+  /// No description provided for @changeEmailInfo2a.
+  ///
+  /// In en, this message translates to:
+  /// **'become your new sign-in ID'**
+  String get changeEmailInfo2a;
+
+  /// No description provided for @changeEmailInfo2b.
+  ///
+  /// In en, this message translates to:
+  /// **'need to be verified to confirm it belongs to you'**
+  String get changeEmailInfo2b;
+
+  /// No description provided for @changeEmailInfo3.
+  ///
+  /// In en, this message translates to:
+  /// **'We recommend that you:'**
+  String get changeEmailInfo3;
+
+  /// No description provided for @changeEmailInfo3a.
+  ///
+  /// In en, this message translates to:
+  /// **'1) Click the Cancel button below, sign in to Kee Vault again, Export your Vault to a KDBX file and store it somewhere safe as a backup.'**
+  String get changeEmailInfo3a;
+
+  /// No description provided for @changeEmailInfo3b.
+  ///
+  /// In en, this message translates to:
+  /// **'2) Double check you enter the correct email address - you will need to type it exactly to sign in to your account in a moment.'**
+  String get changeEmailInfo3b;
+
+  /// No description provided for @changeEmailInfo3c.
+  ///
+  /// In en, this message translates to:
+  /// **'3) Copy/paste what you have entered in the email address box and store somewhere like a note on your phone.'**
+  String get changeEmailInfo3c;
+
+  /// No description provided for @changeEmailInfo4.
+  ///
+  /// In en, this message translates to:
+  /// **'If you make a mistake, you should be able to regain access to your Vault but in some cases you may need to create a new Kee Vault subscription and import from your previously exported KDBX file - this can result in additional hassle and costs since your old subscription would not be refundable.'**
+  String get changeEmailInfo4;
+
+  /// No description provided for @changeEmailInfo5.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password will remain the same throughout the process. If you want to change that too, we first recommend signing in on multiple devices using your new email address and waiting at least an hour.'**
+  String get changeEmailInfo5;
+
+  /// No description provided for @changeEmailConfirmCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read the above warnings, mitigated the risks and wish to continue'**
+  String get changeEmailConfirmCheckbox;
+
+  /// No description provided for @currentEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Current email address'**
+  String get currentEmailAddress;
+
+  /// No description provided for @newEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'New email address'**
+  String get newEmailAddress;
+
+  /// No description provided for @emailChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address changed'**
+  String get emailChanged;
+
+  /// No description provided for @changePasswordWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'You may lose data if you are signed in on any other devices now. Please cancel (press back) and then sign out of all other devices, including the Kee Vault 1 web app. Then wait a minute and start this process again.'**
+  String get changePasswordWarning;
+
+  /// No description provided for @autofillFillInto.
+  ///
+  /// In en, this message translates to:
+  /// **'Filling into'**
+  String get autofillFillInto;
+
+  /// No description provided for @autofillUnknownTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown app or website'**
+  String get autofillUnknownTarget;
+
+  /// No description provided for @autofillChipVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get autofillChipVerified;
+
+  /// No description provided for @autofillChipVerifiedAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android told us directly which app is asking for your details, so this can\'t be faked by what the app displays on screen.'**
+  String get autofillChipVerifiedAppHint;
+
+  /// No description provided for @autofillChipVerifiedSiteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android or a browser we recognise has confirmed that this website address is genuine, so it can\'t be faked by what the page displays.'**
+  String get autofillChipVerifiedSiteHint;
+
+  /// No description provided for @autofillChipNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get autofillChipNotVerified;
+
+  /// No description provided for @autofillChipNotAppsSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Not the app\'s site'**
+  String get autofillChipNotAppsSite;
+
+  /// No description provided for @autofillChipUnrecognisedBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrecognised browser'**
+  String get autofillChipUnrecognisedBrowser;
+
+  /// No description provided for @autofillInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'in {appId}'**
+  String autofillInApp(Object appId);
+
+  /// No description provided for @autofillListedFirstHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches are listed first. Tap any entry to fill it.'**
+  String get autofillListedFirstHint;
+
+  /// No description provided for @autofillDialogHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button below to sign in using Kee Vault'**
+  String get autofillDialogHeader;
+
+  /// No description provided for @autofillWillLinkSite.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll link your choice to this site for next time.'**
+  String get autofillWillLinkSite;
+
+  /// No description provided for @autofillWillLinkApp.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll link your choice to this app for next time.'**
+  String get autofillWillLinkApp;
+
+  /// No description provided for @autofillWillLinkAppAndSite.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll link your choice to this app and site for next time.'**
+  String get autofillWillLinkAppAndSite;
+
+  /// No description provided for @autofillWontLink.
+  ///
+  /// In en, this message translates to:
+  /// **'We won\'t link your choice to this target because we can\'t verify it.'**
+  String get autofillWontLink;
+
+  /// No description provided for @autofillAlsoLinkDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Also link {domain}'**
+  String autofillAlsoLinkDomain(Object domain);
+
+  /// No description provided for @autofillCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel AutoFill'**
+  String get autofillCancel;
+
+  /// No description provided for @autofillHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to choose an entry'**
+  String get autofillHelpTitle;
+
+  /// No description provided for @autofillHelpMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap anywhere on a matching entry to fill it.'**
+  String get autofillHelpMatching;
+
+  /// No description provided for @autofillHelpOther.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also pick an entry that doesn\'t match, but check carefully that it is the right one first.'**
+  String get autofillHelpOther;
+
+  /// No description provided for @autofillHelpTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the search, filter and sort options as usual to find the entry you need.'**
+  String get autofillHelpTools;
+
+  /// No description provided for @autofillHelpDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get autofillHelpDismiss;
+
+  /// No description provided for @autofillMatchesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching entries for {target} ({count})'**
+  String autofillMatchesHeader(Object target, Object count);
+
+  /// No description provided for @autofillNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries are linked to {target} yet.'**
+  String autofillNoMatches(Object target);
+
+  /// No description provided for @autofillMatchesHiddenBySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Your filter is hiding the entries that match this app or site.'**
+  String get autofillMatchesHiddenBySearch;
+
+  /// No description provided for @autofillOtherEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Other entries'**
+  String get autofillOtherEntries;
+
+  /// No description provided for @autofillOtherEntriesLinkedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked to {target} yet.'**
+  String autofillOtherEntriesLinkedHint(Object target);
+
+  /// No description provided for @autofillOtherEntriesCautionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked to {target}. Check carefully before choosing one.'**
+  String autofillOtherEntriesCautionHint(Object target);
+
+  /// No description provided for @autofillBadgeAppAndSiteMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'App and site match'**
+  String get autofillBadgeAppAndSiteMatch;
+
+  /// No description provided for @autofillBadgeAppMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'App match'**
+  String get autofillBadgeAppMatch;
+
+  /// No description provided for @autofillBadgeExactMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact match'**
+  String get autofillBadgeExactMatch;
+
+  /// No description provided for @autofillBadgeDomainMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain match'**
+  String get autofillBadgeDomainMatch;
+
+  /// No description provided for @autofillBadgeUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified'**
+  String get autofillBadgeUnverified;
+
+  /// No description provided for @autofillBadgeTooltipAppAndSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to {appId} and saved for {host}'**
+  String autofillBadgeTooltipAppAndSite(Object appId, Object host);
+
+  /// No description provided for @autofillBadgeTooltipApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to {appId}'**
+  String autofillBadgeTooltipApp(Object appId);
+
+  /// No description provided for @autofillBadgeTooltipAlsoSavedForUnowned.
+  ///
+  /// In en, this message translates to:
+  /// **'Also saved for {host}, which this app doesn\'t own.'**
+  String autofillBadgeTooltipAlsoSavedForUnowned(Object host);
+
+  /// No description provided for @autofillBadgeTooltipExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for {host}'**
+  String autofillBadgeTooltipExact(Object host);
+
+  /// No description provided for @autofillBadgeTooltipDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for {host}, a different address on the same domain'**
+  String autofillBadgeTooltipDomain(Object host);
+
+  /// No description provided for @autofillBadgeTooltipUnverifiedSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for {host}, but we couldn\'t verify the app asking for it'**
+  String autofillBadgeTooltipUnverifiedSite(Object host);
+
+  /// No description provided for @autofillBadgeTooltipUnverifiedApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to {appId}, but we couldn\'t reliably identify this app'**
+  String autofillBadgeTooltipUnverifiedApp(Object appId);
+
+  /// No description provided for @autofillWarningDomainNotOwnedByApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is showing a page from {domain}, which Android could not confirm it owns. That\'s normal for apps that use a separate sign-in service, but it is also how a fake app would look. Entries linked to this app are marked as matches. Entries linked only to {domain} are marked Unverified.'**
+  String autofillWarningDomainNotOwnedByApp(Object domain);
+
+  /// No description provided for @autofillWarningUnrecognisedBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser isn\'t one we recognise, so we can\'t confirm the page really is {domain}. Check the app before filling.'**
+  String autofillWarningUnrecognisedBrowser(Object domain);
+
+  /// No description provided for @autofillWarningAppIdFromTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn\'t tell us which app this is. The ID shown is a best guess from the window title, which the app controls. Check the app is genuine before filling.'**
+  String get autofillWarningAppIdFromTitle;
+
+  /// No description provided for @autofillWarningWebContentNotVerifiable.
+  ///
+  /// In en, this message translates to:
+  /// **'This app shows web content that this version of Android cannot verify. Only entries linked to the app are shown as matches.'**
+  String get autofillWarningWebContentNotVerifiable;
+
+  /// No description provided for @autofillWarningNoIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Android did not tell us which app or website is asking.'**
+  String get autofillWarningNoIdentity;
+
+  /// No description provided for @autofillConfirmUnverifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill into an unidentified target?'**
+  String get autofillConfirmUnverifiedTitle;
+
+  /// No description provided for @autofillConfirmUnverifiedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t tell which app or website will receive your details. Only continue if you are sure you want to share this entry with whatever is asking for it.'**
+  String get autofillConfirmUnverifiedBody;
+
+  /// No description provided for @autofillChipReportedByApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by app'**
+  String get autofillChipReportedByApp;
+
+  /// No description provided for @autofillChipReportedByAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn\'t tell us which app this is, so this is the ID the app reported about itself. Any app can report any ID.'**
+  String get autofillChipReportedByAppHint;
+
+  /// No description provided for @autofillChipBestGuess.
+  ///
+  /// In en, this message translates to:
+  /// **'Best guess'**
+  String get autofillChipBestGuess;
+
+  /// No description provided for @autofillChipBestGuessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn\'t tell us which app this is, so this ID is a best guess from the window title, which the app controls.'**
+  String get autofillChipBestGuessHint;
+
+  /// No description provided for @autofillChipLinkSettingOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Link setting only'**
+  String get autofillChipLinkSettingOnly;
+
+  /// No description provided for @autofillChipLinkSettingOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You let this app open links for this website, but Android hasn\'t confirmed that the app owns it.'**
+  String get autofillChipLinkSettingOnlyHint;
+
+  /// No description provided for @autofillChipCantCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t check'**
+  String get autofillChipCantCheck;
+
+  /// No description provided for @autofillChipWontBeFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Won\'t be filled'**
+  String get autofillChipWontBeFilled;
+
+  /// No description provided for @autofillClaimsToBeApp.
+  ///
+  /// In en, this message translates to:
+  /// **'in an app that says it is {appId}'**
+  String autofillClaimsToBeApp(Object appId);
+
+  /// No description provided for @autofillAlsoOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'On a page that also shows {domains} (these won\'t be filled)'**
+  String autofillAlsoOnPage(Object domains);
+
+  /// No description provided for @autofillAlsoOnPageMore.
+  ///
+  /// In en, this message translates to:
+  /// **'On a page that also shows {domains} and {count} more (these won\'t be filled)'**
+  String autofillAlsoOnPageMore(Object domains, Object count);
+
+  /// No description provided for @autofillWebContentFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Web content from {domains}'**
+  String autofillWebContentFrom(Object domains);
+
+  /// No description provided for @autofillWebContentUnidentified.
+  ///
+  /// In en, this message translates to:
+  /// **'Web content from an unidentified website'**
+  String get autofillWebContentUnidentified;
+
+  /// No description provided for @autofillEmbeddedSiteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details will go to {focused}, not {other}. Entries saved only for {other} aren\'t matched.'**
+  String autofillEmbeddedSiteHint(Object focused, Object other);
+
+  /// No description provided for @autofillWarningAppIdSelfReported.
+  ///
+  /// In en, this message translates to:
+  /// **'This app reported its own ID ({appId}) because Android didn\'t supply one. A fake app could report any ID, so check it is genuine before filling.'**
+  String autofillWarningAppIdSelfReported(Object appId);
+
+  /// No description provided for @autofillWarningDomainUserSelectedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You allowed this app to open {domain} links, but Android hasn\'t confirmed the app owns {domain}. Any app can ask you to change that setting, so it isn\'t proof the page is genuine.'**
+  String autofillWarningDomainUserSelectedOnly(Object domain);
+
+  /// No description provided for @autofillWarningDomainUncheckable.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn\'t tell us which app is showing {domain}, so we can\'t confirm the page is genuine.'**
+  String autofillWarningDomainUncheckable(Object domain);
+
+  /// No description provided for @autofillWarningFocusedDomainUnknownApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This app also shows web content. Only the app\'s own fields will be filled, not the web pages.'**
+  String get autofillWarningFocusedDomainUnknownApp;
+
+  /// No description provided for @autofillWarningFocusedDomainUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t tell which website you are filling in, so fields on these web pages won\'t be filled.'**
+  String get autofillWarningFocusedDomainUnknown;
+
+  /// No description provided for @autofillWarningWebContentNotVerifiableBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Android can\'t tell us which website this browser is showing, so no entries are shown as matches. Check the address bar before filling.'**
+  String get autofillWarningWebContentNotVerifiableBrowser;
+
+  /// No description provided for @autofillSaveWarningDomainNotOwnedByApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is showing a page from {domain}, which Android could not confirm it owns. That\'s normal for apps that use a separate sign-in service, but it is also how a fake app would look. The new entry will be linked to this app but not to {domain}.'**
+  String autofillSaveWarningDomainNotOwnedByApp(Object domain);
+
+  /// No description provided for @autofillSaveWarningUnrecognisedBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser isn\'t one we recognise, so we can\'t confirm the page really is {domain}. The new entry won\'t be linked to {domain}.'**
+  String autofillSaveWarningUnrecognisedBrowser(Object domain);
+
+  /// No description provided for @autofillSaveWarningDomainUserSelectedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You allowed this app to open {domain} links, but Android hasn\'t confirmed the app owns {domain}. Any app can ask you to change that setting, so the new entry won\'t be linked to {domain}.'**
+  String autofillSaveWarningDomainUserSelectedOnly(Object domain);
+
+  /// No description provided for @autofillSaveWarningDomainUncheckable.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn\'t tell us which app is showing {domain}, so we can\'t confirm the page is genuine. The new entry won\'t be linked to {domain}.'**
+  String autofillSaveWarningDomainUncheckable(Object domain);
+
+  /// No description provided for @autofillSaveWarningAppIdSelfReported.
+  ///
+  /// In en, this message translates to:
+  /// **'This app reported its own ID ({appId}) because Android didn\'t supply one. A fake app could report any ID, so the new entry won\'t be linked to it.'**
+  String autofillSaveWarningAppIdSelfReported(Object appId);
+
+  /// No description provided for @autofillSaveWarningAppIdFromTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Android didn\'t tell us which app this is. We could only guess from the window title, which the app controls, so the new entry won\'t be linked to any app.'**
+  String get autofillSaveWarningAppIdFromTitle;
+
+  /// No description provided for @autofillSaveWarningWebContentNotVerifiable.
+  ///
+  /// In en, this message translates to:
+  /// **'This app shows web content that this version of Android cannot verify, so the new entry won\'t be linked to any website.'**
+  String get autofillSaveWarningWebContentNotVerifiable;
+
+  /// No description provided for @autofillSaveWarningWebContentNotVerifiableBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of Android can\'t tell us which website this browser is showing, so the new entry won\'t be linked to any website.'**
+  String get autofillSaveWarningWebContentNotVerifiableBrowser;
+
+  /// No description provided for @autofillSaveWarningFocusedDomainUnknownApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This app also shows web content. The new entry will be linked to the app only, not to any of the websites.'**
+  String get autofillSaveWarningFocusedDomainUnknownApp;
+
+  /// No description provided for @autofillSaveWarningFocusedDomainUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'We can\'t tell which website these details were entered on, so the new entry won\'t be linked to any website.'**
+  String get autofillSaveWarningFocusedDomainUnknown;
+
+  /// No description provided for @autofillSaveWarningNoIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Android did not tell us which app or website is asking to save these details, so the new entry won\'t be linked to either.'**
+  String get autofillSaveWarningNoIdentity;
+
+  /// No description provided for @autofillConfirmUnverifiedTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill into an unverified app or website?'**
+  String get autofillConfirmUnverifiedTargetTitle;
+
+  /// No description provided for @autofillConfirmUnverifiedTargetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t verify that {target} is genuine. Only continue if you are sure you want to share this entry with it.'**
+  String autofillConfirmUnverifiedTargetBody(Object target);
+
+  /// No description provided for @autofillConfirmUnverifiedSiteMatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is saved for {host}, but Android couldn\'t confirm that {appId} owns that website. A fake app could show a copy of the site to collect your details. Only continue if you trust this app.'**
+  String autofillConfirmUnverifiedSiteMatchBody(Object host, Object appId);
+
+  /// No description provided for @autofillBadgeTooltipUnverifiedSiteUserSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for {host}. You let this app open {host} links, but Android hasn\'t confirmed it owns that site.'**
+  String autofillBadgeTooltipUnverifiedSiteUserSelected(Object host);
+
+  /// No description provided for @autofillBadgeTooltipSelfReportedApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to {appId}, but that ID was reported by the app itself so it could be fake'**
+  String autofillBadgeTooltipSelfReportedApp(Object appId);
+
+  /// No description provided for @downloadStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Download started'**
+  String get downloadStarted;
+
+  /// No description provided for @openWithDefaultApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open with default app'**
+  String get openWithDefaultApp;
+
+  /// No description provided for @openWithDefaultAppError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we could not find an app to open this file with. Use Export to save it instead.'**
+  String get openWithDefaultAppError;
+
+  /// No description provided for @otpPasteExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the secret key (base32 text) or the full otpauth:// link that the website shows. If you only have a QR code, import it from an image file such as a screenshot.'**
+  String get otpPasteExplainer;
+
+  /// No description provided for @otpImportQrFromImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Import QR code from image...'**
+  String get otpImportQrFromImage;
+
+  /// No description provided for @otpPasteQrFromClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste QR code image'**
+  String get otpPasteQrFromClipboard;
+
+  /// No description provided for @otpQrImageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not find a QR code in that image. Try a clearer or larger image that contains only the QR code.'**
+  String get otpQrImageNotFound;
+
+  /// No description provided for @localOnlyAgree3Desktop.
+  ///
+  /// In en, this message translates to:
+  /// **'. We\'ll remember this until you uninstall the app or delete its data folder. You MUST avoid deleting that data or you will also delete the passwords, usernames and other data you store in the app!'**
+  String get localOnlyAgree3Desktop;
+
+  /// No description provided for @localOnlyAgree3Web.
+  ///
+  /// In en, this message translates to:
+  /// **'. We\'ll remember this until you clear the data that this website has stored in your browser. Your browser may also delete it on its own, for example in a private window or after a long time without a visit. You MUST avoid clearing site data or you will also delete the passwords, usernames and other data you store in the app!'**
+  String get localOnlyAgree3Web;
+
+  /// No description provided for @localOnlyIntroDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault supports one free user on your computer. The passwords you store into your Vault will be held securely on only this computer so you should ensure that you do not delete the app\'s data and that you take regular backups.'**
+  String get localOnlyIntroDesktop;
+
+  /// No description provided for @localOnlyIntroWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault supports one free user in this browser. The passwords you store into your Vault will be held securely in only this browser, so you should ensure that you do not clear this website\'s data and that you take regular backups by exporting your Vault.'**
+  String get localOnlyIntroWeb;
+
+  /// No description provided for @needsInternetConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs an internet connection. Please check your connection and try again.'**
+  String get needsInternetConnection;
+
+  /// No description provided for @accountManagementNotAvailableOnDev.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on dev'**
+  String get accountManagementNotAvailableOnDev;
+
+  /// No description provided for @accountManagementPopupBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser blocked the new tab. Please allow pop-ups for this site and try again.'**
+  String get accountManagementPopupBlocked;
+
+  /// No description provided for @accountManagementFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we could not open the account management site. Please try again in a moment, or sign out and in again if the problem continues.'**
+  String get accountManagementFailed;
+
+  /// No description provided for @refreshSubscriptionStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh subscription status'**
+  String get refreshSubscriptionStatus;
+
+  /// No description provided for @addPaymentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment details'**
+  String get addPaymentDetails;
+
+  /// No description provided for @reactivateSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate subscription'**
+  String get reactivateSubscription;
+
+  /// No description provided for @trialRegistrationPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'The Kee Vault service does cost us money to run so after a free trial we request a small yearly contribution. You can add your payment details at any time during the trial.'**
+  String get trialRegistrationPricing;
+
+  /// No description provided for @trialRegistrationWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome! Your free trial currently ends on {date}. Add your payment details any time before then to keep using Kee Vault.'**
+  String trialRegistrationWelcome(Object date);
+
+  /// No description provided for @subscriptionStatusRefreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription status updated'**
+  String get subscriptionStatusRefreshed;
+
+  /// No description provided for @autoLockSettingsGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock'**
+  String get autoLockSettingsGroup;
+
+  /// No description provided for @autoLockIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after being idle for'**
+  String get autoLockIdle;
+
+  /// No description provided for @autoLockNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get autoLockNever;
+
+  /// No description provided for @autoLockMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String autoLockMinutes(num minutes);
+
+  /// No description provided for @autoLockHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  String autoLockHours(num hours);
+
+  /// No description provided for @autoLockOnOsLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock when the computer is locked'**
+  String get autoLockOnOsLock;
+
+  /// No description provided for @autoLockOnHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock when the window or tab is hidden'**
+  String get autoLockOnHide;
+
+  /// No description provided for @clipboardSettingsGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard'**
+  String get clipboardSettingsGroup;
+
+  /// No description provided for @clipboardClearAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear copied passwords after'**
+  String get clipboardClearAfter;
+
+  /// No description provided for @clipboardClearDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied passwords and codes are removed from the clipboard after this time, if they are still there when it ends.'**
+  String get clipboardClearDescription;
+
+  /// No description provided for @clipboardClearNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get clipboardClearNever;
+
+  /// No description provided for @clipboardClearSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{1 second} other{{seconds} seconds}}'**
+  String clipboardClearSeconds(num seconds);
+
+  /// No description provided for @clipboardClearMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String clipboardClearMinutes(num minutes);
+
+  /// No description provided for @autoLockSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault could not save your changes so it has not locked. Please save manually.'**
+  String get autoLockSaveFailed;
+
+  /// No description provided for @savedDuringLockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved during lock'**
+  String get savedDuringLockLabel;
+
+  /// No description provided for @importMayTakeAWhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your file. This may take a while.'**
+  String get importMayTakeAWhile;
+
+  /// No description provided for @accResetForgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get accResetForgotPassword;
+
+  /// No description provided for @accResetOhNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Oh no!'**
+  String get accResetOhNo;
+
+  /// No description provided for @accResetDesc1.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlike most online services, Kee Vault never knows your master password and can never access anything within your Vault so a forgotten password means the data inside your Vault is gone forever.'**
+  String get accResetDesc1;
+
+  /// No description provided for @accResetDesc2.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no \"back doors\" we can open for you, no matter how much beer and cake you offer us!'**
+  String get accResetDesc2;
+
+  /// No description provided for @accResetDesc3.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe sleep on it and see if you can remember it later. If that doesn\'t help you can reset your account to a new and empty vault to get started again.'**
+  String get accResetDesc3;
+
+  /// No description provided for @accResetDesc5.
+  ///
+  /// In en, this message translates to:
+  /// **'To start the reset process, enter your email address below.'**
+  String get accResetDesc5;
+
+  /// No description provided for @accResetDesc6.
+  ///
+  /// In en, this message translates to:
+  /// **'An email will be sent to the address entered above providing the owner of the email account with instructions for the next step in the reset process.'**
+  String get accResetDesc6;
+
+  /// No description provided for @accResetIUnderstand.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that this operation will delete everything within my Kee Vault'**
+  String get accResetIUnderstand;
+
+  /// No description provided for @accResetSendEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Reset email'**
+  String get accResetSendEmail;
+
+  /// No description provided for @accResetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Started'**
+  String get accResetStarted;
+
+  /// No description provided for @accResetCheckEmails.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your emails to continue.'**
+  String get accResetCheckEmails;
+
+  /// No description provided for @accResetVaultReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault Reset'**
+  String get accResetVaultReset;
+
+  /// No description provided for @accResetTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {minutes} minutes to complete this final step.'**
+  String accResetTimeLimit(Object minutes);
+
+  /// No description provided for @accResetChooseNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new secure (but memorable!) password and enter it twice below.'**
+  String get accResetChooseNewPassword;
+
+  /// No description provided for @accResetIKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'I know that all passwords and information stored in my Kee Vault will be permanently deleted now.'**
+  String get accResetIKnow;
+
+  /// No description provided for @accResetResetMyVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset my Kee Vault'**
+  String get accResetResetMyVault;
+
+  /// No description provided for @accResetLinkExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Link expired'**
+  String get accResetLinkExpired;
+
+  /// No description provided for @accResetLinkExpiredDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, the reset link you followed has expired so you will need to start the reset process again. Next time please complete the process within one hour.'**
+  String get accResetLinkExpiredDetails;
+
+  /// No description provided for @accResetNeedsSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'We have reset your account but your subscription needs to be re-enabled before your new Vault can be created. Sign in again to continue.'**
+  String get accResetNeedsSubscription;
+
+  /// No description provided for @accResetFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been reset. Sign in with your new password to open your new, empty Vault.'**
+  String get accResetFinished;
+
+  /// No description provided for @accResetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong and your account has not been reset. Please try again in a moment, and check your emails for confirmation if applicable. If it keeps happening ask on the community forum: https://forum.kee.pm'**
+  String get accResetFailed;
+
+  /// No description provided for @startupLinkVerificationSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! Email verification was successful'**
+  String get startupLinkVerificationSuccess;
+
+  /// No description provided for @startupLinkVerificationFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verification did not work. Please ensure the link you click on or copy/paste is not cut off and does not contain extra characters after the end.'**
+  String get startupLinkVerificationFailure;
+
+  /// No description provided for @startupLinkDemoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo Vault is not available in this version yet.'**
+  String get startupLinkDemoUnavailable;
+
+  /// No description provided for @startupLinkPleaseSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to continue.'**
+  String get startupLinkPleaseSignIn;
+
+  /// No description provided for @selectAnEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an entry'**
+  String get selectAnEntry;
+
+  /// No description provided for @selectAnEntryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an entry from the list to view or edit it, or create a new one.'**
+  String get selectAnEntryHint;
+
+  /// No description provided for @copyUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy username'**
+  String get copyUsername;
+
+  /// No description provided for @copyPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy password'**
+  String get copyPassword;
+
+  /// No description provided for @copyUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy URL'**
+  String get copyUrl;
+
+  /// No description provided for @copyTotp.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy one-time password'**
+  String get copyTotp;
+
+  /// No description provided for @editEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editEntry;
+
+  /// No description provided for @entryCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get entryCopied;
+
+  /// No description provided for @nothingToCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to copy'**
+  String get nothingToCopy;
+
+  /// No description provided for @confirmDeleteEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry? It will be moved to the bin.'**
+  String get confirmDeleteEntry;
+
+  /// No description provided for @confirmDeleteEntryPermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete this entry? This cannot be undone.'**
+  String get confirmDeleteEntryPermanently;
+
+  /// No description provided for @showFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Show filters'**
+  String get showFilters;
+
+  /// No description provided for @hideFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide filters'**
+  String get hideFilters;
+
+  /// No description provided for @entryListPane.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get entryListPane;
+
+  /// No description provided for @entryDetailPane.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry details'**
+  String get entryDetailPane;
+
+  /// No description provided for @filtersPane.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filtersPane;
+
+  /// No description provided for @menuEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get menuEntry;
+
+  /// No description provided for @menuVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get menuVault;
+
+  /// No description provided for @updateReadyBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'An update is ready. Restart Kee Vault to apply it.'**
+  String get updateReadyBanner;
+
+  /// No description provided for @updateRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get updateRestart;
+
+  /// No description provided for @updateNotApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your vault could not be saved and locked, so the update was not applied. Please save your changes and try again.'**
+  String get updateNotApplied;
+
+  /// No description provided for @accountChangeSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes. Please save your vault first, then try again.'**
+  String get accountChangeSaveFirst;
+
+  /// No description provided for @accountChangeWaitForSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a moment until background vault updates have completed, then try again.'**
+  String get accountChangeWaitForSync;
+
+  /// No description provided for @offlineIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Changes are saved on this device and will sync when you reconnect.'**
+  String get offlineIndicator;
+
+  /// No description provided for @otherTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault is open in another tab'**
+  String get otherTabTitle;
+
+  /// No description provided for @otherTabBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one tab can work with your vault at a time, so that changes made in different tabs cannot overwrite each other.'**
+  String get otherTabBody;
+
+  /// No description provided for @useHereInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use here instead'**
+  String get useHereInstead;
+
+  /// No description provided for @screenLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This screen could not be loaded.'**
+  String get screenLoadFailed;
+
+  /// No description provided for @webStorageGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage in this browser'**
+  String get webStorageGroup;
+
+  /// No description provided for @webStoragePersistent.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected. Your browser has agreed not to delete this site\'s data automatically.'**
+  String get webStoragePersistent;
+
+  /// No description provided for @webStoragePartlyProtectedFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly protected. Your browser has agreed not to delete this site\'s data automatically, but it can still be lost, for example if you clear site data or lose this device. Export a backup regularly.'**
+  String get webStoragePartlyProtectedFree;
+
+  /// No description provided for @webStorageNotPersistent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not protected. Your browser may delete this site\'s data without asking, for example when it is short of space.'**
+  String get webStorageNotPersistent;
+
+  /// No description provided for @webStorageUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking whether your browser protects this site\'s data.'**
+  String get webStorageUnknown;
+
+  /// No description provided for @freeVaultLastBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}'**
+  String freeVaultLastBackup(Object date);
+
+  /// No description provided for @freeVaultNeverBackedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not exported a backup of this vault yet.'**
+  String get freeVaultNeverBackedUp;
+
+  /// No description provided for @freeVaultExportBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get freeVaultExportBackup;
+
+  /// No description provided for @freeVaultBackupReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free vault exists only in this browser. Export a backup now, or create a Kee Vault account to keep a protected copy online.'**
+  String get freeVaultBackupReminder;
+
+  /// No description provided for @freeVaultBackupReminderUnprotected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free vault exists only in this browser, and the browser has not promised to keep it. Export a backup now, or create a Kee Vault account to keep a protected copy online.'**
+  String get freeVaultBackupReminderUnprotected;
+
+  /// No description provided for @freeVaultBackupNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup now'**
+  String get freeVaultBackupNow;
+
+  /// No description provided for @freeVaultRemindTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me tomorrow'**
+  String get freeVaultRemindTomorrow;
+
+  /// No description provided for @webFreeVaultWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please read: this vault lives only in this browser'**
+  String get webFreeVaultWarningTitle;
+
+  /// No description provided for @webFreeVaultWarning1.
+  ///
+  /// In en, this message translates to:
+  /// **'The vault will exist only in this browser on this device.'**
+  String get webFreeVaultWarning1;
+
+  /// No description provided for @webFreeVaultWarning2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser may delete it, for example if you clear site data, use a private window, or (in Safari) do not visit for seven days.'**
+  String get webFreeVaultWarning2;
+
+  /// No description provided for @webFreeVaultWarning3.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault cannot recover a vault that has been deleted.'**
+  String get webFreeVaultWarning3;
+
+  /// No description provided for @webFreeVaultWarning4.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a Kee Vault account, or export a backup regularly, to stay safe.'**
+  String get webFreeVaultWarning4;
+
+  /// No description provided for @webFreeVaultPersistenceDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser refused to protect this vault from automatic deletion, so the risk is higher than usual.'**
+  String get webFreeVaultPersistenceDenied;
+
+  /// No description provided for @webFreeVaultPersistenceGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser has agreed not to delete this site\'s data automatically. You can still lose the vault by clearing site data.'**
+  String get webFreeVaultPersistenceGranted;
+
+  /// No description provided for @webFreeVaultAck.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that this vault could be lost'**
+  String get webFreeVaultAck;
+
+  /// No description provided for @quitAnywayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes could not be saved'**
+  String get quitAnywayTitle;
+
+  /// No description provided for @quitAnywayContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault could not save your latest changes to this computer. Quit anyway (discard changes)?'**
+  String get quitAnywayContent;
+
+  /// No description provided for @quitAnywayConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit and discard'**
+  String get quitAnywayConfirm;
+
+  /// No description provided for @quitAnywayKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep open'**
+  String get quitAnywayKeepOpen;
+
+  /// No description provided for @menuWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get menuWindow;
+
+  /// No description provided for @mainMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Main menu'**
+  String get mainMenu;
+
+  /// No description provided for @sortEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort entries'**
+  String get sortEntries;
+
+  /// No description provided for @newEntryShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry'**
+  String get newEntryShort;
+
+  /// No description provided for @introWideFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by group, label, colour and text'**
+  String get introWideFilters;
+
+  /// No description provided for @introWideFiltersHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the filters to filter by group, label, colour and text'**
+  String get introWideFiltersHidden;
+
+  /// No description provided for @introWideSearchSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Search and sort your entries'**
+  String get introWideSearchSort;
+
+  /// No description provided for @introWideEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password entries'**
+  String get introWideEntries;
+
+  /// No description provided for @importFromAnotherApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from another app'**
+  String get importFromAnotherApp;
+
+  /// No description provided for @importFromAnotherAppSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords exported from another password manager, browser or spreadsheet.'**
+  String get importFromAnotherAppSubtitle;
+
+  /// No description provided for @importFormatCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV file'**
+  String get importFormatCsv;
+
+  /// No description provided for @importFormatCsvSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Any app or spreadsheet'**
+  String get importFormatCsvSubtitle;
+
+  /// No description provided for @importFormat1Password.
+  ///
+  /// In en, this message translates to:
+  /// **'1Password'**
+  String get importFormat1Password;
+
+  /// No description provided for @importFormat1PasswordSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'.1pux or .csv'**
+  String get importFormat1PasswordSubtitle;
+
+  /// No description provided for @importFormatBitwarden.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitwarden'**
+  String get importFormatBitwarden;
+
+  /// No description provided for @importFormatBitwardenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'.json or .csv'**
+  String get importFormatBitwardenSubtitle;
+
+  /// No description provided for @importFormatDashlane.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashlane'**
+  String get importFormatDashlane;
+
+  /// No description provided for @importFormatDashlaneSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'.zip or .csv'**
+  String get importFormatDashlaneSubtitle;
+
+  /// No description provided for @importFormatLastPass.
+  ///
+  /// In en, this message translates to:
+  /// **'LastPass'**
+  String get importFormatLastPass;
+
+  /// No description provided for @importFormatLastPassSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'.csv'**
+  String get importFormatLastPassSubtitle;
+
+  /// No description provided for @importFormatChrome.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Password Manager / Chrome'**
+  String get importFormatChrome;
+
+  /// No description provided for @importFormatChromeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Also Edge, Brave and other Chromium browsers (.csv)'**
+  String get importFormatChromeSubtitle;
+
+  /// No description provided for @importFormatFirefox.
+  ///
+  /// In en, this message translates to:
+  /// **'Firefox'**
+  String get importFormatFirefox;
+
+  /// No description provided for @importFormatFirefoxSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'.csv from desktop Firefox'**
+  String get importFormatFirefoxSubtitle;
+
+  /// No description provided for @importFormatApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Passwords'**
+  String get importFormatApple;
+
+  /// No description provided for @importFormatAppleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'.csv'**
+  String get importFormatAppleSubtitle;
+
+  /// No description provided for @importChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get importChooseFile;
+
+  /// No description provided for @importChooseDifferentFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a different file'**
+  String get importChooseDifferentFile;
+
+  /// No description provided for @importReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading file…'**
+  String get importReading;
+
+  /// No description provided for @importing.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get importing;
+
+  /// No description provided for @importNothingToImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to import'**
+  String get importNothingToImport;
+
+  /// No description provided for @importPreviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}} in {groups, plural, =1{1 group} other{{groups} groups}}'**
+  String importPreviewSummary(num count, num groups);
+
+  /// No description provided for @importFirstTitles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{First entry} other{First {count} entries}}'**
+  String importFirstTitles(num count);
+
+  /// No description provided for @importConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {count, plural, =1{1 entry} other{{count} entries}}'**
+  String importConfirm(num count);
+
+  /// No description provided for @importSkippedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item will not be imported} other{{count} items will not be imported}}'**
+  String importSkippedSummary(num count);
+
+  /// No description provided for @importWarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings'**
+  String get importWarnings;
+
+  /// No description provided for @importKindLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 login} other{{count} logins}}'**
+  String importKindLogin(num count);
+
+  /// No description provided for @importKindNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 secure note} other{{count} secure notes}}'**
+  String importKindNote(num count);
+
+  /// No description provided for @importKindCard.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card} other{{count} cards}}'**
+  String importKindCard(num count);
+
+  /// No description provided for @importKindIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 identity} other{{count} identities}}'**
+  String importKindIdentity(num count);
+
+  /// No description provided for @importKindBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bank account} other{{count} bank accounts}}'**
+  String importKindBankAccount(num count);
+
+  /// No description provided for @importKindDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 document} other{{count} documents}}'**
+  String importKindDocument(num count);
+
+  /// No description provided for @importKindSshKey.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 SSH key} other{{count} SSH keys}}'**
+  String importKindSshKey(num count);
+
+  /// No description provided for @importKindWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Wi-Fi network} other{{count} Wi-Fi networks}}'**
+  String importKindWifi(num count);
+
+  /// No description provided for @importKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other item} other{{count} other items}}'**
+  String importKindOther(num count);
+
+  /// No description provided for @importPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'File password'**
+  String get importPasswordLabel;
+
+  /// No description provided for @importPasswordPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is protected with a password. Enter the password you chose when you exported it.'**
+  String get importPasswordPrompt;
+
+  /// No description provided for @importWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password is not correct. Try again.'**
+  String get importWrongPassword;
+
+  /// No description provided for @importLooksLike.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a {format} export.'**
+  String importLooksLike(Object format);
+
+  /// No description provided for @importAsFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Import as {format}'**
+  String importAsFormat(Object format);
+
+  /// No description provided for @importPlaintextWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This file contains your passwords without any protection. Delete it (and empty the bin) once the import has finished.'**
+  String get importPlaintextWarning;
+
+  /// No description provided for @importDeleteExportReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'The file you exported contains your passwords without any protection. Delete it, and empty the bin, now that the import has finished.'**
+  String get importDeleteExportReminder;
+
+  /// No description provided for @importCsvColumnsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The first line of the file must be a header line naming the columns below. Only the first four columns are required.'**
+  String get importCsvColumnsIntro;
+
+  /// No description provided for @importCsvTableColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Column'**
+  String get importCsvTableColumn;
+
+  /// No description provided for @importCsvTableRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get importCsvTableRequired;
+
+  /// No description provided for @importCsvTableBecomes.
+  ///
+  /// In en, this message translates to:
+  /// **'Becomes'**
+  String get importCsvTableBecomes;
+
+  /// No description provided for @importCsvTableAlternatives.
+  ///
+  /// In en, this message translates to:
+  /// **'Also accepted'**
+  String get importCsvTableAlternatives;
+
+  /// No description provided for @importCsvYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get importCsvYes;
+
+  /// No description provided for @importCsvNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get importCsvNo;
+
+  /// No description provided for @importCsvDescTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The name of the entry'**
+  String get importCsvDescTitle;
+
+  /// No description provided for @importCsvDescUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'The user name or login'**
+  String get importCsvDescUserName;
+
+  /// No description provided for @importCsvDescPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The password'**
+  String get importCsvDescPassword;
+
+  /// No description provided for @importCsvDescUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'The web address the entry is for'**
+  String get importCsvDescUrl;
+
+  /// No description provided for @importCsvDescNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Free text, stored as the entry\'s notes'**
+  String get importCsvDescNotes;
+
+  /// No description provided for @importCsvDescGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'The group the entry goes in (a single level)'**
+  String get importCsvDescGroup;
+
+  /// No description provided for @importCsvDescTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags, separated by commas'**
+  String get importCsvDescTags;
+
+  /// No description provided for @importCsvDescOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Any other column becomes a custom field with that name'**
+  String get importCsvDescOther;
+
+  /// No description provided for @importCsvRules.
+  ///
+  /// In en, this message translates to:
+  /// **'The first line must be the header line.\nColumn order does not matter, and header names are not case-sensitive.\nCommas, semicolons or tabs are accepted as separators.\nA value that contains a comma, a double quote or a line break must be in double quotes, and a double quote inside it is written as two double quotes (\"\").\nUTF-8 is preferred.'**
+  String get importCsvRules;
+
+  /// No description provided for @importCsvExampleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get importCsvExampleTitle;
+
+  /// No description provided for @importCsvSpreadsheetTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Most spreadsheet apps can save in this format: choose CSV UTF-8.'**
+  String get importCsvSpreadsheetTip;
+
+  /// No description provided for @importLastPassInstructions1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to the LastPass web vault in a desktop browser.'**
+  String get importLastPassInstructions1;
+
+  /// No description provided for @importLastPassInstructions2.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Advanced Options (the More Options menu), then choose Advanced, then Export.'**
+  String get importLastPassInstructions2;
+
+  /// No description provided for @importLastPassInstructions3.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the option to export as a CSV file, enter your master password if asked, and save the file.'**
+  String get importLastPassInstructions3;
+
+  /// No description provided for @importLastPassInstructions4.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the saved file below.'**
+  String get importLastPassInstructions4;
+
+  /// No description provided for @import1PasswordInstructions1.
+  ///
+  /// In en, this message translates to:
+  /// **'In 1Password 8 on your computer, choose File, then Export.'**
+  String get import1PasswordInstructions1;
+
+  /// No description provided for @import1PasswordInstructions2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the account and vault to export, then choose the format: 1PUX or CSV. 1PUX keeps more of your data, including attachments. CSV does not.'**
+  String get import1PasswordInstructions2;
+
+  /// No description provided for @import1PasswordInstructions3.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with your account password or biometrics if asked, then save the file.'**
+  String get import1PasswordInstructions3;
+
+  /// No description provided for @import1PasswordInstructions4.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the saved file below.'**
+  String get import1PasswordInstructions4;
+
+  /// No description provided for @importBitwardenInstructions1.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to the Bitwarden web vault in a desktop browser.'**
+  String get importBitwardenInstructions1;
+
+  /// No description provided for @importBitwardenInstructions2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Tools, then Export vault.'**
+  String get importBitwardenInstructions2;
+
+  /// No description provided for @importBitwardenInstructions3.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the file format: .json, .csv, or encrypted .json. For encrypted .json, choose Password protected. Account restricted exports cannot be imported here.'**
+  String get importBitwardenInstructions3;
+
+  /// No description provided for @importBitwardenInstructions4.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your master password to confirm, then save the file.'**
+  String get importBitwardenInstructions4;
+
+  /// No description provided for @importBitwardenInstructions5.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the saved file below.'**
+  String get importBitwardenInstructions5;
+
+  /// No description provided for @importDashlaneInstructions1.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Dashlane app, open Settings, then choose Export data.'**
+  String get importDashlaneInstructions1;
+
+  /// No description provided for @importDashlaneInstructions2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Export as CSV. This saves a .zip file. Do not use the encrypted .dash option, which Kee Vault cannot read.'**
+  String get importDashlaneInstructions2;
+
+  /// No description provided for @importDashlaneInstructions3.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with your master password if asked, then save the file.'**
+  String get importDashlaneInstructions3;
+
+  /// No description provided for @importDashlaneInstructions4.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the saved file below.'**
+  String get importDashlaneInstructions4;
+
+  /// No description provided for @importChromeInstructions1.
+  ///
+  /// In en, this message translates to:
+  /// **'In Chrome, open Google Password Manager at chrome://password-manager/settings, or at passwords.google.com.'**
+  String get importChromeInstructions1;
+
+  /// No description provided for @importChromeInstructions2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Export passwords and confirm with your device or Google account if asked.'**
+  String get importChromeInstructions2;
+
+  /// No description provided for @importChromeInstructions3.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the CSV file, then choose it below.'**
+  String get importChromeInstructions3;
+
+  /// No description provided for @importChromeInstructions4.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge, Brave, Opera, Vivaldi and Arc produce the same kind of file.'**
+  String get importChromeInstructions4;
+
+  /// No description provided for @importFirefoxInstructions1.
+  ///
+  /// In en, this message translates to:
+  /// **'On a computer, open Firefox and go to about:logins.'**
+  String get importFirefoxInstructions1;
+
+  /// No description provided for @importFirefoxInstructions2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the More options (...) menu, then Export Logins.'**
+  String get importFirefoxInstructions2;
+
+  /// No description provided for @importFirefoxInstructions3.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with your computer password if asked, then save the CSV file.'**
+  String get importFirefoxInstructions3;
+
+  /// No description provided for @importFirefoxInstructions4.
+  ///
+  /// In en, this message translates to:
+  /// **'Firefox on Android and iOS cannot export passwords. If your passwords are only there, sync them to desktop Firefox first, then export on the computer.'**
+  String get importFirefoxInstructions4;
+
+  /// No description provided for @importAppleInstructions1.
+  ///
+  /// In en, this message translates to:
+  /// **'On a Mac, open the Passwords app.'**
+  String get importAppleInstructions1;
+
+  /// No description provided for @importAppleInstructions2.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose File, then Export All Passwords.'**
+  String get importAppleInstructions2;
+
+  /// No description provided for @importAppleInstructions3.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with your Mac login password or Touch ID if asked, then save the CSV file.'**
+  String get importAppleInstructions3;
+
+  /// No description provided for @importAppleInstructions4.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the saved file below.'**
+  String get importAppleInstructions4;
+
+  /// No description provided for @importErrorMissingColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'The first line of this file has no column for {columns}. Check that the file has a header line naming these columns, then try again.'**
+  String importErrorMissingColumns(Object columns);
+
+  /// No description provided for @importErrorNoRows.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no rows to import in this file.'**
+  String get importErrorNoRows;
+
+  /// No description provided for @importErrorNotZip.
+  ///
+  /// In en, this message translates to:
+  /// **'This file should be a zip archive, but it could not be opened. Check that it was not damaged or changed when it was downloaded or copied.'**
+  String get importErrorNotZip;
+
+  /// No description provided for @importErrorUnrecognised.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault does not recognise this file. Check that you chose the export from the app you expected, or import it as a CSV file.'**
+  String get importErrorUnrecognised;
+
+  /// No description provided for @importErrorBitwardenAccountRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'This export is locked to your Bitwarden account. Export again choosing \"Password protected\" or unencrypted JSON.'**
+  String get importErrorBitwardenAccountRestricted;
+
+  /// No description provided for @importErrorDashlaneEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'This is Dashlane\'s encrypted archive. Export a CSV zip from Dashlane instead.'**
+  String get importErrorDashlaneEncrypted;
+
+  /// No description provided for @importErrorTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large to import. Kee Vault can import files up to 100 MB, or zip archives that unpack to 200 MB or less.'**
+  String get importErrorTooLarge;
+
+  /// No description provided for @importErrorUnterminatedQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'A quoted value that starts on row {row} is never closed. Check the double quotes on that row and the rows after it.'**
+  String importErrorUnterminatedQuote(Object row);
+
+  /// No description provided for @importErrorUnsupportedEncoding.
+  ///
+  /// In en, this message translates to:
+  /// **'This file uses a text encoding that Kee Vault cannot read. Save it again as CSV UTF-8.'**
+  String get importErrorUnsupportedEncoding;
+
+  /// No description provided for @importErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, this file could not be imported. Check that it is an export from the app you chose. If it keeps happening, ask on the community forum.'**
+  String get importErrorGeneric;
+
+  /// No description provided for @importIssueNotUtf8.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not UTF-8 encoded, so it was read as Windows text. Check passwords and names that contain accented or non-English characters.'**
+  String get importIssueNotUtf8;
+
+  /// No description provided for @importIssueRowTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row} has fewer values than the header line. The missing values were left empty.'**
+  String importIssueRowTooShort(Object row);
+
+  /// No description provided for @importIssueRowTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row} has more values than the header line. The extra values were ignored.'**
+  String importIssueRowTooLong(Object row);
+
+  /// No description provided for @importIssueOtpNotRecognised.
+  ///
+  /// In en, this message translates to:
+  /// **'Some one-time codes were not recognised. They were kept unchanged in a field named TOTP (not recognised).'**
+  String get importIssueOtpNotRecognised;
+
+  /// No description provided for @importIssueUrlNotRecognised.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values in the URL column were not web addresses, so they were not imported as links.'**
+  String get importIssueUrlNotRecognised;
+
+  /// No description provided for @importIssueHtmlEntitiesDecoded.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values contained HTML codes such as &amp;. They were converted back to the characters they stand for.'**
+  String get importIssueHtmlEntitiesDecoded;
+
+  /// No description provided for @importIssueSkippedEmptyRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty rows were skipped.'**
+  String get importIssueSkippedEmptyRow;
+
+  /// No description provided for @importIssueSkippedFirefoxAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Firefox Account sync records were not imported. They are not saved passwords.'**
+  String get importIssueSkippedFirefoxAccount;
+
+  /// No description provided for @importIssueSkippedTrashed.
+  ///
+  /// In en, this message translates to:
+  /// **'Items in the trash or bin were not imported.'**
+  String get importIssueSkippedTrashed;
+
+  /// No description provided for @importIssueSkippedPasskey.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys were not imported.'**
+  String get importIssueSkippedPasskey;
+
+  /// No description provided for @importIssueSkippedUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Items of a type that Kee Vault cannot import were skipped.'**
+  String get importIssueSkippedUnsupported;
+
+  /// No description provided for @importIssuePasskeyKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys were kept in their entries as KeePassXC-style attributes. Kee Vault cannot use them yet.'**
+  String get importIssuePasskeyKept;
+
+  /// No description provided for @importIssueSteamOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Some Steam codes could not be converted to one-time codes, so they were kept as a custom field.'**
+  String get importIssueSteamOtp;
+
+  /// No description provided for @importIssueIosAppDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS app links were not imported, because Kee Vault only matches Android apps.'**
+  String get importIssueIosAppDropped;
+
+  /// No description provided for @importIssueFormFillProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Form-fill profiles (saved addresses and names) were not imported.'**
+  String get importIssueFormFillProfiles;
+
+  /// No description provided for @importIssueLargeAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'The attachments add more than 10 MB to your vault, which may slow down syncing.'**
+  String get importIssueLargeAttachments;
+
+  /// No description provided for @importIssueControlCharsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Some invisible control characters were removed from values.'**
+  String get importIssueControlCharsRemoved;
+
+  /// No description provided for @importIssueOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values in this file could not be imported exactly as they are.'**
+  String get importIssueOther;
+
+  /// No description provided for @importGroupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported from {source} {dateTime}'**
+  String importGroupName(Object source, Object dateTime);
+
+  /// No description provided for @keeBrowserExtensionGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee browser extension'**
+  String get keeBrowserExtensionGroup;
+
+  /// No description provided for @keeStatusStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the connection to Kee.'**
+  String get keeStatusStarting;
+
+  /// No description provided for @keeStatusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Another Kee Vault tab is connected to Kee. Kee Vault uses Kee in one tab at a time.'**
+  String get keeStatusInactive;
+
+  /// No description provided for @keeStatusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for Kee in this browser.'**
+  String get keeStatusWaiting;
+
+  /// No description provided for @keeStatusNotDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee was not found in this browser. Install it from one of these links, then keep this page open.'**
+  String get keeStatusNotDetected;
+
+  /// No description provided for @keeStatusNeedsUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Kee to the latest version'**
+  String get keeStatusNeedsUpdate;
+
+  /// No description provided for @keeStatusEnabling.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to Kee.'**
+  String get keeStatusEnabling;
+
+  /// No description provided for @keeStatusConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Kee.'**
+  String get keeStatusConnected;
+
+  /// No description provided for @keeInstallChromium.
+  ///
+  /// In en, this message translates to:
+  /// **'Chrome, Edge, Brave and other Chromium browsers'**
+  String get keeInstallChromium;
+
+  /// No description provided for @keeInstallFirefox.
+  ///
+  /// In en, this message translates to:
+  /// **'Firefox'**
+  String get keeInstallFirefox;
+
+  /// No description provided for @keeTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorial'**
+  String get keeTutorial;
+
+  /// No description provided for @keeKeepOpenAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Kee Vault open in a pinned tab or as an installed app. In Chrome you can also add this site to \'Always keep these sites active\'.'**
+  String get keeKeepOpenAdvice;
+
+  /// No description provided for @keeEnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Kee to Kee Vault'**
+  String get keeEnableTitle;
+
+  /// No description provided for @keeEnableDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the Kee browser extension connect to Kee Vault on this computer.'**
+  String get keeEnableDescription;
+
+  /// No description provided for @keePortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get keePortTitle;
+
+  /// No description provided for @keePortDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee must use the same port. The default is 12546.'**
+  String get keePortDescription;
+
+  /// No description provided for @keePortInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a port number from 1024 to 65535.'**
+  String get keePortInvalid;
+
+  /// No description provided for @keeServerStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Kee cannot connect to Kee Vault.'**
+  String get keeServerStatusOff;
+
+  /// No description provided for @keeServerStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening on port {port}. Connected Kee clients: {count}.'**
+  String keeServerStatusRunning(Object port, Object count);
+
+  /// No description provided for @keeServerStatusPortConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Port {port} is used by another program, probably KeePass with KeePassRPC. Close that program, or choose another port.'**
+  String keeServerStatusPortConflict(Object port);
+
+  /// No description provided for @keeServerStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault could not start the connection for Kee.'**
+  String get keeServerStatusFailed;
+
+  /// No description provided for @keePairedClientsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired Kee clients'**
+  String get keePairedClientsTitle;
+
+  /// No description provided for @keePairedClientsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No Kee client is paired with Kee Vault.'**
+  String get keePairedClientsNone;
+
+  /// No description provided for @keePairedClientExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String keePairedClientExpiry(Object date);
+
+  /// No description provided for @keeRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get keeRevoke;
+
+  /// No description provided for @keeRevokeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke ‘{client}’? Kee will have to be connected again before it can use Kee Vault.'**
+  String keeRevokeConfirm(Object client);
+
+  /// No description provided for @keeNoSecureStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your system has no secure storage for Kee\'s connection keys, so Kee must be connected again each time Kee Vault starts.'**
+  String get keeNoSecureStorage;
+
+  /// No description provided for @keeIconConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected to Kee'**
+  String get keeIconConnected;
+
+  /// No description provided for @keeIconWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Kee'**
+  String get keeIconWaiting;
+
+  /// No description provided for @keeIconNotDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee was not found in this browser'**
+  String get keeIconNotDetected;
+
+  /// No description provided for @keeIconNeedsUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee needs to be updated'**
+  String get keeIconNeedsUpdate;
+
+  /// No description provided for @keeIconFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee cannot connect to Kee Vault. Open Settings for details.'**
+  String get keeIconFailed;
+
+  /// No description provided for @keeUnlockBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee wants to fill in a form. Unlock Kee Vault to continue.'**
+  String get keeUnlockBanner;
+
+  /// No description provided for @keePairingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Kee'**
+  String get keePairingTitle;
+
+  /// No description provided for @keePairingExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this code in Kee to connect it to Kee Vault. Only do this if you just asked Kee to connect.'**
+  String get keePairingExplanation;
+
+  /// No description provided for @keePairingUnnamedClient.
+  ///
+  /// In en, this message translates to:
+  /// **'A program that did not give a valid name. Be careful.'**
+  String get keePairingUnnamedClient;
+
+  /// No description provided for @keePairingNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The program did not describe itself. Be careful.'**
+  String get keePairingNoDescription;
+
+  /// No description provided for @keeProblemInvalidRegex.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee could not use the URL settings of ‘{title}’: a regular expression is not valid.'**
+  String keeProblemInvalidRegex(Object title);
+
+  /// No description provided for @keeProblemInvalidConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee could not read the Kee settings of ‘{title}’, so it used the defaults.'**
+  String keeProblemInvalidConfiguration(Object title);
+
+  /// No description provided for @keePortConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee cannot connect'**
+  String get keePortConflictTitle;
+
+  /// No description provided for @keePortConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault cannot listen for Kee on port {port} because another program, probably KeePass with KeePassRPC, is using it. Close that program, or choose another port in Settings (Kee must then use the same port).'**
+  String keePortConflictBody(Object port);
+
+  /// No description provided for @keeOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get keeOpenSettings;
+
+  /// No description provided for @keeServerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault could not start the connection for Kee.'**
+  String get keeServerFailed;
+
+  /// No description provided for @supportMessagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private message to the Kee Vault team'**
+  String get supportMessagesTitle;
+
+  /// No description provided for @supportMessagesHelpIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'If you need to contact the Kee Vault team about something that can\'t be discussed in public, you can send us a private message.'**
+  String get supportMessagesHelpIntro;
+
+  /// No description provided for @supportMessagesOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Private messages'**
+  String get supportMessagesOpen;
+
+  /// No description provided for @supportGateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you send a private message'**
+  String get supportGateTitle;
+
+  /// No description provided for @supportGateForum.
+  ///
+  /// In en, this message translates to:
+  /// **'The community forum is the right place for help, bug reports, feedback and feature requests. Many questions are already answered there and everyone benefits from the answers.'**
+  String get supportGateForum;
+
+  /// No description provided for @supportGateSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t need to contact us to change or cancel your subscription. You can do that yourself in Settings → Change or Cancel Subscription.'**
+  String get supportGateSubscription;
+
+  /// No description provided for @supportGatePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only send a private message if your issue involves information that you can\'t share in public. We may not be able to reply to every message.'**
+  String get supportGatePrivate;
+
+  /// No description provided for @supportGateManageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get supportGateManageSubscription;
+
+  /// No description provided for @supportGateContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to private messages'**
+  String get supportGateContinue;
+
+  /// No description provided for @supportYourDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get supportYourDetails;
+
+  /// No description provided for @supportFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get supportFirstName;
+
+  /// No description provided for @supportLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get supportLastName;
+
+  /// No description provided for @supportEnableEmails.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me when you reply'**
+  String get supportEnableEmails;
+
+  /// No description provided for @supportSaveDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Update details'**
+  String get supportSaveDetails;
+
+  /// No description provided for @supportMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get supportMessages;
+
+  /// No description provided for @supportMessagesExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'You can send the Kee Vault team a secure private message here. We may not be able to respond to all messages but will try to do so for anything that we decide could not reasonably be addressed on the community forum. If we reply you will see the message here, and receive an email notification if you have enabled it.'**
+  String get supportMessagesExplainer;
+
+  /// No description provided for @supportNoMessagesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t sent us any messages yet.'**
+  String get supportNoMessagesYet;
+
+  /// No description provided for @supportNewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New message'**
+  String get supportNewMessage;
+
+  /// No description provided for @supportSendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get supportSendMessage;
+
+  /// No description provided for @supportSenderMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get supportSenderMe;
+
+  /// No description provided for @supportSenderTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault Support'**
+  String get supportSenderTeam;
+
+  /// No description provided for @supportMessageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s a message here but we can\'t display it right now. Please use the community forum for assistance.'**
+  String get supportMessageUnavailable;
+
+  /// No description provided for @supportCommsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again in a moment, check your emails for confirmation if applicable, or ask for help on the community forum.'**
+  String get supportCommsError;
+
+  /// No description provided for @supportLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, we couldn\'t load your messages. Please try again later or use the community forum.'**
+  String get supportLoadError;
+
+  /// No description provided for @supportAccountCreatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent'**
+  String get supportAccountCreatedTitle;
+
+  /// No description provided for @supportDetailsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details have been saved.'**
+  String get supportDetailsSaved;
+
+  /// No description provided for @kv1RecoveryInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovering changes from the previous version of Kee Vault...'**
+  String get kv1RecoveryInProgress;
+
+  /// No description provided for @kv1RecoveredChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovered changes from the previous version of Kee Vault'**
+  String get kv1RecoveredChanges;
+
+  /// No description provided for @kv1RecoveryPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes you made in the previous version of Kee Vault were never uploaded. Your password has changed since then, so enter the password you used at the time to recover them.'**
+  String get kv1RecoveryPasswordRequired;
+
+  /// No description provided for @kv1RecoveryEnterOldPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter old password'**
+  String get kv1RecoveryEnterOldPassword;
+
+  /// No description provided for @kv1RecoveryWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password did not open the saved changes. Please try again.'**
+  String get kv1RecoveryWrongPassword;
+
+  /// No description provided for @kv1RecoveryRecover.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover'**
+  String get kv1RecoveryRecover;
+
+  /// No description provided for @kv1RecoveryDownloadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Download file'**
+  String get kv1RecoveryDownloadFile;
+
+  /// No description provided for @kv1RecoverySkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get kv1RecoverySkip;
+
+  /// No description provided for @kv1RecoveryUnmergeable.
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes you made in the previous version of Kee Vault were never uploaded and could not be merged into your vault. You can download them as a file and open it with any KeePass compatible app, using the password you had at the time.'**
+  String get kv1RecoveryUnmergeable;
+
+  /// No description provided for @kv1WelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault has been updated'**
+  String get kv1WelcomeTitle;
+
+  /// No description provided for @kv1WelcomeSameAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'It is the same account, the same password and the same vault, and the Kee browser extension works as before.'**
+  String get kv1WelcomeSameAccount;
+
+  /// No description provided for @kv1WelcomeMenuWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the top left.'**
+  String get kv1WelcomeMenuWide;
+
+  /// No description provided for @kv1WelcomeMenuCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the bottom left.'**
+  String get kv1WelcomeMenuCompact;
+
+  /// No description provided for @vaultSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} settings'**
+  String vaultSettingsTitle(Object name);
+
+  /// No description provided for @vaultSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved inside this vault, shared by all your devices'**
+  String get vaultSettingsSubtitle;
+
+  /// No description provided for @vaultSettingsSectionVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault'**
+  String get vaultSettingsSectionVault;
+
+  /// No description provided for @vaultSettingsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get vaultSettingsName;
+
+  /// No description provided for @vaultSettingsDefaultUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'Default username or email'**
+  String get vaultSettingsDefaultUserName;
+
+  /// No description provided for @vaultSettingsDefaultUserNameHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-filled into the username of new entries'**
+  String get vaultSettingsDefaultUserNameHelper;
+
+  /// No description provided for @vaultSettingsSectionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted items and history'**
+  String get vaultSettingsSectionHistory;
+
+  /// No description provided for @vaultSettingsUseBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the bin'**
+  String get vaultSettingsUseBin;
+
+  /// No description provided for @vaultSettingsBinOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted entries and groups are removed permanently'**
+  String get vaultSettingsBinOffNote;
+
+  /// No description provided for @vaultSettingsHistoryMaxItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum history items per entry'**
+  String get vaultSettingsHistoryMaxItems;
+
+  /// No description provided for @vaultSettingsHistoryMaxSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum history size per entry (KB)'**
+  String get vaultSettingsHistoryMaxSize;
+
+  /// No description provided for @vaultSettingsSectionMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching websites and apps'**
+  String get vaultSettingsSectionMatching;
+
+  /// No description provided for @defaultForNewEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Default for new entries'**
+  String get defaultForNewEntries;
+
+  /// No description provided for @vaultSettingsOverrides.
+  ///
+  /// In en, this message translates to:
+  /// **'Overrides for web pages on certain domains'**
+  String get vaultSettingsOverrides;
+
+  /// No description provided for @vaultSettingsOverridesExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages on these domains use the minimum accuracy chosen here instead of the one set on each entry.'**
+  String get vaultSettingsOverridesExplainer;
+
+  /// No description provided for @vaultSettingsOverridesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No overrides'**
+  String get vaultSettingsOverridesEmpty;
+
+  /// No description provided for @vaultSettingsAddOverrideDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Domain or web address'**
+  String get vaultSettingsAddOverrideDomain;
+
+  /// No description provided for @vaultSettingsOverrideInvalidDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a website address that has a registrable domain, such as example.com'**
+  String get vaultSettingsOverrideInvalidDomain;
+
+  /// No description provided for @vaultSettingsOverrideDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} is already in the list'**
+  String vaultSettingsOverrideDuplicate(Object domain);
+
+  /// No description provided for @vaultSettingsRemoveOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove override for {domain}'**
+  String vaultSettingsRemoveOverride(Object domain);
+
+  /// No description provided for @vaultSettingsSectionPlaceholders.
+  ///
+  /// In en, this message translates to:
+  /// **'Placeholders'**
+  String get vaultSettingsSectionPlaceholders;
+
+  /// No description provided for @vaultSettingsPlaceholdersSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable placeholder resolution for all fields of all entries by default (NOT recommended)'**
+  String get vaultSettingsPlaceholdersSwitch;
+
+  /// No description provided for @vaultSettingsPlaceholdersWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabling placeholder support in the browser extension can increase the risk of information from your vault or computer being collected by malicious or compromised websites.'**
+  String get vaultSettingsPlaceholdersWarning;
+
+  /// No description provided for @vaultSettingsPlaceholdersMoreInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'More information'**
+  String get vaultSettingsPlaceholdersMoreInfo;
+
+  /// No description provided for @vaultSettingsSectionBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Password security boost'**
+  String get vaultSettingsSectionBoost;
+
+  /// No description provided for @vaultSettingsBoostExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'If an attacker obtains your encrypted vault data, such as through any offline copy you choose to make, there is a risk that they will be able to access your passwords by rapidly trying billions of possible master passwords. All vaults contain built-in protection against this risk but the level of this protection can be adjusted with this setting. Higher boosts will make opening and saving your vault take longer, especially on low-powered devices like smart phones.'**
+  String get vaultSettingsBoostExplanation;
+
+  /// No description provided for @vaultSettingsBoostAutoExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault adjusts the setting automatically when you create or change your master password, based upon how secure the password is. To ensure that in the unlikely event of a large-scale automated attack upon multiple vaults the attackers can not gain information to make their task easier, the security boost setting has been partially determined by random chance. For this reason, changes to the strength of your master password will not always result in a corresponding change to this setting.'**
+  String get vaultSettingsBoostAutoExplanation;
+
+  /// No description provided for @vaultSettingsBoostLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Security boost'**
+  String get vaultSettingsBoostLevel;
+
+  /// No description provided for @vaultSettingsBoostVeryHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Very high'**
+  String get vaultSettingsBoostVeryHigh;
+
+  /// No description provided for @vaultSettingsBoostHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get vaultSettingsBoostHigh;
+
+  /// No description provided for @vaultSettingsBoostMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get vaultSettingsBoostMedium;
+
+  /// No description provided for @vaultSettingsBoostLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get vaultSettingsBoostLow;
+
+  /// No description provided for @vaultSettingsBoostVeryLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Very low'**
+  String get vaultSettingsBoostVeryLow;
+
+  /// No description provided for @vaultSettingsBoostCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get vaultSettingsBoostCustom;
+
+  /// No description provided for @vaultSettingsBoostParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Argon2: {iterations, plural, =1{1 iteration} other{{iterations} iterations}}, {memory} MiB of memory, parallelism {parallelism}'**
+  String vaultSettingsBoostParams(num iterations, Object memory, Object parallelism);
+
+  /// No description provided for @vaultSettingsBoostIterations.
+  ///
+  /// In en, this message translates to:
+  /// **'Iterations'**
+  String get vaultSettingsBoostIterations;
+
+  /// No description provided for @vaultSettingsBoostMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory (MiB)'**
+  String get vaultSettingsBoostMemory;
+
+  /// No description provided for @vaultSettingsBoostParallelism.
+  ///
+  /// In en, this message translates to:
+  /// **'Parallelism'**
+  String get vaultSettingsBoostParallelism;
+
+  /// No description provided for @vaultSettingsBoostCustomWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'These values are stronger than the Very high level. Opening and saving your vault will be slow, and may fail on some devices.'**
+  String get vaultSettingsBoostCustomWarning;
+
+  /// No description provided for @vaultSettingsBoostAes.
+  ///
+  /// In en, this message translates to:
+  /// **'This vault uses the older AES key derivation function ({rounds} rounds). Choose a level below to switch to Argon2, which protects your passwords better. All your devices and the Kee browser extension work with it.'**
+  String vaultSettingsBoostAes(Object rounds);
+
+  /// No description provided for @vaultSettingsBoostAesUnknownRounds.
+  ///
+  /// In en, this message translates to:
+  /// **'This vault uses the older AES key derivation function. Choose a level below to switch to Argon2, which protects your passwords better. All your devices and the Kee browser extension work with it.'**
+  String get vaultSettingsBoostAesUnknownRounds;
+
+  /// No description provided for @vaultSettingsBoostOther.
+  ///
+  /// In en, this message translates to:
+  /// **'This vault uses a key derivation function that cannot be changed here.'**
+  String get vaultSettingsBoostOther;
+
+  /// No description provided for @vaultSettingsBoostKeepAes.
+  ///
+  /// In en, this message translates to:
+  /// **'Not changed (AES)'**
+  String get vaultSettingsBoostKeepAes;
+
+  /// No description provided for @vaultSettingsSectionRelated.
+  ///
+  /// In en, this message translates to:
+  /// **'Related'**
+  String get vaultSettingsSectionRelated;
+
+  /// No description provided for @vaultSettingsUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your changes?'**
+  String get vaultSettingsUnsavedTitle;
+
+  /// No description provided for @vaultSettingsUnsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have changed settings of this vault but have not saved them.'**
+  String get vaultSettingsUnsavedBody;
+
+  /// No description provided for @vaultSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault settings saved'**
+  String get vaultSettingsSaved;
+
+  /// No description provided for @vaultSettingsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The settings could not be saved. Details: {error}'**
+  String vaultSettingsSaveFailed(Object error);
+
+  /// No description provided for @vaultSettingsBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a moment until the vault has finished saving or syncing, then try again.'**
+  String get vaultSettingsBusy;
+
+  /// No description provided for @vaultSettingsDisabledNoVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Open your vault to change its settings'**
+  String get vaultSettingsDisabledNoVault;
+
+  /// No description provided for @vaultSettingsSectionGenerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Password generator'**
+  String get vaultSettingsSectionGenerator;
+
+  /// No description provided for @vaultSettingsBackupGeneratedPasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup generated passwords'**
+  String get vaultSettingsBackupGeneratedPasswords;
+
+  /// No description provided for @vaultSettingsBackupGeneratedPasswordsExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'When you use a new password, by copying it from the password generator or with the Kee browser extension, a copy is kept in the \"Generated password backups\" group in case you can\'t save the entry it was for. The backups are hidden from Kee and from autofill. Passwords generated while you edit an entry are not backed up.'**
+  String get vaultSettingsBackupGeneratedPasswordsExplainer;
+
+  /// No description provided for @generatedPasswordBackupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The password was copied but its backup could not be saved in your vault yet.'**
+  String get generatedPasswordBackupFailed;
 }
 
-class AppLocalizationDelegate extends LocalizationsDelegate<S> {
-  const AppLocalizationDelegate();
+class _SDelegate extends LocalizationsDelegate<S> {
+  const _SDelegate();
 
-  List<Locale> get supportedLocales {
-    return const <Locale>[Locale.fromSubtags(languageCode: 'en')];
+  @override
+  Future<S> load(Locale locale) {
+    return SynchronousFuture<S>(lookupS(locale));
   }
 
   @override
-  bool isSupported(Locale locale) => _isSupported(locale);
-  @override
-  Future<S> load(Locale locale) => S.load(locale);
-  @override
-  bool shouldReload(AppLocalizationDelegate old) => false;
+  bool isSupported(Locale locale) => <String>['en'].contains(locale.languageCode);
 
-  bool _isSupported(Locale locale) {
-    for (var supportedLocale in supportedLocales) {
-      if (supportedLocale.languageCode == locale.languageCode) {
-        return true;
-      }
-    }
-    return false;
+  @override
+  bool shouldReload(_SDelegate old) => false;
+}
+
+S lookupS(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return SEn();
   }
+
+  throw FlutterError(
+    'S.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

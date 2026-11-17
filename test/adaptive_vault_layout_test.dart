@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,6 +24,7 @@ import 'kv1_test_support.dart';
 
 import 'package:keevault/cubit/sort_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/kee_clipboard.dart';
 import 'package:keevault/local_vault_repository.dart';
@@ -33,6 +36,7 @@ import 'package:keevault/vault_file.dart';
 import 'package:keevault/widgets/entry_list.dart';
 import 'package:keevault/widgets/in_app_messenger.dart';
 import 'package:keevault/widgets/layout/adaptive_vault_layout.dart';
+import 'package:keevault/widgets/layout/entry_selection.dart';
 import 'package:keevault/widgets/layout/layout_class.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,6 +89,8 @@ class _FakeClipboard implements ClipboardBackend {
   String? content;
 
   @override
+  Future<void> clear() async => content = '';
+  @override
   Future<String?> readText() async => content;
   @override
   Future<void> writeText(String text) async {
@@ -120,7 +126,7 @@ void main() {
   }
 
   setUp(() async {
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     SharedPreferences.setMockInitialValues({'currentSortOrder': 'titleAsc'});
     await Settings.init(cacheProvider: SharePreferenceCache());
     entryCubit = EntryCubit();
@@ -187,7 +193,7 @@ void main() {
           child: MaterialApp(
             navigatorKey: navigatorKey,
             localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-            supportedLocales: S.delegate.supportedLocales,
+            supportedLocales: S.supportedLocales,
             home: AdaptiveVaultLayout(
               macOSMenu: macOS,
               compact: const Scaffold(key: ValueKey('compact scaffold'), body: Text('compact layout')),
@@ -491,8 +497,8 @@ void main() {
       // A new entry counts as having changes, so backing out asks what to do with it
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.text(S.current.keep_your_changes_question), findsOneWidget);
-      await tester.tap(find.text(S.current.discard.toUpperCase()));
+      expect(find.text(CurrentStrings.current.keep_your_changes_question), findsOneWidget);
+      await tester.tap(find.text(CurrentStrings.current.discard.toUpperCase()));
       await tester.pumpAndSettle();
       expect(entryCubit.state, isA<EntryInitial>());
       expect(file.body.rootGroup.entries.length, 2);
@@ -524,16 +530,61 @@ void main() {
       if (focus != null && focus is! FocusScopeNode) focus.unfocus();
       await tester.sendKeyEvent(LogicalKeyboardKey.delete);
       await tester.pumpAndSettle();
-      expect(find.text(S.current.confirmDeleteEntry), findsOneWidget);
-      await tester.tap(find.text(S.current.alertCancel).hitTestable());
+      expect(find.text(CurrentStrings.current.confirmDeleteEntry), findsOneWidget);
+      await tester.tap(find.text(CurrentStrings.current.alertCancel).hitTestable());
       await tester.pumpAndSettle();
       expect(file.body.rootGroup.entries.length, 2);
       await tester.sendKeyEvent(LogicalKeyboardKey.delete);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(S.current.delete).last);
+      await tester.tap(find.text(CurrentStrings.current.delete).last);
       await tester.pumpAndSettle();
       expect(entryCubit.state, isA<EntryInitial>());
       expect(file.body.rootGroup.entries.values.any((e) => e.uuid == beta.uuid), isFalse);
+    });
+
+    Future<void> pressDeleteOn(WidgetTester tester, String title) async {
+      await pump(tester, 1000);
+      await tester.tap(find.text(title));
+      await tester.pumpAndSettle();
+      final focus = FocusManager.instance.primaryFocus;
+      if (focus != null && focus is! FocusScopeNode) focus.unfocus();
+      await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Delete moves to the bin and says so while the bin is enabled', (tester) async {
+      await pressDeleteOn(tester, 'Beta');
+      expect(find.text(CurrentStrings.current.confirmDeleteEntry), findsOneWidget);
+      expect(find.text(CurrentStrings.current.confirmDeleteEntryPermanently), findsNothing);
+      await tester.tap(find.text(CurrentStrings.current.delete).last);
+      await tester.pumpAndSettle();
+      expect(file.recycleBin!.entries.values.map((e) => e.uuid), [beta.uuid]);
+    });
+
+    testWidgets('Delete says permanently and removes for good while the bin is disabled', (tester) async {
+      file.body.meta.recycleBinEnabled.set(false);
+      await pressDeleteOn(tester, 'Beta');
+      expect(find.text(CurrentStrings.current.confirmDeleteEntryPermanently), findsOneWidget);
+      expect(find.text(CurrentStrings.current.confirmDeleteEntry), findsNothing);
+      await tester.tap(find.text(CurrentStrings.current.delete).last);
+      await tester.pumpAndSettle();
+      expect(file.body.rootGroup.entries.values.any((e) => e.uuid == beta.uuid), isFalse);
+      expect(file.recycleBin, isNull, reason: 'no bin is created just to hold the deleted entry');
+    });
+
+    testWidgets('Delete of an entry already in the bin is permanent whatever the setting', (tester) async {
+      await pump(tester, 1000);
+      file.deleteEntry(beta); // into the bin, which is enabled
+      expect(file.recycleBin!.entries.length, 1);
+      vaultCubit.reemitLoadedState();
+      // The bin is not part of the entry list, so ask the selection directly
+      final context = tester.element(find.byType(Scaffold).first);
+      unawaited(EntrySelection(context).delete(beta));
+      await tester.pumpAndSettle();
+      expect(find.text(CurrentStrings.current.confirmDeleteEntryPermanently), findsOneWidget);
+      await tester.tap(find.text(CurrentStrings.current.delete).last);
+      await tester.pumpAndSettle();
+      expect(file.recycleBin!.entries, isEmpty);
     });
 
     testWidgets('Ctrl+C copies the password of the open entry, Ctrl+B the username', (tester) async {

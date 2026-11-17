@@ -13,6 +13,7 @@ class Routes {
   static String importExport = '/import_export';
   static String importFormat = '/import/:format';
   static String settings = '/settings';
+  static String vaultSettings = '/vault_settings';
   static String help = '/help';
   static String supportMessages = '/support_messages';
   static String logger = '/logger';
@@ -39,6 +40,7 @@ class Routes {
     router.define(importExport, handler: importExportHandler);
     router.define(importFormat, handler: importFormatHandler);
     router.define(settings, handler: settingsHandler);
+    router.define(vaultSettings, handler: vaultSettingsHandler);
     router.define(passwordPresetManager, handler: passwordPresetManagerHandler);
     router.define(help, handler: helpHandler);
     router.define(supportMessages, handler: supportMessagesHandler);

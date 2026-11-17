@@ -3,6 +3,7 @@ import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/cubit/account_cubit.dart';
 import 'package:keevault/cubit/app_settings_cubit.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/user_repository.dart';
 import 'package:keevault/web/free_vault_backup.dart';
@@ -115,7 +116,7 @@ void main() {
     late _TestAccountCubit account;
 
     setUp(() async {
-      await S.load(const Locale('en'));
+      await CurrentStrings.load(const Locale('en'));
       SharedPreferences.setMockInitialValues({});
       await Settings.init(cacheProvider: SharePreferenceCache());
       settings = AppSettingsCubit();
@@ -131,7 +132,7 @@ void main() {
           ],
           child: MaterialApp(
             localizationsDelegates: const [S.delegate],
-            supportedLocales: S.delegate.supportedLocales,
+            supportedLocales: S.supportedLocales,
             home: Scaffold(body: FreeVaultBackupReminder(clock: () => now ?? t0)),
           ),
         ),

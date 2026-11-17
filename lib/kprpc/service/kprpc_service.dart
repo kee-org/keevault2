@@ -15,14 +15,20 @@
 ///   `{settings, version}` from the addon settings (plan §7.3). WebSocket sessions get the bare arrays.
 /// * `GeneratePasswordFromProfile` needs no client feature, as in C#. Its errors are `ArgumentException` (invalid
 ///   profile) and `InvalidOperationException` (no password could be generated).
-/// * The generator methods come in pairs. `GeneratePassword` and `GeneratePasswordFromProfile` answer as before, and
-///   `GeneratePasswordWithoutBackup` and `GeneratePasswordFromProfileWithoutBackup` give the same password and the same
-///   errors. The extension asks for the backup separately, with `BackupGeneratedPassword` once the user has used the
-///   password. Kee Vault 2 stores no backup entry (a //TODO:f:), so that method answers null and does nothing else.
+/// * The generator methods come in pairs. `GeneratePassword` and `GeneratePasswordFromProfile` store a backup entry of
+///   the password as they answer, as C# does. `GeneratePasswordWithoutBackup` and
+///   `GeneratePasswordFromProfileWithoutBackup` give the same password and the same errors but store nothing: the
+///   extension asks for the backup with `BackupGeneratedPassword` once the user has used the password. A backup is
+///   stored only while the vault is open and its "Backup generated passwords" setting is on
+///   ([GeneratedPasswordBackups]). It goes through [KprpcVaultPort.applyChange] without being waited for, so the reply
+///   never waits for a save (C# does not save either), and a failure is logged (its type only) and not reported.
 /// * Parameters and results are never logged.
 library;
 
+import 'dart:async';
+
 import 'package:kdbx/kdbx.dart' as k;
+import 'package:keevault/generated_password_backups.dart';
 import 'package:keevault/kprpc/dto/configuration.dart';
 import 'package:keevault/kprpc/dto/database2.dart';
 import 'package:keevault/kprpc/dto/entry2.dart';
@@ -241,32 +247,60 @@ class KprpcService {
     return List<String>.of(port.passwordProfileNames);
   }
 
-  /// `GeneratePassword(profileName, url)`. The URL is not used. Kee Vault 2 does not store the backup entry of the
-  /// generated password here; the extension requests it separately with `BackupGeneratedPassword`. (C# stores it in
-  /// this method, which is a //TODO:f: for Kee Vault 2.) An unknown profile gives "", as in C#.
-  Future<Object?> _generatePassword(List<Object?> params, KprpcCallContext context) async => _namedPassword(params);
+  /// `GeneratePassword(profileName, url)`: a password from the named profile, and a backup of it for the page at `url`
+  /// ([_storeBackup]). An unknown profile gives "" and stores nothing, as in C#.
+  Future<Object?> _generatePassword(List<Object?> params, KprpcCallContext context) async {
+    final password = _namedPassword(params);
+    _storeBackup(password, _str(params[1]));
+    return password;
+  }
 
-  /// `GeneratePasswordWithoutBackup(profileName)`: the same password as [_generatePassword]. Kee Vault 2 never stores a
-  /// backup in either method.
+  /// `GeneratePasswordWithoutBackup(profileName)`: the same password as [_generatePassword], with no backup.
   Future<Object?> _generatePasswordWithoutBackup(List<Object?> params, KprpcCallContext context) async =>
       _namedPassword(params);
 
   /// `GeneratePasswordFromProfile(profile, url)`: one password that satisfies the profile the client derived from a
-  /// site's password rules. The URL is not used, and no backup is stored, as for [_generatePassword]. C# checks no
-  /// client feature. An invalid profile is an `ArgumentException` error and a failed generation an
-  /// `InvalidOperationException` one, as in C#. The profile and the password are never logged.
-  Future<Object?> _generatePasswordFromProfile(List<Object?> params, KprpcCallContext context) async =>
-      _profilePassword(params[0]);
+  /// site's password rules, and a backup of it for the page at `url`, as for [_generatePassword]. C# checks no client
+  /// feature. An invalid profile is an `ArgumentException` error and a failed generation an `InvalidOperationException`
+  /// one, as in C#, and neither stores a backup. The profile and the password are never logged.
+  Future<Object?> _generatePasswordFromProfile(List<Object?> params, KprpcCallContext context) async {
+    final password = _profilePassword(params[0]);
+    _storeBackup(password, _str(params[1]));
+    return password;
+  }
 
   /// `GeneratePasswordFromProfileWithoutBackup(profile)`: the same password and errors as
-  /// [_generatePasswordFromProfile].
+  /// [_generatePasswordFromProfile], with no backup.
   Future<Object?> _generatePasswordFromProfileWithoutBackup(List<Object?> params, KprpcCallContext context) async =>
       _profilePassword(params[0]);
 
   /// `BackupGeneratedPassword(password, url)`: the extension calls it once the user copies, inserts or applies a
-  /// generated password. C# stores a backup entry of it. Kee Vault 2 stores none (a //TODO:f:), so this answers null
-  /// and does nothing else. It never reads or logs the password, and missing parameters are not an error.
-  Future<Object?> _backupGeneratedPassword(List<Object?> params, KprpcCallContext context) async => null;
+  /// password from one of the `WithoutBackup` methods. Stores a backup of it ([_storeBackup]) and answers null. A
+  /// missing, empty or non-string password stores nothing, and missing parameters are not an error. The password is
+  /// never logged.
+  Future<Object?> _backupGeneratedPassword(List<Object?> params, KprpcCallContext context) async {
+    _storeBackup(_str(params[0]), _str(params[1]));
+    return null;
+  }
+
+  /// Stores a backup entry of [password] for the page at [url] (`StoreGeneratedPassword`) when the vault is open and its
+  /// "Backup generated passwords" setting is on, and the password is not empty. C# skips the backup in the same way
+  /// when no database is open. The write is queued and not waited for; the setting is read again when it runs.
+  void _storeBackup(String password, String url) {
+    if (password.isEmpty) return;
+    final file = port.openFile;
+    if (file == null || !GeneratedPasswordBackups.isEnabled(file)) return;
+    unawaited(
+      port
+          .applyChange<void>((file) {
+            if (!GeneratedPasswordBackups.isEnabled(file)) return;
+            GeneratedPasswordBackups.add(file, password: password, url: url, source: GeneratedPasswordSource.kee);
+          })
+          .catchError((Object error) {
+            l.w('kprpc: a generated password backup could not be stored (${error.runtimeType})');
+          }),
+    );
+  }
 
   /// The password for the profile named by `params[0]`, shared by `GeneratePassword` and
   /// `GeneratePasswordWithoutBackup`.

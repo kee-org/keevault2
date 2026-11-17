@@ -7,13 +7,14 @@ import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/model/password_generator_profile.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
 
+import '../current_strings.dart';
 import '../generated/l10n.dart';
 import 'centered_max_width.dart';
 import 'coloured_safe_area_widget.dart';
 import 'dialog_utils.dart';
 import 'password_generator.dart';
 
-S _str = S();
+S get _str => CurrentStrings.current;
 
 class PasswordPresetManagerWidget extends StatefulWidget {
   final Function? apply;
