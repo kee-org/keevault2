@@ -14,6 +14,7 @@ import 'package:keevault/widgets/password_generator.dart';
 import 'package:keevault/widgets/settings.dart';
 import 'package:keevault/widgets/support_messages.dart';
 import 'package:keevault/widgets/vault.dart';
+import 'package:keevault/widgets/vault_settings.dart';
 
 import '../widgets/blocking_overlay.dart';
 import '../widgets/layout/layout_class.dart';
@@ -81,6 +82,12 @@ var importFormatHandler = Handler(
 var settingsHandler = Handler(
   handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
     return _page(const SettingsWidget());
+  },
+);
+
+var vaultSettingsHandler = Handler(
+  handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
+    return _page(const VaultSettingsWidget());
   },
 );
 

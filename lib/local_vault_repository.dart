@@ -6,7 +6,6 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keevault/extension_methods.dart';
 import 'package:keevault/password_strength.dart';
 
-import 'package:keevault/config/synced_app_settings.dart';
 import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
 
@@ -277,9 +276,9 @@ class LocalVaultRepository {
     KdbxFile file,
     Future<KdbxFile> Function(KdbxFile vaultFile) applyAndConsumePendingAutofillAssociations,
   ) async {
-    final fileWithAutofill = await applyAndConsumePendingAutofillAssociations(file);
-    fileWithAutofill.body.meta.keeVaultSettings = SyncedAppSettings.export(fileWithAutofill.body.meta.keeVaultSettings);
-    return fileWithAutofill;
+    // Nothing else is written to the vault as a side effect of saving it: settings stored in it are only changed when
+    // the user changes them, so a save can never undo a settings change that another device has made.
+    return await applyAndConsumePendingAutofillAssociations(file);
   }
 
   Future<LocalVaultFile> save(

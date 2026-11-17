@@ -4,9 +4,10 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 
+import '../current_strings.dart';
 import '../generated/l10n.dart';
 
-S _str = S();
+S get _str => CurrentStrings.current;
 
 class PasswordGeneratorProfile {
   final String name; // unique ID

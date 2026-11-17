@@ -18,6 +18,7 @@ import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/kv1_welcome_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/locked_vault_file.dart';
@@ -261,7 +262,7 @@ void main() {
 
   group('widgets', () {
     setUp(() async {
-      await S.load(const Locale('en'));
+      await CurrentStrings.load(const Locale('en'));
       SharedPreferences.setMockInitialValues({});
       await Settings.init(cacheProvider: SharePreferenceCache());
     });
@@ -279,7 +280,7 @@ void main() {
             value: cubit,
             child: MaterialApp(
               localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-              supportedLocales: S.delegate.supportedLocales,
+              supportedLocales: S.supportedLocales,
               home: const Scaffold(body: Kv1WelcomeSignInNotice()),
             ),
           ),
@@ -306,7 +307,7 @@ void main() {
           value: cubit,
           child: MaterialApp(
             localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-            supportedLocales: S.delegate.supportedLocales,
+            supportedLocales: S.supportedLocales,
             home: const Scaffold(body: Kv1WelcomeSignInNotice()),
           ),
         ),
@@ -366,7 +367,7 @@ void main() {
             ],
             child: MaterialApp(
               localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-              supportedLocales: S.delegate.supportedLocales,
+              supportedLocales: S.supportedLocales,
               home: const Kv1WelcomeListener(child: Scaffold(body: Text('vault'))),
             ),
           ),

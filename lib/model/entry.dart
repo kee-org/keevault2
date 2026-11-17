@@ -415,6 +415,7 @@ class EditEntryViewModel extends EntryViewModel {
          binaryMapEntries,
        );
 
+  /// A new, empty entry for [group]. The username starts as the vault's default username (vault settings), if it has one.
   factory EditEntryViewModel.create(KdbxGroup group) {
     const label = '';
     const icon = KdbxIcon.Key;
@@ -429,10 +430,11 @@ class EditEntryViewModel extends EntryViewModel {
     final created = DateTime.now();
     final modified = created;
     final androidPackageNames = <String>[];
+    final defaultUserName = group.file!.body.meta.defaultUserName.get() ?? '';
 
     final fields = [
       FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.TITLE, PlainValue(''), null),
-      FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.USER_NAME, PlainValue(''), null),
+      FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.USER_NAME, PlainValue(defaultUserName), null),
       FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.PASSWORD, ProtectedValue(''), null),
       FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.URL, PlainValue(''), null),
       FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.NOTES, PlainValue(''), null),

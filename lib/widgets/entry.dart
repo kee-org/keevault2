@@ -653,11 +653,7 @@ class EntryWidget extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 8.0, top: 4),
                             child: FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(80, 56),
-                                padding: const EdgeInsets.only(left: 16, right: 20),
-                                iconSize: 24,
-                              ),
+                              style: aboveKeyboardButtonStyle(withIcon: true),
                               icon: Icon(Icons.check_circle),
                               label: Text((savingViaAutofill ? str.save : str.saveChanges).toUpperCase()),
                               onPressed: () => endEditing(true),
@@ -735,12 +731,7 @@ class EntryWidget extends StatelessWidget {
                             visible:
                                 (entry.isDirty || savingViaAutofill) && MediaQuery.of(context).viewInsets.bottom <= 0,
                             child: FilledButton.icon(
-                              // Sized like the extended floating action button (56 high, 80 wide at least)
-                              style: FilledButton.styleFrom(
-                                minimumSize: const Size(80, 56),
-                                padding: const EdgeInsets.only(left: 16, right: 20),
-                                iconSize: 24,
-                              ),
+                              style: bottomBarButtonStyle(context, withIcon: true),
                               icon: Icon(Icons.check_circle),
                               label: Text((savingViaAutofill ? str.save : str.saveChanges).toUpperCase()),
                               onPressed: () => endEditing(true),

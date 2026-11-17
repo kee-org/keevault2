@@ -21,16 +21,16 @@ class RootWidget extends StatefulWidget {
 }
 
 class RootWidgetState extends State<RootWidget> {
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_updateStatus());
-  }
+  bool _started = false;
 
-  // Platform messages are asynchronous, so we initialize in an async method.
-  Future<void> _updateStatus() async {
-    setState(() {});
-    await _startup();
+  // Startup needs S.of(context), which an inherited widget lookup is not allowed from initState, so it begins here
+  // (called straight after initState, and again if a dependency changes, which the guard ignores).
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    unawaited(_startup());
   }
 
   // Cubit startup functions are idempotent

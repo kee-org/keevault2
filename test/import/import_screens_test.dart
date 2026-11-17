@@ -12,6 +12,7 @@ import 'package:keevault/cubit/autocomplete_cubit.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/import/import_batch.dart';
 import 'package:keevault/import/input/import_input.dart';
@@ -143,7 +144,7 @@ void main() {
   );
 
   setUp(() async {
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     SharedPreferences.setMockInitialValues({});
     await Settings.init(cacheProvider: SharePreferenceCache());
     originalSource = ImportFileSource.instance;
@@ -187,7 +188,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-        supportedLocales: S.delegate.supportedLocales,
+        supportedLocales: S.supportedLocales,
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
@@ -216,7 +217,7 @@ void main() {
 
   Future<void> pickFile(WidgetTester tester, String path) async {
     source.next = _fixture(path);
-    await _tap(tester, find.text(S.current.importChooseFile));
+    await _tap(tester, find.text(CurrentStrings.current.importChooseFile));
     await tester.pump();
   }
 
@@ -224,7 +225,7 @@ void main() {
     group(wide ? 'wide window' : 'narrow window', () {
       testWidgets('the CSV screen explains the columns and warns that the file is not protected', (tester) async {
         await openScreen(tester, ImportFormatId.csv, wide: wide);
-        final s = S.current;
+        final s = CurrentStrings.current;
         expect(find.text(s.importFormatCsv), findsOneWidget);
         expect(find.text(s.importCsvColumnsIntro), findsOneWidget);
         expect(find.text(s.importCsvDescUserName), findsOneWidget);
@@ -236,8 +237,8 @@ void main() {
       testWidgets('a CSV file shows its entries, groups and titles, and never a password', (tester) async {
         await openScreen(tester, ImportFormatId.csv, wide: wide);
         await pickFile(tester, 'generic_csv/basic.csv');
-        await _waitFor(tester, find.text(S.current.importPreviewSummary(4, 3)));
-        final s = S.current;
+        await _waitFor(tester, find.text(CurrentStrings.current.importPreviewSummary(4, 3)));
+        final s = CurrentStrings.current;
         expect(find.text(s.importPreviewSummary(4, 3)), findsOneWidget);
         expect(find.text('Example Bank'), findsOneWidget);
         expect(find.text('Router admin'), findsOneWidget);
@@ -251,7 +252,7 @@ void main() {
       testWidgets('a file missing a required column names the column in the error', (tester) async {
         await openScreen(tester, ImportFormatId.csv, wide: wide);
         await pickFile(tester, 'generic_csv/missing_required_column.csv');
-        final s = S.current;
+        final s = CurrentStrings.current;
         await _waitFor(tester, find.text(s.importErrorMissingColumns('UserName')));
         expect(find.text(s.importErrorMissingColumns('UserName')), findsOneWidget);
         expect(find.text(s.importConfirm(1)), findsNothing);
@@ -262,7 +263,7 @@ void main() {
       testWidgets('a header-only file has nothing to import and no import button', (tester) async {
         await openScreen(tester, ImportFormatId.csv, wide: wide);
         await pickFile(tester, 'generic_csv/header_only.csv');
-        final s = S.current;
+        final s = CurrentStrings.current;
         await _waitFor(tester, find.text(s.importNothingToImport));
         expect(find.text(s.importNothingToImport), findsOneWidget);
         // No import button appears, only Choose a different file
@@ -275,7 +276,7 @@ void main() {
       ) async {
         await openScreen(tester, ImportFormatId.csv, wide: wide);
         await pickFile(tester, 'generic_csv/basic.csv');
-        final s = S.current;
+        final s = CurrentStrings.current;
         await _waitFor(tester, find.text(s.importConfirm(4)));
         await _tap(tester, find.text(s.importConfirm(4)));
         await tester.pump();
@@ -297,7 +298,7 @@ void main() {
       testWidgets('the import and file buttons are disabled when the vault is not loaded', (tester) async {
         await openScreen(tester, ImportFormatId.csv, wide: wide);
         await pickFile(tester, 'generic_csv/basic.csv');
-        final s = S.current;
+        final s = CurrentStrings.current;
         await _waitFor(tester, find.text(s.importConfirm(4)));
         expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, s.importConfirm(4))).onPressed, isNotNull);
 
@@ -312,7 +313,7 @@ void main() {
   testWidgets('with no loaded vault the file cannot be chosen at all', (tester) async {
     vault.show(const VaultOpening());
     await openScreen(tester, ImportFormatId.csv, wide: false);
-    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, S.current.importChooseFile));
+    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, CurrentStrings.current.importChooseFile));
     expect(button.onPressed, isNull);
   });
 
@@ -321,7 +322,7 @@ void main() {
   ) async {
     await openScreen(tester, ImportFormatId.chrome, wide: false);
     await pickFile(tester, 'lastpass/lastpass_export.csv');
-    final s = S.current;
+    final s = CurrentStrings.current;
     await _waitFor(tester, find.text(s.importLooksLike(s.importFormatLastPass)));
     expect(find.text(s.importLooksLike(s.importFormatLastPass)), findsOneWidget);
     await _tap(tester, find.text(s.importAsFormat(s.importFormatLastPass)));
@@ -339,7 +340,7 @@ void main() {
   ) async {
     await openScreen(tester, ImportFormatId.lastpass, wide: false);
     await pickFile(tester, 'chrome/chrome_passwords.csv');
-    final s = S.current;
+    final s = CurrentStrings.current;
     await _waitFor(tester, find.text(s.importLooksLike(s.importFormatChrome)));
     expect(find.text(s.importLooksLike(s.importFormatChrome)), findsOneWidget);
     // The instructions for the chosen format stay visible above the banner
@@ -356,7 +357,7 @@ void main() {
   testWidgets('a password-protected Bitwarden file asks for the password and then previews', (tester) async {
     await openScreen(tester, ImportFormatId.bitwarden, wide: false);
     await pickFile(tester, 'bitwarden/bitwarden_encrypted_pbkdf2.json');
-    final s = S.current;
+    final s = CurrentStrings.current;
     await _waitFor(tester, find.text(s.importPasswordPrompt));
     expect(find.text(s.importPasswordPrompt), findsOneWidget);
     expect(find.text(s.importWrongPassword), findsNothing);

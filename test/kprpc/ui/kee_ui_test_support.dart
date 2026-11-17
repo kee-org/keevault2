@@ -1,4 +1,5 @@
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/kprpc/kprpc_controller.dart';
 import 'package:keevault/kprpc/transport/event_session.dart';
@@ -60,7 +61,7 @@ KprpcPairedClient pairedClient({String username = 'user-1', String name = 'Kee i
 
 /// Sets up the settings store and the localisations, as the app does before its first screen.
 Future<void> setUpKeeUi() async {
-  await S.load(const Locale('en'));
+  await CurrentStrings.load(const Locale('en'));
   SharedPreferences.setMockInitialValues({});
   await Settings.init(cacheProvider: SharePreferenceCache());
 }
@@ -72,7 +73,7 @@ Widget withKee(KprpcController? controller, Widget child) {
     holder: holder,
     child: MaterialApp(
       localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-      supportedLocales: S.delegate.supportedLocales,
+      supportedLocales: S.supportedLocales,
       home: child,
     ),
   );

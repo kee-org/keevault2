@@ -20,6 +20,7 @@ import 'package:keevault/logging/logger.dart';
 import 'package:keevault/model/password_generator_profile.dart';
 import 'package:keevault/password_generation.dart';
 import 'package:keevault/vault_backend/user.dart';
+import 'package:keevault/vault_settings/vault_display_name.dart';
 
 /// The name the extension shows for a vault that has no name (plan section 7.3).
 const String kprpcDefaultDatabaseName = 'Kee Vault';
@@ -291,10 +292,8 @@ class VaultCubitKprpcPort implements KprpcVaultPort {
     }
   }
 
-  static String _nameOf(KdbxFile file) {
-    final name = file.body.meta.databaseName.get();
-    return name == null || name.trim().isEmpty ? kprpcDefaultDatabaseName : name;
-  }
+  /// Same name the app shows for the vault: the database name, else the root group's name, else the app default
+  static String _nameOf(KdbxFile file) => vaultDisplayName(file);
 
   // ---- State handlers ----------------------------------------------------------------------------------------------
 

@@ -13,7 +13,7 @@ import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/import_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
-import 'package:keevault/generated/l10n.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/import/formats/chrome_csv.dart';
 import 'package:keevault/import/formats/generic_csv.dart';
 import 'package:keevault/import/formats/lastpass_csv.dart';
@@ -154,7 +154,7 @@ void main() {
   late _FakeSource source;
 
   setUp(() async {
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     // The app loads date symbols through the material localisations; Jiffy (used for the group name) needs them.
     await GlobalMaterialLocalizations.delegate.load(const Locale('en'));
     source = _FakeSource();

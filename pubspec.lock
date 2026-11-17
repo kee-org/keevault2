@@ -473,7 +473,7 @@ packages:
     source: hosted
     version: "6.0.0"
   flutter_localizations:
-    dependency: transitive
+    dependency: "direct main"
     description: flutter
     source: sdk
     version: "0.0.0"
@@ -603,7 +603,7 @@ packages:
     source: hosted
     version: "4.12.0"
   intl:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: intl
       sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
@@ -661,11 +661,9 @@ packages:
   kdbx:
     dependency: "direct main"
     description:
-      path: "."
-      ref: master
-      resolved-ref: "5f38ed819a8bdca71e647047f1603172d9b33764"
-      url: "https://github.com/kee-org/kdbx.dart.git"
-    source: git
+      path: "../kdbx.dart"
+      relative: true
+    source: path
     version: "0.6.2"
   leak_tracker:
     dependency: transitive

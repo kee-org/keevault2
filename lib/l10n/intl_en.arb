@@ -39,8 +39,6 @@
   "autofillRequiresQU": " You need to add a Passcode, FaceId or TouchId to your device too!",
   "enableAutofill": "Enable Autofill",
   "enableAutofillIosInstructions": "1. Please switch to your device's Settings app and load the \"Passwords\" section.\n\n2. Click on \"AutoFill passwords\".\n\n3. Ensure the switch at the top is enabled.\n\n4. Deselect Keychain (or other selected items) and then select \"{appName}\".\n\nThen switch back to this Kee Vault App and click \"OK\" to confirm that you are finished.\n\nFinally, double check that the status information in the Kee Vault Settings page now says that AutoFill is enabled.\n\nApologies that we can't make this easier - Apple won't allow us to help you in this situation.",
-  "useWebAppForOtherSettings": "You can change some additional settings from the Kee Vault web app by using your web browser to sign in to Kee Vault.",
-  "openWebApp": "Open Kee Vault in your browser",
   "manageAccountSettingsDetail": "Edit your subscription, payment details or email contact preferences from the Kee Vault Account website.",
   "deviceAutoFill": "Device AutoFill",
   "quickSignIn": "Quick sign-in",
@@ -68,7 +66,7 @@
   "groupNameRenameExplanation": "Enter the new name for the group",
   "groupNameNewExplanation": "Enter the name for the new group",
   "deleteGroupConfirm": "Delete the group and all entries within it?",
-  "permanentlyDeleteGroupConfirm": "Permanently delete the group and all entries within it?",
+  "permanentlyDeleteGroupConfirm": "Permanently delete the group and all entries within it? This cannot be undone.",
   "chooseNewParentGroupForGroup": "Select the new parent for the \"{name}\" group",
   "chooseNewParentGroupForEntry": "Select the group for this entry",
   "chooseRestoreGroup": "Select the group in which to restore this item",
@@ -431,6 +429,12 @@
   "autofillHelpTools": "Use the search, filter and sort options as usual to find the entry you need.",
   "autofillHelpDismiss": "Got it",
   "autofillMatchesHeader": "Matching entries for {target} ({count})",
+  "@autofillMatchesHeader": {
+    "placeholders": {
+      "target": {},
+      "count": {}
+    }
+  },
   "autofillNoMatches": "No entries are linked to {target} yet.",
   "autofillMatchesHiddenBySearch": "Your filter is hiding the entries that match this app or site.",
   "autofillOtherEntries": "Other entries",
@@ -466,6 +470,12 @@
   "autofillClaimsToBeApp": "in an app that says it is {appId}",
   "autofillAlsoOnPage": "On a page that also shows {domains} (these won't be filled)",
   "autofillAlsoOnPageMore": "On a page that also shows {domains} and {count} more (these won't be filled)",
+  "@autofillAlsoOnPageMore": {
+    "placeholders": {
+      "domains": {},
+      "count": {}
+    }
+  },
   "autofillWebContentFrom": "Web content from {domains}",
   "autofillWebContentUnidentified": "Web content from an unidentified website",
   "autofillEmbeddedSiteHint": "Your details will go to {focused}, not {other}. Entries saved only for {other} aren't matched.",
@@ -489,6 +499,12 @@
   "autofillConfirmUnverifiedTargetTitle": "Fill into an unverified app or website?",
   "autofillConfirmUnverifiedTargetBody": "We couldn't verify that {target} is genuine. Only continue if you are sure you want to share this entry with it.",
   "autofillConfirmUnverifiedSiteMatchBody": "This entry is saved for {host}, but Android couldn't confirm that {appId} owns that website. A fake app could show a copy of the site to collect your details. Only continue if you trust this app.",
+  "@autofillConfirmUnverifiedSiteMatchBody": {
+    "placeholders": {
+      "host": {},
+      "appId": {}
+    }
+  },
   "autofillBadgeTooltipUnverifiedSiteUserSelected": "Saved for {host}. You let this app open {host} links, but Android hasn't confirmed it owns that site.",
   "autofillBadgeTooltipSelfReportedApp": "Linked to {appId}, but that ID was reported by the app itself so it could be fake",
   "downloadStarted": "Download started",
@@ -563,7 +579,8 @@
   "editEntry": "Edit",
   "entryCopied": "Copied",
   "nothingToCopy": "There is nothing to copy",
-  "confirmDeleteEntry": "Delete this entry? It will be moved to the recycle bin unless it is already there, in which case it is deleted permanently.",
+  "confirmDeleteEntry": "Delete this entry? It will be moved to the bin.",
+  "confirmDeleteEntryPermanently": "Permanently delete this entry? This cannot be undone.",
   "showFilters": "Show filters",
   "hideFilters": "Hide filters",
   "entryListPane": "Entries",
@@ -733,6 +750,12 @@
   "importIssueControlCharsRemoved": "Some invisible control characters were removed from values.",
   "importIssueOther": "Some values in this file could not be imported exactly as they are.",
   "importGroupName": "Imported from {source} {dateTime}",
+  "@importGroupName": {
+    "placeholders": {
+      "source": {},
+      "dateTime": {}
+    }
+  },
   "keeBrowserExtensionGroup": "Kee browser extension",
   "keeStatusStarting": "Starting the connection to Kee.",
   "keeStatusInactive": "Another Kee Vault tab is connected to Kee. Kee Vault uses Kee in one tab at a time.",
@@ -752,6 +775,12 @@
   "keePortInvalid": "Enter a port number from 1024 to 65535.",
   "keeServerStatusOff": "Off. Kee cannot connect to Kee Vault.",
   "keeServerStatusRunning": "Listening on port {port}. Connected Kee clients: {count}.",
+  "@keeServerStatusRunning": {
+    "placeholders": {
+      "port": {},
+      "count": {}
+    }
+  },
   "keeServerStatusPortConflict": "Port {port} is used by another program, probably KeePass with KeePassRPC. Close that program, or choose another port.",
   "keeServerStatusFailed": "Kee Vault could not start the connection for Kee.",
   "keePairedClientsTitle": "Paired Kee clients",
@@ -814,5 +843,59 @@
   "kv1WelcomeTitle": "Kee Vault has been updated",
   "kv1WelcomeSameAccount": "It is the same account, the same password and the same vault, and the Kee browser extension works as before.",
   "kv1WelcomeMenuWide": "Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the top left.",
-  "kv1WelcomeMenuCompact": "Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the bottom left."
+  "kv1WelcomeMenuCompact": "Settings, import and export, the password generator, help and sign out are now in the main menu, the button at the bottom left.",
+  "vaultSettingsTitle": "{name} settings",
+  "vaultSettingsSubtitle": "Settings saved inside this vault, shared by all your devices",
+  "vaultSettingsSectionVault": "Vault",
+  "vaultSettingsName": "Name",
+  "vaultSettingsDefaultUserName": "Default username or email",
+  "vaultSettingsDefaultUserNameHelper": "Pre-filled into the username of new entries",
+  "vaultSettingsSectionHistory": "Deleted items and history",
+  "vaultSettingsUseBin": "Use the bin",
+  "vaultSettingsBinOffNote": "Deleted entries and groups are removed permanently",
+  "vaultSettingsHistoryMaxItems": "Maximum history items per entry",
+  "vaultSettingsHistoryMaxSize": "Maximum history size per entry (KB)",
+  "vaultSettingsSectionMatching": "Matching websites and apps",
+  "defaultForNewEntries": "Default for new entries",
+  "vaultSettingsOverrides": "Overrides for web pages on certain domains",
+  "vaultSettingsOverridesExplainer": "Pages on these domains use the minimum accuracy chosen here instead of the one set on each entry.",
+  "vaultSettingsOverridesEmpty": "No overrides",
+  "vaultSettingsAddOverrideDomain": "Domain or web address",
+  "vaultSettingsOverrideInvalidDomain": "Enter a website address that has a registrable domain, such as example.com",
+  "vaultSettingsOverrideDuplicate": "{domain} is already in the list",
+  "vaultSettingsRemoveOverride": "Remove override for {domain}",
+  "vaultSettingsSectionPlaceholders": "Placeholders",
+  "vaultSettingsPlaceholdersSwitch": "Enable placeholder resolution for all fields of all entries by default (NOT recommended)",
+  "vaultSettingsPlaceholdersWarning": "Enabling placeholder support in the browser extension can increase the risk of information from your vault or computer being collected by malicious or compromised websites.",
+  "vaultSettingsPlaceholdersMoreInfo": "More information",
+  "vaultSettingsSectionBoost": "Password security boost",
+  "vaultSettingsBoostExplanation": "If an attacker obtains your encrypted vault data, such as through any offline copy you choose to make, there is a risk that they will be able to access your passwords by rapidly trying billions of possible master passwords. All vaults contain built-in protection against this risk but the level of this protection can be adjusted with this setting. Higher boosts will make opening and saving your vault take longer, especially on low-powered devices like smart phones.",
+  "vaultSettingsBoostAutoExplanation": "Kee Vault adjusts the setting automatically when you create or change your master password, based upon how secure the password is. To ensure that in the unlikely event of a large-scale automated attack upon multiple vaults the attackers can not gain information to make their task easier, the security boost setting has been partially determined by random chance. For this reason, changes to the strength of your master password will not always result in a corresponding change to this setting.",
+  "vaultSettingsBoostLevel": "Security boost",
+  "vaultSettingsBoostVeryHigh": "Very high",
+  "vaultSettingsBoostHigh": "High",
+  "vaultSettingsBoostMedium": "Medium",
+  "vaultSettingsBoostLow": "Low",
+  "vaultSettingsBoostVeryLow": "Very low",
+  "vaultSettingsBoostCustom": "Custom",
+  "vaultSettingsBoostParams": "Argon2: {iterations, plural, =1{1 iteration} other{{iterations} iterations}}, {memory} MiB of memory, parallelism {parallelism}",
+  "vaultSettingsBoostIterations": "Iterations",
+  "vaultSettingsBoostMemory": "Memory (MiB)",
+  "vaultSettingsBoostParallelism": "Parallelism",
+  "vaultSettingsBoostCustomWarning": "These values are stronger than the Very high level. Opening and saving your vault will be slow, and may fail on some devices.",
+  "vaultSettingsBoostAes": "This vault uses the older AES key derivation function ({rounds} rounds). Choose a level below to switch to Argon2, which protects your passwords better. All your devices and the Kee browser extension work with it.",
+  "vaultSettingsBoostAesUnknownRounds": "This vault uses the older AES key derivation function. Choose a level below to switch to Argon2, which protects your passwords better. All your devices and the Kee browser extension work with it.",
+  "vaultSettingsBoostOther": "This vault uses a key derivation function that cannot be changed here.",
+  "vaultSettingsBoostKeepAes": "Not changed (AES)",
+  "vaultSettingsSectionRelated": "Related",
+  "vaultSettingsUnsavedTitle": "Save your changes?",
+  "vaultSettingsUnsavedBody": "You have changed settings of this vault but have not saved them.",
+  "vaultSettingsSaved": "Vault settings saved",
+  "vaultSettingsSaveFailed": "The settings could not be saved. Details: {error}",
+  "vaultSettingsBusy": "Please wait a moment until the vault has finished saving or syncing, then try again.",
+  "vaultSettingsDisabledNoVault": "Open your vault to change its settings",
+  "vaultSettingsSectionGenerator": "Password generator",
+  "vaultSettingsBackupGeneratedPasswords": "Backup generated passwords",
+  "vaultSettingsBackupGeneratedPasswordsExplainer": "When you use a new password, by copying it from the password generator or with the Kee browser extension, a copy is kept in the \"Generated password backups\" group in case you can't save the entry it was for. The backups are hidden from Kee and from autofill. Passwords generated while you edit an entry are not backed up.",
+  "generatedPasswordBackupFailed": "The password was copied but its backup could not be saved in your vault yet."
 }

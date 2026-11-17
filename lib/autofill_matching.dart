@@ -174,14 +174,8 @@ class AutofillTarget {
   String? get surroundingSite {
     final web = this.web;
     if (web == null) return null;
-    final focused = _registrableDomain(web.domain.domain);
-    return otherDomains.map((d) => d.domain.trim()).firstWhereOrNull((d) => _registrableDomain(d) != focused);
-  }
-
-  static String _registrableDomain(String host) {
-    final h = host.trim().toLowerCase();
-    if (UrlMatcher._isIpAddress(h)) return h;
-    return urls.parse('https://$h')?.publicSuffixUrl.domain?.toLowerCase() ?? h;
+    final focused = registrableDomainOrHost(web.domain.domain);
+    return otherDomains.map((d) => d.domain.trim()).firstWhereOrNull((d) => registrableDomainOrHost(d) != focused);
   }
 
   bool get hasVerifiedSignal => app?.trust == SignalTrust.verified || web?.trust == SignalTrust.verified;

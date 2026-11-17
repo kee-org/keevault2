@@ -107,14 +107,21 @@ void main() {
       expect(port!.identity.fileName, fileName);
     });
 
-    test('the name is the database name, or Kee Vault when there is none', () async {
+    test('the name is the database name, else the root group name, else the app default', () async {
       final file = h.newFile();
       makePort();
       h.load(file);
       expect(port!.identity.name, 'Test vault');
 
+      file.body.meta.databaseName.set('Renamed');
+      expect(port!.identity.name, 'Renamed');
+
       file.body.meta.databaseName.set('   ');
-      expect(port!.identity.name, 'Kee Vault');
+      file.body.rootGroup.name.set('Group name');
+      expect(port!.identity.name, 'Group name');
+
+      file.body.rootGroup.name.set('');
+      expect(port!.identity.name, 'My Kee Vault');
     });
   });
 

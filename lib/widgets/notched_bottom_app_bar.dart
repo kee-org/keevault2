@@ -17,10 +17,13 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Colours, height and elevation follow the Material 3 defaults and the [BottomAppBarTheme].
 class NotchedBottomAppBar extends StatefulWidget {
-  const NotchedBottomAppBar({super.key, required this.shape, this.notchMargin = 4.0, this.child});
+  const NotchedBottomAppBar({super.key, required this.shape, this.notchMargin = 4.0, this.padding, this.child});
 
   final NotchedShape shape;
   final double notchMargin;
+
+  /// Space around the child. Overrides the theme's padding, which is 12 above and below by default.
+  final EdgeInsetsGeometry? padding;
   final Widget? child;
 
   @override
@@ -78,7 +81,8 @@ class _NotchedBottomAppBarState extends State<NotchedBottomAppBar> {
           child: SizedBox(
             height: babTheme.height ?? 80.0,
             child: Padding(
-              padding: babTheme.padding ?? const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
+              padding:
+                  widget.padding ?? babTheme.padding ?? const EdgeInsets.symmetric(vertical: 12.0, horizontal: 16.0),
               child: widget.child,
             ),
           ),

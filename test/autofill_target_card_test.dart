@@ -18,7 +18,7 @@ Future<void> main() async {
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-        supportedLocales: S.delegate.supportedLocales,
+        supportedLocales: S.supportedLocales,
         home: BlocProvider(
           create: (_) => AutofillCubit(),
           child: Scaffold(

@@ -10,7 +10,7 @@ import 'package:keevault/cubit/autocomplete_cubit.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
-import 'package:keevault/generated/l10n.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/password_mismatch_recovery_situation.dart';
@@ -97,7 +97,7 @@ void main() {
   );
 
   setUp(() async {
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     SharedPreferences.setMockInitialValues({});
     await Settings.init(cacheProvider: SharePreferenceCache());
     storage = _MemoryStorage();

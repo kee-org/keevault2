@@ -139,7 +139,7 @@ void main() {
           child: MaterialApp(
             navigatorKey: navigatorKey,
             localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-            supportedLocales: S.delegate.supportedLocales,
+            supportedLocales: S.supportedLocales,
             home: const Scaffold(body: Text('vault home')),
           ),
         ),

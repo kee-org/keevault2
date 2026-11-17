@@ -168,7 +168,13 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
               } else {
                 final scaffold = Scaffold(
                   appBar: vaultTopBarWidget(context),
-                  body: _MainLayer(child: EntryListWidget()),
+                  body: Column(
+                    children: [
+                      Expanded(child: _MainLayer(child: EntryListWidget())),
+                      // With the keyboard up (searching, say) the bottom bar and its Save Vault button are hidden
+                      SaveVaultAboveKeyboard(keyboardVisible: MediaQuery.of(context).viewInsets.bottom > 0),
+                    ],
+                  ),
                   drawer: Drawer(
                     width: MediaQuery.of(context).size.width * 0.88,
                     child: SafeArea(child: EntryFilters()),

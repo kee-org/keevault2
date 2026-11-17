@@ -13,7 +13,7 @@ import 'expiring_cached_credential_hash_map.dart';
 import '../config/environment_config.dart';
 import '../logging/logger.dart';
 
-import 'package:keevault/generated/l10n.dart';
+import 'package:keevault/current_strings.dart';
 
 class QuickUnlocker {
   Future<BiometricStorageFile>? _storageFileCached;
@@ -151,8 +151,8 @@ class QuickUnlocker {
     try {
       final contents = await storage.read(
         promptInfo: PromptInfo(
-          iosPromptInfo: IosPromptInfo(accessTitle: S.current.unlock, saveTitle: S.current.rememberVaultPassword),
-          androidPromptInfo: AndroidPromptInfo(title: S.current.unlock, description: S.current.confirmItsYou),
+          iosPromptInfo: IosPromptInfo(accessTitle: CurrentStrings.current.unlock, saveTitle: CurrentStrings.current.rememberVaultPassword),
+          androidPromptInfo: AndroidPromptInfo(title: CurrentStrings.current.unlock, description: CurrentStrings.current.confirmItsYou),
         ),
       );
       return contents;
@@ -180,10 +180,10 @@ $stackTrace''');
       await storage.write(
         contents,
         promptInfo: PromptInfo(
-          iosPromptInfo: IosPromptInfo(accessTitle: S.current.unlock, saveTitle: S.current.rememberVaultPassword),
+          iosPromptInfo: IosPromptInfo(accessTitle: CurrentStrings.current.unlock, saveTitle: CurrentStrings.current.rememberVaultPassword),
           androidPromptInfo: AndroidPromptInfo(
-            title: S.current.rememberVaultPassword,
-            description: S.current.biometricsStoreDescription(QuickUnlocker.deviceCredentialName),
+            title: CurrentStrings.current.rememberVaultPassword,
+            description: CurrentStrings.current.biometricsStoreDescription(QuickUnlocker.deviceCredentialName),
           ),
         ),
       );
@@ -316,6 +316,46 @@ $stackTrace''');
     _currentCreds = updatedCreds;
     _currentCredsMap!.update(_currentUser!, updatedCreds);
     await _write(storage, json.encode(_currentCredsMap));
+  }
+
+  /// Replaces only the stored key derivation result (and its cache key) after the vault's key derivation parameters
+  /// changed, for example the password security boost on the vault settings screen or a change made on another device.
+  /// The credentials, the user's pass key and the expiry are left exactly as they are, so unlike
+  /// [saveQuickUnlockFileCredentials] this does not extend the time until the full password is required again.
+  ///
+  /// Does nothing (returns false) if there is no stored data for the current user, if quick unlock is disabled, if
+  /// [creds] are not the stored credentials (their derivation result would not belong with them) or if the derivation
+  /// result for [kdfCacheKey] is not in the KDF cache. Returns true if the stored data is up to date afterwards.
+  Future<bool> refreshKdfResult(Credentials creds, String kdfCacheKey) async {
+    if (!(Settings.getValue<bool>('biometrics-enabled') ?? true)) return false;
+    final current = _currentCreds;
+    final user = _currentUser;
+    final credsMap = _currentCredsMap;
+    if (current == null || user == null || credsMap == null) return false;
+    if (base64.encode(creds.getHash()) != current.kdbxBase64Hash) {
+      l.d('Not refreshing the quick unlock KDF result because the credentials differ from the stored ones');
+      return false;
+    }
+    final result = kdfCache.getItemByKey(kdfCacheKey);
+    if (result == null) {
+      l.w('Not refreshing the quick unlock KDF result because it is not in the cache');
+      return false;
+    }
+    final encodedResult = base64.encode(result);
+    if (current.kdbxKdfCacheKey == kdfCacheKey && current.kdbxKdfResultBase64 == encodedResult) return true;
+
+    final updated = ExpiringCachedCredentials(
+      current.kdbxBase64Hash,
+      kdfCacheKey,
+      encodedResult,
+      current.userPassKey,
+      current.expiry,
+    );
+    final storage = await _storageFile();
+    _currentCreds = updated;
+    credsMap.update(user, updated);
+    await _write(storage, json.encode(credsMap));
+    return true;
   }
 
   Future<void> saveBothSecrets(String userPassKey, Credentials creds, int expiryTime, String kdfCacheKey) async {

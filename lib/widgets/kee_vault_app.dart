@@ -53,6 +53,7 @@ import '../vault_backend/user_service.dart';
 import '../cubit/account_cubit.dart';
 import '../cubit/vault_cubit.dart';
 import '../cubit/autocomplete_cubit.dart';
+import '../current_strings.dart';
 import '../generated/l10n.dart';
 
 import 'package:fluro/fluro.dart';
@@ -501,21 +502,26 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
               RepositoryProvider.value(value: accountResetService),
               RepositoryProvider.value(value: messagesService),
               BlocProvider(
-                create: (context) => VaultCubit(
-                  userRepo,
-                  quickUnlocker,
-                  RemoteVaultRepository(userService, storageService),
-                  LocalVaultRepository(quickUnlocker),
-                  entryCubit,
-                  () => autofillCubit.isAutofilling() || autofillCubit.isAutofillSaving(),
-                  generatorProfilesCubit,
-                  accountCubit,
-                  autocompleteCubit,
-                  onFreeVaultSaved: KeeVaultPlatform.isWeb
-                      ? () => unawaited(BlocProvider.of<AppSettingsCubit>(context).freeVaultModified())
-                      : null,
-                  onVaultSaved: () => _idleLock?.recordActivity(),
-                ),
+                create: (context) {
+                  final vaultCubit = VaultCubit(
+                    userRepo,
+                    quickUnlocker,
+                    RemoteVaultRepository(userService, storageService),
+                    LocalVaultRepository(quickUnlocker),
+                    entryCubit,
+                    () => autofillCubit.isAutofilling() || autofillCubit.isAutofillSaving(),
+                    generatorProfilesCubit,
+                    accountCubit,
+                    autocompleteCubit,
+                    onFreeVaultSaved: KeeVaultPlatform.isWeb
+                        ? () => unawaited(BlocProvider.of<AppSettingsCubit>(context).freeVaultModified())
+                        : null,
+                    onVaultSaved: () => _idleLock?.recordActivity(),
+                  );
+                  // The vault is the source of truth for the password generator presets: edits go into the open vault
+                  generatorProfilesCubit.vaultWriter = vaultCubit.storeGeneratorPresets;
+                  return vaultCubit;
+                },
               ),
               BlocProvider(create: (context) => accountCubit),
               BlocProvider(create: (context) => _createKv1RecoveryCubit(context.read<VaultCubit>())),
@@ -544,9 +550,9 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
                   },
                   child: MaterialApp(
                     debugShowCheckedModeBanner: false,
-                    localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
+                    localizationsDelegates: const [CurrentStrings.delegate, ...GlobalMaterialLocalizations.delegates],
                     navigatorKey: widget.navigatorKey,
-                    supportedLocales: S.delegate.supportedLocales,
+                    supportedLocales: S.supportedLocales,
                     title: 'Kee Vault',
                     theme: AppTheme.light,
                     darkTheme: AppTheme.dark,

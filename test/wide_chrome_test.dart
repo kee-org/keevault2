@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/config/app.dart';
 import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/config/router.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/widgets/bottom.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,7 @@ void main() {
   final original = PlatformCapabilities.current;
 
   setUp(() async {
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     PlatformCapabilities.current = PlatformCapabilities.forPlatform(isWeb: true);
   });
   tearDown(() => PlatformCapabilities.current = original);
@@ -29,7 +30,7 @@ void main() {
       MaterialApp(
         navigatorKey: navigatorKey,
         localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-        supportedLocales: S.delegate.supportedLocales,
+        supportedLocales: S.supportedLocales,
         home: home,
       ),
     );

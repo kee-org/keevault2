@@ -1,6 +1,7 @@
 import 'package:flutter_autofill_service/flutter_autofill_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/autofill_matching.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/widgets/autofill_target_card.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,7 @@ void main() {
   late S str;
 
   setUpAll(() async {
-    str = await S.load(const Locale('en'));
+    str = await CurrentStrings.load(const Locale('en'));
   });
 
   final web = WebSignal(AutofillWebDomain(scheme: 'https', domain: 'login.example.com'), SignalTrust.unverified);

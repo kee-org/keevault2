@@ -13,6 +13,7 @@ import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/kv1_recovery_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/files/file_exporter.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/locked_vault_file.dart';
@@ -116,7 +117,7 @@ void main() {
   late User user;
 
   setUp(() async {
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     SharedPreferences.setMockInitialValues({});
     await Settings.init(cacheProvider: SharePreferenceCache());
     PlatformCapabilities.current = PlatformCapabilities.forPlatform(isWeb: true);
@@ -177,7 +178,7 @@ void main() {
         ],
         child: MaterialApp(
           localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-          supportedLocales: S.delegate.supportedLocales,
+          supportedLocales: S.supportedLocales,
           home: const Kv1RecoveryListener(
             child: Scaffold(body: Column(children: [Kv1RecoveryBanner()])),
           ),
@@ -199,18 +200,18 @@ void main() {
     fakeVault.results.add(Kv1MergeResult.wrongPassword);
     await tester.runAsync(() => recovery.check(user));
     await tester.pump();
-    expect(find.text(S.current.kv1RecoveryPasswordRequired), findsOneWidget);
+    expect(find.text(CurrentStrings.current.kv1RecoveryPasswordRequired), findsOneWidget);
 
-    await tester.tap(find.text(S.current.kv1RecoveryEnterOldPassword));
+    await tester.tap(find.text(CurrentStrings.current.kv1RecoveryEnterOldPassword));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'the old one');
     fakeVault.results.add(Kv1MergeResult.merged);
-    await tester.tap(find.text(S.current.kv1RecoveryRecover));
+    await tester.tap(find.text(CurrentStrings.current.kv1RecoveryRecover));
     await tester.pumpAndSettle();
 
     expect(fakeVault.differ, [false, true]);
     expect(find.byType(MaterialBanner), findsNothing);
-    expect(find.text(S.current.kv1RecoveredChanges), findsOneWidget);
+    expect(find.text(CurrentStrings.current.kv1RecoveredChanges), findsOneWidget);
     expect(recovery.state, isA<Kv1RecoveryIdle>());
   });
 
@@ -219,15 +220,15 @@ void main() {
     fakeVault.results.addAll([Kv1MergeResult.wrongPassword, Kv1MergeResult.wrongPassword]);
     await tester.runAsync(() => recovery.check(user));
     await tester.pump();
-    await tester.tap(find.text(S.current.kv1RecoveryEnterOldPassword));
+    await tester.tap(find.text(CurrentStrings.current.kv1RecoveryEnterOldPassword));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'nope');
-    await tester.tap(find.text(S.current.kv1RecoveryRecover));
+    await tester.tap(find.text(CurrentStrings.current.kv1RecoveryRecover));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text(S.current.kv1RecoveryEnterOldPassword));
+    await tester.tap(find.text(CurrentStrings.current.kv1RecoveryEnterOldPassword));
     await tester.pumpAndSettle();
-    expect(find.text(S.current.kv1RecoveryWrongPassword), findsOneWidget);
+    expect(find.text(CurrentStrings.current.kv1RecoveryWrongPassword), findsOneWidget);
   });
 
   testWidgets('a file that cannot be merged can be downloaded as the last resort', (tester) async {
@@ -235,9 +236,9 @@ void main() {
     fakeVault.results.add(Kv1MergeResult.incompatible);
     await tester.runAsync(() => recovery.check(user));
     await tester.pump();
-    expect(find.text(S.current.kv1RecoveryUnmergeable), findsOneWidget);
+    expect(find.text(CurrentStrings.current.kv1RecoveryUnmergeable), findsOneWidget);
 
-    await tester.tap(find.text(S.current.kv1RecoveryDownloadFile));
+    await tester.tap(find.text(CurrentStrings.current.kv1RecoveryDownloadFile));
     await tester.pumpAndSettle();
     expect(exporter.saved.single, endsWith('.kdbx'));
     expect(find.byType(MaterialBanner), findsNothing);
@@ -266,7 +267,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(fakeVault.differ, [false]);
-    expect(find.text(S.current.kv1RecoveredChanges), findsOneWidget);
+    expect(find.text(CurrentStrings.current.kv1RecoveredChanges), findsOneWidget);
   });
 
   testWidgets('without a full sign in nothing is started (the merged vault could not be uploaded)', (tester) async {
