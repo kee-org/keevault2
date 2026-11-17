@@ -4,6 +4,7 @@ import 'package:flutter_treeview/flutter_treeview.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/extension_methods.dart';
 
 import 'group_tree_style.dart';
 
@@ -26,7 +27,7 @@ class GroupMoveTreeWidget extends StatelessWidget {
           final nodes = [
             Node<String>(
               key: root.uuid.uuid,
-              label: root.name.get() ?? 'My Kee Vault',
+              label: state.vault.files.current.displayName,
               data: root.uuid.uuid,
               expanded: true,
               children: kdbxGroupToNodes(root, 1, (group) => group != bin),
@@ -59,7 +60,7 @@ class EntryMoveTreeWidget extends StatelessWidget {
           final nodes = [
             Node<String>(
               key: root.uuid.uuid,
-              label: root.name.get() ?? 'My Kee Vault',
+              label: state.vault.files.current.displayName,
               data: root.uuid.uuid,
               expanded: true,
               children: kdbxGroupToNodes(root, 1, (group) => group != bin),

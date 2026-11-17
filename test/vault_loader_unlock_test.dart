@@ -12,6 +12,7 @@ import 'package:keevault/cubit/filter_cubit.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/interaction_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/remote_vault_repository.dart';
@@ -63,7 +64,7 @@ void main() {
   late _TestVaultCubit vault;
 
   setUp(() async {
-    await S.load(const Locale('en'));
+    await CurrentStrings.load(const Locale('en'));
     SharedPreferences.setMockInitialValues({});
     await Settings.init(cacheProvider: SharePreferenceCache());
     account = _TestAccountCubit();
@@ -102,7 +103,7 @@ void main() {
         ],
         child: MaterialApp(
           localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-          supportedLocales: S.delegate.supportedLocales,
+          supportedLocales: S.supportedLocales,
           home: const Scaffold(body: VaultLoaderWidget()),
         ),
       ),

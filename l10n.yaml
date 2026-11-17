@@ -1,0 +1,9 @@
+# Configuration for `flutter gen-l10n`, which also runs on `flutter pub get`, `flutter run` and `flutter build` because of
+# `generate: true` in pubspec.yaml. Migrated from the deprecated Flutter Intl IDE plugin / intl_utils; the ARB file is unchanged.
+arb-dir: lib/l10n
+template-arb-file: intl_en.arb
+output-dir: lib/generated
+output-localization-file: l10n.dart
+output-class: S
+# Keeps S.of(context) non-nullable, as it was with Flutter Intl.
+nullable-getter: false

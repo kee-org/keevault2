@@ -26,6 +26,10 @@ abstract class ClipboardBackend {
   /// Copies text in a way that asks the OS not to record it in clipboard history, sync it to other devices or show it
   /// in previews. Returns true if the OS itself told the user about the copy (so the app should not).
   Future<bool> writeSensitive(String text);
+
+  /// Empties the clipboard without it looking to the user like something was copied (Android 13 and later show a
+  /// "Copied" overlay whenever an app writes to the clipboard, including when it writes nothing).
+  Future<void> clear();
 }
 
 class PlatformClipboardBackend implements ClipboardBackend {
@@ -51,6 +55,20 @@ class PlatformClipboardBackend implements ClipboardBackend {
       await writeText(text);
       return false;
     }
+  }
+
+  @override
+  Future<void> clear() async {
+    if (KeeVaultPlatform.isAndroid) {
+      try {
+        // Removes the clip, which unlike writing an empty one does not show the system's "Copied" overlay
+        await _channel.invokeMethod('clear');
+        return;
+      } catch (e) {
+        l.i('Native clipboard clear failed, writing an empty value instead: $e');
+      }
+    }
+    await writeText('');
   }
 }
 
@@ -116,7 +134,7 @@ class KeeClipboard {
     try {
       final current = await backend.readText();
       if (current == null || !_sameHash(_hash(current), expected)) return;
-      await backend.writeText('');
+      await backend.clear();
       l.d('Cleared copied secret from the clipboard');
     } catch (e) {
       // On the web the browser only allows this while the page has focus

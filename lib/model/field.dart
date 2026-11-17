@@ -4,6 +4,7 @@ import 'package:kdbx/kdbx.dart' as kdbx show FieldType;
 import 'package:kdbx/kdbx.dart' hide FieldType;
 import 'package:tuple/tuple.dart';
 
+import '../current_strings.dart';
 import '../generated/l10n.dart';
 import '../extension_methods.dart';
 
@@ -64,7 +65,7 @@ class FieldViewModel {
     bool showIfEmpty = false;
     late StringValue fieldValue = value!;
 
-    S str = S();
+    final S str = CurrentStrings.current;
 
     switch (key?.key) {
       case KdbxKeyCommon.KEY_TITLE:

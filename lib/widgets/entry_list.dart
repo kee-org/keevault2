@@ -147,7 +147,12 @@ class EntryListWidget extends StatelessWidget {
         ),
       );
       items.addAll(
-        matchedEntries.map((e) => Material(color: matchTint, child: EntryListItemWidget(uuid: e.uuid.uuid))),
+        matchedEntries.map(
+          (e) => Material(
+            color: matchTint,
+            child: EntryListItemWidget(uuid: e.uuid.uuid),
+          ),
+        ),
       );
       items.add(_buildSectionSeparator(theme));
     } else if (!matches.isEmpty) {
@@ -485,13 +490,23 @@ Widget entryEditorPage(BuildContext context, KdbxEntry entry, {required CloseCon
     endEditing: (bool keepChanges) {
       close(returnValue: keepChanges);
     },
-    onDelete: () {
-      close(returnValue: false);
-      if (entry.isInRecycleBin) {
-        entry.file!.deleteEntry(entry, true);
-      } else {
-        entry.file!.deleteEntry(entry);
+    onDelete: () async {
+      final permanent = entry.isDeletedPermanently;
+      if (permanent) {
+        // Moving to the bin can be reversed but this cannot, so make sure it was intended
+        final str = S.of(context);
+        final confirmed = await DialogUtils.showConfirmDialog(
+          context: context,
+          params: ConfirmDialogParams(
+            content: str.confirmDeleteEntryPermanently,
+            negativeButtonText: str.alertCancel,
+            positiveButtonText: str.detDelEntryPerm,
+          ),
+        );
+        if (!confirmed) return;
       }
+      close(returnValue: false);
+      entry.file!.deleteEntry(entry, permanent);
       vaultCubit.reemitLoadedState();
     },
     allCustomIcons: entry.file!.body.meta.customIcons.map(

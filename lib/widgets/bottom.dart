@@ -210,6 +210,33 @@ class AccountDrawerWidget extends StatelessWidget {
   }
 }
 
+/// The padding around the content of the bottom bar. Little above and below, so that the centre button can be tall
+/// (the bar is 80dp high), and none at the end because the floating action button's own margin from the screen edge is
+/// accounted for by [BottomBarContent].
+const bottomBarPadding = EdgeInsetsDirectional.fromSTEB(4, 8, 0, 8);
+
+/// The style of the main button in the bottom bar (save the vault, confirm the entry changes). It is taller than the
+/// floating action button beside it and at least as wide as its natural size, and the bar shrinks it to fit
+/// ([BottomBarContent]) only when the screen is too small for it and the floating action button together.
+ButtonStyle bottomBarButtonStyle(BuildContext context, {bool withIcon = false}) => FilledButton.styleFrom(
+  minimumSize: const Size(140, 64),
+  padding: withIcon
+      ? const EdgeInsetsDirectional.only(start: 20, end: 24)
+      : const EdgeInsetsDirectional.symmetric(horizontal: 24),
+  iconSize: 24,
+  textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16),
+);
+
+/// The style of the equivalent button when it is shown above the keyboard instead (the bottom bar is hidden then). The
+/// keyboard leaves little room so it is smaller.
+ButtonStyle aboveKeyboardButtonStyle({bool withIcon = false}) => FilledButton.styleFrom(
+  minimumSize: const Size(80, 48),
+  padding: withIcon
+      ? const EdgeInsetsDirectional.only(start: 16, end: 20)
+      : const EdgeInsetsDirectional.symmetric(horizontal: 20),
+  iconSize: 24,
+);
+
 /// The notch of a bottom bar with a docked floating action button. The notch is cut to the button's actual bounds (the
 /// Scaffold passes them in), so it fits a round button and an extended one (a lozenge of any label width) alike.
 const fabNotchShape = AutomaticNotchedShape(RoundedRectangleBorder(), StadiumBorder());
@@ -234,6 +261,7 @@ double _extendedFabReserveWidth(BuildContext context, String label) {
   // Icon (24) with its spacing (8), padding (16 at the start, 20 at the end), and the default minimum width (80)
   final fabWidth = math.max(80.0, painter.width + 24 + 8 + 16 + 20);
   painter.dispose();
+  // The floating action button's margin from the edge of the screen. The bar has no padding of its own at the end.
   const screenMargin = 16.0;
   return fabWidth + screenMargin + _fabNotchMargin;
 }
@@ -272,6 +300,41 @@ class BottomBarContent extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Whether the vault has changes that the user can save right now
+bool _saveVaultVisible(VaultCubit vaultCubit, VaultLoaded state, {required bool entryEditing}) =>
+    !vaultCubit.isAutofilling() &&
+    !entryEditing &&
+    state.vault.files.current.isDirty &&
+    state is! VaultSaving &&
+    state is! VaultUpdatingLocalFromRemote &&
+    state is! VaultUpdatingLocalFromAutofill;
+
+/// The Save Vault button for above the keyboard, which hides the bottom bar that normally has it. Shows nothing when the
+/// keyboard is not visible ([keyboardVisible]; the caller reads it from outside the Scaffold) or there is nothing to save.
+class SaveVaultAboveKeyboard extends StatelessWidget {
+  const SaveVaultAboveKeyboard({super.key, required this.keyboardVisible});
+
+  final bool keyboardVisible;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!keyboardVisible) return const SizedBox.shrink();
+    final str = S.of(context);
+    return BlocBuilder<VaultCubit, VaultState>(
+      builder: (context, state) {
+        if (state is! VaultLoaded ||
+            !_saveVaultVisible(BlocProvider.of<VaultCubit>(context), state, entryEditing: false)) {
+          return const SizedBox.shrink();
+        }
+        return Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          child: SaveButtonWidget(title: str.saveVault.toUpperCase(), visible: true, aboveKeyboard: true),
+        );
+      },
     );
   }
 }
@@ -324,6 +387,7 @@ class BottomBarWidget extends StatelessWidget {
         return NotchedBottomAppBar(
           shape: fabNotchShape,
           notchMargin: _fabNotchMargin,
+          padding: bottomBarPadding,
           //elevation: 11,
           child: BottomBarContent(
             fabLabel: fabLabel,
@@ -342,13 +406,7 @@ class BottomBarWidget extends StatelessWidget {
                 centreButton ??
                 SaveButtonWidget(
                   title: str.saveVault.toUpperCase(),
-                  visible:
-                      (!vaultCubit.isAutofilling() &&
-                      !entryEditing &&
-                      loadedVaultState.vault.files.current.isDirty &&
-                      loadedVaultState is! VaultSaving &&
-                      loadedVaultState is! VaultUpdatingLocalFromRemote &&
-                      loadedVaultState is! VaultUpdatingLocalFromAutofill),
+                  visible: _saveVaultVisible(vaultCubit, loadedVaultState, entryEditing: entryEditing),
                 ),
           ),
         );
@@ -441,7 +499,10 @@ class SaveButtonWidget extends StatefulWidget {
   final String title;
   final bool visible;
 
-  const SaveButtonWidget({super.key, required this.title, required this.visible});
+  /// Smaller, for when it is shown above the keyboard rather than in the bottom bar
+  final bool aboveKeyboard;
+
+  const SaveButtonWidget({super.key, required this.title, required this.visible, this.aboveKeyboard = false});
 
   @override
   State<SaveButtonWidget> createState() => _SaveButtonWidgetState();
@@ -454,6 +515,7 @@ class _SaveButtonWidgetState extends State<SaveButtonWidget> {
       opacity: widget.visible ? 1.0 : 0.0,
       duration: Duration(milliseconds: 300),
       child: FilledButton(
+        style: widget.aboveKeyboard ? aboveKeyboardButtonStyle() : bottomBarButtonStyle(context),
         onPressed: () async {
           if (!widget.visible) return;
           final iam = InAppMessengerWidget.of(context);

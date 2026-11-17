@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kdbx/kdbx.dart';
@@ -169,6 +170,29 @@ void main() {
   });
 
   group('AddEntry', () {
+    test('the vault default username is not applied: KeePassRPC leaves UserName to the client', () async {
+      final file = _newVault();
+      file.body.meta.defaultUserName.set('default@example.com');
+      final h = _Harness(file);
+
+      await h.send('AddEntry', [
+        _entry2(title: 'No username', urls: ['https://a.example.com/']),
+        null,
+        '',
+      ]);
+      await h.send('AddEntry', [
+        _entry2(title: 'With username', urls: ['https://b.example.com/'], fields: [_field('UserName', 'client')]),
+        null,
+        '',
+      ]);
+
+      final byTitle = {
+        for (final e in file.body.rootGroup.entries.values) e.getString(KdbxKeyCommon.TITLE)!.getText(): e,
+      };
+      expect(byTitle['No username']!.getString(KdbxKeyCommon.USER_NAME)?.getText() ?? '', isEmpty);
+      expect(byTitle['With username']!.getString(KdbxKeyCommon.USER_NAME)?.getText(), 'client');
+    });
+
     test('an unknown parent gives the home group, and a known one gives that group', () async {
       final file = _newVault();
       final level = file.createGroup(parent: file.body.rootGroup, name: 'Level');
@@ -533,6 +557,44 @@ void main() {
         'version': 7,
       });
     });
+
+    test(
+      'the same settings and version again write nothing (no new modification time, no SettingsChanged bump)',
+      () async {
+        final file = _newVault();
+        final h = _Harness(file);
+        await withClock(
+          Clock.fixed(DateTime.utc(2030, 1, 1)),
+          () => h.send('UpdateAddonSettings', [
+            {'a': 1},
+            3,
+          ]),
+        );
+        final stored = file.body.meta.customData['KeeVault.Config'];
+        final settingsChanged = file.body.meta.settingsChanged.get();
+        expect(stored?.lastModified, DateTime.utc(2030, 1, 1));
+
+        final reply = await withClock(
+          Clock.fixed(DateTime.utc(2031, 1, 1)),
+          () => h.send('UpdateAddonSettings', [
+            {'a': 1},
+            3,
+          ]),
+        );
+        expect(reply['result'], isNull);
+        expect(file.body.meta.customData['KeeVault.Config'], stored);
+        expect(file.body.meta.settingsChanged.get(), settingsChanged);
+
+        await withClock(
+          Clock.fixed(DateTime.utc(2032, 1, 1)),
+          () => h.send('UpdateAddonSettings', [
+            {'a': 2},
+            3,
+          ]),
+        );
+        expect(file.body.meta.customData['KeeVault.Config']?.lastModified, DateTime.utc(2032, 1, 1));
+      },
+    );
 
     test('a configuration over 500,000 characters is refused and nothing changes', () async {
       final file = _newVault();

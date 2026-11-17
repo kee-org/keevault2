@@ -434,8 +434,8 @@ class KprpcEntryWriter {
 
 /// `UpdateAddonSettings` (Kee Vault 1: `updateAddonSettings` in `kee-vault-embedded-config-model.js`). The [settings]
 /// are merged shallowly into the addon preferences, the addon version is set, and the result is saved in the vault's
-/// `KeeVault.Config`. Nothing is changed when the result is longer than [kprpcAddonSettingsRefuseLength] characters.
-/// Values are never logged, only the length.
+/// `KeeVault.Config`. Nothing is changed when the result is the same as what is stored, or when it is longer than
+/// [kprpcAddonSettingsRefuseLength] characters. Values are never logged, only the length.
 void kprpcUpdateAddonSettings(k.KdbxFile file, Map<String, dynamic>? settings, int version) {
   final meta = file.body.meta;
   final current = meta.keeVaultSettings;
@@ -448,6 +448,9 @@ void kprpcUpdateAddonSettings(k.KdbxFile file, Map<String, dynamic>? settings, i
   addon['version'] = version;
 
   final updated = current.copyWith(addon: addon);
+  // Nothing is written when nothing changed: a write stamps the whole of KeeVault.Config as newer and bumps
+  // SettingsChanged, which another device's change to it would then lose to when the files are merged.
+  if (updated == current) return;
   final length = updated.toJson().length;
   if (length > kprpcAddonSettingsRefuseLength) {
     l.w('Kee settings would be $length characters, over the $kprpcAddonSettingsRefuseLength limit: not saved');

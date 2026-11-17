@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:logger/logger.dart';
+import 'package:keevault/generated_password_backups.dart';
 import 'package:keevault/kprpc/jsonrpc/dispatcher.dart';
 import 'package:keevault/kprpc/service/kdbx_to_dto.dart';
 import 'package:keevault/kprpc/service/kprpc_entry_configuration.dart';
@@ -299,29 +301,27 @@ void main() {
       expect((await server.call('GeneratePasswordWithoutBackup', '["High"]'))['result'], 'pw:High');
     });
 
-    test(
-      'BackupGeneratedPassword answers null for a normal call and for missing parameters, and generates nothing',
-      () async {
-        final port = FakeKprpcVaultPort(
-          openFile: await _freshMainVault(),
-          identity: _identity,
-          passwordProfileNames: const ['High'],
-        );
-        final server = _Server(port);
+    test('BackupGeneratedPassword answers null for a normal call and for missing parameters, and generates nothing '
+        '(backups are off in the fixture)', () async {
+      final port = FakeKprpcVaultPort(
+        openFile: await _freshMainVault(),
+        identity: _identity,
+        passwordProfileNames: const ['High'],
+      );
+      final server = _Server(port);
 
-        final normal = await server.call('BackupGeneratedPassword', '["pw:High","https://a.example/"]');
-        expect(normal.containsKey('error'), isFalse);
-        expect(normal.containsKey('result'), isTrue);
-        expect(normal['result'], isNull, reason: 'never false: the extension drops result false');
+      final normal = await server.call('BackupGeneratedPassword', '["pw:High","https://a.example/"]');
+      expect(normal.containsKey('error'), isFalse);
+      expect(normal.containsKey('result'), isTrue);
+      expect(normal['result'], isNull, reason: 'never false: the extension drops result false');
 
-        for (final params in ['[]', '["pw:High"]']) {
-          final reply = await server.call('BackupGeneratedPassword', params);
-          expect(reply.containsKey('error'), isFalse, reason: params);
-          expect(reply['result'], isNull, reason: params);
-        }
-        expect(port.generatedProfiles, isEmpty, reason: 'backing up a password generates nothing');
-      },
-    );
+      for (final params in ['[]', '["pw:High"]']) {
+        final reply = await server.call('BackupGeneratedPassword', params);
+        expect(reply.containsKey('error'), isFalse, reason: params);
+        expect(reply['result'], isNull, reason: params);
+      }
+      expect(port.generatedProfiles, isEmpty, reason: 'backing up a password generates nothing');
+    });
 
     test('BackupGeneratedPassword never logs the password it is given', () async {
       const secret = 'SECRET-BACKUP-PW-5521';
@@ -348,6 +348,154 @@ void main() {
           'BackupGeneratedPassword',
         ]),
       );
+    });
+  });
+
+  group('generated password backups', () {
+    const profile = '{"length":6,"allowedChars":"z"}';
+
+    Future<KdbxFile> vault({required bool backups}) async {
+      final file = await _freshMainVault();
+      GeneratedPasswordBackups.setEnabled(file, backups);
+      return file;
+    }
+
+    /// The backups in [file] as (password, url), after the queued writes have run
+    Future<List<(String, String)>> backups(KdbxFile file) async {
+      await pumpEventQueue();
+      return [
+        for (final e in GeneratedPasswordBackups.findGroup(file)?.entries.values ?? const <KdbxEntry>[])
+          (e.getString(KdbxKeyCommon.PASSWORD)!.getText(), e.getString(KdbxKeyCommon.URL)?.getText() ?? ''),
+      ];
+    }
+
+    test('are off in the fixture vault', () async {
+      expect(GeneratedPasswordBackups.isEnabled(await _freshMainVault()), isFalse);
+    });
+
+    test('with the setting off, no method stores one or asks for a write', () async {
+      final file = await vault(backups: false);
+      final port = FakeKprpcVaultPort(openFile: file, identity: _identity);
+      final server = _Server(port);
+      await server.call('GeneratePassword', '["High","https://a.example/"]');
+      await server.call('GeneratePasswordFromProfile', '[$profile,"https://a.example/"]');
+      expect((await server.call('BackupGeneratedPassword', '["pw","https://a.example/"]'))['result'], isNull);
+      expect(await backups(file), isEmpty);
+      expect(port.appliedEntryUuids, isEmpty);
+      expect(GeneratedPasswordBackups.findGroup(file), isNull);
+    });
+
+    test('BackupGeneratedPassword stores the password and url through the write queue', () async {
+      final file = await vault(backups: true);
+      final port = FakeKprpcVaultPort(openFile: file, identity: _identity);
+      final server = _Server(port);
+      final reply = await server.call('BackupGeneratedPassword', '["used-pw","https://a.example/signup"]');
+      expect(reply['result'], isNull);
+      expect(reply.containsKey('error'), isFalse);
+      expect(await backups(file), [('used-pw', 'https://a.example/signup')]);
+      expect(port.appliedEntryUuids, [null], reason: 'a change to no entry in particular');
+      final entry = GeneratedPasswordBackups.findGroup(file)!.entries.values.single;
+      expect(
+        entry.getString(KdbxKeyCommon.NOTES)!.getText(),
+        GeneratedPasswordBackups.notesFor(GeneratedPasswordSource.kee),
+      );
+      expect(entry.browserSettings.matcherConfigs.map((m) => m.matcherType), contains(EntryMatcherType.Hide));
+    });
+
+    test('BackupGeneratedPassword without a url stores the password with none', () async {
+      final file = await vault(backups: true);
+      final server = _Server(FakeKprpcVaultPort(openFile: file, identity: _identity));
+      await server.call('BackupGeneratedPassword', '["used-pw"]');
+      await server.call('BackupGeneratedPassword', '["used-pw-2",null]');
+      expect(await backups(file), [('used-pw', ''), ('used-pw-2', '')]);
+    });
+
+    test('GeneratePassword and GeneratePasswordFromProfile store what they answer, as C# does', () async {
+      final file = await vault(backups: true);
+      final server = _Server(FakeKprpcVaultPort(openFile: file, identity: _identity));
+      expect((await server.call('GeneratePassword', '["Pin4","https://a.example/"]'))['result'], 'pw:Pin4');
+      expect((await server.call('GeneratePasswordFromProfile', '[$profile,"https://b.example/"]'))['result'], 'zzzzzz');
+      expect(await backups(file), [('pw:Pin4', 'https://a.example/'), ('zzzzzz', 'https://b.example/')]);
+    });
+
+    test('the WithoutBackup methods store nothing', () async {
+      final file = await vault(backups: true);
+      final port = FakeKprpcVaultPort(openFile: file, identity: _identity);
+      final server = _Server(port);
+      expect((await server.call('GeneratePasswordWithoutBackup', '["Pin4"]'))['result'], 'pw:Pin4');
+      expect((await server.call('GeneratePasswordFromProfileWithoutBackup', '[$profile]'))['result'], 'zzzzzz');
+      expect(await backups(file), isEmpty);
+      expect(port.appliedEntryUuids, isEmpty);
+    });
+
+    test('nothing is stored for an unknown profile, an invalid profile, or a missing or empty password', () async {
+      final file = await vault(backups: true);
+      final port = FakeKprpcVaultPort(openFile: file, identity: _identity);
+      final server = _Server(port);
+      expect((await server.call('GeneratePassword', '["Nope","https://a.example/"]'))['result'], '');
+      final invalid = await server.call('GeneratePasswordFromProfile', '[{"length":0,"allowedChars":"z"},"u"]');
+      expect(invalid.containsKey('error'), isTrue);
+      for (final params in ['[]', '[null,"https://a.example/"]', '["","https://a.example/"]', '[42,"u"]']) {
+        expect((await server.call('BackupGeneratedPassword', params))['result'], isNull, reason: params);
+      }
+      expect(await backups(file), isEmpty);
+      expect(port.appliedEntryUuids, isEmpty);
+    });
+
+    test('a locked vault stores nothing and does not ask for an unlock, as C# skips the backup', () async {
+      final port = FakeKprpcVaultPort(openFile: null, identity: _identity);
+      final server = _Server(port);
+      expect((await server.call('GeneratePassword', '["High","https://a.example/"]'))['result'], 'pw:High');
+      expect((await server.call('BackupGeneratedPassword', '["pw","https://a.example/"]'))['result'], isNull);
+      await pumpEventQueue();
+      expect(port.appliedEntryUuids, isEmpty);
+      expect(port.unlockRequests, 0);
+    });
+
+    test('the reply does not wait for the write, and the setting is read again when the write runs', () async {
+      final file = await vault(backups: true);
+      final port = _HeldWritesPort(file);
+      final server = _Server(port);
+      expect((await server.call('GeneratePassword', '["High","https://a.example/"]'))['result'], 'pw:High');
+      expect((await server.call('BackupGeneratedPassword', '["kept","https://a.example/"]'))['result'], isNull);
+      expect(port.held, hasLength(2));
+      port.release(0);
+      GeneratedPasswordBackups.setEnabled(file, false);
+      port.release(1);
+      expect(await backups(file), [('pw:High', 'https://a.example/')]);
+    });
+
+    test('a write that fails is logged without the password and the reply is unchanged', () async {
+      const secret = 'SECRET-BACKUP-FAIL-7731';
+      final logs = <String>[];
+      void capture(OutputEvent event) => logs.addAll(event.lines);
+      Logger.addOutputListener(capture);
+      addTearDown(() => Logger.removeOutputListener(capture));
+
+      final file = await vault(backups: true);
+      final server = _Server(_FailingWritesPort(file));
+      final reply = await server.call('BackupGeneratedPassword', '["$secret","https://a.example/"]');
+      expect(reply['result'], isNull);
+      expect(reply.containsKey('error'), isFalse);
+      await pumpEventQueue();
+      final logged = logs.join('\n');
+      expect(logged, contains('generated password backup could not be stored (KprpcMethodException)'));
+      expect(logged, isNot(contains(secret)));
+      expect(await backups(file), isEmpty);
+    });
+
+    test('a stored backup never logs the password', () async {
+      const secret = 'SECRET-BACKUP-STORED-4410';
+      final logs = <String>[];
+      void capture(OutputEvent event) => logs.addAll(event.lines);
+      Logger.addOutputListener(capture);
+      addTearDown(() => Logger.removeOutputListener(capture));
+
+      final file = await vault(backups: true);
+      final server = _Server(FakeKprpcVaultPort(openFile: file, identity: _identity));
+      await server.call('BackupGeneratedPassword', '["$secret","https://a.example/"]');
+      expect(await backups(file), [(secret, 'https://a.example/')]);
+      expect(logs.join('\n'), isNot(contains(secret)));
     });
   });
 
@@ -510,4 +658,29 @@ void main() {
       expect(port.problems, isNotEmpty);
     });
   });
+}
+
+/// Holds every write until the test releases it, as the real write queue does while the vault is busy
+class _HeldWritesPort extends FakeKprpcVaultPort {
+  _HeldWritesPort(KdbxFile file) : super(openFile: file, identity: _identity);
+
+  final List<void Function()> held = [];
+
+  @override
+  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid}) {
+    final completer = Completer<T>();
+    held.add(() => completer.complete(super.applyChange(change, entryUuid: entryUuid)));
+    return completer.future;
+  }
+
+  void release(int index) => held[index]();
+}
+
+/// Refuses every write, as the real write queue does when the vault stays busy
+class _FailingWritesPort extends FakeKprpcVaultPort {
+  _FailingWritesPort(KdbxFile file) : super(openFile: file, identity: _identity);
+
+  @override
+  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid}) async =>
+      throw const KprpcMethodException('Kee Vault is busy. Please try again.');
 }

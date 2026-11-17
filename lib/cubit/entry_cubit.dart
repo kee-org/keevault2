@@ -39,7 +39,8 @@ class EntryCubit extends Cubit<EntryState> {
     final vm = EditEntryViewModel.create(file.body.rootGroup);
     final values = <KdbxKey, StringValue>{
       KdbxKeyCommon.TITLE: PlainValue(draft.title),
-      KdbxKeyCommon.USER_NAME: PlainValue(draft.username),
+      // Only a username Android captured replaces the vault's default username that a new entry starts with
+      if (draft.username.isNotEmpty) KdbxKeyCommon.USER_NAME: PlainValue(draft.username),
       KdbxKeyCommon.PASSWORD: draft.password,
       if (draft.url != null) KdbxKeyCommon.URL: PlainValue(draft.url!),
     };

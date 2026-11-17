@@ -47,7 +47,7 @@ Future<void> _pumpView(WidgetTester tester, _FakeMessagesService fake, User user
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-      supportedLocales: S.delegate.supportedLocales,
+      supportedLocales: S.supportedLocales,
       home: Scaffold(
         body: SupportMessagesView(service: fake, user: user),
       ),

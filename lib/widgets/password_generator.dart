@@ -1,19 +1,29 @@
+import 'dart:async';
+
 import 'package:fluro/fluro.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:keevault/config/app.dart';
 import 'package:keevault/config/routes.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
+import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/logging/logger.dart';
 import 'package:keevault/model/password_generator_profile.dart';
 import 'package:keevault/password_generation.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
 
 import '../kee_clipboard.dart';
+import '../current_strings.dart';
 import '../generated/l10n.dart';
 import 'coloured_safe_area_widget.dart';
 
-S _str = S();
+S get _str => CurrentStrings.current;
 
+/// The password generator. Opened with [apply] (from the entry editor's password field) it hands the password to the
+/// editor. Opened without it (the standalone generator, from the menu or for Kee) it copies the password and, when the
+/// vault's "Backup generated passwords" setting is on, stores a backup of it ([VaultCubit.backupGeneratedPassword]).
+/// Only a copied password is backed up: one that is never used leaves nothing behind, and one applied to an entry is
+/// saved in that entry.
 class PasswordGeneratorWidget extends StatefulWidget {
   final Function? apply;
   const PasswordGeneratorWidget({super.key, this.apply});
@@ -115,7 +125,10 @@ class _PasswordGeneratorWidgetState extends State<PasswordGeneratorWidget> with 
                 if (widget.apply != null) {
                   widget.apply!(_currentPassword);
                 } else {
-                  await KeeClipboard.set(_currentPassword, true);
+                  final password = _currentPassword;
+                  final backUp = _backUpLater(context);
+                  await KeeClipboard.set(password, true);
+                  unawaited(backUp(password));
                 }
                 navigator.pop(true);
               },
@@ -129,6 +142,23 @@ class _PasswordGeneratorWidgetState extends State<PasswordGeneratorWidget> with 
         setState(() => _currentPassword = _generate(generatorState.current));
       },
     );
+  }
+
+  /// What backs up a copied password, made while [context] is still usable. It runs after the generator has closed, so
+  /// a failure is shown by the app's messenger. A password that is not backed up because the setting is off, or no
+  /// vault is open, is not a failure.
+  static Future<void> Function(String password) _backUpLater(BuildContext context) {
+    final vaultCubit = BlocProvider.of<VaultCubit>(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = S.of(context).generatedPasswordBackupFailed;
+    return (password) async {
+      try {
+        await vaultCubit.backupGeneratedPassword(password);
+      } catch (e) {
+        l.w('The generated password could not be backed up: ${e.runtimeType}');
+        messenger?.showSnackBar(SnackBar(content: Text(failed), duration: const Duration(seconds: 8)));
+      }
+    };
   }
 
   Widget _profileChooser(BuildContext context, GeneratorProfilesEnabled generatorState) {

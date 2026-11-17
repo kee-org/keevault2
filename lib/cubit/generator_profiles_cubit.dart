@@ -42,9 +42,31 @@ class GeneratorProfilesCubit extends Cubit<GeneratorProfilesState> {
     }
   }
 
+  /// The device setting that holds the time (milliseconds since the epoch) of the user's last change to the presets
+  /// that has not been stored in a vault yet, or 0 when there is none. See [SyncedAppSettings.adoptGeneratorPresets].
+  static const localEditKey = 'generatorPresetsLocalEditAt';
+
+  /// Stores the presets in the vault that is open, and saves it, or returns false when that did not happen (no vault is
+  /// open, it stayed busy or the save failed). The app sets it on the vault cubit's start. The presets to store are
+  /// the device's own copy as it is when the function runs, so that changes are never stored out of order.
+  Future<bool> Function()? vaultWriter;
+
+  /// Keeps the presets on the device (the vault is the source of truth, and the device's copy is a cache of it that the
+  /// generator uses when no vault is open) and then stores them in the open vault.
   Future<void> persistLatestSettings(PasswordGeneratorProfileSettings settings) async {
+    final editedAt = DateTime.now().toUtc().millisecondsSinceEpoch;
     await Settings.setValue('generatorPresets', settings.toJson());
-    await Settings.setValue('embeddedConfigUpdatedAtGeneratorPresets', DateTime.now().toUtc().millisecondsSinceEpoch);
+    // Until a vault has them, so that a change made with no vault open is stored in the next one that is
+    await Settings.setValue(localEditKey, editedAt);
+    var stored = false;
+    try {
+      stored = await vaultWriter?.call() ?? false;
+    } catch (e) {
+      l.w('The password generator presets could not be stored in the vault: ${e.runtimeType}');
+    }
+    if (stored && (Settings.getValue<int>(localEditKey) ?? 0) == editedAt) {
+      await Settings.setValue(localEditKey, 0);
+    }
   }
 
   Future<void> renameProfile(String oldName, String requestedName) async {

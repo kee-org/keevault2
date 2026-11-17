@@ -5,7 +5,7 @@ import 'package:keevault/widgets/dialog_utils.dart';
 
 Widget _app(Widget Function(BuildContext) opener) => MaterialApp(
   localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-  supportedLocales: S.delegate.supportedLocales,
+  supportedLocales: S.supportedLocales,
   home: Builder(
     builder: (context) => Scaffold(body: Center(child: opener(context))),
   ),

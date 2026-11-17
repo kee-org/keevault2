@@ -23,7 +23,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
-      supportedLocales: S.delegate.supportedLocales,
+      supportedLocales: S.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
           child: VaultAccountCredentialsWidget(

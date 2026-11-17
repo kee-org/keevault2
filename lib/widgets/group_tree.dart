@@ -9,6 +9,7 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/cubit/filter_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
+import 'package:keevault/extension_methods.dart';
 import 'package:keevault/generated/l10n.dart';
 
 import 'dialog_utils.dart';
@@ -36,7 +37,7 @@ class GroupTreeWidget extends StatelessWidget {
           final nodes = [
             Node<GroupData>(
               key: root.uuid.uuid,
-              label: root.name.get() ?? 'My Kee Vault',
+              label: state.vault.files.current.displayName,
               data: GroupData(uuid: root.uuid.uuid, isDeleted: false, isMovable: false),
               expanded: true,
               children: kdbxGroupToNodes(root, 1, (group) => group != bin),
@@ -357,7 +358,7 @@ class _GroupTreeListWidgetState extends State<GroupTreeListWidget> {
             if (isSelected) {
               BlocProvider.of<FilterCubit>(context).changeGroup(null);
             }
-            _deleteGroup(uuid, false);
+            _deleteGroup(uuid);
           },
         ),
       if (data.isDeleted)
@@ -367,7 +368,7 @@ class _GroupTreeListWidgetState extends State<GroupTreeListWidget> {
             if (isSelected) {
               BlocProvider.of<FilterCubit>(context).changeGroup(null);
             }
-            _deleteGroup(uuid, true);
+            _deleteGroup(uuid);
           },
         ),
       if (data.isDeleted)
@@ -435,9 +436,11 @@ class _GroupTreeListWidgetState extends State<GroupTreeListWidget> {
     }
   }
 
-  void _deleteGroup(String uuid, bool permanent) async {
+  void _deleteGroup(String uuid) async {
     final str = S.of(context);
     final vaultCubit = BlocProvider.of<VaultCubit>(context);
+    // Permanent when the group is in the bin already or the vault settings turn the bin off
+    final permanent = vaultCubit.findGroupByUuid(uuid)?.isDeletedPermanently ?? true;
     final confirmed = await ConfirmDialog(
       params: ConfirmDialogParams(
         positiveButtonText: permanent ? str.detDelEntryPerm : str.detDelEntry,

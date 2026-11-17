@@ -12,6 +12,7 @@ import 'package:keevault/config/synced_app_settings.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/extension_methods.dart';
+import 'package:keevault/generated_password_backups.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/password_mismatch_recovery_situation.dart';
@@ -19,7 +20,11 @@ import 'package:keevault/password_strength.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/vault_backend/user.dart';
+import 'package:keevault/model/password_generator_profile.dart';
+import 'package:keevault/vault_settings/vault_generator_presets.dart';
+import 'package:keevault/vault_settings/vault_settings.dart';
 import 'package:keevault/web/kv1_recovery.dart';
+import 'package:matomo_tracker/matomo_tracker.dart';
 
 import '../async_helpers.dart';
 import '../credentials/credential_lookup_result.dart';
@@ -31,7 +36,7 @@ import '../kee_clipboard.dart';
 import '../logging/logger.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:keevault/generated/l10n.dart';
+import 'package:keevault/current_strings.dart';
 import 'package:keevault/model/entry.dart';
 
 import 'account_cubit.dart';
@@ -65,6 +70,42 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     this.onFreeVaultSaved,
     this.onVaultSaved,
   }) : super(const VaultInitial());
+
+  Future<void> _generatorPresetsWrites = Future<void>.value();
+
+  /// Stores the device's password generator presets in the open vault and saves it as a user edit does
+  /// ([applyExternalChange]), after any earlier store has finished, and waits for a busy vault for up to 30 seconds.
+  /// Returns false when they were not stored: no vault is open, the app is in autofill mode, the vault stayed busy, or
+  /// the save failed (the change stays in the open vault and goes with the next save). The app sets this as
+  /// [GeneratorProfilesCubit.vaultWriter], as the vault is the source of truth for the presets.
+  Future<bool> storeGeneratorPresets() {
+    final result = _generatorPresetsWrites.then((_) => _storeGeneratorPresetsNow());
+    _generatorPresetsWrites = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  Future<bool> _storeGeneratorPresetsNow() async {
+    if (isAutofilling()) return false;
+    final deadline = DateTime.now().add(const Duration(seconds: 30));
+    while (true) {
+      final current = state;
+      if (current is! VaultLoaded) return false;
+      if (!isBusyState(current)) break;
+      final remaining = deadline.difference(DateTime.now());
+      if (remaining <= Duration.zero || !await _waitUntilNotBusy(remaining)) return false;
+    }
+    final presets = PasswordGeneratorProfileSettings.fromStorage();
+    if (VaultGeneratorPresets.effective((state as VaultLoaded).vault.files.current)?.settings == presets) return true;
+    try {
+      await applyExternalChange<void>((file) => VaultGeneratorPresets.write(file, presets));
+      return true;
+    } on VaultExternalChangeRefused {
+      return false;
+    } catch (e) {
+      l.w('The password generator presets could not be saved in the vault: ${e.runtimeType}');
+      return false;
+    }
+  }
 
   /// Called after every local save that is not the auto-lock's own, whatever caused it: the save button, a save
   /// shortcut, an autofill association, or a change from the browser extension (including anything it writes, such as
@@ -338,11 +379,21 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     } else {
       emit(VaultLoaded(vault));
     }
-    await SyncedAppSettings.import(_generatorProfilesCubit, vault.files.current.body.meta.keeVaultSettings);
+    await _adoptGeneratorPresets(vault.files.current, mayWrite: !isAutofilling());
     if (user != null && !isAutofilling() && immediateRemoteRefresh) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await refresh(user);
       });
+    }
+  }
+
+  /// Makes the device's copy of the password generator presets match the vault's ([SyncedAppSettings]). Never fails.
+  Future<void> _adoptGeneratorPresets(KdbxFile file, {required bool mayWrite}) async {
+    try {
+      // A change that it makes to [file] (see there) is stored by the next save
+      await SyncedAppSettings.adoptGeneratorPresets(_generatorProfilesCubit, file, mayWrite: mayWrite);
+    } catch (e, st) {
+      l.w('Could not update the password generator presets from the vault', error: e, stackTrace: st);
     }
   }
 
@@ -501,7 +552,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       emitKeeMissingPrimaryDBExceptionError();
       return;
     } on KeeSubscriptionExpiredException {
-      emitError(S.current.expiredWhileSignedIn, forceNotLoaded: true);
+      emitError(CurrentStrings.current.expiredWhileSignedIn, forceNotLoaded: true);
       return;
     } on KeeAccountUnverifiedException {
       _accountCubit.emailUnverified();
@@ -789,7 +840,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         return;
       } on KeeSubscriptionExpiredException {
         emitError(
-          '${S.current.expiredWhileSignedIn} Unfortunately if you were in the middle of making a change, you will have to make it again when your subscription has been re-activated so we recommend doing so quickly while it is still fresh in your mind.',
+          '${CurrentStrings.current.expiredWhileSignedIn} Unfortunately if you were in the middle of making a change, you will have to make it again when your subscription has been re-activated so we recommend doing so quickly while it is still fresh in your mind.',
           forceNotLoaded: true,
         );
         return;
@@ -1110,14 +1161,11 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       );
     } else if (currentVaultFile == null || (!currentVaultFile!.files.current.isDirty && !entryBeingEdited)) {
       // We can immediately apply the pending update to the active vault the user is viewing
-      return LocalVaultFile(
-        mergeResult.copyWithAppliedPendingUpdate(newCurrent),
-        local.lastOpenedAt,
-        local.persistedAt,
-        local.uuid,
-        local.etag,
-        local.versionId,
-      );
+      final applied = mergeResult.copyWithAppliedPendingUpdate(newCurrent);
+      // If another device changed the key derivation parameters (vault settings), the result stored for quick unlock
+      // is out of date now. The merge has just derived and cached the new one.
+      await _refreshQuickUnlockKdfResult(applied.current);
+      return LocalVaultFile(applied, local.lastOpenedAt, local.persistedAt, local.uuid, local.etag, local.versionId);
     } else {
       // Keep the active vault the same but ensure we track that we have a pending merge
       // result ready for further merging once the user has finished their current task
@@ -1250,7 +1298,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           l.e('Auto-lock save failed so the vault stays open', error: e, stackTrace: st);
           // Do not stay in the saving state, which would refuse every later save
           emit(VaultLoaded(currentVaultFile!));
-          emitError(S.current.autoLockSaveFailed, toast: true);
+          emitError(CurrentStrings.current.autoLockSaveFailed, toast: true);
           return false;
         }
         final after = state;
@@ -1286,7 +1334,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       return;
     }
     // Only entries with unsaved edits get the label, so the user can find and check what was saved while locked
-    final labelName = S.current.savedDuringLockLabel;
+    final labelName = CurrentStrings.current.savedDuringLockLabel;
     if (!editing.tags.any((t) => t.lowercase == labelName.toLowerCase())) {
       _entryCubit.update(tags: [...editing.tags, Tag(labelName, true)]);
     }
@@ -1448,6 +1496,134 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     return result;
   }
 
+  /// Stores a backup of [password], which the user has just copied from the app's own password generator, when the
+  /// open vault's "Backup generated passwords" setting is on ([GeneratedPasswordBackups]), and saves it as a user edit
+  /// does ([applyExternalChange]). A busy vault (for example one that is syncing) is waited for, for up to
+  /// [busyTimeout].
+  ///
+  /// Returns true when the backup was stored and saved, and false when there was nothing to store: the password is
+  /// empty, the setting is off, or no vault is open (also when it is locked while this waits). Throws
+  /// [VaultExternalChangeRefused] when the vault stays busy, and passes on a failed save, after which the backup stays
+  /// in the open vault and goes with the next save. The password is never logged.
+  Future<bool> backupGeneratedPassword(String password, {Duration busyTimeout = const Duration(seconds: 120)}) async {
+    if (password.isEmpty) return false;
+    final deadline = DateTime.now().add(busyTimeout);
+    while (true) {
+      final current = state;
+      if (current is! VaultLoaded || !GeneratedPasswordBackups.isEnabled(current.vault.files.current)) return false;
+      if (!isBusyState(current)) {
+        await applyExternalChange<void>(
+          (file) => GeneratedPasswordBackups.add(file, password: password, source: GeneratedPasswordSource.generator),
+        );
+        return true;
+      }
+      final remaining = deadline.difference(DateTime.now());
+      if (remaining <= Duration.zero || !await _waitUntilNotBusy(remaining)) {
+        throw const VaultExternalChangeRefused(busy: true);
+      }
+    }
+  }
+
+  /// Completes with true once the state is not a busy [VaultLoaded] (it may then be idle or not loaded at all), or with
+  /// false when [timeout] passes first or the cubit closes.
+  Future<bool> _waitUntilNotBusy(Duration timeout) {
+    final completer = Completer<bool>();
+    late final StreamSubscription<VaultState> subscription;
+    late final Timer timer;
+    void finish(bool value) {
+      if (completer.isCompleted) return;
+      completer.complete(value);
+      timer.cancel();
+      unawaited(subscription.cancel());
+    }
+
+    timer = Timer(timeout, () => finish(false));
+    subscription = stream.listen((s) {
+      if (s is! VaultLoaded || !isBusyState(s)) finish(true);
+    }, onDone: () => finish(false));
+    return completer.future;
+  }
+
+  /// Writes [next], the draft of the vault settings screen, into the open vault and saves it (a local save, then an
+  /// upload when online, as for any user edit). Returns what changed, which is empty when nothing did, in which case
+  /// nothing is saved.
+  ///
+  /// Pass [initial], the settings the draft was started from, so that only the fields the user edited are written (see
+  /// [VaultSettings.editsAppliedTo]) and a change that reached the vault meanwhile, such as from a merge with another
+  /// device, is not undone by the untouched fields.
+  ///
+  /// Throws [VaultSettingsRefused] when no vault is loaded or when it is busy (see [isBusyState]). Nothing is changed
+  /// then. Unlike [accountChangeBlockedReason] this does not refuse because of unsaved edits: the settings live in the
+  /// vault's metadata and a save writes whatever is current, as any other save does, while an entry that is open in the
+  /// editor keeps its own draft and is not touched. Throws [ArgumentError] (before anything is written) if the draft is
+  /// invalid (see [VaultSettings.invalidFields]) and passes on the error if the save fails. After a failed save the
+  /// changes stay applied in memory and the file stays unsaved, so calling this again with the same draft saves them.
+  ///
+  /// A changed key derivation (password security boost) gets a new salt and is picked up by other devices when they
+  /// merge (see [VaultSettings.apply]). The save derives and caches the new key, so the key derivation result stored for
+  /// quick unlock on this device is refreshed afterwards ([QuickUnlocker.refreshKdfResult], which unlike a password
+  /// change does not extend the quick unlock expiry). The account (SRP) credentials do not depend on the vault's key
+  /// derivation, so they are not touched.
+  Future<VaultSettingsChanges> applyVaultSettings(VaultSettings next, {VaultSettings? initial}) async {
+    final current = state;
+    if (current is! VaultLoaded) throw const VaultSettingsRefused(busy: false);
+    if (isBusyState(current)) throw const VaultSettingsRefused(busy: true);
+
+    final vault = current.vault;
+    final file = vault.files.current;
+    final draft = initial == null ? next : next.editsAppliedTo(initial: initial, latest: VaultSettings.read(file));
+    final changes = VaultSettings.apply(file, draft);
+    if (changes.isEmpty && !_vaultSettingsSaveFailed) return changes;
+
+    try {
+      await save(_accountCubit.currentUserIfKnown);
+    } catch (e, st) {
+      l.e('Vault settings could not be saved', error: e, stackTrace: st);
+      _vaultSettingsSaveFailed = true;
+      // Do not stay in the saving state, which would refuse every later save
+      if (state is VaultSaving) emit(VaultLoaded(vault));
+      rethrow;
+    }
+    _vaultSettingsSaveFailed = false;
+
+    // The new key derivation result is in the cache now. Idempotent, so also repairs a failed refresh of an earlier
+    // attempt, and it never fails the save that has already succeeded.
+    final savedFile = currentVaultFile?.files.current;
+    if (savedFile != null) await _refreshQuickUnlockKdfResult(savedFile);
+    _trackVaultSettingsChanged(changes);
+    return changes;
+  }
+
+  /// A save of vault settings failed after they were applied to the open file, so the next apply must save even if the
+  /// settings are then already in the file
+  bool _vaultSettingsSaveFailed = false;
+
+  /// Makes the key derivation result that quick unlock stores match [file]'s key derivation parameters. Failures are
+  /// logged only: the worst case is a slower quick unlock (the key is derived again) rather than a failed one.
+  Future<void> _refreshQuickUnlockKdfResult(KdbxFile file) async {
+    try {
+      await _qu.refreshKdfResult(file.credentials, await file.kdfCacheKey);
+    } catch (e, st) {
+      l.w('Could not refresh the key derivation result stored for quick unlock', error: e, stackTrace: st);
+    }
+  }
+
+  /// Field names only, never values
+  void _trackVaultSettingsChanged(VaultSettingsChanges changes) {
+    if (changes.isEmpty) return;
+    try {
+      MatomoTracker.instance.trackEvent(
+        eventInfo: EventInfo(
+          category: 'VaultSettings',
+          action: 'saved',
+          name: (changes.fields.map((f) => f.name).toList()..sort()).join(','),
+        ),
+      );
+    } catch (e) {
+      l.w('Failed to track vault settings event: ${e.runtimeType}');
+    }
+  }
+
   Future<void> uploadIfNeeded(User? user, LocalVaultFile mergedOrCurrentVaultFile, bool skipRemote) async {
     if (user == null) {
       emit(VaultLoaded(mergedOrCurrentVaultFile));
@@ -1546,7 +1722,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         emitKeeMissingPrimaryDBExceptionError();
         return;
       } on KeeSubscriptionExpiredException {
-        emitError(S.current.expiredWhileSignedIn, forceNotLoaded: true);
+        emitError(CurrentStrings.current.expiredWhileSignedIn, forceNotLoaded: true);
         return;
       } on KeeAccountUnverifiedException {
         _accountCubit.emailUnverified();
@@ -1593,7 +1769,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           emitKeeMissingPrimaryDBExceptionError();
           return;
         } on KeeSubscriptionExpiredException {
-          emitError(S.current.expiredWhileSignedIn, forceNotLoaded: true);
+          emitError(CurrentStrings.current.expiredWhileSignedIn, forceNotLoaded: true);
           return;
         } on KeeAccountUnverifiedException {
           _accountCubit.emailUnverified();
@@ -1684,7 +1860,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       // conservative so they may not free up as much space as expected but it will
       // work in some situations.
       if (updatedLocalFile.files.remoteMergeTargetLocked.kdbxBytes.length > 10000000) {
-        final message = S.current.vaultTooLarge;
+        final message = CurrentStrings.current.vaultTooLarge;
         l.w('Maximum vault size of 10MB has been exceeded. $message');
         emitError(message, toast: true);
         return;
@@ -1706,10 +1882,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         // upload process though, if not now then when some future synced settings are
         // added to the system. Since things appear to work well at the moment, we
         // will defer this until a definitive real world benefit is confirmed.
-        await SyncedAppSettings.import(
-          _generatorProfilesCubit,
-          updatedLocalFile.files.current.body.meta.keeVaultSettings,
-        );
+        await _adoptGeneratorPresets(updatedLocalFile.files.current, mayWrite: false);
       } on KeeLoginRequiredException {
         handleUploadAuthError(
           updatedLocalFile,
@@ -1725,7 +1898,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         emitError(message);
         return;
       } on KeeSubscriptionExpiredException {
-        emitError(S.current.expiredWhileSignedIn, forceNotLoaded: true);
+        emitError(CurrentStrings.current.expiredWhileSignedIn, forceNotLoaded: true);
         return;
       } on KeeAccountUnverifiedException {
         _accountCubit.emailUnverified();
@@ -2037,9 +2210,9 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         s is VaultRefreshCredentialsRequired ||
         s is VaultBackgroundError ||
         s is VaultSaving) {
-      return S.current.accountChangeWaitForSync;
+      return CurrentStrings.current.accountChangeWaitForSync;
     }
-    if (hasUnsavedChanges) return S.current.accountChangeSaveFirst;
+    if (hasUnsavedChanges) return CurrentStrings.current.accountChangeSaveFirst;
     return null;
   }
 
@@ -2118,4 +2291,15 @@ class VaultExternalChangeRefused implements Exception {
 
   @override
   String toString() => busy ? 'VaultExternalChangeRefused: the vault is busy' : 'VaultExternalChangeRefused: not open';
+}
+
+/// Thrown by [VaultCubit.applyVaultSettings] when the vault cannot take a settings change right now.
+class VaultSettingsRefused implements Exception {
+  const VaultSettingsRefused({required this.busy});
+
+  /// True when a vault is loaded but busy (see [VaultCubit.isBusyState]). False when no vault is loaded.
+  final bool busy;
+
+  @override
+  String toString() => busy ? 'VaultSettingsRefused: the vault is busy' : 'VaultSettingsRefused: not open';
 }
