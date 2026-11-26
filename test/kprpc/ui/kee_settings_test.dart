@@ -11,7 +11,10 @@ import 'package:material_ui/material_ui.dart';
 import 'kee_ui_test_support.dart';
 
 const _notDetectedBody =
-    'Kee was not found in this browser. Install it from one of these links, then keep this page open.';
+    'Kee was not found in this browser, or it is an older version that cannot connect to Kee Vault. Install or update '
+    'Kee from one of these links, then reload this page and keep it open.';
+const _needsUpdateBody =
+    'This version of Kee is too old to connect to Kee Vault. Update Kee from one of these links, then reload this page.';
 const _advice =
     "Keep Kee Vault open in a pinned tab or as an installed app. In Chrome you can also add this site to 'Always keep these sites active'.";
 
@@ -35,7 +38,7 @@ void main() {
           'Another Kee Vault tab is connected to Kee. Kee Vault uses Kee in one tab at a time.',
       KeeConnectionState.waiting: 'Looking for Kee in this browser.',
       KeeConnectionState.notDetected: _notDetectedBody,
-      KeeConnectionState.needsUpdate: 'Update Kee to the latest version',
+      KeeConnectionState.needsUpdate: _needsUpdateBody,
       KeeConnectionState.enabled: 'Connecting to Kee.',
       KeeConnectionState.connected: 'Connected to Kee.',
     };
@@ -62,7 +65,15 @@ void main() {
       expect(find.text('Looking for Kee in this browser.'), findsNothing);
     });
 
-    testWidgets('install links are offered only when Kee was not detected', (tester) async {
+    testWidgets('store links are offered when Kee needs updating', (tester) async {
+      final controller = FakeKeeController(connection: KeeConnectionState.needsUpdate);
+      await tester.pumpWidget(withKee(controller, _page(const KeeWebSettingsGroup())));
+      await tester.pumpAndSettle();
+      expect(find.text('Chrome, Edge, Brave and other Chromium browsers'), findsOneWidget);
+      expect(find.text('Firefox'), findsOneWidget);
+    });
+
+    testWidgets('install links are offered only when Kee was not detected or needs updating', (tester) async {
       final controller = FakeKeeController(connection: KeeConnectionState.notDetected);
       await tester.pumpWidget(withKee(controller, _page(const KeeWebSettingsGroup())));
       await tester.pumpAndSettle();
@@ -233,7 +244,7 @@ void main() {
 
       controller.connectionState.value = KeeConnectionState.notDetected;
       await tester.pumpAndSettle();
-      expect(find.text('Kee was not found in this browser'), findsOneWidget);
+      expect(find.text('Kee was not found in this browser, or needs to be updated'), findsOneWidget);
 
       controller.connectionState.value = KeeConnectionState.needsUpdate;
       await tester.pumpAndSettle();

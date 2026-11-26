@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode overrides of the flutter_autofill_service fill dialog colours (see values/colors.xml).
+         A single colour set cannot pass contrast on both a white and a near-black surface.
+         Contrast (WCAG AA needs 4.5:1 for text, 3:1 for a component edge):
+           button text #00325B on button #9FC9FF: 7.64:1
+           button #9FC9FF against dark dialog surfaces (#1F1F1F to #2B2930): 8.4 to 9.6:1
+           header #C4C7C5 (M3 onSurfaceVariant) on #1F1F1F / on #2B2930: 9.67:1 / 8.43:1 -->
+    <color name="flutter_autofill_fill_dialog_button">#FF9FC9FF</color>
+    <color name="flutter_autofill_fill_dialog_button_text">#FF00325B</color>
+    <color name="flutter_autofill_fill_dialog_header_text">#FFC4C7C5</color>
+    <!-- same on a dark surface (8.4 to 9.6:1) -->
+    <color name="kv_icon_mono">#FF9FC9FF</color>
+</resources>

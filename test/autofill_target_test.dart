@@ -83,6 +83,27 @@ Future<void> main() async {
       for (final id in ['android', 'com.android.settings', 'com.oneplus.applocker']) {
         expect(fromMetadata(metadata(appId: id)).excluded, true, reason: id);
       }
+      for (final source in [AppIdSource.viewNode, AppIdSource.windowTitle]) {
+        for (final id in ['com.android.settings', 'com.oneplus.applocker']) {
+          expect(
+            fromMetadata(metadata(appId: id, source: source)).excluded,
+            true,
+            reason: '$id from $source',
+          );
+        }
+      }
+    });
+    test('android is excluded as the component only', () {
+      final component = fromMetadata(metadata(appId: 'android', source: AppIdSource.component));
+      expect(component.excluded, true);
+      expect(component.app, isNull);
+      expect(component.web, isNull);
+
+      final viewNode = fromMetadata(metadata(appId: 'android', source: AppIdSource.viewNode));
+      expect(viewNode.excluded, false);
+      expect(viewNode.app?.appId, 'android');
+      expect(viewNode.app?.trust, SignalTrust.unverified);
+      expect(viewNode.concerns, contains(AutofillConcern.appIdSelfReported));
     });
   });
 

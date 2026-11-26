@@ -1387,7 +1387,7 @@ class SEn extends S {
   String get autofillListedFirstHint => 'Matches are listed first. Tap any entry to fill it.';
 
   @override
-  String get autofillDialogHeader => 'Tap the button below to sign in using Kee Vault';
+  String get autofillDialogHeader => 'Tap below to sign in using Kee Vault';
 
   @override
   String get autofillWillLinkSite => 'We\'ll link your choice to this site for next time.';
@@ -1397,6 +1397,10 @@ class SEn extends S {
 
   @override
   String get autofillWillLinkAppAndSite => 'We\'ll link your choice to this app and site for next time.';
+
+  @override
+  String get autofillReplyRefused =>
+      'Nothing was filled because the app or website changed while you were choosing. Go back and try again.';
 
   @override
   String get autofillWontLink => 'We won\'t link your choice to this target because we can\'t verify it.';
@@ -2581,10 +2585,11 @@ class SEn extends S {
 
   @override
   String get keeStatusNotDetected =>
-      'Kee was not found in this browser. Install it from one of these links, then keep this page open.';
+      'Kee was not found in this browser, or it is an older version that cannot connect to Kee Vault. Install or update Kee from one of these links, then reload this page and keep it open.';
 
   @override
-  String get keeStatusNeedsUpdate => 'Update Kee to the latest version';
+  String get keeStatusNeedsUpdate =>
+      'This version of Kee is too old to connect to Kee Vault. Update Kee from one of these links, then reload this page.';
 
   @override
   String get keeStatusEnabling => 'Connecting to Kee.';
@@ -2666,7 +2671,7 @@ class SEn extends S {
   String get keeIconWaiting => 'Waiting for Kee';
 
   @override
-  String get keeIconNotDetected => 'Kee was not found in this browser';
+  String get keeIconNotDetected => 'Kee was not found in this browser, or needs to be updated';
 
   @override
   String get keeIconNeedsUpdate => 'Kee needs to be updated';

@@ -2590,7 +2590,7 @@ abstract class S {
   /// No description provided for @autofillDialogHeader.
   ///
   /// In en, this message translates to:
-  /// **'Tap the button below to sign in using Kee Vault'**
+  /// **'Tap below to sign in using Kee Vault'**
   String get autofillDialogHeader;
 
   /// No description provided for @autofillWillLinkSite.
@@ -2610,6 +2610,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'We\'ll link your choice to this app and site for next time.'**
   String get autofillWillLinkAppAndSite;
+
+  /// No description provided for @autofillReplyRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was filled because the app or website changed while you were choosing. Go back and try again.'**
+  String get autofillReplyRefused;
 
   /// No description provided for @autofillWontLink.
   ///
@@ -4504,13 +4510,13 @@ abstract class S {
   /// No description provided for @keeStatusNotDetected.
   ///
   /// In en, this message translates to:
-  /// **'Kee was not found in this browser. Install it from one of these links, then keep this page open.'**
+  /// **'Kee was not found in this browser, or it is an older version that cannot connect to Kee Vault. Install or update Kee from one of these links, then reload this page and keep it open.'**
   String get keeStatusNotDetected;
 
   /// No description provided for @keeStatusNeedsUpdate.
   ///
   /// In en, this message translates to:
-  /// **'Update Kee to the latest version'**
+  /// **'This version of Kee is too old to connect to Kee Vault. Update Kee from one of these links, then reload this page.'**
   String get keeStatusNeedsUpdate;
 
   /// No description provided for @keeStatusEnabling.
@@ -4654,7 +4660,7 @@ abstract class S {
   /// No description provided for @keeIconNotDetected.
   ///
   /// In en, this message translates to:
-  /// **'Kee was not found in this browser'**
+  /// **'Kee was not found in this browser, or needs to be updated'**
   String get keeIconNotDetected;
 
   /// No description provided for @keeIconNeedsUpdate.

@@ -114,16 +114,17 @@ class AutofillCubit extends Cubit<AutofillState> {
   }
 
   /// One path for every selection, whether the entry matched or came from elsewhere in the vault.
-  Future<void> fillWithEntry(KdbxEntry entry, VaultCubit vaultCubit, {required bool linkUnverifiedDomain}) async {
+  ///
+  /// The plugin refuses the reply (returns false) when the app or website changed since the request, so nothing is
+  /// learned from the choice unless the reply was accepted: the association is queued only after that. When refused,
+  /// the state records it ([AutofillRequested.replyRefused]) so the picker can tell the user. Returns whether the
+  /// entry was filled.
+  Future<bool> fillWithEntry(KdbxEntry entry, VaultCubit vaultCubit, {required bool linkUnverifiedDomain}) async {
     final s = state;
-    if (s is! AutofillRequested) return;
-    final association = s.target.associationFor(
-      entry.uuid.uuid,
-      s.matches?[entry.uuid.uuid],
-      linkUnverifiedDomain: linkUnverifiedDomain,
-    );
-    if (association != null) await vaultCubit.addAutofillPersistentQueueItem(association);
-    _track('select', name: s.matches?[entry.uuid.uuid]?.tier.name ?? 'unmatched');
+    if (s is! AutofillRequested) return false;
+    if (s.replyRefused) emit(s.copyWith(replyRefused: false));
+    final match = s.matches?[entry.uuid.uuid];
+    final association = s.target.associationFor(entry.uuid.uuid, match, linkUnverifiedDomain: linkUnverifiedDomain);
     final ds = entryToPwDataset(entry);
     final ok = await AutofillService().resultWithDataset(
       id: ds.id,
@@ -132,6 +133,17 @@ class AutofillCubit extends Cubit<AutofillState> {
       password: ds.password,
     );
     l.d('resultWithDataset $ok');
+    if (!ok) {
+      // Only that it happened is tracked, never the app id or domain
+      _track('replyRefused');
+      final latest = state;
+      if (latest is AutofillRequested) emit(latest.copyWith(replyRefused: true));
+      return false;
+    }
+    // Queue other things learned from a successful fill here too, such as a signer pin
+    if (association != null) await vaultCubit.addAutofillPersistentQueueItem(association);
+    _track('select', name: match?.tier.name ?? 'unmatched');
+    return true;
   }
 
   /// Declines the request without filling anything. Android still offers the locked suggestion afterwards.

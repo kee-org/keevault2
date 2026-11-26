@@ -125,6 +125,44 @@ class AutofillConcernBanners extends StatelessWidget {
   }
 }
 
+/// Shown after the plugin refused to fill because the app or website changed while the user was choosing
+class AutofillReplyRefusedBanner extends StatelessWidget {
+  const AutofillReplyRefusedBanner({super.key, this.padding = EdgeInsets.zero});
+
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final foreground = theme.colorScheme.onErrorContainer;
+    return Padding(
+      padding: padding,
+      child: Semantics(
+        container: true,
+        liveRegion: true,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: theme.colorScheme.errorContainer, borderRadius: BorderRadius.circular(8)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.error_outline, color: foreground, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  S.of(context).autofillReplyRefused,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: foreground),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// What we are filling into, what Android could verify about it and what we will remember about the user's choice.
 class AutofillTargetCard extends StatelessWidget {
   final AutofillRequested state;
