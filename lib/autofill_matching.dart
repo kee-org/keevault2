@@ -70,9 +70,14 @@ class AutofillTarget {
     this.concerns = const {},
   });
 
-  /// Never filled, along with our own package. The plugin already declines these (and anything in the manifest's
-  /// EXCLUDED_PACKAGES meta-data) so this is defence in depth.
-  static const Set<String> excludedPackages = {'android', 'com.android.settings', 'com.oneplus.applocker'};
+  /// Never filled, along with our own package, whichever source the id came from. The plugin already declines these
+  /// (and anything in the manifest's EXCLUDED_PACKAGES meta-data) so this is defence in depth.
+  static const Set<String> excludedPackages = {'com.android.settings', 'com.oneplus.applocker'};
+
+  /// The Android framework package. Excluded only as the activity component (the resolver, chooser and so on). Ordinary
+  /// apps use framework view IDs (`android.R.id.*`), so a view node ID of `android` says nothing about the app and, as
+  /// in the plugin, does not exclude the request.
+  static const String frameworkPackage = 'android';
 
   /// [ownPackageName] is the running app's package (which differs between our release channels) so that we never fill
   /// into ourselves.
@@ -80,7 +85,9 @@ class AutofillTarget {
     final appId = metadata.appId?.trim() ?? '';
     final contextAppId = appId.isEmpty ? null : appId;
 
-    if (appId == ownPackageName || excludedPackages.contains(appId)) {
+    if (appId == ownPackageName ||
+        excludedPackages.contains(appId) ||
+        (appId == frameworkPackage && metadata.appIdSource == AppIdSource.component)) {
       return AutofillTarget(excluded: true, contextAppId: contextAppId);
     }
 

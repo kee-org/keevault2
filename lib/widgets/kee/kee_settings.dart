@@ -67,6 +67,7 @@ class _WebStatus extends StatelessWidget {
       KeeConnectionState.enabled => str.keeStatusEnabling,
       KeeConnectionState.connected => str.keeStatusConnected,
     };
+    final showStores = state == KeeConnectionState.notDetected || state == KeeConnectionState.needsUpdate;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -76,13 +77,14 @@ class _WebStatus extends StatelessWidget {
           spacing: 8,
           runSpacing: 4,
           children: [
-            // Only the store for this browser; both when we cannot tell which it is.
-            if (state == KeeConnectionState.notDetected && family != BrowserFamily.firefox)
+            // Only the store for this browser; both when we cannot tell which it is. Also when Kee needs updating: the
+            // store is where people get the new version, and an old Kee that cannot connect looks the same as no Kee.
+            if (showStores && family != BrowserFamily.firefox)
               OutlinedButton(
                 onPressed: () => unawaited(DialogUtils.openUrl(keeChromeWebStoreUrl)),
                 child: Text(str.keeInstallChromium),
               ),
-            if (state == KeeConnectionState.notDetected && family != BrowserFamily.chromium)
+            if (showStores && family != BrowserFamily.chromium)
               OutlinedButton(
                 onPressed: () => unawaited(DialogUtils.openUrl(keeFirefoxAddonsUrl)),
                 child: Text(str.keeInstallFirefox),

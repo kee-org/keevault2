@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_v_light_key_*"
+    tools:keep="@drawable/ic_v_light_key_*,@drawable/ic_kv_mono_*"
  />

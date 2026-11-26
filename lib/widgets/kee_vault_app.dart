@@ -150,7 +150,7 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
     if (PlatformCapabilities.current.usesIdleAutoLock) _initIdleLock();
     if (KeeVaultPlatform.isWeb) _initWebServices();
     if (KeeVaultPlatform.isDesktop) _initDesktopWindow();
-    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_initKprpc()));
+    _scheduleKprpcInit();
     final startupLink = widget.startupLink;
     if (startupLink != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_handleStartupLink(startupLink)));
@@ -214,7 +214,6 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
     _returningVisitorSubscription = accountCubit.stream.listen(recordReturningVisitor);
 
     final updates = _updateController = AppUpdateController(AppUpdatePlatform());
-    updates.updateReady.addListener(_onUpdateReady);
     unawaited(updates.start());
 
     final tabs = _tabCoordinator = TabCoordinator(TabLockPlatform(), yieldToOtherTab: _autoLock);
@@ -249,29 +248,12 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
     unawaited(vaultCubit.refresh(user));
   }
 
-  void _onUpdateReady() {
-    if (!(_updateController?.updateReady.value ?? false)) return;
+  /// The update bar's Restart button: saves and locks the vault, then reloads into the new version
+  Future<void> _applyUpdate() async {
+    final applied = await _updateController!.apply(_autoLock);
     final context = widget.navigatorKey.currentState?.overlay?.context;
-    if (context == null || !context.mounted) return;
-    final str = S.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.showMaterialBanner(
-      MaterialBanner(
-        content: Text(str.updateReadyBanner),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              messenger.hideCurrentMaterialBanner();
-              final applied = await _updateController!.apply(_autoLock);
-              if (!applied && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(str.updateNotApplied)));
-              }
-            },
-            child: Text(str.updateRestart.toUpperCase()),
-          ),
-        ],
-      ),
-    );
+    if (applied || context == null || !context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).updateNotApplied)));
   }
 
   DesktopWindowController? _desktopWindow;
@@ -302,11 +284,25 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
   /// the web connection state only exists from then on.
   final ValueNotifier<KprpcController?> _keeController = ValueNotifier(null);
 
-  Future<void> _initKprpc() async {
+  /// Starts the Kee connection after the first frame that has the navigator. The navigator is not always there after
+  /// the very first frame: `Localizations` builds nothing below it until the asynchronous [CurrentStrings.delegate] has
+  /// loaded, which on the web takes longer than one frame. So each later frame looks again until it is there. That frame
+  /// comes by itself, because the strings finishing loading rebuilds the app.
+  void _scheduleKprpcInit() {
     final capabilities = PlatformCapabilities.current;
     if (!capabilities.supportsKeeEventBridge && !capabilities.supportsKeeWebSocketServer) return;
-    final context = widget.navigatorKey.currentState?.overlay?.context;
-    if (context == null || !context.mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _kprpc != null) return;
+      final context = widget.navigatorKey.currentState?.overlay?.context;
+      if (context == null || !context.mounted) {
+        _scheduleKprpcInit();
+        return;
+      }
+      unawaited(_initKprpc(context));
+    });
+  }
+
+  Future<void> _initKprpc(BuildContext context) async {
     final controller = _kprpc = KprpcController(
       vaultCubit: BlocProvider.of<VaultCubit>(context),
       accountCubit: accountCubit,
@@ -596,6 +592,8 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
                         connectivity: ConnectivityMonitor.instance,
                         tabRole: tabs.role,
                         onUseHere: tabs.useHere,
+                        updateReady: _updateController?.updateReady,
+                        onRestart: _applyUpdate,
                         child: capped,
                       );
                     },

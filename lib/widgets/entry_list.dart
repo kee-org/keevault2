@@ -235,6 +235,8 @@ class EntryListHeaderWidget extends StatelessWidget {
         if (state is! AutofillRequested) return const SizedBox.shrink();
         return Column(
           children: [
+            if (state.replyRefused)
+              const AutofillReplyRefusedBanner(padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8)),
             AutofillTargetCard(state: state),
             AutofillConcernBanners(
               target: state.target,
