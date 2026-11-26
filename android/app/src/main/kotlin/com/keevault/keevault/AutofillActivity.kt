@@ -12,5 +12,9 @@ class AutofillActivity(): FlutterFragmentActivity() {
 
         super.onCreate(savedInstanceState)
     }
-    
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        SecureClipboardChannel.register(flutterEngine, this)
+    }
 }

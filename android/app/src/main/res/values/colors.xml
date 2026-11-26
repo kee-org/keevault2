@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Overrides the flutter_autofill_service fill dialog colours with Kee Vault's brand primary (light mode). -->
-    <!-- Contrast with white button text: 9.8:1 (WCAG AA needs 4.5:1). -->
+    <!-- Overrides the flutter_autofill_service fill dialog colours (light mode). Dark mode: values-night/colors.xml.
+         The button is Kee Vault's brand primary (lib/theme.dart) so it looks like the app it opens.
+         Contrast (WCAG AA needs 4.5:1 for text, 3:1 for a component edge):
+           white button text on #1A466B: 9.85:1
+           button #1A466B against light dialog surfaces: 8.6 to 9.9:1
+           header #44474E (M3 onSurfaceVariant) on white / on #F3EDF7: 9.30:1 / 8.09:1 -->
     <color name="flutter_autofill_fill_dialog_button">#FF1A466B</color>
     <color name="flutter_autofill_fill_dialog_button_text">#FFFFFFFF</color>
-    <color name="flutter_autofill_fill_dialog_header_text">#FF5F6368</color>
+    <color name="flutter_autofill_fill_dialog_header_text">#FF44474E</color>
+    <!-- brand primary, for the untinted dropdown suggestion icon (ic_kv_mono_24dp) on a light surface -->
+    <color name="kv_icon_mono">#FF1A466B</color>
 </resources>
