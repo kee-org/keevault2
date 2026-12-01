@@ -146,13 +146,13 @@ dev_dependencies:
 
 dependency_overrides:
   # LOCAL TESTING ONLY: remove once the plugin change is pushed; CI fails while overrides point at local checkouts
-  flutter_autofill_service:
-    path: ../flutter_autofill_service
+  # flutter_autofill_service:
+  #   path: ../flutter_autofill_service
   # flutter_treeview:
   #   path: ../flutter_treeview/
   # LOCAL TESTING ONLY: kdbx.dart feature/vault-settings (bin toggle, history size); bump the git ref once pushed
-  kdbx:
-    path: ../kdbx.dart/
+  # kdbx:
+  #   path: ../kdbx.dart/
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
