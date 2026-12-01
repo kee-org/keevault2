@@ -3,6 +3,7 @@ import AuthenticationServices
 import LocalAuthentication
 import KdbxSwift
 import DomainParser
+import Punycode
 
 class KeeVaultViewController: UIViewController, AddOrEditEntryDelegate {
     weak var selectionDelegate: EntrySelectionDelegate?
@@ -11,7 +12,8 @@ class KeeVaultViewController: UIViewController, AddOrEditEntryDelegate {
     var sharedDefaults: UserDefaults?
     var entries: [Entry]?
     var authenticatedContext: LAContext?
-    var searchDomains: [String]?
+    var requests: [KPRPCUrlRequest] = []
+    var matchSettings = KPRPCDatabaseSettings.defaults
     weak var entryListVC: EntryListViewController?
     var spinner = SpinnerViewController()
     
@@ -28,7 +30,7 @@ class KeeVaultViewController: UIViewController, AddOrEditEntryDelegate {
     }
     
     private func warnOfBadApp() {
-        if (searchDomains?.first == nil) {
+        if (requests.isEmpty) {
             self.view.subviews[0].subviews[1].isHidden = false
         }
     }
@@ -47,11 +49,7 @@ class KeeVaultViewController: UIViewController, AddOrEditEntryDelegate {
         entry.setField(name: "UserName", value: username)
         entry.setField(name: "Title", value: title)
         
-        if let urlString = self.searchDomains?.first {
-            if let url = urlFromString(urlString) {
-                addUrlToEntry(entry as! Entry2, url.absoluteString)
-            }
-        }
+        addRequestUrl(to: entry)
         
         entry.setModified()
         dbFileManager.saveToFile(db: db)
@@ -71,11 +69,7 @@ class KeeVaultViewController: UIViewController, AddOrEditEntryDelegate {
         entry.setField(name: "Title", value: title)
         
         if (newUrl) {
-            if let urlString = self.searchDomains?.first {
-                if let url = urlFromString(urlString) {
-                    addUrlToEntry(entry as! Entry2, url.absoluteString)
-                }
-            }
+            addRequestUrl(to: entry)
         }
         
         entry.setModified()
@@ -88,7 +82,7 @@ class KeeVaultViewController: UIViewController, AddOrEditEntryDelegate {
         if segue.identifier == "newEntrySegue" {
             let destinationVC = segue.destination as! NewEntryViewController
             destinationVC.addOrEditEntryDelegate = self
-            destinationVC.defaultTitle = self.searchDomains?.first ?? ""
+            destinationVC.defaultTitle = requests.first?.host ?? ""
         } else if segue.identifier == "embeddedEntryListSegue" {
             let destinationVC = segue.destination as! EntryListViewController
             destinationVC.selectionDelegate = self
@@ -98,7 +92,7 @@ class KeeVaultViewController: UIViewController, AddOrEditEntryDelegate {
     }
     
     func initAutofillEntries () {
-        let entries = getGroupedOrderedItems (searchDomains: searchDomains!)
+        let entries = getGroupedOrderedItems()
         entryListVC?.initAutofillEntries(entries: entries)
         warnOfBadApp()
         spinner.willMove(toParent: nil)
@@ -127,18 +121,15 @@ class KeeVaultViewController: UIViewController, AddOrEditEntryDelegate {
         }
     }
     
-    private func getGroupedOrderedItems (searchDomains: [String])
+    private func getGroupedOrderedItems ()
     -> [PriorityCategory: [KeeVaultAutofillEntry]] {
         var autofillEntries: [String: KeeVaultAutofillEntry] = [:]
+        let resolver = hostResolver
         for index in entries!.indices {
             let entry = entries![index]
             
-            let (priority, server) = calculatePriority(entry: entry as! Entry2, searchDomains: searchDomains)
-            if (priority == -1)
-            {
-                // invalid or hidden entry
-                continue
-            }
+            let (priority, server) = KPRPCUrlMatcher.priority(
+                for: entry as! Entry2, requests: requests, settings: matchSettings, resolver: resolver)
             autofillEntries[entry.uuid.uuidString] = KeeVaultAutofillEntry(entryIndex: index, server: server, title: entry.rawTitle, lowercaseUsername: entry.rawUserName.lowercased(), lowercaseTitle: entry.rawTitle.lowercased(), username: entry.rawUserName,  priority: priority)
         }
         
@@ -162,127 +153,34 @@ class KeeVaultViewController: UIViewController, AddOrEditEntryDelegate {
         return grouped
     }
     
-    func urlFromString(_ value: String) -> URL? {
-        var normalisedValue = value
-        if (!value.contains("://")) {
-            normalisedValue = "https://" + value
-        }
-        
-        guard let url = URL(string: normalisedValue) else {
-            return nil
-        }
-        if (url.scheme != "https" && url.scheme != "http") {
-            return nil
-        }
-        return url
-    }
-    
-    private func calculatePriority (entry: Entry2, searchDomains: [String]) -> (Int, String) {
-        var URLs = [urlFromString(entry.rawURL)].compactMap() { $0 }
-        if let entryJson = entry.customData["KPRPC JSON"] {
-            let kprpcsubset = try? JSONDecoder().decode(KPRPCSubset.self, from: Data(entryJson.value.utf8))
-            let altUrls = kprpcsubset?.altUrls
-            altUrls?.forEach() {
-                if let url = urlFromString($0) {
-                    URLs.append(url)
+    /// Punycode conversion and registrable domain lookup for hosts. The lookup takes the punycode form.
+    var hostResolver: KPRPCHostResolver {
+        let parser: DomainParser = domainParser
+        return KPRPCHostResolver(
+            asciiHost: { $0.precomposedStringWithCanonicalMapping.idnaEncoded },
+            registrableDomain: { host in
+                guard let unicodeHost = host.idnaDecoded,
+                      let domain = parser.parse(host: unicodeHost)?.domain else {
+                    return nil
                 }
-            }
-        } else if let entryJson = entry.getField("KPRPC JSON") {
-            let kprpcsubset = try? JSONDecoder().decode(KPRPCSubsetV1.self, from: Data(entryJson.value.utf8))
-            let altUrls = kprpcsubset?.altURLs
-            altUrls?.forEach() {
-                if let url = urlFromString($0) {
-                    URLs.append(url)
-                }
-            }
-        }
-        if (URLs.count < 1) {
-            return (1000, "")
-        }
-        var domains: [String] = []
-        var hostnames: [String] = []
-        for url in URLs {
-            guard let host = url.host else {
-                continue
-            }
-            hostnames.append(host)
-            guard let unicodeHost = host.idnaDecoded else {
-                continue
-            }
-            guard let domain = domainParser.parse(host: unicodeHost)?.domain else {
-                continue
-            }
-            guard let punycodeDomain = domain.idnaEncoded else {
-                continue
-            }
-            domains.append(punycodeDomain)
-        }
-        
-        for index in searchDomains.indices {
-            let searchDomain = searchDomains[index]
-            if (hostnames.contains(searchDomain.lowercased()) || domains.contains(searchDomain.lowercased())) {
-                return (index + 1, searchDomain)
-            }
-        }
-        guard let firstHostname = hostnames.first else {
-            return (1000, "")
-        }
-        return (0, firstHostname)
+                return domain.idnaEncoded
+            })
     }
     
-    fileprivate func mashNewUrlIntoJSON(_ entryJson: String, _ propertyName: String, _ url: String) -> String {
-        let range = entryJson.range(of: #""\#(propertyName)"\:\[([^\]]*)\]"#, options: .regularExpression)
-
-        if (range != nil) {
-            var newJson = entryJson.replacingOccurrences(of: "[]", with: "[\"\(url)\"]", options: .init(), range: range)
-            if (newJson.count == entryJson.count) {
-                // may already have an altURL
-                newJson = entryJson.replacingOccurrences(of: "]", with: ",\"\(url)\"]", options: .init(), range: range)
-            }
-            return newJson
-        }
-
-        // may be a null property
-        let rangeNull = entryJson.range(of: #""\#(propertyName)"\:null"#, options: .regularExpression)
-        if (rangeNull != nil) {
-            var newJson = entryJson.replacingOccurrences(of: "null", with: "[\"\(url)\"]", options: .init(), range: rangeNull)
-            return newJson
-        }
-
-        // no altURLs at all
-        var newJson = entryJson
-        let idx = newJson.index(newJson.endIndex, offsetBy: -1)
-        newJson.insert(contentsOf: ",\"\(propertyName)\":[\"\(url)\"]", at: idx)
-    
-        return newJson
+    /// Makes the entry match the first request. Does nothing if the entry blocks any of the requests.
+    @discardableResult
+    private func addRequestUrl(to entry: Entry) -> Bool {
+        return (entry as! Entry2).addKeeUrl(
+            for: requests, settings: matchSettings, resolver: hostResolver)
     }
     
-    fileprivate func addUrlToEntry(_ entry: Entry2, _ url: String) {
-        if (entry.rawURL.isEmpty) {
-            entry.rawURL = url
-        } else {
-            // We can write new entry configuration to V2 location but can't assume that every entry
-            // has already been migrated from V1 and don't want to handle the migration in the
-            // AutoFill extension so we also edit V1 if we find it there.
-            
-            if let entryJson = entry.getField("KPRPC JSON")?.value {
-                let newJson = mashNewUrlIntoJSON(entryJson, "altURLs", url)
-                entry.setField(name: "KPRPC JSON", value: newJson, isProtected: true)
-            }
-            
-            let entryJsonV2 = entry.customData["KPRPC JSON"]?.value ?? #"{"version":2,"authenticationMethods":["password"],"matcherConfigs":[{"matcherType":"Url"}],"fields":[{"page":1,"valuePath":"UserName","uuid":"\#(UUID().base64EncodedString())","type":"Text","matcherConfigs":[{"matcherType":"UsernameDefaultHeuristic"}]},{"page":1,"valuePath":"Password","uuid":"\#(UUID().base64EncodedString())","type":"Password","matcherConfigs":[{"matcherType":"PasswordDefaultHeuristic"}]}]}"#
-        
-            let newJson = mashNewUrlIntoJSON(entryJsonV2, "altUrls", url)
-            let dataItem = CustomData2.Item(value: String(describing: newJson), lastModificationTime: nil)
-            entry.customData["KPRPC JSON"] = dataItem
-        }
-    }
-    
-    private func saveUrlToEntry(entry: Entry, url: String) {
+    private func saveUrlToEntry(entry: Entry) {
         guard let db = entry.database else {
             fatalError("Invalid entry found while saving new URL")
         }
-        addUrlToEntry(entry as! Entry2, url)
+        guard addRequestUrl(to: entry) else {
+            return
+        }
         entry.setModified()
         dbFileManager.saveToFile(db: db)
         
@@ -299,11 +197,7 @@ extension KeeVaultViewController: RowSelectionDelegate {
         let entry = entries![entryIndex]
         let passwordCredential = ASPasswordCredential(user: entry.rawUserName, password: entry.rawPassword )
         if (newUrl) {
-            if let urlString = self.searchDomains?.first {
-                if let url = urlFromString(urlString) {
-                    saveUrlToEntry(entry: entry, url: url.absoluteString)
-                }
-            }
+            saveUrlToEntry(entry: entry)
         }
         self.selectionDelegate?.selected(credentials: passwordCredential)
     }
@@ -321,20 +215,4 @@ protocol RowSelectionDelegate: AnyObject {
 protocol AddOrEditEntryDelegate: AnyObject {
     func create(title: String, username: String, password: String)
     func update(title: String, username: String, password: String, newUrl: Bool, entryIndex: Int)
-}
-
-struct KPRPCSubsetV1: Codable {
-    let altURLs: [String]
-    
-    enum CodingKeys: String, CodingKey {
-        case altURLs
-    }
-}
-
-struct KPRPCSubset: Codable {
-    let altUrls: [String]
-    
-    enum CodingKeys: String, CodingKey {
-        case altUrls
-    }
 }
