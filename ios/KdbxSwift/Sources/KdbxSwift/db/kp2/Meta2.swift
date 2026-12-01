@@ -87,7 +87,9 @@ final class Meta2: Eraseable {
     private(set) var masterKeyChangeForce: Int64 
     internal var masterKeyChangeForceOnce: Bool 
     private(set) var memoryProtection: MemoryProtection
-    private(set) var isRecycleBinEnabled: Bool
+    /// Nil (an empty or "null" element) means enabled, as in kdbx.dart.
+    private(set) var recycleBinEnabled: Bool?
+    var isRecycleBinEnabled: Bool { recycleBinEnabled != false }
     private(set) var recycleBinGroupUUID: UUID
     internal var recycleBinChangedTime: Date
     private(set) var entryTemplatesGroupUUID: UUID
@@ -117,7 +119,7 @@ final class Meta2: Eraseable {
         masterKeyChangeForce = Int64(-1)
         masterKeyChangeForceOnce = false
         memoryProtection = MemoryProtection()
-        isRecycleBinEnabled = true
+        recycleBinEnabled = true
         recycleBinGroupUUID = UUID.ZERO
         recycleBinChangedTime = Date.now
         entryTemplatesGroupUUID = UUID.ZERO
@@ -150,7 +152,7 @@ final class Meta2: Eraseable {
         masterKeyChangeForce = Int64(-1)
         masterKeyChangeForceOnce = false
         memoryProtection.erase()
-        isRecycleBinEnabled = true
+        recycleBinEnabled = true
         recycleBinGroupUUID.erase()
         recycleBinChangedTime = Date.now
         entryTemplatesGroupUUID.erase()
@@ -225,7 +227,7 @@ final class Meta2: Eraseable {
                 try loadCustomIcons(xml: tag, timeParser: timeParser)
                 Logger.mainLog.trace("Custom icons loaded OK", metadata: ["public:count": "\(self.customIcons.count)"])
             case Xml2.recycleBinEnabled:
-                self.isRecycleBinEnabled = Bool(string: tag.value)
+                self.recycleBinEnabled = Meta2.parseNullableBool(tag.value)
             case Xml2.recycleBinUUID:
                 self.recycleBinGroupUUID = UUID(base64Encoded: tag.value) ?? UUID.ZERO
             case Xml2.recycleBinChanged:
@@ -258,6 +260,18 @@ final class Meta2: Eraseable {
                 Logger.mainLog.error("Unexpected XML tag in Meta", metadata: ["name": "\(tag.name)"])
                 throw Xml2.ParsingError.unexpectedTag(actual: tag.name, expected: "Meta/*")
             }
+        }
+    }
+    
+    /// Reads a flag as kdbx.dart's NullableBooleanNode does, except that values it rejects read as false.
+    static func parseNullableBool(_ string: String?) -> Bool? {
+        switch (string ?? "").lowercased() {
+        case "", "null":
+            return nil
+        case "true", "yes", "1", "enabled", "checked":
+            return true
+        default:
+            return false
         }
     }
     
@@ -374,7 +388,7 @@ final class Meta2: Eraseable {
         xmlMeta.addChild(memoryProtection.toXml())
         xmlMeta.addChild(
             name: Xml2.recycleBinEnabled,
-            value: isRecycleBinEnabled ? Xml2._true : Xml2._false)
+            value: recycleBinEnabled.map { $0 ? Xml2._true : Xml2._false })
         xmlMeta.addChild(
             name: Xml2.recycleBinUUID,
             value: recycleBinGroupUUID.base64EncodedString())
