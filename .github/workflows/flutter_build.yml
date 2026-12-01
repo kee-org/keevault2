@@ -77,7 +77,7 @@ jobs:
   BuildAndTestIos:
     name: Build ios prod
 
-    runs-on: macos-27
+    runs-on: xcode-27
     permissions: write-all
 
     steps:
@@ -127,8 +127,8 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.3'
-          bundler: 2.5.17
+          ruby-version: '4.0'
+          bundler: 4.1.1
           bundler-cache: true # runs 'bundle install' and caches installed gems automatically
 
       - name: Build iOS App bundle
