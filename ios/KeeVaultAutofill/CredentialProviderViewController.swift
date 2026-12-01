@@ -1,6 +1,5 @@
 import AuthenticationServices
 import DomainParser
-import Punycode
 import Foundation
 import LocalAuthentication
 import KdbxSwift
@@ -96,12 +95,11 @@ class CredentialProviderViewController: ASCredentialProviderViewController {
      prioritize the most relevant credentials in the list.
      */
     override func prepareCredentialList(for serviceIdentifiers: [ASCredentialServiceIdentifier]) {
-        // iOS supplies a punycode URL for requests from Safari. Spec says there can be more than
-        // one but I've never seen that happen and can't imagine any real scenario in which that
-        // would happen. App URLs are probably hostnames and/or domains and there is no
-        // documentation or example to say if it will be punycode or not so we just assume it
-        // is until real world experience suggests otherwise.
-        // Not all apps have a serviceIdentifier!
+        // iOS supplies a punycode URL for requests from Safari. App identifiers are probably hostnames
+        // or domains and there is no documentation to say if they are punycode, so we assume they are
+        // until real world experience suggests otherwise. Not all apps have a service identifier!
+        // Entries are matched on the whole identifier (scheme, host and path where the entry's match
+        // method needs them), not just its domain.
         
         DispatchQueue.main.asyncAfter(deadline: .now() + iOSBugWorkaroundAuthenticationDelay) { [self] in
             (key, keyStatus) = getKeyForUser(userId: userId)
@@ -113,31 +111,11 @@ class CredentialProviderViewController: ASCredentialProviderViewController {
                 return
             }
             
-            var seachDomains: [String] = []
-            for si in serviceIdentifiers {
-                if si.type == ASCredentialServiceIdentifier.IdentifierType.URL {
-                    // To keep everything fast for the user we don't match on full URLs, regexes, etc. like
-                    // on the desktop. On Android we don't have the data needed to do this but it appears
-                    // that at least in some iOS versions and for Safari only, we could offer this as a
-                    // feature in future - for now we'll keep parity with Android.
-                    let url = URL(string: si.identifier)
-                    guard let host = url?.host else {
-                        continue
-                    }
-                    seachDomains.append(host)
-                    guard let unicodeHost = host.idnaDecoded else {
-                        continue
-                    }
-                    guard let domain = domainParser.parse(host: unicodeHost)?.domain else {
-                        continue
-                    }
-                    guard let punycodeDomain = domain.idnaEncoded else {
-                        continue
-                    }
-                    seachDomains.append(punycodeDomain)
-                } else {
-                    seachDomains.append(si.identifier)
-                }
+            let requests = serviceIdentifiers.compactMap {
+                KPRPCUrlRequest.make(
+                    identifier: $0.identifier,
+                    isUrl: $0.type == ASCredentialServiceIdentifier.IdentifierType.URL,
+                    resolver: mainController.hostResolver)
             }
             Logger.appLog.debug("service identifiers parsed")
             let dbFileManager = DatabaseFileManager(status: Set<DatabaseFile.StatusFlag>(), preTransformedKeyMaterial: key!, userId: userId!, sharedGroupName: sharedGroupName!, sharedDefaults: sharedDefaults!)
@@ -146,16 +124,9 @@ class CredentialProviderViewController: ASCredentialProviderViewController {
             var entries: [Entry] = []
             Logger.appLog.debug("preparing data for main VC")
             db.root?.collectAllEntries(to: &entries)
-            entries = entries.filter({
-                if let entryJson = ($0 as! Entry2).customData["KPRPC JSON"] {
-                    return !entryJson.value.contains(#"{"matcherType":"Hide"}"#)
-                } else if let entryJson = $0.getField("KPRPC JSON") {
-                    return !entryJson.value.contains(#""hide": true"#)
-                } else {
-                    return true
-                }
-            });
-            mainController.searchDomains = seachDomains
+            entries = entries.filter({ !KPRPCEntryConfig.forEntry($0 as! Entry2).hide })
+            mainController.requests = requests
+            mainController.matchSettings = KPRPCDatabaseSettings.forDatabase(db).normalised(mainController.hostResolver)
             mainController.entries = entries
             mainController.dbFileManager = dbFileManager
             self.mainController.initAutofillEntries()

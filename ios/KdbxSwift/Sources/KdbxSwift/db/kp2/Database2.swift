@@ -94,6 +94,9 @@ public class Database2: Database {
     public var binaries: [Binary2.ID: Binary2] = [:]
     public var customIcons: [CustomIcon2] { return meta.customIcons }
     public var defaultUserName: String { return meta.defaultUserName }
+
+    /// The value of a Meta custom data item, or nil if there is none.
+    public func metaCustomDataValue(forKey key: String) -> String? { return meta.customData[key]?.value }
     private var cipherKey = ByteArray.empty()
     private var hmacKey = ByteArray.empty()
     private var deletedObjects: ContiguousArray<DeletedObject2> = []
