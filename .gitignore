@@ -60,7 +60,7 @@ ios/Runner.ipa
 # FVM Version Cache
 .fvm/
 
-ios/build/ios/XCBuildData/
+ios/build/
 android/app/local.properties
 android/app/.cxx/
 android/app/build/
