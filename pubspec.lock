@@ -419,9 +419,11 @@ packages:
   flutter_autofill_service:
     dependency: "direct main"
     description:
-      path: "../flutter_autofill_service"
-      relative: true
-    source: path
+      path: "."
+      ref: harden-reply-identity-and-dal
+      resolved-ref: "55daeeb96991b5915ab32ad97fda82b998552825"
+      url: "https://github.com/kee-org/flutter_autofill_service.git"
+    source: git
     version: "0.24.0"
   flutter_bloc:
     dependency: "direct main"
@@ -661,9 +663,11 @@ packages:
   kdbx:
     dependency: "direct main"
     description:
-      path: "../kdbx.dart"
-      relative: true
-    source: path
+      path: "."
+      ref: master
+      resolved-ref: d0ebc464da4cdfc6917e9b70e0014e50c4b11cbd
+      url: "https://github.com/kee-org/kdbx.dart.git"
+    source: git
     version: "0.6.2"
   leak_tracker:
     dependency: transitive

@@ -113,7 +113,7 @@ class KprpcMatcher {
     if (rootUuid == null || rootUuid.trim().isEmpty || rootUuid.length != 32) return file.body.rootGroup;
 
     final wanted = _hexFromText(rootUuid);
-    final target = _findGroupBelow(file.body.rootGroup, wanted);
+    final target = _findGroup(file.body.rootGroup, wanted);
     if (target == null) {
       throw const KprpcMatchException(
         'Could not find requested group. Have you deleted your Kee home group? Set a new one and try again.',
@@ -129,12 +129,12 @@ class KprpcMatcher {
     return target;
   }
 
-  static KdbxGroup? _findGroupBelow(KdbxGroup group, String hex) {
+  /// `PwGroup.FindGroup(uuid, true)`: [group] itself or a group below it. The root group can be the home group (Kee
+  /// Vault 1 sets `RootUUID` to the root group's uuid when it creates a vault).
+  static KdbxGroup? _findGroup(KdbxGroup group, String hex) {
+    if (_hexOf(group.uuid) == hex) return group;
     for (final sub in group.groups.values) {
-      if (_hexOf(sub.uuid) == hex) return sub;
-    }
-    for (final sub in group.groups.values) {
-      final found = _findGroupBelow(sub, hex);
+      final found = _findGroup(sub, hex);
       if (found != null) return found;
     }
     return null;
