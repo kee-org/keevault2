@@ -1,0 +1,178 @@
+name: Flutter release web
+
+# Deploys the web build of ONE stage to its hosting.
+#
+# Triggers
+#   - A published release whose tag ends in _web (beta) or _web_prod (production).
+#   - Manually (workflow_dispatch) with the stage as an input.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Stage to deploy
+        type: choice
+        options:
+          - beta
+          - prod
+        default: beta
+
+concurrency:
+  group: web-deploy-${{ github.event.inputs.stage || (endsWith(github.event.release.tag_name, '_web_prod') && 'prod' || 'beta') }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build web
+    if: ${{ github.event_name == 'workflow_dispatch' || endsWith( github.event.release.tag_name, '_web' ) || endsWith( github.event.release.tag_name, '_web_prod' ) }}
+    runs-on: ubuntu-latest
+    outputs:
+      stage: ${{ steps.stage.outputs.stage }}
+    steps:
+      - name: Work out the stage
+        id: stage
+        env:
+          INPUT_STAGE: ${{ github.event.inputs.stage }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ -n "$INPUT_STAGE" ]; then stage="$INPUT_STAGE"
+          elif [[ "$TAG" == *_web_prod ]]; then stage=prod
+          else stage=beta
+          fi
+          echo "stage=$stage" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: ./.github/actions/flutter-setup
+
+      - name: Run analyzer
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build web
+        env:
+          FLUTTER: flutter
+          DART: dart
+        run: tool/build_web.sh ${{ steps.stage.outputs.stage }}
+
+      - name: Upload web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-release
+          path: build/web
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    name: Deploy web ${{ needs.build.outputs.stage }}
+    needs: build
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment are the manual approval
+    environment: web-${{ needs.build.outputs.stage }}
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      BUCKET: ${{ vars.WEB_BUCKET }}
+      PREFIX: ${{ vars.WEB_BUCKET_PREFIX }}
+      DISTRIBUTION: ${{ vars.WEB_CLOUDFRONT_DISTRIBUTION_ID }}
+      CF_ZONE_ID: ${{ vars.WEB_CLOUDFLARE_ZONE_ID }}
+      CF_HOSTNAMES: ${{ vars.WEB_CLOUDFLARE_HOSTNAMES }}
+    steps:
+      - name: Record the approval
+        env:
+          STAGE: ${{ needs.build.outputs.stage }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          {
+            echo "### Web deploy: $STAGE"
+            echo "- Environment: web-$STAGE (required reviewers approved this run)"
+            echo "- Started by: ${{ github.actor }}; ref: ${TAG:-manual}; commit: ${{ github.sha }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the configuration
+        run: |
+          for name in BUCKET DISTRIBUTION; do
+            if [ -z "${!name}" ]; then echo "::error::Repository environment variable for $name is not set (see the header of this workflow)"; exit 1; fi
+          done
+          if [ -z "${{ vars.WEB_DEPLOY_ROLE_ARN }}" ] || [ -z "${{ vars.WEB_AWS_REGION }}" ]; then
+            echo "::error::WEB_DEPLOY_ROLE_ARN and WEB_AWS_REGION must be set in the environment"; exit 1
+          fi
+
+      - name: Download web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-release
+          path: web
+
+      - name: Check the build
+        run: |
+          test -f web/sw.js || { echo "::error::sw.js is missing: the build was not made by tool/build_web.sh"; exit 1; }
+          test "$(ls web/b | wc -l)" = 1 || { echo "::error::web/b must hold exactly one build directory"; exit 1; }
+          grep -m1 "const BUILD_ID" web/sw.js
+          echo "Build directory: b/$(ls web/b)"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.WEB_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.WEB_AWS_REGION }}
+
+      # Every file of a build except the entry points is in its own directory, b/<build id>/, whose name is derived from its content (see
+      # tool/generate_sw.dart). It is uploaded first, never replaces anything and is never deleted, so a CDN or browser can keep it for
+      # ever and cannot hold a different file at one of its URLs; old builds stay for tabs that still use them and for a rollback.
+      # Only the entry points (which say which build is current) are replaced, last. Nothing needs a --delete, and CDN caches only
+      # ever need those few files refreshed. Do NOT put an age-based lifecycle rule on b/: it would delete the current build too.
+      - name: Upload the build directory
+        run: |
+          build="b/$(ls web/b)"
+          aws s3 sync "web/$build" "s3://$BUCKET/${PREFIX:+$PREFIX/}$build/" --cache-control "public, max-age=31536000, immutable"
+
+      # robots.txt, sitemap.xml (production only), llms.txt and social.png: fixed URLs for search engines, AI agents and link
+      # previews (tool/generate_sw.dart crawlerFiles). The app never uses them. Cached for an hour like the other fixed URLs
+      # (web_hosting/headers.js), so they are not invalidated.
+      - name: Upload files for search engines and link previews
+        run: |
+          dest="s3://$BUCKET/${PREFIX:+$PREFIX/}"
+          upload() { if [ -f "web/$1" ]; then aws s3 cp "web/$1" "$dest$1" --cache-control "public, max-age=3600" --content-type "$2"; fi; }
+          upload robots.txt "text/plain; charset=utf-8"
+          upload sitemap.xml "application/xml"
+          upload llms.txt "text/plain; charset=utf-8"
+          upload social.png "image/png"
+
+      - name: Upload entry points
+        run: |
+          dest="s3://$BUCKET/${PREFIX:+$PREFIX/}"
+          for file in manifest.json version.json index.html sw.js; do
+            if [ -f "web/$file" ]; then aws s3 cp "web/$file" "$dest$file" --cache-control "no-cache"; fi
+          done
+
+      # Only the entry points can be stale anywhere: they keep their URLs between versions. Files inside build directories never change.
+      - name: Invalidate CloudFront
+        run: |
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/" "/index.html" "/sw.js" "/manifest.json" "/version.json" --query Invalidation.Id --output text)
+          # Cloudflare must not purge before CloudFront has: it would fetch the old files again and cache them
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$id"
+
+      # The same applies to Cloudflare's cache in front of CloudFront, which would otherwise keep serving the previous entry points (the page
+      # and the worker script) until they expire. Only those files are purged, so the build directories stay cached at Cloudflare.
+      - name: Purge Cloudflare
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_CACHE_PURGE_TOKEN }}
+        run: |
+          if [ -z "$CF_ZONE_ID" ]; then
+            echo "::warning::WEB_CLOUDFLARE_ZONE_ID is not set: Cloudflare's cache was NOT purged. If a proxy caches this host, visitors may get a stale index.html or sw.js."
+            exit 0
+          fi
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_HOSTNAMES" ]; then
+            echo "::error::CLOUDFLARE_CACHE_PURGE_TOKEN and WEB_CLOUDFLARE_HOSTNAMES must be set with WEB_CLOUDFLARE_ZONE_ID"; exit 1
+          fi
+          body=$(jq -cn --arg hosts "$CF_HOSTNAMES" '$hosts | split(",") | map(gsub("^\\s+|\\s+$"; "")) | {files: map(. as $h | ["/", "/index.html", "/sw.js", "/manifest.json", "/version.json"] | map("https://" + $h + .)) | add}')
+          curl --fail-with-body -sS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data "$body"
