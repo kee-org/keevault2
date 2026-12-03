@@ -2,15 +2,14 @@
 // node --test web_hosting
 const test = require('node:test');
 const assert = require('node:assert');
-const vm = require('node:vm');
 const { generate } = require('./build_lambda_edge');
 const { headersFor, contentSecurityPolicy, STAGES } = require('./headers');
 
 // The generated handler is async (it returns the response), as the Node.js Lambda runtimes expect
 async function runHandler(code, uri, originHeaders = {}) {
-  const sandbox = { exports: {}, require, console };
-  vm.runInNewContext(code, sandbox);
-  return sandbox.exports.handler({ Records: [{ cf: { request: { uri }, response: { status: '200', headers: originHeaders } } }] });
+  // Loaded as an ES module, as Lambda loads a .mjs file: CommonJS syntax left in the output fails here
+  const { handler } = await import(`data:text/javascript,${encodeURIComponent(code)}`);
+  return handler({ Records: [{ cf: { request: { uri }, response: { status: '200', headers: originHeaders } } }] });
 }
 
 test('every stage points the CSP at its own backend hosts only', () => {

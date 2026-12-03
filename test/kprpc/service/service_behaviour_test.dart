@@ -559,6 +559,24 @@ void main() {
     });
   });
 
+  group('home group', () {
+    test('a RootUUID that names the root group itself lists the database (Kee Vault 1 vaults)', () async {
+      final file = await _freshMainVault();
+      final rootHex = kprpcUuidHex(file.body.rootGroup.uuid);
+      file.body.meta.browserSettings = BrowserDbSettings(rootUUID: rootHex);
+      final server = _Server(FakeKprpcVaultPort(openFile: file, identity: _identity));
+      final reply = await server.call('AllDatabasesAndIcons', '[false]', session: KprpcSessionKind.event);
+      final dbs = (reply['result'] as Map<String, dynamic>)['dbs'] as List<dynamic>;
+      expect(dbs, hasLength(1));
+      final root = ((dbs.single as Map<String, dynamic>)['database'] as Map<String, dynamic>)['root'];
+      expect((root as Map<String, dynamic>)['uniqueID'], rootHex);
+      expect(
+        (await server.call('FindEntries', '[["https://www.example.com/login"],false,"","","",""]'))['result'],
+        isNotEmpty,
+      );
+    });
+  });
+
   group('entry problems', () {
     test('an unreadable configuration is reported once, however often the service sees it', () async {
       final file = await _freshMainVault();
