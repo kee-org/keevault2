@@ -60,15 +60,15 @@ most for the dev build is 20.6 MB (19.65 MiB), and Chromium stores 15.1 MiB.
 
 ## Lambda@Edge response functions
 
-Lambda@Edge has no environment variables, so each stage has its own generated file. They live in the `kee-backend`
+Lambda@Edge has no environment variables, so each stage has its own generated file, an ES module (handler `<file name>.handler`). They live in the `kee-backend`
 repository next to the Kee Vault 1 functions, on branch `feature/platforms`:
-`lambdaEdgeV2BetaResponse.js`, `lambdaEdgeV2ProductionResponse.js` (both generated in CSP **report-only** mode, which is how
+`lambdaEdgeV2BetaResponse.mjs`, `lambdaEdgeV2ProductionResponse.mjs` (both generated in CSP **report-only** mode, which is how
 each stage is first run; spec 8.8). There is deliberately no dev function: dev is not hosted (Q26). `build_lambda_edge.js dev` still works,
 but its output is unused.
 
 ```bash
-node web_hosting/build_lambda_edge.js beta --csp-mode=report-only --out=../../kee-backend/lambdaEdgeV2BetaResponse.js
-node web_hosting/build_lambda_edge.js beta --csp-mode=enforce     --out=../../kee-backend/lambdaEdgeV2BetaResponse.js
+node web_hosting/build_lambda_edge.js beta --csp-mode=report-only --out=../../kee-backend/lambdaEdgeV2BetaResponse.mjs
+node web_hosting/build_lambda_edge.js beta --csp-mode=enforce     --out=../../kee-backend/lambdaEdgeV2BetaResponse.mjs
 ```
 
 Deploy in `us-east-1` and associate as the **origin response** (or viewer response) event of the default behaviour of the

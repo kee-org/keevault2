@@ -513,6 +513,15 @@ void main() {
       expect(_titles(urlSearch(v.file, ['https://o.example.com/'])), ['inside', 'inside direct']);
     });
 
+    test('the root group can be the home group, as Kee Vault 1 sets it', () {
+      final v = _Vault();
+      v.file.body.meta.browserSettings = BrowserDbSettings(rootUUID: _groupHex(v.root));
+      final sub = v.group('Sub');
+      v.add('top', url: 'https://r.example.com/');
+      v.add('nested', url: 'https://r.example.com/', group: sub);
+      expect(_titles(urlSearch(v.file, ['https://r.example.com/'])), ['nested', 'top']);
+    });
+
     test('a home group that does not exist throws', () {
       final v = _Vault(rootUuid: '0123456789ABCDEF0123456789ABCDEF');
       v.add('a', url: 'https://a.example.com/');
