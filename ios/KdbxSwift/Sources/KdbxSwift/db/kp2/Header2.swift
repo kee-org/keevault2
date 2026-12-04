@@ -401,7 +401,7 @@ final class Header2: Eraseable {
                     throw HeaderError.corruptedField(fieldName: fieldID.name)
                 }
                 self.kdfParams = kdfParams
-                self.kdf = Argon2dKDF()
+                self.kdf = kdfParams.kdfUUID == Argon2idKDF._uuid ? Argon2idKDF() : Argon2dKDF()
                 Logger.mainLog.trace("kdfParameters read OK", metadata: ["name": "\(fieldID.name)"])
             case .publicCustomData:
                 guard formatVersion >= .v4 else {
