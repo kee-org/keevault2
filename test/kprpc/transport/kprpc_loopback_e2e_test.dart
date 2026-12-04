@@ -20,7 +20,6 @@ const _extensionOrigin = 'chrome-extension://kee-test-extension';
 void main() {
   test('pairing, reconnection with the stored key, and an encrypted JSON-RPC call over a real WebSocket', () async {
     final srp = srpCase('srp-1');
-    final identifyToClient = wireJson(srp['wire']['identifyToClient'] as String);
     final proofToClient = wireJson(srp['wire']['proofToClient'] as String);
     final k1 = keyCase('kcr-1');
     final enc = encCase('enc-1-short');
@@ -79,7 +78,7 @@ void main() {
 
     expect(
       await exchange(first, firstInbox, srp['wire']['identifyToServer'] as String),
-      identifyToClient,
+      serverWireJson(srp['wire']['identifyToClient'] as String),
       reason: 'identifyToClient',
     );
     expect(pairingRequests.single.pairingCode, 'dehobhp');
@@ -105,7 +104,7 @@ void main() {
 
     expect(
       await exchange(second, secondInbox, jsonEncode(tsStep1Message(srp['I'] as String))),
-      wireJson(k1['wire']['step1'] as String),
+      serverWireJson(k1['wire']['step1'] as String),
       reason: 'key step 1',
     );
     expect(

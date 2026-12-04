@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:convert/convert.dart' show hex;
+import 'package:keevault/kprpc/kprpc_features.dart';
 import 'package:keevault/kprpc/session/paired_key_store.dart';
 import 'package:keevault/kprpc/session/pairing_throttle.dart';
 import 'package:keevault/kprpc/session/secure_session.dart';
@@ -24,6 +25,17 @@ Map<String, dynamic> errorCase(String id) => _list('errorEnvelopes').singleWhere
 
 /// Decodes a vector's `wire` string, which is JSON, into a map for comparison.
 Map<String, dynamic> wireJson(String wire) => jsonDecode(wire) as Map<String, dynamic>;
+
+/// Decodes a vector's server message as the Kee Vault 2 session sends it. The vectors hold KeePassRPC's own feature
+/// list, and the session sends that list plus BROWSER_SETTINGS_SYNC (`websocketFeaturesOffered`), so a `features` list
+/// equal to KeePassRPC's is replaced. Every other field is compared as recorded.
+Map<String, dynamic> serverWireJson(String wire) {
+  final json = wireJson(wire);
+  if (jsonEncode(json['features']) == jsonEncode(keePassRpcFeaturesOffered)) {
+    json['features'] = websocketFeaturesOffered;
+  }
+  return json;
+}
 
 Uint8List bytesOf(String hexText) => Uint8List.fromList(hex.decode(hexText));
 

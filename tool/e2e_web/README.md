@@ -35,7 +35,7 @@ gets the Wasm build with `skwasm_heavy` and Firefox 146 and Safari (not in the a
 
 The Kee browser extension bridge (plan 7.1, K2) is checked under the enforced policy with a stand-in for the extension's
 link script (the page side only; the real extension's injected `chrome-extension://` script, open checks V-P1/V-P2 in
-`WEB_AND_DESKTOP_PORT.md` section 13, is not covered by it):
+`KEEPASSRPC_INTEGRATION_PLAN.md` section 13, is not covered by it):
 - `kee bridge: the page detects the extension, sends its features and tokens, and pings only after ackinit`: the magic span, `KeeAddonEnabled`, the features and `{tokens: {}}`, and no ping before `ackinit`, then a ping after it.
 - `kee bridge: with no vault open, AllDatabases answers {dbs: [], config}, FindEntries answers null and asks for focus, and DTO v1 methods are refused`: the JSON-RPC replies over the bridge.
 - `kee bridge: the heartbeat is the worker kprpc/heartbeat_worker.js, fetched or cached, and it is created once connected`: the page creates a dedicated worker at that URL after `ackinit` (so not the timer fallback), and the file was fetched or is in the build cache.
