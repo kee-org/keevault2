@@ -9,7 +9,9 @@ enum VaultKdfType {
   /// to Argon2.
   aes,
 
-  /// Anything else (Argon2id, which Kee Vault cannot open, or a header that could not be understood)
+  /// Anything else: Argon2id (KeePassXC's default), which Kee Vault opens and saves normally, keeping Argon2id (the
+  /// settings screen only says that it cannot be changed there); or a header that could not be understood. Never
+  /// changed by the settings screen.
   other,
 }
 

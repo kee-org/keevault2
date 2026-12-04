@@ -108,6 +108,19 @@ void _flipFirstByte(Uint8List bytes) => bytes[0] ^= 1;
 
 Map<String, dynamic> _withData(Map<String, dynamic> json, String data) => {...json, 'data': data};
 
+/// The native Argon2 library, found as test/argon2_ffi_test.dart finds it (ARGON2_FFI_LIB, or the Linux bundle)
+String? _findArgon2Library() {
+  final fromEnv = Platform.environment['ARGON2_FFI_LIB'];
+  if (fromEnv != null && File(fromEnv).existsSync()) return fromEnv;
+  for (final mode in ['release', 'debug', 'profile']) {
+    final f = File('build/linux/x64/$mode/bundle/lib/libargon2_ffi_plugin.so');
+    if (f.existsSync()) return f.absolute.path;
+  }
+  return null;
+}
+
+String _hexOf(List<int> bytes) => bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+
 void main() {
   group('HKDF-Expand (no extract step)', () {
     final prk = Uint8List.fromList(List.generate(32, (i) => i * 7 + 1));
@@ -401,5 +414,46 @@ void main() {
       expect(batch.items.single.title, 'Real Argon2 note');
       await expectLater(decryptBitwardenExport(container, 'wrong-password'), throwsA(isA<ImportWrongPassword>()));
     }, timeout: const Timeout(Duration(minutes: 2)));
+  });
+
+  group('Argon2id master key against an independent implementation', () {
+    // The expected values were computed outside Dart, not with createArgon2():
+    //
+    //   import hashlib, hmac
+    //   from argon2.low_level import hash_secret_raw, Type      # argon2-cffi 25.1.0
+    //   salt = hashlib.sha256(b'somesaltsomesalt').digest()     # Bitwarden's Argon2 salt: SHA-256 of the salt string
+    //   master = hash_secret_raw(b'password', salt, time_cost=2, memory_cost=1024, parallelism=1,
+    //                            hash_len=32, type=Type.ID, version=19)
+    //   enc = hmac.new(master, b'enc\x01', hashlib.sha256).digest()   # HKDF-Expand-SHA256, one block, no extract
+    //   mac = hmac.new(master, b'mac\x01', hashlib.sha256).digest()
+    //
+    // (run with PYTHONPATH pointing at a directory holding argon2-cffi).
+    final lib = _findArgon2Library();
+
+    test(
+      'the master key, and the enc and mac keys derived from it, match the Python values',
+      () async {
+        final argon2 = Argon2FfiFlutter(resolveLibrary: (_) => lib!);
+        final container = <String, dynamic>{
+          'salt': 'somesaltsomesalt',
+          'kdfType': 1,
+          'kdfIterations': 2,
+          'kdfMemory': 1,
+          'kdfParallelism': 1,
+        };
+        final master = await bitwardenMasterKey(container, 'password', 'somesaltsomesalt', argon2);
+        expect(_hexOf(master), '984c46f8d4f5612f9bbfb64a3f52cd360ab8a640bea2924c8feb43b748441899');
+        expect(
+          _hexOf(hkdfExpandSha256(master, utf8.encode('enc'))),
+          '318b11f248bdbde56b7942448aaf8bd0d2bcf10c6a7465f065396538718f6dc8',
+        );
+        expect(
+          _hexOf(hkdfExpandSha256(master, utf8.encode('mac'))),
+          '149e894d4ca21362fc3adb1e554f28c91661e617a2698beb73e648b12324e9af',
+        );
+      },
+      skip: lib == null ? 'native argon2 library not found (set ARGON2_FFI_LIB)' : false,
+      timeout: const Timeout(Duration(minutes: 1)),
+    );
   });
 }

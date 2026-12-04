@@ -118,5 +118,29 @@
     "saltHex": "646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d",
     "hashHex": "6529fd156bb9ac8c9c1967bf989b9121d7eca73834f820213f3c9b5b22b7c306",
     "slow": false
+  },
+  {
+    "name": "argon2id tiny",
+    "type": 2,
+    "version": 19,
+    "memKiB": 32,
+    "iterations": 3,
+    "parallelism": 4,
+    "passwordHex": "01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3da",
+    "saltHex": "646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d",
+    "hashHex": "991f650cca088363ea696394d3a5a65ef27384c248f083b323d96a2647c3f368",
+    "slow": false
+  },
+  {
+    "name": "argon2id text password",
+    "type": 2,
+    "version": 19,
+    "memKiB": 1024,
+    "iterations": 2,
+    "parallelism": 1,
+    "passwordHex": "70617373776f7264",
+    "saltHex": "736f6d6573616c74736f6d6573616c74",
+    "hashHex": "08a19ee7f6d7f589c2ab6af18d6e724172b19f7d6fd462b38430ab31ceabeaf0",
+    "slow": false
   }
 ]

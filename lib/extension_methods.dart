@@ -88,7 +88,11 @@ Argon2Arguments createArgon2Args(Uint8List key, KdfType kdfType, VarDictionary k
 
 extension KdbxFileKDF on KdbxFile {
   Future<String> get kdfCacheKey async {
-    final argon2Args = createArgon2Args(credentials.getHash(), KdfType.Argon2d, header.readKdfParameters);
+    // The KDF type is part of the key (Argon2id is type 2, Argon2d type 0). Argon2d keeps its existing key so that
+    // cached quick unlock data stays valid. An AES file has no memory parameter, so createArgon2Args still throws.
+    final kdfParameters = header.readKdfParameters;
+    final kdfType = KeyEncrypterKdf.kdfTypeFor(kdfParameters);
+    final argon2Args = createArgon2Args(credentials.getHash(), kdfType, kdfParameters);
     return await KeeVaultKdfCache().argon2ArgumentsKey(argon2Args);
   }
 

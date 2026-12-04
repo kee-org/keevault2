@@ -276,6 +276,10 @@ class VaultSettings {
     if (invalid.isNotEmpty) {
       throw ArgumentError('Invalid vault settings: ${invalid.map((f) => f.name).join(', ')}');
     }
+    // An Argon2id (other) key derivation is never replaced: writing Argon2d would silently change the file's KDF
+    if (rawKdf.type == VaultKdfType.other && next.kdf != rawKdf) {
+      throw ArgumentError('Invalid vault settings: ${VaultSettingsField.kdf.name} (read-only)');
+    }
 
     final nextName = next.name.trim();
     final rawHistorySizeKb = VaultSettingsLimits.historyMaxSizeKbOrNull(meta.historyMaxSize.get());
