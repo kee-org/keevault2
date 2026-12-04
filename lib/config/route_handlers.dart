@@ -17,6 +17,7 @@ import 'package:keevault/widgets/vault.dart';
 import 'package:keevault/widgets/vault_settings.dart';
 
 import '../widgets/blocking_overlay.dart';
+import '../widgets/vault_gate.dart';
 import '../widgets/layout/layout_class.dart';
 import 'platform.dart';
 import '../widgets/change_email_prefs.dart';
@@ -81,19 +82,19 @@ var importFormatHandler = Handler(
 
 var settingsHandler = Handler(
   handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
-    return _page(const SettingsWidget());
+    return _page(const VaultGate.unlocked(child: SettingsWidget()));
   },
 );
 
 var vaultSettingsHandler = Handler(
   handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
-    return _page(const VaultSettingsWidget());
+    return _page(const VaultGate.unlocked(child: VaultSettingsWidget()));
   },
 );
 
 var passwordPresetManagerHandler = Handler(
   handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
-    return _page(passwordPresetManagerPage());
+    return _page(VaultGate.unlocked(child: passwordPresetManagerPage()));
   },
 );
 
@@ -105,7 +106,7 @@ var helpHandler = Handler(
 
 var supportMessagesHandler = Handler(
   handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
-    return _page(const SupportMessagesWidget());
+    return _page(const VaultGate.notLocked(child: SupportMessagesWidget()));
   },
 );
 
@@ -117,19 +118,19 @@ var loggerHandler = Handler(
 
 var changePasswordHandler = Handler(
   handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
-    return _page(const ChangePasswordWidget());
+    return _page(const VaultGate.unlocked(child: ChangePasswordWidget()));
   },
 );
 
 var changeEmailPrefsHandler = Handler(
   handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
-    return _page(const ChangeEmailPrefsWidget());
+    return _page(const VaultGate.unlocked(child: ChangeEmailPrefsWidget()));
   },
 );
 
 var changeSubscriptionHandler = Handler(
   handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
-    return _page(const ChangeSubscriptionWidget());
+    return _page(const VaultGate.notLocked(child: ChangeSubscriptionWidget()));
   },
 );
 

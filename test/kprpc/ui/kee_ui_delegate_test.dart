@@ -254,6 +254,7 @@ void main() {
   });
 
   testWidgets('a port conflict names the port and offers Settings', (tester) async {
+    loadVault();
     await pumpApp(tester);
     delegate().reportPortConflict(12546);
     await tester.pumpAndSettle();
@@ -266,6 +267,16 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Kee cannot connect'), findsNothing);
+  });
+
+  testWidgets('a port conflict while the vault is locked does not offer Settings', (tester) async {
+    await pumpApp(tester);
+    h.vault.lock();
+    await tester.pumpAndSettle();
+    delegate().reportPortConflict(12546);
+    await tester.pumpAndSettle();
+    expect(find.text('Kee cannot connect'), findsOneWidget);
+    expect(find.text('Open Settings'), findsNothing);
   });
 
   testWidgets('a server failure is reported in a snack bar', (tester) async {

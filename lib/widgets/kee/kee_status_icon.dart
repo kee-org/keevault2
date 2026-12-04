@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:keevault/config/app.dart';
 import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/config/routes.dart';
+import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/kprpc/kprpc_controller.dart';
 import 'package:keevault/kprpc/transport/event_session.dart';
@@ -62,15 +64,21 @@ class KeeStatusMenuItem extends StatelessWidget {
     KprpcServerStatus.portConflict || KprpcServerStatus.failed => (icon: Icons.link_off, label: str.keeIconFailed),
   };
 
-  /// Closes the menu before opening the settings, as the other menu rows do
+  /// Closes the menu before opening the settings, as the other menu rows do. The settings need an open vault, so while it
+  /// is not open the row only reports the state.
   static Widget _tile(BuildContext context, _KeeIcon icon) {
-    return ListTile(
-      leading: Icon(icon.icon),
-      title: Text(icon.label),
-      onTap: () {
-        Navigator.pop(context);
-        unawaited(AppConfig.router.navigateTo(context, Routes.settings));
-      },
+    return BlocBuilder<VaultCubit, VaultState>(
+      buildWhen: (previous, current) => (previous is VaultLoaded) != (current is VaultLoaded),
+      builder: (context, vaultState) => ListTile(
+        leading: Icon(icon.icon),
+        title: Text(icon.label),
+        onTap: vaultState is VaultLoaded
+            ? () {
+                Navigator.pop(context);
+                unawaited(AppConfig.router.navigateTo(context, Routes.settings));
+              }
+            : null,
+      ),
     );
   }
 }
