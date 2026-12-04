@@ -23,7 +23,10 @@ const String kprpcFeatureCustomPasswordProfile = 'KPRPC_FEATURE_CUSTOM_PASSWORD_
 const String kprpcFeatureEntryExpiryWrite = 'KPRPC_FEATURE_ENTRY_EXPIRY_WRITE';
 const String kprpcFeaturePasswordLeakStatus = 'KPRPC_FEATURE_PASSWORD_LEAK_STATUS';
 
-// Event-session only (the web bridge), offered in addition to the WebSocket list.
+// Offered by Kee Vault 2 only (not by KeePassRPC). The event session (web) offers BROWSER_HOSTED on top of the
+// KeePassRPC list. BROWSER_SETTINGS_SYNC is offered on both sessions and tells the extension that this server serves
+// the Kee settings (`KeeVault.Config.addon`), through `{dbs, config}` on the event session or `GetAddonSettings` on the
+// WebSocket session. KeePassRPC never advertises it, so the extension never sends settings calls to it.
 
 const String kprpcFeatureBrowserHosted = 'KPRPC_FEATURE_BROWSER_HOSTED';
 const String kprpcBrowserSettingsSync = 'BROWSER_SETTINGS_SYNC';
@@ -38,10 +41,9 @@ const String kprpcFeatureIconReferences = 'KPRPC_FEATURE_ICON_REFERENCES';
 const String kprpcFeatureEntryClientMatchers = 'KPRPC_FEATURE_ENTRY_CLIENT_MATCHERS';
 const String kprpcFeatureIconSet1 = 'KPRPC_FEATURE_ICON_SET_1';
 
-/// The features the WebSocket server offers. Sent in `identifyToClient` and in key step 1 (KeePassRPC
-/// `KeePassRPCClientConnection.featuresOffered`). The list is in the same order as the C# array, and it is the list
-/// of the real C# class in the vectors (`csharpFeaturesOffered`).
-const List<String> websocketFeaturesOffered = [
+/// The features KeePassRPC offers. This is the list of the real C# class in the vectors (`csharpFeaturesOffered`), in
+/// the same order. Anything that is checked against KeePassRPC itself uses this list.
+const List<String> keePassRpcFeaturesOffered = [
   kprpcFeatureVersion16,
   kprpcGeneralClients,
   kprpcFeatureKeeBrand,
@@ -57,9 +59,13 @@ const List<String> websocketFeaturesOffered = [
   kprpcFeaturePasswordLeakStatus,
 ];
 
-/// The features the event session (web) offers: the WebSocket list plus the two browser-only flags.
+/// The features the WebSocket server offers: the KeePassRPC list plus [kprpcBrowserSettingsSync]. Sent in
+/// `identifyToClient` and in key step 1 (`KeePassRPCClientConnection.featuresOffered` plus Kee Vault 2's flag).
+const List<String> websocketFeaturesOffered = [...keePassRpcFeaturesOffered, kprpcBrowserSettingsSync];
+
+/// The features the event session (web) offers: the KeePassRPC list plus the two browser-only flags, in that order.
 const List<String> eventFeaturesOffered = [
-  ...websocketFeaturesOffered,
+  ...keePassRpcFeaturesOffered,
   kprpcFeatureBrowserHosted,
   kprpcBrowserSettingsSync,
 ];

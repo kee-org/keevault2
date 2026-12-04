@@ -182,7 +182,7 @@ void main() {
       final h = SessionHarness(random: random);
       await h.receive(c['wire']['identifyToServer'] as String);
 
-      expect(h.sentJson, [wireJson(c['wire']['identifyToClient'] as String)]);
+      expect(h.sentJson, [serverWireJson(c['wire']['identifyToClient'] as String)]);
       expect(random.unused, 0, reason: 'the code, the salt and b are drawn in that order');
       final pairing = h.pairings.single;
       expect(pairing.pairingCode, 'dehobhp');
@@ -211,7 +211,7 @@ void main() {
         final pairing = h.pairings.single;
         await h.receive(c['wire']['proofToServer'] as String);
 
-        expect(h.sentJson.last, wireJson(c['wire']['proofToClient'] as String));
+        expect(h.sentJson.last, serverWireJson(c['wire']['proofToClient'] as String));
         expect(h.session.authorised, isTrue);
         expect(h.closes, isEmpty);
         await pairing.done;
@@ -245,10 +245,10 @@ void main() {
       });
       await h.receive(proof);
 
-      expect(h.sentJson.last, wireJson(errorCase('auth-failed-srp-proof')['wire'] as String));
+      expect(h.sentJson.last, serverWireJson(errorCase('auth-failed-srp-proof')['wire'] as String));
 
       _expectCloseLikeVector(h, 'auth-failed-srp-proof');
-      expect(h.sentJson.last, wireJson((vectors['srpRejected'] as List)[0]['rejectedByCsharp'] as String));
+      expect(h.sentJson.last, serverWireJson((vectors['srpRejected'] as List)[0]['rejectedByCsharp'] as String));
       expect((vectors['srpRejected'] as List)[0]['socketClosedByCsharp'], isTrue);
       await pairing.done;
       expect(pairing.isFinished, isTrue);
@@ -308,7 +308,7 @@ void main() {
       expect(h.closes, isEmpty);
 
       await h.receive(c['wire']['proofToServer'] as String);
-      expect(h.sentJson.last, wireJson(c['wire']['proofToClient'] as String));
+      expect(h.sentJson.last, serverWireJson(c['wire']['proofToClient'] as String));
       expect(h.session.authorised, isTrue);
       expect(h.closes, isEmpty);
     });
@@ -316,7 +316,7 @@ void main() {
     test('a proof with no pairing in progress gets AUTH_FAILED and closes', () async {
       final h = SessionHarness(random: ScriptedRandom([]));
       await h.receive(_atServerVersion(srpCase('srp-1')['wire']['proofToServer'] as String));
-      expect(h.sentJson.single, wireJson(errorCase('auth-failed-proof-without-handshake')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('auth-failed-proof-without-handshake')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-failed-proof-without-handshake');
       expect(h.sentJson.single['error'], {
         'code': 'AUTH_FAILED',
@@ -361,7 +361,7 @@ void main() {
 
       await h.receive(c['wire']['proofToServer'] as String);
 
-      expect(h.sentJson.last, wireJson(v['wire'] as String));
+      expect(h.sentJson.last, serverWireJson(v['wire'] as String));
       expect(h.sentJson.last, {
         'protocol': 'setup',
         'srp': {'stage': 'proofToClient', 'securityLevel': 0},
@@ -391,7 +391,7 @@ void main() {
       await h.receive(c['wire']['identifyToServer'] as String);
       now = now.add(const Duration(minutes: 10)).subtract(const Duration(milliseconds: 1));
       await h.receive(c['wire']['proofToServer'] as String);
-      expect(h.sentJson.last, wireJson(c['wire']['proofToClient'] as String));
+      expect(h.sentJson.last, serverWireJson(c['wire']['proofToClient'] as String));
       expect(h.session.authorised, isTrue);
     });
 
@@ -421,7 +421,7 @@ void main() {
       await h.receive(
         '{"protocol":"setup","srp":{"stage":"identifyToServer","A":"AB","securityLevel":2},"version":$kprpcProtocolVersion}',
       );
-      expect(h.sentJson.single, wireJson(errorCase('auth-missing-param-I')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('auth-missing-param-I')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-missing-param-I');
       expect(h.pairings, isEmpty);
 
@@ -549,7 +549,7 @@ void main() {
       await h.receive(c['wire']['identifyToServer'] as String);
       await h.pairings.single.done;
 
-      expect(h.sentJson.last, wireJson(errorCase('auth-expired-pairing-timeout')['wire'] as String));
+      expect(h.sentJson.last, serverWireJson(errorCase('auth-expired-pairing-timeout')['wire'] as String));
       expect(h.sentJson.last, {
         'protocol': 'setup',
         'srp': {'stage': 'proofToClient', 'securityLevel': 0},
@@ -585,7 +585,7 @@ void main() {
 
         async.elapse(const Duration(milliseconds: 1));
         async.flushMicrotasks();
-        expect(h.sentJson.last, wireJson(v['wire'] as String));
+        expect(h.sentJson.last, serverWireJson(v['wire'] as String));
         _expectCloseLikeVector(h, 'auth-expired-pairing-timeout');
         expect(h.closes, [KprpcCloseReason.pairingTimedOut]);
         expect(h.events, ['send', 'send', 'close']);
@@ -790,7 +790,7 @@ void main() {
       await h.receive(c['wire']['proofToServer'] as String);
 
       expect(h.session.authorised, isTrue);
-      expect(h.sentJson.last, wireJson(c['wire']['proofToClient'] as String));
+      expect(h.sentJson.last, serverWireJson(c['wire']['proofToClient'] as String));
       expect(h.closes, isEmpty);
       expect(pairing.isFinished, isTrue);
       expect(pairing.cancelRequested, isFalse);
@@ -890,8 +890,8 @@ void main() {
 
         await h.receive(identify);
 
-        expect(h.sentJson, [wireJson(v['wire'] as String)]);
-        expect(h.sentJson.single['features'], vectors['csharpFeaturesOffered']);
+        expect(h.sentJson, [serverWireJson(v['wire'] as String)]);
+        expect(h.sentJson.single['features'], websocketFeaturesOffered);
         _expectCloseLikeVector(h, id);
         expect(h.closes, [KprpcCloseReason.pairingThrottled]);
         expect(h.events, ['send', 'close']);
@@ -1028,11 +1028,11 @@ void main() {
       final store = await _storeWith(_srp1StoredKey());
       final h = SessionHarness(random: ScriptedRandom([k1['sc']['randomBytes'] as String]), store: store);
       await h.receive(jsonEncode(tsStep1Message(_srp1Id)));
-      expect(h.sentJson.single, wireJson(k1['wire']['step1'] as String));
+      expect(h.sentJson.single, serverWireJson(k1['wire']['step1'] as String));
       expect(h.session.authorised, isFalse);
 
       await h.receive(k1['wire']['step2'] as String);
-      expect(h.sentJson.last, wireJson(k1['wire']['step3'] as String));
+      expect(h.sentJson.last, serverWireJson(k1['wire']['step3'] as String));
       expect(h.session.authorised, isTrue);
     });
 
@@ -1057,9 +1057,9 @@ void main() {
           'features': wireJson(srpCase('srp-1')['wire']['identifyToServer'] as String)['features'],
         }),
       );
-      expect(h.sentJson.single, wireJson(k2['wire']['step1'] as String));
+      expect(h.sentJson.single, serverWireJson(k2['wire']['step1'] as String));
       await h.receive(k2['wire']['step2'] as String);
-      expect(h.sentJson.last, wireJson(k2['wire']['step3'] as String));
+      expect(h.sentJson.last, serverWireJson(k2['wire']['step3'] as String));
       expect(h.session.authorised, isTrue);
     });
 
@@ -1069,7 +1069,7 @@ void main() {
       final h = SessionHarness(random: ScriptedRandom([k3['sc']['randomBytes'] as String]), store: store);
       await h.receive(jsonEncode(tsStep1Message(_srp1Id)));
       await h.receive(k3['wire']['step2'] as String);
-      expect(h.sentJson.last, wireJson(errorCase('auth-failed-keys-do-not-match')['wire'] as String));
+      expect(h.sentJson.last, serverWireJson(errorCase('auth-failed-keys-do-not-match')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-failed-keys-do-not-match');
       expect(h.session.authorised, isFalse);
     });
@@ -1077,7 +1077,7 @@ void main() {
     test('no stored key gets the vector AUTH_FAILED envelope', () async {
       final h = SessionHarness(random: ScriptedRandom([]));
       await h.receive(jsonEncode(tsStep1Message(_srp1Id)));
-      expect(h.sentJson.single, wireJson(errorCase('auth-failed-stored-key-missing')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('auth-failed-stored-key-missing')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-failed-stored-key-missing');
       expect(h.closes, [KprpcCloseReason.setupRefused]);
       expect(h.events, ['send', 'close'], reason: 'the reply goes out before the close');
@@ -1086,7 +1086,7 @@ void main() {
     test('a stored key that belongs to another username gets the vector mismatch envelope', () async {
       final h = SessionHarness(random: ScriptedRandom([]), store: _MismatchedStore());
       await h.receive(jsonEncode(tsStep1Message(_srp1Id)));
-      expect(h.sentJson.single, wireJson(errorCase('auth-failed-username-mismatch')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('auth-failed-username-mismatch')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-failed-username-mismatch');
     });
 
@@ -1102,12 +1102,12 @@ void main() {
         store: store,
       );
       await h.receive(jsonEncode(tsStep1Message(_srp1Id)));
-      expect(h.sentJson.single, wireJson(errorCase('auth-expired')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('auth-expired')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-expired');
       expect(h.session.authorised, isFalse);
 
       await h.receive(c['wire']['identifyToServer'] as String);
-      expect(h.sentJson.last, wireJson(c['wire']['identifyToClient'] as String));
+      expect(h.sentJson.last, serverWireJson(c['wire']['identifyToClient'] as String));
       expect(h.pairings, hasLength(1));
     });
 
@@ -1126,7 +1126,7 @@ void main() {
     test('step 2 without step 1 is refused', () async {
       final h = SessionHarness(random: ScriptedRandom([]));
       await h.receive(_atServerVersion(keyCase('kcr-1')['wire']['step2'] as String));
-      expect(h.sentJson.single, wireJson(errorCase('auth-failed-key-challenge-not-started')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('auth-failed-key-challenge-not-started')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-failed-key-challenge-not-started');
       expect(h.session.authorised, isFalse);
     });
@@ -1158,7 +1158,7 @@ void main() {
       await h.receive((e['clientToServer'] as Map<String, dynamic>)['wire'] as String);
       expect(h.jsonRpcRequests, [e['plaintext']]);
       expect(h.clientFeaturesSeen, contains(kprpcFeatureDtoV2));
-      expect(h.sentJson.last, wireJson(sv['wire'] as String));
+      expect(h.sentJson.last, serverWireJson(sv['wire'] as String));
       expect(k1['K'], _srp1Key);
     });
 
@@ -1173,7 +1173,7 @@ void main() {
       );
       await h.receive((e['clientToServer'] as Map<String, dynamic>)['wire'] as String);
       expect(h.jsonRpcRequests, [e['plaintext']]);
-      expect(h.sentJson.last, wireJson(sv['wire'] as String));
+      expect(h.sentJson.last, serverWireJson(sv['wire'] as String));
       expect(h.sent.last, sv['wire']);
     });
 
@@ -1188,7 +1188,7 @@ void main() {
       );
       await h.receive((e['clientToServer'] as Map<String, dynamic>)['wire'] as String);
       expect(h.jsonRpcRequests, [e['plaintext']]);
-      expect(h.sentJson.last, wireJson(sv['wire'] as String));
+      expect(h.sentJson.last, serverWireJson(sv['wire'] as String));
     });
 
     test('a jsonrpc before authorisation is refused and the handler is not called', () async {
@@ -1228,7 +1228,7 @@ void main() {
       // The session still works for a good message.
       await h.receive((e['clientToServer'] as Map<String, dynamic>)['wire'] as String);
       expect(h.jsonRpcRequests, [e['plaintext']]);
-      expect(h.sentJson.last, wireJson(sv['wire'] as String));
+      expect(h.sentJson.last, serverWireJson(sv['wire'] as String));
     });
 
     test('a handler that throws sends nothing, and the session stays up', () async {
@@ -1340,7 +1340,7 @@ void main() {
     test('invalid-message: text that is not JSON', () async {
       final h = SessionHarness(random: ScriptedRandom([]));
       await h.receive('this is not json');
-      expect(h.sentJson.single, wireJson(errorCase('invalid-message')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('invalid-message')['wire'] as String));
       _expectCloseLikeVector(h, 'invalid-message');
       expect(h.session.authorised, isFalse);
     });
@@ -1348,14 +1348,14 @@ void main() {
     test('invalid-message: JSON that is not an object', () async {
       final h = SessionHarness(random: ScriptedRandom([]));
       await h.receive('[1,2,3]');
-      expect(h.sentJson.single, wireJson(errorCase('invalid-message')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('invalid-message')['wire'] as String));
       _expectCloseLikeVector(h, 'invalid-message');
     });
 
     test('unrecognised-protocol', () async {
       final h = SessionHarness(random: ScriptedRandom([]));
       await h.receive('{"protocol":"bogus","version":$kprpcProtocolVersion}');
-      expect(h.sentJson.single, wireJson(errorCase('unrecognised-protocol')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('unrecognised-protocol')['wire'] as String));
       _expectCloseLikeVector(h, 'unrecognised-protocol');
     });
 
@@ -1368,7 +1368,7 @@ void main() {
     test('version-client-too-low: a different version with no required features', () async {
       final h = SessionHarness(random: ScriptedRandom([]));
       await h.receive('{"protocol":"setup","version":131072}');
-      expect(h.sentJson.single, wireJson(errorCase('version-client-too-low')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('version-client-too-low')['wire'] as String));
       _expectCloseLikeVector(h, 'version-client-too-low');
     });
 
@@ -1392,7 +1392,7 @@ void main() {
       await h.receive(
         '{"protocol":"setup","version":$kprpcProtocolVersion,"key":{"securityLevel":1,"username":"$_srp1Id"}}',
       );
-      expect(h.sentJson.single, wireJson(errorCase('auth-client-security-level-too-low')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('auth-client-security-level-too-low')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-client-security-level-too-low');
     });
 
@@ -1405,7 +1405,7 @@ void main() {
           'srp': {'stage': 'identifyToServer', 'I': _srp1Id, 'A': 'AB', 'securityLevel': 1},
         }),
       );
-      expect(h.sentJson.single, wireJson(errorCase('auth-client-security-level-too-low')['wire'] as String));
+      expect(h.sentJson.single, serverWireJson(errorCase('auth-client-security-level-too-low')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-client-security-level-too-low');
       expect(h.pairings, isEmpty);
     });
@@ -1421,7 +1421,7 @@ void main() {
       await h.receive(
         '{"protocol":"setup","srp":{"stage":"identifyToServer","securityLevel":2},"version":$kprpcProtocolVersion}',
       );
-      expect(h.sentJson.last, wireJson(errorCase('auth-restart-already-authorised')['wire'] as String));
+      expect(h.sentJson.last, serverWireJson(errorCase('auth-restart-already-authorised')['wire'] as String));
       _expectCloseLikeVector(h, 'auth-restart-already-authorised');
       // KeePassRPC's AbortWithMessageToClient clears Authorised, so this connection must authenticate again.
       expect(h.session.authorised, isFalse);
