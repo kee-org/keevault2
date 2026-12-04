@@ -1,11 +1,11 @@
-# Hosting the web build (spec 8.8, 14)
+# Hosting the web build and the cut-over runbook
 
 | File | Purpose |
 | --- | --- |
 | `headers.js` | The one definition of the response headers (COOP/COEP, CSP with Trusted Types, HSTS, cache rules, content types). Used by the e2e server and the Lambda@Edge generator. |
 | `build_lambda_edge.js` | Generates the CloudFront Lambda@Edge response function for one stage from `headers.js`. |
 | `headers.test.js` | `node --test web_hosting/headers.test.js` (also checks the generated function). |
-| `rollback/sw.js` | Emergency replacement for `/sw.js`: unregisters Kee Vault 2's worker and clears its caches (section 14.3 step 7). |
+| `rollback/sw.js` | Emergency replacement for `/sw.js`: unregisters Kee Vault 2's worker and clears its caches ([cut-over step 7](#cut-over-steps)). |
 
 ## Dev is local only (Q26)
 
@@ -28,7 +28,7 @@ node tool/e2e_web/server.js --dev-local build/web
 
 `server.js --dev-local` listens on 127.0.0.1:8087 (`PORT`, `LISTEN_HOST` override), uses the dev CSP in enforcing mode
 (`CSP_MODE=report-only` to relax) and leaves out `Strict-Transport-Security` so that a year-long pin of the development
-host name never lands in a browser. The certificate is the one `tool/dev_cert/dev_cert.sh` maintains. The cut-over runbook (section 14) is
+host name never lands in a browser. The certificate is the one `tool/dev_cert/dev_cert.sh` maintains. The [cut-over runbook](#cut-over-runbook) is
 rehearsed on `app2-beta.kee.pm`, not on dev.
 
 ## Build and publish an artifact
@@ -77,15 +77,83 @@ Do not enable enforcement until the report-uri reports from the stage have been 
 
 CSP report endpoint: `https://keevault.report-uri.com/r/d/csp/reportOnly` (report-only) or `/enforce`.
 
+## Cut-over runbook
+
+The same procedure moves each stage's Kee Vault 1 host to Kee Vault 2:
+
+| Stage | Host | When |
+| --- | --- | --- |
+| beta | `app-beta.kee.pm` | Milestone M2c: after internal and early-tester use of the beta-only origin `app2-beta.kee.pm` |
+| prod | `keevault.pm` | F1: after the beta on `app-beta.kee.pm` is stable |
+
+### Rehearsal on `app2-beta.kee.pm`
+
+There is no hosted dev site (Q26), so the runbook is rehearsed on the beta-only origin first, before it is used for the real
+beta host:
+1. Deploy a **Kee Vault 1 beta build** to `app2-beta.kee.pm` (the same files and `sw.js` that `app-beta.kee.pm` serves).
+2. Open it in the test browsers (latest Chrome, Edge, Firefox, Safari, and a second tab), so that Kee Vault 1's worker
+   installs and `kee-static-cache` exists.
+3. Run the [cut-over steps](#cut-over-steps) to Kee Vault 2 on that origin, including the takeover checks (step 3) and the
+   **rollback** with `rollback/sw.js` (step 7). Then cut over again.
+4. Continue internal testing (M2a) on the Kee Vault 2 deployment there.
+
+### Why this stays simple
+
+1. The web build is **origin-independent**: the same artifact deploys to any host for its stage.
+2. `EnvironmentConfig.webUrl` means "this stage's web app host". Its values (dev `https://app-dev.kee.pm:8087`, which is
+   local only; `app-beta.kee.pm`; `keevault.pm`) **don't change**, because Kee Vault 2 takes over the hosted ones. The
+   backend's `KEE_APP_HOST` doesn't change either.
+3. Hosting (Lambda@Edge headers and CSP) and backend CORS are **per-stage configuration values**.
+4. Incoming `#dest=` links are handled by one parser (`lib/config/startup_link.dart`).
+5. The Kee Vault 2 service worker lives at **`/sw.js`** and removes `kee-static-cache`.
+
+### Prerequisites per stage
+
+- [ ] The `#dest=` link handling (Kee Vault 1's account flows) has been tested on that stage.
+- [ ] `account.kee.pm` accepts `ret=` and allows the Kee Vault 2 origin.
+- [ ] Backend CORS for the stage includes the host (usually already true for Kee Vault 1 hosts) and the `resetacc`
+      endpoint.
+- [ ] Beta and prod: gate G1 (the Kee browser extension integration) is complete.
+- [ ] **Inventory every path served at the host today (V4).** Check the CloudFront behaviours (for example
+      `keevault.pm/upgrade-to-a-supporter/`, linked from `mailer/src/Templates.ts`) so that non-app paths keep working, and
+      check that nothing is already served under `/b/` (the build directory; if something is, change `buildDirFor` in
+      `tool/generate_sw.dart`, `BUILD_DIR_PATH` in `headers.js` and `BUILD_PATH` in `web/sw.template.js`).
+- [x] No Kee Vault 1 release is needed (decision 2026-11-02): the handover uses Kee Vault 1's existing update button, so
+      there is no "being upgraded" banner. Kee Vault 1 has no local-only data mode, so there is no export prompt.
+
+### Cut-over steps
+
+1. Deploy the Kee Vault 2 artifact for the stage to the host's origin bucket, alongside (not over) Kee Vault 1's, using a
+   new CloudFront origin or prefix.
+2. Switch the CloudFront default behaviour to Kee Vault 2 and attach the Kee Vault 2 Lambda@Edge response function
+   (headers and CSP). Invalidate the cache.
+3. **Verify the service-worker takeover** with a browser that has Kee Vault 1 installed:
+   1. The browser loads cached Kee Vault 1.
+   2. It detects the new `/sw.js`.
+   3. Kee Vault 2's worker installs and **waits**. The Kee Vault 1 page keeps working and shows its "Kee Vault update
+      available" button.
+   4. Clicking it (or, with only one tab open, the next page load) hands over: `controllerchange` fires and the page
+      reloads into Kee Vault 2.
+   5. `kee-static-cache` is deleted.
+
+   Also test with Kee Vault 1 open in two tabs: neither reloads until the button is clicked in one of them.
+4. Run the smoke checklist, including offline use after the takeover.
+5. remove 'app2-beta' from AWS, the CORS and `account.kee.pm` allow-lists, and remove its DNS entry.
+7. **Rollback:** switch the CloudFront default behaviour back to the Kee Vault 1 origin.
+   - Kee Vault 1's page doesn't remove Kee Vault 2's worker, so **also publish `rollback/sw.js` as `/sw.js`**. It
+     unregisters itself and clears the `kv2-*` caches. Prepare and test it before the cut-over.
+   - Account data is safe, because the server is authoritative. Kee Vault 2 free vaults on that origin stay in IndexedDB
+     and come back when Kee Vault 2 is restored.
+
 ## Checks before a cut-over
 
 - Run `tool/e2e_web` against the artifact (see its README), and against the real stage with HTTPS once deployed: the
   worker is only registered on a secure origin or `localhost`. Rehearse the whole runbook on `app2-beta.kee.pm` first
-  (section 14.0 of the plan: Kee Vault 1 beta there, v1 worker installed in test browsers, cut-over, rollback).
+  ([rehearsal](#rehearsal-on-app2-betakeepm)).
 - `curl -sI https://<host>/sw.js https://<host>/main.dart.wasm https://<host>/argon2/argon2_worker.js` shows COOP, COEP,
   the CSP header, `Cache-Control: no-cache` for `sw.js`, and `Content-Type: application/wasm`.
-- Section 14.3 step 3 (takeover from Kee Vault 1) with a browser that has Kee Vault 1 installed, including two tabs.
-- Section 14.3 step 7: keep `rollback/sw.js` ready. Publishing it as `/sw.js` removes Kee Vault 2's worker and caches from
+- [Step 3](#cut-over-steps) (takeover from Kee Vault 1) with a browser that has Kee Vault 1 installed, including two tabs.
+- [Step 7](#cut-over-steps): keep `rollback/sw.js` ready. Publishing it as `/sw.js` removes Kee Vault 2's worker and caches from
   every browser that checks for an update (at most 6 hours for open tabs, or the next visit). IndexedDB free vaults are
   not touched. Redeploy Kee Vault 1's own `sw.js` once the rollback has propagated. `tool/e2e_web` tests this file.
 
@@ -93,5 +161,5 @@ CSP report endpoint: `https://keevault.report-uri.com/r/d/csp/reportOnly` (repor
 
 A free (no account) vault is stored in IndexedDB for the web origin, which is per origin. Moving users from a beta-only
 origin to `app-beta.kee.pm` therefore needs the user to export on the old origin and import on the new one: keep the old
-origin serving (read and export) for at least 30 days and show the banner described in section 14.3 step 5. The app asks
-the browser for persistent storage and reminds free-vault users to export a backup (section 8.4).
+origin serving (read and export) for at least 30 days and show the banner described in [cut-over step 5](#cut-over-steps). The app asks
+the browser for persistent storage and reminds free-vault users to export a backup.
