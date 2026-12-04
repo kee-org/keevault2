@@ -49,7 +49,7 @@ void main() {
         expect(hash.map((e) => e.toRadixString(16).padLeft(2, '0')).join(), v['hashHex'], reason: v['name']);
       }
     },
-    skip: lib == null && Platform.isLinux ? 'native argon2 library not found (set ARGON2_FFI_LIB)' : false,
+    skip: lib == null ? 'native argon2 library not found (set ARGON2_FFI_LIB)' : false,
     timeout: const Timeout(Duration(minutes: 2)),
   );
 }
