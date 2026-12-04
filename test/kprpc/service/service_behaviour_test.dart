@@ -186,6 +186,74 @@ void main() {
     });
   });
 
+  group('GetAddonSettings (WebSocket session)', () {
+    const withSettingsSync = [..._dtoV2, 'BROWSER_SETTINGS_SYNC'];
+
+    test('without BROWSER_SETTINGS_SYNC it is refused with the client feature error', () async {
+      final port = FakeKprpcVaultPort(
+        openFile: await _freshMainVault(),
+        identity: _identity,
+        addonSettings: {
+          'prefs': {'theme': 'dark'},
+          'version': 7,
+        },
+      );
+      final server = _Server(port);
+      expect(
+        _errorMessage(await server.call('GetAddonSettings', '[]', features: _dtoV2)),
+        'Client feature missing: BROWSER_SETTINGS_SYNC',
+      );
+      expect(
+        _errorMessage(await server.call('GetAddonSettings', '[]', features: const [])),
+        'Client feature missing: BROWSER_SETTINGS_SYNC',
+      );
+    });
+
+    test('with the feature it returns the stored {settings, version}', () async {
+      final server = _Server(
+        FakeKprpcVaultPort(
+          openFile: await _freshMainVault(),
+          identity: _identity,
+          addonSettings: {
+            'prefs': {'theme': 'dark'},
+            'version': 7,
+          },
+        ),
+      );
+      final reply = await server.call('GetAddonSettings', '[]', features: withSettingsSync);
+      expect(reply['result'], {
+        'settings': {'theme': 'dark'},
+        'version': 7,
+      });
+    });
+
+    test('with the feature and no stored settings it returns the defaults {} and -1', () async {
+      final server = _Server(FakeKprpcVaultPort(openFile: await _freshMainVault(), identity: _identity));
+      final reply = await server.call('GetAddonSettings', '[]', features: withSettingsSync);
+      expect(reply['result'], {'settings': <String, dynamic>{}, 'version': -1});
+    });
+
+    test('while the vault is locked it is served from the cached settings, as the event config is', () async {
+      final server = _Server(
+        FakeKprpcVaultPort(
+          openFile: null,
+          identity: _identity,
+          addonSettings: {
+            'prefs': {'theme': 'light'},
+            'version': 3,
+          },
+        ),
+      );
+      final webSocket = await server.call('GetAddonSettings', '[]', features: withSettingsSync);
+      final event = await server.call('AllDatabases', '[false]', session: KprpcSessionKind.event);
+      expect(webSocket['result'], {
+        'settings': {'theme': 'light'},
+        'version': 3,
+      });
+      expect((event['result'] as Map<String, dynamic>)['config'], webSocket['result']);
+    });
+  });
+
   group('feature checks', () {
     test('a DTO v2 method without KPRPC_FEATURE_DTO_V2 is refused with the KeePassRPC error', () async {
       final port = FakeKprpcVaultPort(openFile: await _freshMainVault(), identity: _identity);
