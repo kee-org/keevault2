@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:keevault/generated/l10n.dart';
 
@@ -18,10 +19,16 @@ class CurrentStrings {
   static S get current => _current;
 
   /// Loads the strings for [locale] and makes them the [current] ones.
-  static Future<S> load(Locale locale) async {
-    final strings = await S.delegate.load(locale);
+  ///
+  /// This must stay synchronous (a [SynchronousFuture], as Flutter's own delegates return). A `Localizations` widget
+  /// whose delegates do not all load synchronously builds nothing until they finish, so every new one (the material_ui
+  /// compatibility bridge makes one each time it is inserted into the tree) would drop its subtree for a frame. With the
+  /// app's `Navigator` in that subtree, the navigator was recreated and the app went back to its start screen, which
+  /// shows a spinner for ever when the vault is already open.
+  static Future<S> load(Locale locale) {
+    final strings = lookupS(locale);
     _current = strings;
-    return strings;
+    return SynchronousFuture<S>(strings);
   }
 }
 
