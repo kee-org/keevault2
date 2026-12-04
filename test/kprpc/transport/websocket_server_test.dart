@@ -304,7 +304,11 @@ void main() {
       expect(port, greaterThan(0));
 
       // A wildcard listener on the same port must fail, which it would not if the server were bound to every address.
-      await expectLater(ServerSocket.bind(InternetAddress.anyIPv4, port), throwsA(isA<SocketException>()));
+      // Only on Linux: BSD sockets (macOS) and Windows allow a wildcard bind beside a specific one (the more specific
+      // address still gets its connections), so there the connection checks below are the proof.
+      if (Platform.isLinux) {
+        await expectLater(ServerSocket.bind(InternetAddress.anyIPv4, port), throwsA(isA<SocketException>()));
+      }
       await expectLater(Socket.connect(InternetAddress.loopbackIPv6, port), throwsA(isA<SocketException>()));
       for (final interface in await NetworkInterface.list()) {
         for (final address in interface.addresses) {
