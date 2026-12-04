@@ -592,18 +592,21 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
                             : MaterialUiCompatibilityBridge(child: child!),
                       );
                       // Toasts are at most 1000 wide. Narrower windows keep the default snack bar layout.
+                      // The Theme is there at every width: the tree above the navigator must keep its shape when the
+                      // window is resized, or what is below it (the navigator, with every open page) is rebuilt.
                       final width = MediaQuery.sizeOf(context).width;
-                      final capped = width <= 1032
-                          ? bridged
-                          : Theme(
-                              data: Theme.of(context).copyWith(
-                                snackBarTheme: Theme.of(context).snackBarTheme.copyWith(
+                      final theme = Theme.of(context);
+                      final capped = Theme(
+                        data: width <= 1032
+                            ? theme
+                            : theme.copyWith(
+                                snackBarTheme: theme.snackBarTheme.copyWith(
                                   behavior: SnackBarBehavior.floating,
                                   insetPadding: EdgeInsets.symmetric(horizontal: (width - 1000) / 2, vertical: 16),
                                 ),
                               ),
-                              child: bridged,
-                            );
+                        child: bridged,
+                      );
                       final tabs = _tabCoordinator;
                       if (!KeeVaultPlatform.isWeb || tabs == null) return capped;
                       return WebStatusOverlay(
