@@ -12,7 +12,9 @@
 ///   (`FindEntries`, the editors and `ChangeDatabase`), as KeePassRPC's `EnsureDBisOpen` does.
 /// * A method never returns `false`: the extension drops `result: false` (browser-addon kprpcClient.ts:708).
 /// * The event session (web) wraps `AllDatabases` and `AllDatabasesAndIcons` as `{dbs, config}`, where `config` is
-///   `{settings, version}` from the addon settings (plan §7.3). WebSocket sessions get the bare arrays.
+///   `{settings, version}` from the addon settings (plan §7.3). WebSocket sessions get the bare arrays. The WebSocket
+///   session reads the same `{settings, version}` through `GetAddonSettings`, which needs `BROWSER_SETTINGS_SYNC` (a
+///   feature KeePassRPC never advertises, so KeePassRPC is never asked for it).
 /// * `GeneratePasswordFromProfile` needs no client feature, as in C#. Its errors are `ArgumentException` (invalid
 ///   profile) and `InvalidOperationException` (no password could be generated).
 /// * The generator methods come in pairs. `GeneratePassword` and `GeneratePasswordFromProfile` store a backup entry of
@@ -125,6 +127,7 @@ class KprpcService {
       ..register('ChangeDatabase', _changeDatabase, parameterCount: 2)
       ..register('AddEntry', _addEntry, parameterCount: 3)
       ..register('UpdateEntry', _updateEntry, parameterCount: 4)
+      ..register('GetAddonSettings', _getAddonSettings, parameterCount: 0)
       ..register('UpdateAddonSettings', _updateAddonSettings, parameterCount: 2);
     for (final name in _dtoV1Methods) {
       dispatcher.register(name, _refuseDtoV1);
@@ -424,6 +427,14 @@ class KprpcService {
       (file) => _writer.updateEntry(file, incoming, oldUuid: hex, urlMergeMode: urlMergeMode, options: options),
       entryUuid: hex,
     );
+  }
+
+  /// `GetAddonSettings()`: the `{settings, version}` that the event session sends as `config`, for the WebSocket session.
+  /// It needs `BROWSER_SETTINGS_SYNC` from the client, and it is served from the cache while the vault is locked, as
+  /// `_addonConfig` is for the event session.
+  Future<Object?> _getAddonSettings(List<Object?> params, KprpcCallContext context) async {
+    _requireFeature(context, kprpcBrowserSettingsSync);
+    return _addonConfig();
   }
 
   /// `UpdateAddonSettings(settings, version)`: Kee Vault 1's method. It answers `null`, because the extension drops a

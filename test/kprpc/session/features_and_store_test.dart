@@ -22,15 +22,21 @@ void main() {
     final serverFeatures = (wireJson(srpCase('srp-1')['wire']['identifyToClient'] as String)['features'] as List)
         .cast<String>();
 
-    test('the WebSocket features offered are exactly the list the real KeePassRPC class holds, in the same order', () {
+    test('the KeePassRPC features are exactly the list the real KeePassRPC class holds, in the same order', () {
       final csharpFeatures = (vectors['csharpFeaturesOffered'] as List).cast<String>();
-      expect(websocketFeaturesOffered, csharpFeatures);
-      expect(websocketFeaturesOffered, serverFeatures, reason: 'and the list its identifyToClient reply carries');
+      expect(keePassRpcFeaturesOffered, csharpFeatures);
+      expect(keePassRpcFeaturesOffered, serverFeatures, reason: 'and the list its identifyToClient reply carries');
+      expect(keePassRpcFeaturesOffered.toSet(), hasLength(keePassRpcFeaturesOffered.length), reason: 'no duplicates');
+    });
+
+    test('the WebSocket features offered are the KeePassRPC list plus BROWSER_SETTINGS_SYNC', () {
+      final csharpFeatures = (vectors['csharpFeaturesOffered'] as List).cast<String>();
+      expect(websocketFeaturesOffered, [...csharpFeatures, 'BROWSER_SETTINGS_SYNC']);
       expect(websocketFeaturesOffered.toSet(), hasLength(websocketFeaturesOffered.length), reason: 'no duplicates');
     });
 
     test('the three features added since KeePassRPC 2.0.2 follow DTO_V2_R2, in the order of the C# array', () {
-      expect(websocketFeaturesOffered.skipWhile((f) => f != 'KPRPC_FEATURE_DTO_V2_R2').toList(), [
+      expect(keePassRpcFeaturesOffered.skipWhile((f) => f != 'KPRPC_FEATURE_DTO_V2_R2').toList(), [
         'KPRPC_FEATURE_DTO_V2_R2',
         'KPRPC_FEATURE_CUSTOM_PASSWORD_PROFILE',
         'KPRPC_FEATURE_ENTRY_EXPIRY_WRITE',
@@ -38,8 +44,9 @@ void main() {
       ]);
     });
 
-    test('the event features are the WebSocket list plus the two browser-only flags', () {
-      expect(eventFeaturesOffered, [...serverFeatures, 'KPRPC_FEATURE_BROWSER_HOSTED', 'BROWSER_SETTINGS_SYNC']);
+    test('the event features are the KeePassRPC list plus the two browser-only flags, in that order', () {
+      final csharpFeatures = (vectors['csharpFeaturesOffered'] as List).cast<String>();
+      expect(eventFeaturesOffered, [...csharpFeatures, 'KPRPC_FEATURE_BROWSER_HOSTED', 'BROWSER_SETTINGS_SYNC']);
     });
 
     test(
