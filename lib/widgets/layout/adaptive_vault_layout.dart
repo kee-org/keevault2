@@ -316,7 +316,11 @@ class _WideVaultLayoutState extends State<_WideVaultLayout> {
       EditEntryIntent: guarded<EditEntryIntent>(entryOpen, _focusDetails),
       OpenEntryIntent: guarded<OpenEntryIntent>(() => entryOpen() && notTyping(), _focusDetails),
       DeleteEntryIntent: guarded<DeleteEntryIntent>(() => entryOpen() && notTyping(), () => _deleteOpenEntry(context)),
-      SettingsIntent: guarded<SettingsIntent>(() => true, () => AppConfig.router.navigateTo(context, Routes.settings)),
+      // This layout is only shown while the vault is open, but the settings must never open over a locked vault
+      SettingsIntent: guarded<SettingsIntent>(
+        () => BlocProvider.of<VaultCubit>(context).state is VaultLoaded,
+        () => AppConfig.router.navigateTo(context, Routes.settings),
+      ),
       NextEntryIntent: guarded<NextEntryIntent>(notTyping, () => _moveSelection(context, 1)),
       PreviousEntryIntent: guarded<PreviousEntryIntent>(notTyping, () => _moveSelection(context, -1)),
       BackOutIntent: guarded<BackOutIntent>(() => true, () async {

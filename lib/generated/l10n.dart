@@ -3115,6 +3115,12 @@ abstract class S {
   /// **'Your browser blocked the new tab. Please allow pop-ups for this site and try again.'**
   String get accountManagementPopupBlocked;
 
+  /// No description provided for @vaultLockedUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your vault to use this.'**
+  String get vaultLockedUnavailable;
+
   /// No description provided for @accountManagementFailed.
   ///
   /// In en, this message translates to:

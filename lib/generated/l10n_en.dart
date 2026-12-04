@@ -1739,6 +1739,9 @@ class SEn extends S {
       'Your browser blocked the new tab. Please allow pop-ups for this site and try again.';
 
   @override
+  String get vaultLockedUnavailable => 'Unlock your vault to use this.';
+
+  @override
   String get accountManagementFailed =>
       'Sorry, we could not open the account management site. Please try again in a moment, or sign out and in again if the problem continues.';
 

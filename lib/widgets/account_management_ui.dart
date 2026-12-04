@@ -33,6 +33,7 @@ class AccountManagementUi {
       AccountManagementOutcome.notAvailableOnDev => str.accountManagementNotAvailableOnDev,
       AccountManagementOutcome.needsNetwork => str.needsInternetConnection,
       AccountManagementOutcome.popupBlocked => str.accountManagementPopupBlocked,
+      AccountManagementOutcome.vaultLocked => str.vaultLockedUnavailable,
       AccountManagementOutcome.failed => str.accountManagementFailed,
     };
     if (message != null) {

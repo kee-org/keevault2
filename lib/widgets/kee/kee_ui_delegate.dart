@@ -190,13 +190,16 @@ class KeeUiDelegate implements KprpcUiDelegate {
           content: Text(str.keePortConflictBody(port)),
           actions: [
             TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(str.alertClose)),
-            TextButton(
-              onPressed: () {
-                Navigator.of(dialogContext).pop();
-                unawaited(AppConfig.router.navigateTo(context, Routes.settings));
-              },
-              child: Text(str.keeOpenSettings),
-            ),
+            // The settings need an open vault, and this can be reported while it is locked
+            if (BlocProvider.of<VaultCubit>(context).state is VaultLoaded)
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  if (BlocProvider.of<VaultCubit>(context).state is! VaultLoaded) return;
+                  unawaited(AppConfig.router.navigateTo(context, Routes.settings));
+                },
+                child: Text(str.keeOpenSettings),
+              ),
           ],
         ),
       ),

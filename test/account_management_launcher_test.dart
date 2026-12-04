@@ -150,6 +150,39 @@ void main() {
       expect(refreshes, 0);
     });
 
+    test('a locked vault stops it before any tab is opened or token requested', () async {
+      window = _FakeWindow();
+      var opened = false;
+      final l = AccountManagementLauncher.custom(
+        stage: 'beta',
+        refreshTokens: (_) async => refreshes++,
+        openWindow: ({bool sameTab = false}) {
+          opened = true;
+          return window;
+        },
+      )..isVaultLocked = () => true;
+      refreshes = 0;
+      expect(
+        await l.open(makeUser(), AccountManagementDestination.manageAccount),
+        AccountManagementOutcome.vaultLocked,
+      );
+      expect(opened, isFalse);
+      expect(refreshes, 0);
+      expect(l.lastOpenedAt, isNull);
+    });
+
+    test('a vault locked while the tokens are refreshed closes the tab without showing the portal', () async {
+      var locked = false;
+      final l = launcher(refresh: (_) async => locked = true)..isVaultLocked = () => locked;
+      expect(
+        await l.open(makeUser(), AccountManagementDestination.manageAccount),
+        AccountManagementOutcome.vaultLocked,
+      );
+      expect(window.closed, isTrue);
+      expect(window.navigatedTo, isNull);
+      expect(l.lastOpenedAt, isNull);
+    });
+
     test('a window that cannot show the URL is a failure and is closed', () async {
       final l = launcher(win: _FakeWindow(canNavigate: false));
       expect(await l.open(makeUser(), AccountManagementDestination.manageAccount), AccountManagementOutcome.failed);

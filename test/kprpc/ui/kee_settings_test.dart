@@ -1,6 +1,8 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/config/platform_capabilities.dart';
+import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/kprpc/app/kprpc_settings.dart';
 import 'package:keevault/kprpc/kprpc_controller.dart';
 import 'package:keevault/kprpc/transport/event_session.dart';
@@ -8,6 +10,7 @@ import 'package:keevault/widgets/kee/kee_settings.dart';
 import 'package:keevault/widgets/kee/kee_status_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/kprpc_app_test_support.dart';
 import 'kee_ui_test_support.dart';
 
 const _notDetectedBody =
@@ -229,8 +232,23 @@ void main() {
   });
 
   group('the status menu item', () {
+    late AppTestHarness h;
+
+    setUp(() async {
+      h = await AppTestHarness.create();
+      h.vault.setState(VaultLoaded(h.vaultFor(h.newFile())));
+    });
+
+    tearDown(() => h.dispose());
+
+    // The item opens the settings, which need the vault
+    Widget menuItem() => BlocProvider<VaultCubit>.value(
+      value: h.vault,
+      child: const Scaffold(body: KeeStatusMenuItem()),
+    );
+
     testWidgets('it shows nothing until the controller has started', (tester) async {
-      await tester.pumpWidget(withKee(null, const Scaffold(body: KeeStatusMenuItem())));
+      await tester.pumpWidget(withKee(null, menuItem()));
       await tester.pumpAndSettle();
       expect(find.byType(ListTile), findsNothing);
     });
@@ -238,7 +256,7 @@ void main() {
     testWidgets('web: each state has a labelled icon, and inactive shows none', (tester) async {
       PlatformCapabilities.current = PlatformCapabilities.forPlatform(isWeb: true);
       final controller = FakeKeeController(connection: KeeConnectionState.connected);
-      await tester.pumpWidget(withKee(controller, const Scaffold(body: KeeStatusMenuItem())));
+      await tester.pumpWidget(withKee(controller, menuItem()));
       await tester.pumpAndSettle();
       expect(find.text('Connected to Kee'), findsOneWidget);
 
@@ -269,7 +287,7 @@ void main() {
           keyStore: KprpcKeyStorePersistence.persistent,
         ),
       );
-      await tester.pumpWidget(withKee(controller, const Scaffold(body: KeeStatusMenuItem())));
+      await tester.pumpWidget(withKee(controller, menuItem()));
       await tester.pumpAndSettle();
       expect(find.text('Waiting for Kee'), findsOneWidget);
 
@@ -290,6 +308,19 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Kee cannot connect to Kee Vault. Open Settings for details.'), findsOneWidget);
+    });
+
+    testWidgets('it can be tapped only while the vault is open', (tester) async {
+      PlatformCapabilities.current = PlatformCapabilities.forPlatform(isWeb: true);
+      final controller = FakeKeeController(connection: KeeConnectionState.connected);
+      await tester.pumpWidget(withKee(controller, menuItem()));
+      await tester.pumpAndSettle();
+      expect(tester.widget<ListTile>(find.byType(ListTile)).onTap, isNotNull);
+
+      h.vault.lock();
+      await tester.pumpAndSettle();
+      expect(find.text('Connected to Kee'), findsOneWidget);
+      expect(tester.widget<ListTile>(find.byType(ListTile)).onTap, isNull);
     });
   });
 }
