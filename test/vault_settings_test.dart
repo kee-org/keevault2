@@ -640,6 +640,42 @@ Future<void> main() async {
     });
   });
 
+  group('Argon2id (read-only)', () {
+    KdbxFile argon2idFile() {
+      final file = withClock(
+        Clock.fixed(_t0),
+        () => KdbxFormat().create(_credentials, 'test', header: KdbxHeader.createV4Argon2id()),
+      );
+      file.body.meta.historyMaxSize.set(1024 * 1024);
+      return file;
+    }
+
+    test('is read as other, and a change to something other than the KDF keeps Argon2id and its parameters', () {
+      final file = argon2idFile();
+      expect(KeyEncrypterKdf.kdfTypeFor(file.header.readKdfParameters), KdfType.Argon2id);
+      final before = file.header.readKdfParameters.write();
+
+      final settings = VaultSettings.read(file);
+      expect(settings.kdf, const VaultKdfSettings.other());
+      expect(settings.kdf.type, VaultKdfType.other);
+
+      final changes = _apply(file, settings.copyWith(defaultUserName: 'alice'));
+      expect(changes.fields, {VaultSettingsField.defaultUserName});
+      expect(changes.kdfChanged, isFalse);
+      expect(KeyEncrypterKdf.kdfTypeFor(file.header.readKdfParameters), KdfType.Argon2id);
+      expect(file.header.readKdfParameters.write(), before);
+      expect(VaultSettings.read(file).kdf, const VaultKdfSettings.other());
+    });
+
+    test('an Argon2id key derivation is never replaced by Argon2d', () {
+      final file = argon2idFile();
+      final before = file.header.readKdfParameters.write();
+      expect(() => _apply(file, VaultSettings.read(file).copyWith(kdf: _cheapKdf)), throwsArgumentError);
+      expect(file.header.readKdfParameters.write(), before);
+      expect(KeyEncrypterKdf.kdfTypeFor(file.header.readKdfParameters), KdfType.Argon2id);
+    });
+  });
+
   group('editsAppliedTo', () {
     test('keeps the latest value of every field that the draft did not change', () {
       final initial = VaultSettings.read(_newFile());

@@ -52,7 +52,7 @@ Future<String> decryptBitwardenExport(Map<String, dynamic> container, String pas
   final salt = container['salt'];
   if (salt is! String) throw _malformed('salt');
 
-  final masterKey = await _masterKey(container, password, salt, argon2);
+  final masterKey = await bitwardenMasterKey(container, password, salt, argon2);
   final encKey = hkdfExpandSha256(masterKey, utf8.encode('enc'));
   final macKey = hkdfExpandSha256(masterKey, utf8.encode('mac'));
 
@@ -94,7 +94,15 @@ bool constantTimeEquals(List<int> a, List<int> b) {
   return difference == 0;
 }
 
-Future<Uint8List> _masterKey(Map<String, dynamic> container, String password, String salt, Argon2? argon2) async {
+/// The master key of an export: PBKDF2-SHA256 (kdfType 0) or Argon2id (kdfType 1, with the salt replaced by its
+/// SHA-256 as Bitwarden does). Visible so that the derivation can be checked against independent output. Throws
+/// [ImportFormatException] for an unsupported kdf and never reports the password or the key.
+Future<Uint8List> bitwardenMasterKey(
+  Map<String, dynamic> container,
+  String password,
+  String salt,
+  Argon2? argon2,
+) async {
   final passwordBytes = Uint8List.fromList(utf8.encode(password));
   final iterations = _int(container['kdfIterations']);
   switch (_int(container['kdfType'])) {
