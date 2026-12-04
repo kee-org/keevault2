@@ -1,4 +1,4 @@
-// Rollback service worker (spec 14.3 step 7, appendix 17.4).
+// Rollback service worker (cut-over step 7 in web_hosting/README.md).
 //
 // Publish this as /sw.js (same URL, same origin) when Kee Vault 2 has to be withdrawn and the CloudFront default
 // behaviour has been switched back to Kee Vault 1. Browsers that installed the Kee Vault 2 worker keep running it
