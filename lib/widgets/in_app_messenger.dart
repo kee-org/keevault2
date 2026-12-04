@@ -11,6 +11,7 @@ import '../config/app.dart';
 import '../config/routes.dart';
 import '../cubit/account_cubit.dart';
 import '../cubit/app_settings_cubit.dart';
+import '../cubit/vault_cubit.dart';
 import '../generated/l10n.dart';
 import '../logging/logger.dart';
 
@@ -171,6 +172,7 @@ class InAppMessengerWidget extends InheritedWidget {
             sm.hideCurrentMaterialBanner();
           } else if (KeeVaultPlatform.isIOS) {
             sm.hideCurrentMaterialBanner();
+            if (BlocProvider.of<VaultCubit>(context).state is! VaultLoaded) return;
             await AppConfig.router.navigateTo(context, Routes.settings);
           }
         },

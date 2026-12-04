@@ -1347,6 +1347,18 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     _entryCubit.endEditing(entry);
   }
 
+  /// Whether [state] is one in which the app knows the user's vault but is waiting for its password: the lock screen,
+  /// and the other password prompts that stand between the user and their vault. The account can still be signed in
+  /// (with live tokens) in these states, so anything private to the account must check this as well as the account.
+  static bool isLockedState(VaultState state) =>
+      state is VaultLocalFileCredentialsRequired ||
+      state is VaultRemoteFileCredentialsRequired ||
+      state is VaultDownloadCredentialsRequired ||
+      state is VaultImportingCredentialsRequired;
+
+  /// See [isLockedState]
+  bool get isLocked => isLockedState(state);
+
   void lock() async {
     unawaited(KeeClipboard.clearIfOurs());
     _qu.lock();

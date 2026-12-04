@@ -285,9 +285,12 @@ class _SupportMessagesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final str = S.of(context);
+    // Locking the vault leaves the account signed in, so the messages are hidden while the vault is locked too
+    final vaultState = context.watch<VaultCubit>().state;
     return BlocBuilder<AccountCubit, AccountState>(
       builder: (context, state) {
-        if (!(state is AccountAuthenticated && state is! AccountEmailNotVerified)) {
+        if (!(state is AccountAuthenticated && state is! AccountEmailNotVerified) ||
+            VaultCubit.isLockedState(vaultState)) {
           return const SizedBox.shrink();
         }
         return Column(

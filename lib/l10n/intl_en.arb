@@ -522,6 +522,7 @@
   "needsInternetConnection": "This needs an internet connection. Please check your connection and try again.",
   "accountManagementNotAvailableOnDev": "Not available on dev",
   "accountManagementPopupBlocked": "Your browser blocked the new tab. Please allow pop-ups for this site and try again.",
+  "vaultLockedUnavailable": "Unlock your vault to use this.",
   "accountManagementFailed": "Sorry, we could not open the account management site. Please try again in a moment, or sign out and in again if the problem continues.",
   "refreshSubscriptionStatus": "Refresh subscription status",
   "addPaymentDetails": "Add payment details",

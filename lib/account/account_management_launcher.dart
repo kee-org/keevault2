@@ -23,6 +23,9 @@ enum AccountManagementOutcome {
   /// The browser blocked the new tab
   popupBlocked,
 
+  /// The vault is locked, so the portal is not opened even though the account may still be signed in
+  vaultLocked,
+
   /// Anything else, including sign-in having expired
   failed,
 }
@@ -52,6 +55,11 @@ class AccountManagementLauncher {
 
   /// When the portal was last shown, so that the app can refresh the subscription once the user comes back.
   DateTime? lastOpenedAt;
+
+  /// Whether the vault is locked. Locking leaves the account signed in, with tokens that could still get a portal
+  /// token, so this is checked here, where every route to the portal ends, rather than only by hiding its buttons.
+  /// Set once the vault exists (see `VaultCubit.isLocked`).
+  bool Function() isVaultLocked = () => false;
 
   static const _destinationNames = {
     AccountManagementDestination.manageAccount: 'manageAccount',
@@ -92,11 +100,20 @@ class AccountManagementLauncher {
   }) async {
     final stage = portalStage;
     if (stage == null) return AccountManagementOutcome.notAvailableOnDev;
+    if (isVaultLocked()) {
+      l.w('Refusing to open the account management site while the vault is locked');
+      return AccountManagementOutcome.vaultLocked;
+    }
 
     final window = _openWindow(sameTab: sameTab);
     if (window.isBlocked) return AccountManagementOutcome.popupBlocked;
     try {
       await refreshTokens(user);
+      // The vault may have been locked (by the idle timer, say) while the tokens were being refreshed
+      if (isVaultLocked()) {
+        window.close();
+        return AccountManagementOutcome.vaultLocked;
+      }
       final sso = user.tokens?.sso;
       if (sso == null || sso.isEmpty) {
         l.w('No SSO token available for the account management site');

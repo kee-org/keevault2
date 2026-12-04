@@ -186,6 +186,22 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
       openAccountManagement: (user, destination) async {
         final context = navContext();
         if (context == null || !context.mounted) return;
+        // Signing in from the lock screen authenticates the account a moment before the vault opens, so give the vault
+        // that moment rather than having the portal refuse
+        final vaultCubit = BlocProvider.of<VaultCubit>(context);
+        if (vaultCubit.isLocked) {
+          try {
+            await vaultCubit.stream
+                .firstWhere((s) => !VaultCubit.isLockedState(s))
+                .timeout(const Duration(seconds: 30));
+          } on TimeoutException {
+            return;
+          } on StateError {
+            // The cubit closed
+            return;
+          }
+          if (!context.mounted) return;
+        }
         await AccountManagementUi.open(context, user, destination, sameTab: true);
       },
       requestLocalOnly: () async {
@@ -516,6 +532,8 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
                   );
                   // The vault is the source of truth for the password generator presets: edits go into the open vault
                   generatorProfilesCubit.vaultWriter = vaultCubit.storeGeneratorPresets;
+                  // Locking leaves the account signed in, so the portal checks the vault itself
+                  accountManagementLauncher.isVaultLocked = () => vaultCubit.isLocked;
                   return vaultCubit;
                 },
               ),
