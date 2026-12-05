@@ -10,9 +10,9 @@ import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
 
 import 'credentials/credential_lookup_result.dart';
-import 'kdf/argon2_factory.dart';
-import 'kdf_cache.dart';
+import 'kdbx_format_factory.dart';
 import 'logging/logger.dart';
+import 'logging/perf_trace.dart';
 import 'storage/vault_storage.dart';
 import 'credentials/quick_unlocker.dart';
 import 'vault_backend/user.dart';
@@ -32,7 +32,7 @@ class LocalVaultRepository {
 
   // KdbxFormat orchestrates methods for dealing with files and data streams in the form of a kdbx file
   static KdbxFormat kdbxFormat() {
-    return KdbxFormat(KeeVaultKdfCache(), createArgon2());
+    return createKdbxFormat();
   }
 
   Future<LockedVaultFile?> _loadFile(String key, [DateTime? ifNewerThan]) async {
@@ -157,19 +157,27 @@ class LocalVaultRepository {
     );
   }
 
-  Future<VaultFileVersions> merge(User user, LocalVaultFile local, RemoteVaultFile remote) async {
+  /// Merges [remote] into the version of [local] that was last saved, stores the result and returns it as pending
+  /// changes. Stage timings go to [trace] when one is given.
+  Future<VaultFileVersions> merge(User user, LocalVaultFile local, RemoteVaultFile remote, {PerfTrace? trace}) async {
     final currentKey = _currentKey(user);
     final firstKdbx = await local.files.remoteMergeTarget;
     if (firstKdbx == null) {
       throw Exception("Missing remote merge target. Can't proceed with merge.");
     }
     final secondKdbx = remote.kdbx;
+    trace?.mark('open merge target');
     Uint8List kdbxData;
     KdbxFile finalKdbx;
     try {
-      firstKdbx.merge(secondKdbx);
+      final context = await firstKdbx.mergeInSlices(secondKdbx);
+      trace?.mark('merge');
+      // Says whether the other copy really had anything new. Nothing new after a remote version change that we did not
+      // expect points at our own sync bookkeeping rather than another device.
+      trace?.note('changed objects', context.changes.length);
       finalKdbx = firstKdbx;
       kdbxData = await kdbxFormat().save(firstKdbx);
+      trace?.mark('serialise');
     } on KdbxUnsupportedException catch (e) {
       final backupKey = '${user.idB64url}/backup-${DateTime.now().millisecondsSinceEpoch}.kdbx';
       l.w(
@@ -182,6 +190,8 @@ class LocalVaultRepository {
     }
 
     final persistedTime = await storage.write(currentKey, kdbxData);
+    trace?.mark('store');
+    trace?.note('bytes', kdbxData.length);
 
     // finalKdbx.credentials were updated by the KDBX library to match the set with the latest modifiedAt timestamp
     return local.files.copyWithMergeResult(
@@ -286,13 +296,26 @@ class LocalVaultRepository {
     LocalVaultFile vault,
     Future<KdbxFile> Function(KdbxFile vaultFile) applyAndConsumePendingAutofillAssociations,
   ) async {
-    (await vault.files.pending)?.merge(vault.files.current);
-    final kdbxToSave = await beforeSave(
-      (await vault.files.pending) ?? vault.files.current,
-      applyAndConsumePendingAutofillAssociations,
-    );
+    final trace = PerfTrace('local save');
+    final pending = await vault.files.pending;
+    if (pending != null) {
+      // In one piece: the result replaces the open vault, so a change made to it during a pause would be lost
+      pending.merge(vault.files.current);
+      trace.mark('merge into pending');
+    }
+    final kdbxToSave = await beforeSave(pending ?? vault.files.current, applyAndConsumePendingAutofillAssociations);
+    trace.mark('prepare');
     final dirtyBeforeSave = Set.of(kdbxToSave.dirtyObjects);
-    final kdbxData = await kdbxFormat().save(kdbxToSave);
+    final Uint8List kdbxData;
+    try {
+      kdbxData = await kdbxFormat().save(kdbxToSave);
+    } catch (_) {
+      // kdbx.dart can clear the dirty marks before it fails, and nothing has been stored
+      dirtyBeforeSave.forEach(kdbxToSave.dirtyObject);
+      trace.finish('failed to serialise');
+      rethrow;
+    }
+    trace.mark('serialise');
     final DateTime persistedTime;
     try {
       persistedTime = await storage.write(_currentKey(user), kdbxData);
@@ -300,8 +323,12 @@ class LocalVaultRepository {
       // Serialising the file marked it as saved but nothing reached storage, so it must still count as having
       // unsaved changes or the app (and auto-lock in particular) would believe that there is nothing left to save.
       dirtyBeforeSave.forEach(kdbxToSave.dirtyObject);
+      trace.finish('failed to store');
       rethrow;
     }
+    trace.mark('store');
+    trace.note('bytes', kdbxData.length);
+    trace.finish();
     final files = VaultFileVersions(
       current: kdbxToSave,
       remoteMergeTargetLocked: LockedVaultFile(kdbxData, persistedTime, kdbxToSave.credentials, null, null),
@@ -335,7 +362,7 @@ class LocalVaultRepository {
       //and Google are able to offer a suitable API.
       final kdbxToMergeInto = (await vault.files.pending) ?? vault.files.current;
 
-      kdbxToMergeInto.merge(autofill.files.current);
+      await kdbxToMergeInto.mergeInSlices(autofill.files.current);
       final kdbxData = await kdbxFormat().save(kdbxToMergeInto);
 
       final persistedTime = await storage.write(_currentKey(user), kdbxData);

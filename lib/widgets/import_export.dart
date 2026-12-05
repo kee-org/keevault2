@@ -24,6 +24,7 @@ import '../files/vault_export.dart';
 import '../permissions.dart';
 import 'coloured_safe_area_widget.dart';
 import 'import/import_sources.dart';
+import 'vault_work_indicator.dart';
 
 class ImportExportWidget extends StatefulWidget {
   const ImportExportWidget({super.key});
@@ -311,7 +312,8 @@ class _ImportExportWidgetState extends State<ImportExportWidget> {
                 child: AlertDialog(
                   content: Row(
                     children: [
-                      const SizedBox(width: 32, height: 32, child: CircularProgressIndicator()),
+                      // Fills as the file is read and then imported
+                      const SizedBox(width: 32, height: 32, child: VaultOpeningIndicator()),
                       const SizedBox(width: 24),
                       Flexible(child: Text(str.importMayTakeAWhile)),
                     ],

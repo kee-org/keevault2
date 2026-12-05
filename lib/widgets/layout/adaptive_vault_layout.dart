@@ -253,14 +253,16 @@ class _WideVaultLayoutState extends State<_WideVaultLayout> {
         builder: (context, vaultState) => BlocBuilder<EntryCubit, EntryState>(
           // Changes in an open entry count as unsaved too, so this follows both
           builder: (context, _) {
-            final dirty = BlocProvider.of<VaultCubit>(context).hasUnsavedChanges;
+            // Changes merged from another device ("Save needed") are saved too
+            final dirty =
+                BlocProvider.of<VaultCubit>(context).hasUnsavedChanges ||
+                (vaultState is VaultLoaded && vaultState.vault.hasPendingChanges);
             final saving = vaultState is VaultSaving && vaultState.locally;
             return Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // An animation, so only while there is something to show
-                if (vaultState is VaultSaving || vaultState is VaultUpdatingLocalFromAutofill)
-                  const SaveInProgressIndicatorWidget(),
+                if (showsSaveInProgress(vaultState)) const SaveInProgressIndicatorWidget(),
                 // Nothing to offer when there is nothing to save
                 if (dirty)
                   Padding(
@@ -347,8 +349,10 @@ class _WideVaultLayoutState extends State<_WideVaultLayout> {
     // Apply what has been typed into the open entry (it stays open) so that it is part of what is saved
     if (state is EntryLoaded && state.entry.isDirty) await selection.finish(true);
     final vaultState = vaultCubit.state;
-    if (vaultState is VaultLoaded && vaultState is! VaultSaving && vaultState.vault.files.current.isDirty) {
-      await vaultCubit.save(accountCubit.currentUserIfKnown);
+    if (vaultState is VaultLoaded &&
+        vaultState is! VaultSaving &&
+        (vaultState.vault.files.current.isDirty || vaultState.vault.hasPendingChanges)) {
+      await vaultCubit.saveFromUser(accountCubit.currentUserIfKnown);
     }
   }
 

@@ -21,6 +21,7 @@ import '../password_strength.dart';
 import 'import_credentials.dart';
 import 'layout/layout_class.dart';
 import 'loading_spinner.dart';
+import 'vault_work_indicator.dart';
 import 'vault_password_credentials.dart';
 import '../generated/l10n.dart';
 import '../logging/logger.dart';
@@ -157,7 +158,8 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
         } else if (state is VaultDownloading) {
           return LoadingSpinner(tooltip: str.downloading);
         } else if (state is VaultOpening) {
-          return LoadingSpinner(tooltip: str.opening);
+          // Fills as the vault is read
+          return const VaultOpeningIndicator();
         } else if (state is VaultCreating) {
           return LoadingSpinner(tooltip: str.creating);
         } else if (state is VaultImported) {

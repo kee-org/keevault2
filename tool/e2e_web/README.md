@@ -6,7 +6,7 @@ from `web_hosting/headers.js` (COOP/COEP, CSP) and can fail files, go offline or
 ```bash
 tool/build_web.sh dev                 # produces build/web: sw.js and the entry points at the root, the rest in b/<build id>/
 cd tool/e2e_web && npm install        # once
-node run.js                           # BUILD_DIR, CHROME (default /snap/bin/chromium), DART, ONLY=<name substring or several separated by |>, HEADFUL=1
+node run.js                           # BUILD_DIR, CHROME (default /snap/bin/chromium), DART, ONLY=<name substring or several separated by |>, HEADFUL=1, E2E_LOG=1 (the large vault check prints the page's console)
 ```
 
 Results are printed and written to `.work/results.json`. Variants of the build for update checks are generated into
@@ -43,5 +43,24 @@ link script (the page side only; the real extension's injected `chrome-extension
 
 Each of these also asserts no CSP reports and no page errors.
 
-Not covered (no such browsers here, or needs a human): Firefox and Safari (Firefox 160 was run once by hand through WebDriver BiDi, a real HTTPS origin, unlocking a vault through
-the Flutter canvas UI (the Argon2 worker, VaultStorage and cubit logic are covered by the Dart tests), the iOS PWA.
+`node kdbx_body_worker_test.js` checks the vault worker (`web/kdbx_body/kdbx_body_worker.js`) in Node, which has the
+browsers' WebCrypto and compression streams, against vectors that kdbx.dart's own code wrote
+(`fixtures/kdbx_body_vectors.json`; regenerate with `dart run tool/e2e_web/make_kdbx_body_vectors.dart` from the
+repository root). Without compression its output must be byte for byte what kdbx.dart writes.
+
+Saving a large vault through the app's own UI (`large vault: ...`), without an account. `flutter_ui.js` drives the app
+through its accessibility tree with real mouse clicks and typing. The check creates a vault, then imports a generated vault
+with the KDBX import (`tool/benchmark/bin/make_vault.dart`, made once into `.work/`; `E2E_VAULT_SHAPE` picks the shape,
+default `large`: 3,000 entries, 3 MB). It then makes the next IndexedDB write abort, as a full or failing browser store
+would, and presses Save. The app must show its "could not save your changes on this device" error with Try again, must
+not show the dialog for unexpected errors, must keep Save offered, and must not store anything. Try again must then save
+the vault, with its progress shown as it goes ("Saving: 45%", at least three steps; the import shows "Importing: N%") and the byte work done in the vault
+worker (`web/kdbx_body/`). Finally it reloads, unlocks (with "Opening: N%" shown) and finds the imported entries. The note
+gives the import, save and unlock times and how responsive the page stayed meanwhile: the long tasks, the frames drawn and
+the longest time without one, and when the progress was first shown. All come from the page's own clock:
+`page.evaluate` waits while the page is busy, so Node's clock would mislead. Compare with `tool/benchmark`. Before the sync fixes, this check failed: the
+failed save showed the unexpected error dialog, Save disappeared, and nothing of the import was ever stored. Chromium
+installed as a snap cannot read `/tmp`, so files that the page is given must be below the repository.
+
+Not covered (no such browsers here, or needs a human): Firefox and Safari (Firefox 160 was run once by hand through WebDriver BiDi, a real HTTPS origin, uploading to
+the Kee Vault service (signing in needs an account; the upload and sync logic are covered by the Dart tests), the iOS PWA.

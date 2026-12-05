@@ -649,6 +649,30 @@ abstract class S {
   /// **'Refreshing'**
   String get vaultStatusRefreshing;
 
+  /// No description provided for @vaultSavingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving: {percent}%'**
+  String vaultSavingProgress(Object percent);
+
+  /// No description provided for @vaultOpeningProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening: {percent}%'**
+  String vaultOpeningProgress(Object percent);
+
+  /// No description provided for @vaultMergingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Merging: {percent}%'**
+  String vaultMergingProgress(Object percent);
+
+  /// No description provided for @vaultImportingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing: {percent}%'**
+  String vaultImportingProgress(Object percent);
+
   /// No description provided for @vaultStatusError.
   ///
   /// In en, this message translates to:
@@ -706,8 +730,32 @@ abstract class S {
   /// No description provided for @vaultStatusDescSaveNeeded.
   ///
   /// In en, this message translates to:
-  /// **'There are changes from other devices which will be merged with this device when you next save.'**
+  /// **'There are changes from your other devices that have not been combined with the changes on this device yet. Save to combine them.'**
   String get vaultStatusDescSaveNeeded;
+
+  /// No description provided for @vaultSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault could not finish saving or synchronising your vault. Nothing has been lost: your changes are still open on this device.'**
+  String get vaultSyncFailed;
+
+  /// No description provided for @vaultSaveFailedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault could not save your changes on this device. They are still open, so try again. If this keeps happening, check that your device (or browser) has free storage space.'**
+  String get vaultSaveFailedLocally;
+
+  /// No description provided for @vaultUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes are saved on this device but could not be uploaded. Kee Vault will try again automatically, or you can try now.'**
+  String get vaultUploadFailed;
+
+  /// No description provided for @vaultSyncNeedsPasswordSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault needs your password again before it can synchronise, perhaps because it was changed on another device. Save your changes and you will then be asked for it.'**
+  String get vaultSyncNeedsPasswordSaveFirst;
 
   /// No description provided for @vaultStatusDescLoaded.
   ///

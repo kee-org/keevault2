@@ -96,7 +96,10 @@ class VaultError extends VaultState {
 class VaultBackgroundError extends VaultLoaded {
   final String message;
   final bool toast;
-  const VaultBackgroundError(super.vault, this.message, this.toast);
+
+  /// Whether the user can try again ([VaultCubit.retrySync]), which the message then offers
+  final bool retryable;
+  const VaultBackgroundError(super.vault, this.message, this.toast, {this.retryable = false});
 }
 
 class VaultSaving extends VaultLoaded {

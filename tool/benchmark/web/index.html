@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!-- The release web benchmark page (see ../README.md). ?compiler=js|wasm picks the build; the other query parameters
+     are the benchmark's arguments. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Kee Vault vault benchmark</title>
+</head>
+<body>
+  <pre id="status">Loading</pre>
+  <script type="module">
+    const compiler = new URLSearchParams(location.search).get('compiler') || 'js';
+    try {
+      if (compiler === 'wasm') {
+        const { compileStreaming } = await import('./main.mjs');
+        const app = await compileStreaming(fetch('main.wasm'));
+        const instance = await app.instantiate({});
+        instance.invokeMain();
+      } else {
+        const script = document.createElement('script');
+        script.src = 'main.js';
+        script.onerror = () => console.log('BENCH_FAILED could not load main.js');
+        document.body.appendChild(script);
+      }
+    } catch (e) {
+      console.log('BENCH_FAILED ' + e);
+    }
+  </script>
+</body>
+</html>

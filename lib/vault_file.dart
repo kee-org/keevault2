@@ -3,8 +3,7 @@ import 'package:keevault/extension_methods.dart';
 
 import 'package:keevault/locked_vault_file.dart';
 
-import 'kdf/argon2_factory.dart';
-import 'kdf_cache.dart';
+import 'kdbx_format_factory.dart';
 import 'password_strength.dart';
 
 class VaultFileVersions {
@@ -127,7 +126,7 @@ abstract class VaultFile {
   }
 
   static KdbxFormat _kdbxFormat() {
-    return KdbxFormat(KeeVaultKdfCache(), createArgon2());
+    return createKdbxFormat();
   }
 }
 
@@ -176,31 +175,19 @@ class LocalVaultFile extends VaultFile {
 
   bool get hasPendingChanges => files.hasPendingChanges;
 
+  /// Decrypts and reads [lockedKdbx]. Only the copy that the user sees and edits is read now: the copy that merges with
+  /// changes from elsewhere start from ([VaultFileVersions.remoteMergeTarget]) is read from the same bytes when a merge
+  /// first needs it, as it is after every save. Reading both straight away made every unlock take almost twice as long
+  /// for a merge that most sessions never do. [importOnly] is kept for callers and makes no difference now.
   static Future<LocalVaultFile> unlock(LockedVaultFile lockedKdbx, {bool importOnly = false}) async {
-    KdbxFile current;
-    KdbxFile? remoteMergeTarget;
-    bool versionWasUpdated = false;
-    if (importOnly) {
-      current = await VaultFile._kdbxFormat().read(lockedKdbx.kdbxBytes, lockedKdbx.credentials!);
-      if (current.ensureLatestVersion()) {
-        versionWasUpdated = true;
-      }
-    } else {
-      final files = await VaultFile._kdbxFormat().readTwice(lockedKdbx.kdbxBytes, lockedKdbx.credentials!);
-      if (files[0].ensureLatestVersion()) {
-        versionWasUpdated = true;
-      }
-      files[1].ensureLatestVersion();
-      current = files[0];
-      remoteMergeTarget = files[1];
-    }
-    if (versionWasUpdated) {
+    final current = await VaultFile._kdbxFormat().read(lockedKdbx.kdbxBytes, lockedKdbx.credentials!);
+    if (current.ensureLatestVersion()) {
       // just in case the lockedKdbx is uploaded, exported, etc. we will do a
       // full save and use the upgraded bytes instead
       lockedKdbx = lockedKdbx.copyWith(kdbxBytes: await current.save());
     }
     return LocalVaultFile(
-      VaultFileVersions(current: current, remoteMergeTarget: remoteMergeTarget, remoteMergeTargetLocked: lockedKdbx),
+      VaultFileVersions(current: current, remoteMergeTargetLocked: lockedKdbx),
       DateTime.now(),
       lockedKdbx.persistedAt,
       current.body.rootGroup.uuid.uuid,
