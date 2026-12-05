@@ -34,6 +34,9 @@ import '../vault_file.dart';
 import '../kdf_cache.dart';
 import '../kee_clipboard.dart';
 import '../logging/logger.dart';
+import '../logging/perf_trace.dart';
+import '../vault_work/vault_work.dart';
+import 'vault_sync_queue.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:keevault/current_strings.dart';
@@ -70,6 +73,80 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     this.onFreeVaultSaved,
     this.onVaultSaved,
   }) : super(const VaultInitial());
+
+  /// Save, upload, refresh and the merges run one at a time (see [VaultSyncQueue])
+  final VaultSyncQueue _sync = VaultSyncQueue();
+
+  /// Whether a save, upload, refresh or merge is running or waiting to run
+  bool get isSyncing => _sync.isBusy;
+
+  /// States that only exist while an operation is running. One of these left behind after the operation has finished
+  /// would refuse every later save (see [_leaveTransientState]). The states that wait for the user's password are not
+  /// transient: they stay until the password is entered.
+  static bool _isTransientState(VaultState s) =>
+      (s is VaultSaving && s is! VaultUploadCredentialsRequired) || s is VaultRefreshing;
+
+  /// Runs [task] in turn (see [VaultSyncQueue]). Whatever happens, the vault is not left in a transient state
+  /// afterwards: an unexpected error is shown as a [VaultBackgroundError] that offers to retry, and is passed on only
+  /// when [rethrowErrors] is true (a save, whose callers need to know that it failed).
+  Future<void> _runSync(String name, Future<void> Function() task, {bool rethrowErrors = false}) {
+    return _sync.run(name, () async {
+      try {
+        await task();
+      } on KeeLoginFailedMITMException {
+        // The zone error handler explains this one itself
+        rethrow;
+      } catch (e, st) {
+        l.e('Vault $name failed unexpectedly: ${e.runtimeType}', error: e, stackTrace: st);
+        // Keep a more specific message that the operation has already shown
+        if (state is! VaultBackgroundError) _emitRetryableError(CurrentStrings.current.vaultSyncFailed);
+        if (rethrowErrors) rethrow;
+      } finally {
+        _leaveTransientState(name);
+      }
+    });
+  }
+
+  /// See [_isTransientState]
+  void _leaveTransientState(String operation) {
+    final s = state;
+    if (!_isTransientState(s)) return;
+    l.w('Vault $operation finished without leaving the ${s.runtimeType} state');
+    emit(VaultLoaded((s as VaultLoaded).vault));
+  }
+
+  /// Shows an error that [retrySync] can recover from, if the vault is still open
+  void _emitRetryableError(String message) {
+    final s = state;
+    if (s is! VaultLoaded) return;
+    emit(VaultBackgroundError(s.vault, message, true, retryable: true));
+  }
+
+  /// Tries again after an error: saves when there is anything to save, otherwise synchronises with the server, which
+  /// also uploads anything that was saved here but not uploaded yet. The error's Retry action calls this.
+  Future<void> retrySync(User? user) async {
+    final s = state;
+    if (s is! VaultLoaded) return;
+    if (user == null || s.vault.files.current.isDirty || s.vault.hasPendingChanges) {
+      await saveFromUser(user);
+      return;
+    }
+    await _runSync('retry', () => _refresh(user));
+  }
+
+  /// [save] for the Save buttons. A failure is shown only as the error state, which says what happened and offers to try
+  /// again: passing it on would also reach the app's handler for unexpected errors, whose dialog tells the user to
+  /// restart the app.
+  Future<void> saveFromUser(User? user) async {
+    try {
+      await save(user);
+    } on KeeLoginFailedMITMException {
+      // The unexpected error handler explains this one itself
+      rethrow;
+    } catch (_) {
+      // Already logged and shown by save
+    }
+  }
 
   Future<void> _generatorPresetsWrites = Future<void>.value();
 
@@ -672,7 +749,27 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
 
   /// We can't know in advance if the recovery should be for situation 4 since we can only try to unlock the remote file once the user has supplied a valid password for authentication.
   /// Our understanding of which situation we need to recover from can change as we proceed through the various attempts to recover.
+  /// Fetches and merges changes from the server, and uploads anything saved here that has not been uploaded yet.
+  ///
+  /// A routine refresh (the timer, a reconnection, opening the vault) is skipped while another sync operation is
+  /// running or waiting: that one reconciles with the server itself, and the next refresh is never far away. One that
+  /// carries a password for [recovery] waits for its turn instead, because the user is waiting for it.
   Future<void> refresh(
+    User user, {
+    String? overridePasswordRemote,
+    PasswordMismatchRecoverySituation recovery = PasswordMismatchRecoverySituation.none,
+  }) async {
+    if (recovery == PasswordMismatchRecoverySituation.none && _sync.isBusy) {
+      l.d('Refresh skipped because "${_sync.activeName ?? 'another operation'}" is running or waiting');
+      return;
+    }
+    await _runSync(
+      'refresh',
+      () => _refresh(user, overridePasswordRemote: overridePasswordRemote, recovery: recovery),
+    );
+  }
+
+  Future<void> _refresh(
     User user, {
     String? overridePasswordRemote,
     PasswordMismatchRecoverySituation recovery = PasswordMismatchRecoverySituation.none,
@@ -680,8 +777,9 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     VaultState s = state;
 
     if (s is VaultLoaded) {
-      if (s is VaultSaving && s.remotely) {
-        l.i('refresh called during an ongoing upload. Will not refresh now.');
+      // Sync operations run one at a time, so these states are not normally seen here
+      if (s is VaultSaving && s is! VaultUploadCredentialsRequired) {
+        l.i('refresh called during an ongoing save or upload. Will not refresh now.');
         return;
       }
       if (s is VaultRefreshing) {
@@ -736,7 +834,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         // We'll upload the latest local changes instead. Since that will merge in any recent remote
         // changes, the end result will be consistent and thus there's no need to continue with this refresh function.
         // Pending merge from autofill will thus be deferred until the next vault load or device task switch restoration
-        await upload(user, s.vault, overridePasswordRemote: overridePasswordRemote, recovery: recovery);
+        await _upload(user, s.vault, overridePasswordRemote: overridePasswordRemote, recovery: recovery);
         return;
       }
 
@@ -761,7 +859,18 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         }
 
         l.d('lastRemoteEtag: $lastRemoteEtag');
+        final downloadTrace = PerfTrace('refresh check');
         final tempLockedFile = await _remoteVaultRepo.download(user, credsRemote, lastRemoteEtag);
+        downloadTrace.finish(tempLockedFile == null ? 'unchanged' : 'downloaded ${tempLockedFile.kdbxBytes.length} bytes');
+        if (tempLockedFile != null) {
+          _logRemoteVersionChange(
+            prefs,
+            user,
+            'refresh',
+            remoteEtag: tempLockedFile.etag,
+            remoteVersionId: tempLockedFile.versionId,
+          );
+        }
 
         if (recovery == PasswordMismatchRecoverySituation.remoteUserDiffers) {
           // If we're in state 3 (or 4) this should get us into 2; User may need to
@@ -810,9 +919,9 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
             safeEmitLoaded(updatedLocalFile);
 
             // save and upload LK to become the RK.
-            await save(user);
+            await _save(user);
             if (KeeVaultPlatform.isIOS) {
-              await autofillMerge(user, onlyIfAttemptAlreadyDue: true);
+              await _autofillMerge(user, onlyIfAttemptAlreadyDue: true);
             }
             return;
           }
@@ -825,7 +934,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           l.d("Latest remote file not changed so didn't download it");
           safeEmitLoaded(s.vault);
           if (KeeVaultPlatform.isIOS) {
-            await autofillMerge(user, onlyIfAttemptAlreadyDue: true);
+            await _autofillMerge(user, onlyIfAttemptAlreadyDue: true);
           }
           return;
         }
@@ -853,7 +962,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         final message = e.handle('Background refresh error');
         emitError(message);
         if (KeeVaultPlatform.isIOS) {
-          await autofillMerge(user, onlyIfAttemptAlreadyDue: true);
+          await _autofillMerge(user, onlyIfAttemptAlreadyDue: true);
         }
         return;
       } on KeeMissingPrimaryDBException {
@@ -865,7 +974,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         l.e(message);
         emitError(message);
         if (KeeVaultPlatform.isIOS) {
-          await autofillMerge(user, onlyIfAttemptAlreadyDue: true);
+          await _autofillMerge(user, onlyIfAttemptAlreadyDue: true);
         }
         return;
       }
@@ -913,6 +1022,10 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
 
         await prefs.setString('user.${user.email}.lastRemoteEtag', file.etag!);
         await prefs.setString('user.${user.email}.lastRemoteVersionId', file.versionId!);
+        if (state is! VaultLoaded) {
+          l.w('Refresh stopped because the vault was locked while the update was being downloaded');
+          return;
+        }
         emit(VaultUpdatingLocalFromRemote(updatedLocalFile ?? s.vault));
         final newFile = await update(user, updatedLocalFile ?? s.vault, file);
         if (newFile != null) {
@@ -957,40 +1070,32 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     }
   }
 
-  void handleRefreshAuthError(LocalVaultFile v, {required PasswordMismatchRecoverySituation recovery}) {
-    bool entryBeingEdited = false;
-    try {
-      if (_entryCubit.state is EntryLoaded) {
-        entryBeingEdited = true;
-      }
-    } catch (e) {
-      // no action required
-    }
+  /// Whether the user has work that a password prompt, which replaces the vault screen, must not interrupt: unsaved
+  /// changes in the vault or in the entry being edited. An entry that is open but unchanged (the wide layout always
+  /// shows one) does not count, and is closed so that the prompt can be shown.
+  bool _hasWorkThatBlocksPasswordPrompt() {
+    if (hasUnsavedChanges) return true;
+    if (_entryCubit.state is EntryLoaded) _entryCubit.endEditing(null);
+    return false;
+  }
 
-    if (currentVaultFile == null || (!currentVaultFile!.files.current.isDirty && !entryBeingEdited)) {
+  void handleRefreshAuthError(LocalVaultFile v, {required PasswordMismatchRecoverySituation recovery}) {
+    if (state is! VaultLoaded) return;
+    if (!_hasWorkThatBlocksPasswordPrompt()) {
       // Only emit if we aren't already showing the password field to the user
       if (state is! VaultRefreshCredentialsRequired) {
         emit(VaultRefreshCredentialsRequired(v, 'no message', false, recovery));
       }
     } else {
-      emitError(
-        'Please save your vault now and/or kill and restart the app (an authorisation error has occurred while refreshing, possibly because of a recent password or subscription change)',
-        toast: true,
-      );
+      l.w('Authorisation failed while refreshing; the password prompt waits until the open changes are saved');
+      // Retrying saves the changes, after which the prompt can be shown
+      _emitRetryableError(CurrentStrings.current.vaultSyncNeedsPasswordSaveFirst);
     }
   }
 
   void handleRefreshEmailVerificationError() {
-    bool entryBeingEdited = false;
-    try {
-      if (_entryCubit.state is EntryLoaded) {
-        entryBeingEdited = true;
-      }
-    } catch (e) {
-      // no action required
-    }
-
-    if (currentVaultFile == null || (!currentVaultFile!.files.current.isDirty && !entryBeingEdited)) {
+    if (state is! VaultLoaded) return;
+    if (!_hasWorkThatBlocksPasswordPrompt()) {
       _accountCubit.emailUnverified();
       signout();
     } else {
@@ -1002,26 +1107,22 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   }
 
   void handleUploadAuthError(LocalVaultFile v, bool local, PasswordMismatchRecoverySituation recovery) {
-    bool entryBeingEdited = false;
-    try {
-      if (_entryCubit.state is EntryLoaded) {
-        entryBeingEdited = true;
-      }
-    } catch (e) {
-      // no action required
-    }
-
-    if (currentVaultFile == null || (!currentVaultFile!.files.current.isDirty && !entryBeingEdited)) {
-      emit(VaultUploadCredentialsRequired(v, local, false, false, recovery));
+    if (state is! VaultLoaded) return;
+    if (!_hasWorkThatBlocksPasswordPrompt()) {
+      // Not saving locally any more: what is being uploaded has been saved on this device already
+      emit(VaultUploadCredentialsRequired(v, false, false, false, recovery));
     } else {
-      emitError(
-        'Please save your vault now and/or kill and restart the app (an authorisation error has occurred while uploading, possibly because of a recent password or subscription change)',
-        toast: true,
-      );
+      l.w('Authorisation failed while uploading; the password prompt waits until the open changes are saved');
+      // Retrying saves the changes, after which the prompt can be shown
+      _emitRetryableError(CurrentStrings.current.vaultSyncNeedsPasswordSaveFirst);
     }
   }
 
+  /// Makes changes that were merged from another device while this one had unsaved changes (shown as "Save needed")
+  /// the open vault, if there are still no unsaved changes. Does nothing while a sync operation is running, which
+  /// will itself replace the open vault; saving also applies them.
   Future<void> applyPendingChangesIfSafe(User? user) async {
+    if (_sync.isBusy) return;
     if (currentVaultFile != null &&
         currentVaultFile!.files.hasPendingChanges &&
         !currentVaultFile!.files.current.isDirty) {
@@ -1186,7 +1287,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   @override
   bool get canAcceptRecoveredFile {
     final s = state;
-    if (s is! VaultLoaded || isBusyState(s)) return false;
+    if (s is! VaultLoaded || isBusyState(s) || _sync.isBusy) return false;
     if (s.vault.files.current.isDirty) return false;
     return _entryCubit.state is! EntryLoaded;
   }
@@ -1243,29 +1344,36 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       return Kv1MergeResult.incompatible;
     }
 
-    try {
-      emit(VaultUpdatingLocalFromRemote(vault));
-      final merged = await _updateLocalVaultFile(user, vault, recovered);
-      if (merged == null) {
-        // merge() has already reported the error
+    return _sync.run('Kee Vault 1 merge', () async {
+      // Something else may have run between the checks above and our turn
+      if (!identical(currentVaultFile, vault) || isBusyState(state)) return Kv1MergeResult.busy;
+      try {
+        emit(VaultUpdatingLocalFromRemote(vault));
+        final merged = await _updateLocalVaultFile(user, vault, recovered);
+        if (merged == null) {
+          // merge() has already reported the error
+          return Kv1MergeResult.failed;
+        }
+        l.i('merged changes recovered from Kee Vault 1');
+        await emitVaultLoaded(merged, user, immediateRemoteRefresh: false, safe: true);
+        await _upload(user, merged);
+        return Kv1MergeResult.merged;
+      } catch (e, st) {
+        l.e('Merging a recovered Kee Vault 1 file failed', error: e, stackTrace: st);
         return Kv1MergeResult.failed;
+      } finally {
+        _leaveTransientState('Kee Vault 1 merge');
       }
-      l.i('merged changes recovered from Kee Vault 1');
-      await emitVaultLoaded(merged, user, immediateRemoteRefresh: false, safe: true);
-      await upload(user, merged);
-      return Kv1MergeResult.merged;
-    } on Exception catch (e, st) {
-      l.e('Merging a recovered Kee Vault 1 file failed', error: e, stackTrace: st);
-      if (state is VaultRefreshing) emit(VaultLoaded(vault));
-      return Kv1MergeResult.failed;
-    }
+    });
   }
 
   Future<VaultFileVersions?> merge(User user, LocalVaultFile first, RemoteVaultFile second) async {
     try {
       l.d('merging');
       // We don't think we need to notify the UI/user that merge is underway. If we change that in future, beware that merging can occur during a VaultLoaded or VaultOpening state.
-      final mergeResult = await _localVaultRepo.merge(user, first, second);
+      final trace = PerfTrace('merge');
+      final mergeResult = await _localVaultRepo.merge(user, first, second, trace: trace);
+      trace.finish();
       l.d('merged');
       return mergeResult;
     } on Exception catch (e) {
@@ -1283,7 +1391,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   Future<bool> autoLock() async {
     final s = state;
     if (s is VaultLoaded) {
-      if (s is VaultSaving || s is VaultRefreshing || s is VaultRefreshCredentialsRequired) {
+      if (s is VaultSaving || s is VaultRefreshing || s is VaultRefreshCredentialsRequired || _sync.isBusy) {
         l.d('Auto-lock deferred because the vault is busy');
         return false;
       }
@@ -1421,44 +1529,103 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
 
   /// Saves the vault locally and then uploads it (unless [skipRemote]). A successful local save restarts the idle
   /// auto-lock timer ([onVaultSaved]) unless [countsAsActivity] is false, which only the auto-lock itself uses.
-  Future<void> save(User? user, {bool skipRemote = false, bool countsAsActivity = true}) async {
-    VaultState s = state;
+  ///
+  /// A save asked for while another sync operation is running waits for it and then saves whatever the vault holds by
+  /// then, so it is never dropped. Completes with an error only when the local save fails (the changes are then still
+  /// unsaved, and the error state offers to retry). A failed upload is shown as an error state but does not fail the
+  /// save: the changes are safe on this device and the next refresh uploads them.
+  Future<void> save(User? user, {bool skipRemote = false, bool countsAsActivity = true}) => _runSync(
+    'save',
+    () => _save(user, skipRemote: skipRemote, countsAsActivity: countsAsActivity),
+    rethrowErrors: true,
+  );
+
+  Future<void> _save(User? user, {bool skipRemote = false, bool countsAsActivity = true}) async {
+    final s = state;
     if (s is! VaultLoaded) {
       l.e('Save requested while vault is not loaded');
-    } else if (s is VaultSaving && s.locally) {
-      l.e("Can't save while already saving");
-    } else if (s is VaultReconcilingUpload ||
-        s is VaultUpdatingLocalFromRemote ||
-        s is VaultUpdatingLocalFromAutofill) {
-      l.e("Can't save while merging from remote source or autofill");
-    } else {
-      l.d('saving vault');
-      final vault = currentVaultFile!;
-      emit(VaultSaving(vault, true, s is VaultSaving ? s.remotely : false));
-      final mergedOrCurrentVaultFile = await _localVaultRepo.save(
-        user,
-        vault,
-        applyAndConsumePendingAutofillAssociations,
-      );
-      // Update autocomplete usernames after save so we remove any stale ones
-      _updateAutocompleteUsernames(mergedOrCurrentVaultFile.files.current);
-      if (user == null) onFreeVaultSaved?.call();
-      if (countsAsActivity) onVaultSaved?.call();
-      //TODO:f: Sync with iOS shared credentials keychain (also in other places like merge from autofill and refresh)
-      // if (KeeVaultPlatform.isIOS) {
-      //   final entries = mergedOrCurrentVaultFile.files.current.body.rootGroup
-      //       .getAllEntries(enterRecycleBin: false)
-      //       .values;
-      //   await _autoFillMethodChannel.invokeMethod('setAllEntries', <String, dynamic>{
-      //     'entries': entries.toJSONStringTODO(),
-      //   });
-      // }
-      await uploadIfNeeded(user, mergedOrCurrentVaultFile, skipRemote);
+      return;
+    }
+    if (_isTransientState(s)) {
+      // Sync operations run one at a time, so this is a state that an earlier one failed to leave
+      l.w('Saving although the vault is still in the ${s.runtimeType} state');
+    }
+    l.d('saving vault');
+    final vault = s.vault;
+    emit(VaultSaving(vault, true, false));
+    // Show that saving has started before the work begins, rather than when it first pauses
+    await VaultWork.showBusyState();
+    final LocalVaultFile mergedOrCurrentVaultFile;
+    try {
+      mergedOrCurrentVaultFile = await _localVaultRepo.save(user, vault, applyAndConsumePendingAutofillAssociations);
+    } catch (e) {
+      l.e('The vault could not be saved on this device: ${e.runtimeType}');
+      if (state is VaultLoaded) {
+        emit(VaultBackgroundError(vault, CurrentStrings.current.vaultSaveFailedLocally, true, retryable: true));
+      }
+      rethrow;
+    }
+    // Update autocomplete usernames after save so we remove any stale ones
+    _updateAutocompleteUsernames(mergedOrCurrentVaultFile.files.current);
+    if (user == null) onFreeVaultSaved?.call();
+    if (countsAsActivity) onVaultSaved?.call();
+    //TODO:f: Sync with iOS shared credentials keychain (also in other places like merge from autofill and refresh)
+    // if (KeeVaultPlatform.isIOS) {
+    //   final entries = mergedOrCurrentVaultFile.files.current.body.rootGroup
+    //       .getAllEntries(enterRecycleBin: false)
+    //       .values;
+    //   await _autoFillMethodChannel.invokeMethod('setAllEntries', <String, dynamic>{
+    //     'entries': entries.toJSONStringTODO(),
+    //   });
+    // }
 
-      if (KeeVaultPlatform.isIOS) {
-        await autofillMerge(user, onlyIfAttemptAlreadyDue: true);
+    if (state is! VaultLoaded) {
+      // Locked or signed out while saving. What was saved is uploaded by the next refresh after the vault is opened.
+      l.i('The vault was closed while it was being saved, so it will be uploaded next time');
+      if (user != null) await _markUploadPending(user);
+      return;
+    }
+    if (s is VaultUploadCredentialsRequired && user != null) {
+      // Still waiting for the password: keep asking for it, now with the vault that has just been saved, which is
+      // uploaded once the password has been entered.
+      await _markUploadPending(user);
+      emit(VaultUploadCredentialsRequired(mergedOrCurrentVaultFile, false, false, s.causedByInteraction, s.recovery));
+      return;
+    }
+    await _uploadIfNeeded(user, mergedOrCurrentVaultFile, skipRemote);
+
+    if (KeeVaultPlatform.isIOS) {
+      await _autofillMerge(user, onlyIfAttemptAlreadyDue: true);
+    }
+  }
+
+  Future<void> _markUploadPending(User user) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('user.${user.email}.uploadPending', true);
+  }
+
+  /// Logs why the server's copy differs from the one we last synchronised with. When no other device has saved, this
+  /// points at our own bookkeeping instead: an upload whose result was never recorded, or a stale stored version. ETags
+  /// and version ids identify ciphertext only, so they are safe to log.
+  void _logRemoteVersionChange(
+    SharedPreferences prefs,
+    User user,
+    String operation, {
+    required String? remoteEtag,
+    required String? remoteVersionId,
+  }) {
+    String? stored(String key) {
+      try {
+        return prefs.getString('user.${user.email}.$key');
+      } on Exception {
+        return null;
       }
     }
+
+    l.i(
+      '[sync] $operation found a different version on the server: last synchronised etag ${stored('lastRemoteEtag')}, '
+      'version ${stored('lastRemoteVersionId')}; server etag $remoteEtag, version ${remoteVersionId ?? 'not known yet'}',
+    );
   }
 
   /// Whether a change from outside the app (the browser extension's AddEntry, UpdateEntry and UpdateAddonSettings) has to
@@ -1636,26 +1803,73 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     }
   }
 
-  Future<void> uploadIfNeeded(User? user, LocalVaultFile mergedOrCurrentVaultFile, bool skipRemote) async {
+  Future<void> _uploadIfNeeded(User? user, LocalVaultFile mergedOrCurrentVaultFile, bool skipRemote) async {
     if (user == null) {
       emit(VaultLoaded(mergedOrCurrentVaultFile));
       return;
     }
     if (skipRemote) {
       l.d('vault saved locally; skipping upload');
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('user.${user.email}.uploadPending', true);
+      await _markUploadPending(user);
       emit(VaultLoaded(mergedOrCurrentVaultFile));
       return;
     }
-    await upload(user, mergedOrCurrentVaultFile);
+    await _upload(user, mergedOrCurrentVaultFile);
     return;
   }
 
-  //TODO:f: check history after upload and warn user or attempt reconciliation in case that they uploaded a newer version from a different device in between our check for the latest version and the network upload completing.
+  /// Uploads the open vault, after merging in anything newer on the server. The password prompt for an upload calls
+  /// this with the password the user entered. Waits for any other sync operation and then uploads the vault that is
+  /// open by then ([vault] is only used if none is).
   Future<void> upload(
     User user,
     LocalVaultFile vault, {
+    String? overridePasswordRemote,
+    PasswordMismatchRecoverySituation recovery = PasswordMismatchRecoverySituation.none,
+  }) => _runSync(
+    'upload',
+    () => _upload(
+      user,
+      currentVaultFile ?? vault,
+      overridePasswordRemote: overridePasswordRemote,
+      recovery: recovery,
+    ),
+  );
+
+  /// [_uploadUnguarded], with any unexpected error shown as a retryable error state rather than passed on: by the time
+  /// we upload, the vault has been saved on this device, and the upload pending marker makes a later refresh upload
+  /// it.
+  Future<void> _upload(
+    User user,
+    LocalVaultFile vault, {
+    String? overridePasswordRemote,
+    PasswordMismatchRecoverySituation recovery = PasswordMismatchRecoverySituation.none,
+  }) async {
+    final trace = PerfTrace('upload');
+    try {
+      await _uploadUnguarded(
+        user,
+        vault,
+        trace,
+        overridePasswordRemote: overridePasswordRemote,
+        recovery: recovery,
+      );
+      trace.finish();
+    } on KeeLoginFailedMITMException {
+      trace.finish('failed');
+      rethrow;
+    } catch (e, st) {
+      trace.finish('failed');
+      l.e('Upload failed unexpectedly: ${e.runtimeType}', error: e, stackTrace: st);
+      _emitRetryableError(CurrentStrings.current.vaultUploadFailed);
+    }
+  }
+
+  //TODO:f: check history after upload and warn user or attempt reconciliation in case that they uploaded a newer version from a different device in between our check for the latest version and the network upload completing.
+  Future<void> _uploadUnguarded(
+    User user,
+    LocalVaultFile vault,
+    PerfTrace trace, {
     String? overridePasswordRemote,
     PasswordMismatchRecoverySituation recovery = PasswordMismatchRecoverySituation.none,
   }) async {
@@ -1663,13 +1877,13 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     VaultState s = state;
     if (s is VaultLoaded) {
       if (s is VaultSaving && s.remotely) {
-        l.i('Already uploading. Will not upload now.');
-        //TODO:f: Maybe could track this request and do it ASAP after the current upload has completed since user apparently wants to make a quick addition while still waiting for the network
+        // Sync operations run one at a time, so this means that an upload asked for another one
+        l.w('Already uploading. Will not upload now.');
         return;
       }
       // At this point we can refresh the visible vault to include the results of the merge from
       //any previous update from remote that was deferred due to vault or entry being dirty
-      emit(VaultSaving(vault, state is VaultSaving ? (state as VaultSaving).locally : false, true));
+      emit(VaultSaving(vault, false, true));
       LocalVaultFile updatedLocalFile = vault;
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('user.${user.email}.uploadPending', true);
@@ -1679,9 +1893,11 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       StrengthAssessedCredentials? credentialsOverrideWithStrength;
 
       if (credsLocal == null) {
-        throw KeeException(
-          'Cannot upload when we do not know the credentials required to perform merge operation or update KDBX password. Please tell us about this error so we can resolve it for you.',
-        );
+        const message =
+            'Cannot upload when we do not know the credentials required to perform merge operation or update KDBX password. Please tell us about this error so we can resolve it for you.';
+        l.e(message);
+        emitError(message, toast: true);
+        return;
       }
 
       if (recovery != PasswordMismatchRecoverySituation.none && overridePasswordRemote != null) {
@@ -1716,6 +1932,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       String remoteEtag;
       try {
         remoteEtag = await _remoteVaultRepo.latestEtag(user);
+        trace.mark('check server version');
       } on KeeLoginRequiredException {
         l.w(
           'Unable to determine latest remote file etag due to authentication error. User recently changed password elsewhere?',
@@ -1754,6 +1971,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       }
       if (remoteEtag != lastRemoteEtag) {
         // files.current and files.remoteMergeTarget start the same when this function begins but user may modify current at any time (e.g. if we wait for remote HEAD for a long time).
+        _logRemoteVersionChange(prefs, user, 'upload', remoteEtag: remoteEtag, remoteVersionId: null);
 
         emit(
           VaultReconcilingUpload(updatedLocalFile, state is VaultSaving ? (state as VaultSaving).locally : false, true),
@@ -1762,6 +1980,9 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         LockedVaultFile? latestLockedRemoteFile;
         try {
           latestLockedRemoteFile = await _remoteVaultRepo.download(user, credsRemote, null);
+          trace.mark('download');
+          trace.note('downloaded bytes', latestLockedRemoteFile?.kdbxBytes.length ?? 0);
+          l.i('[sync] upload downloaded server version ${latestLockedRemoteFile?.versionId} to merge');
         } on KeeLoginRequiredException {
           // This should be rare because we've recently retrieved or checked our download auth token but can happen sometimes, maybe on very slow networks when the user is changing their master password elsewhere concurrently.
           l.w(
@@ -1801,7 +2022,8 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         }
         try {
           latestRemoteFile = await RemoteVaultFile.unlock(latestLockedRemoteFile!);
-        } on KdbxInvalidKeyException catch (e, s) {
+          trace.mark('open server copy');
+        } on KdbxInvalidKeyException {
           //TODO:f: Maybe support trying with local creds in case we are in a mismatch situation?
 
           // Creds aren't able to unlock the remote file
@@ -1820,11 +2042,12 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           l.w(
             'Remote file failed to unlock using latest password. User uploaded from other device using auth token created before recent password change?',
           );
-          throw KeeException(
-            'Remote file failed to unlock using latest password. When you kill and then restart the app, we will attempt to automatically fix the problem. If that does not work, please ask for help.',
-            e,
-            s,
+          // The upload pending marker stays set, so nothing saved on this device is forgotten
+          emitError(
+            'Your vault on the server could not be opened with your current password. Close Kee Vault (or this browser tab) and open it again, and it will try to fix the problem automatically. If that does not work, please ask for help.',
+            toast: true,
           );
+          return;
         } on Exception catch (e) {
           final message =
               'Error while unlocking more recent changes from remote. There may be more information in this message: $e';
@@ -1840,6 +2063,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         }
         try {
           final updatedVaultFile = await _updateLocalVaultFile(user, updatedLocalFile, latestRemoteFile);
+          trace.mark('merge');
           if (updatedVaultFile == null) {
             throw Exception('Unexpected error while updating local vault file.');
           }
@@ -1879,7 +2103,9 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       }
 
       try {
+        trace.note('bytes', updatedLocalFile.files.remoteMergeTargetLocked.kdbxBytes.length);
         final uploadedLockedFile = await _remoteVaultRepo.upload(user, updatedLocalFile.files.remoteMergeTargetLocked);
+        trace.mark('upload');
         await prefs.setString('user.${user.email}.lastRemoteEtag', uploadedLockedFile.etag!);
         await prefs.setString('user.${user.email}.lastRemoteVersionId', uploadedLockedFile.versionId!);
 
@@ -1982,7 +2208,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       emit(VaultRefreshing(castState.vault));
     } else if (state is VaultBackgroundError) {
       final castState = state as VaultBackgroundError;
-      emit(VaultBackgroundError(castState.vault, castState.message, castState.toast));
+      emit(VaultBackgroundError(castState.vault, castState.message, castState.toast, retryable: castState.retryable));
     } else if (state is VaultUploadCredentialsRequired) {
       final castState = state as VaultUploadCredentialsRequired;
       emit(
@@ -2061,7 +2287,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         importOnly: true,
       );
       l.d('source vault unlocked');
-      destination.files.current.import(unlockedSourceFile.files.current);
+      await destination.files.current.importInSlices(unlockedSourceFile.files.current);
       l.d('source vault imported');
       if (!manual) {
         final prefs = await SharedPreferences.getInstance();
@@ -2078,16 +2304,21 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   }
 
   /// Imports entries built from another app's export. [built] is an in-memory file that is never saved.
-  Future<void> importExternal(LocalVaultFile destination, KdbxFile built, {required String groupName}) async {
-    emit(VaultImporting());
-    try {
-      destination.files.current.import(built, groupName: groupName);
-      l.d('external data imported');
-      emit(VaultImported(destination, true, fromPlaintext: true));
-    } on Exception {
-      await emitVaultLoaded(destination, null, safe: false);
-      rethrow;
-    }
+  /// Waits for any sync operation (which would otherwise be cut short by the import's states) and imports into the
+  /// vault that is open by then, which is [destination] unless an operation has replaced it meanwhile.
+  Future<void> importExternal(LocalVaultFile destination, KdbxFile built, {required String groupName}) {
+    return _sync.run('import', () async {
+      final target = currentVaultFile ?? destination;
+      emit(VaultImporting());
+      try {
+        await target.files.current.importInSlices(built, groupName: groupName);
+        l.d('external data imported');
+        emit(VaultImported(target, true, fromPlaintext: true));
+      } on Exception {
+        await emitVaultLoaded(target, null, safe: false);
+        rethrow;
+      }
+    });
   }
 
   Future<void> skipLocalFreeKdbxImport(LocalVaultFile destination) async {
@@ -2246,7 +2477,20 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     return true;
   }
 
+  /// Merges in what the iOS AutoFill extension has changed. Skipped (and marked as due, so it happens later) while
+  /// another sync operation is running or waiting.
   Future<void> autofillMerge(User? user, {bool onlyIfAttemptAlreadyDue = false}) async {
+    if (onlyIfAttemptAlreadyDue && !autoFillMergeAttemptDue) {
+      return;
+    }
+    if (_sync.isBusy) {
+      autoFillMergeAttemptDue = true;
+      return;
+    }
+    await _runSync('autofill merge', () => _autofillMerge(user, onlyIfAttemptAlreadyDue: onlyIfAttemptAlreadyDue));
+  }
+
+  Future<void> _autofillMerge(User? user, {bool onlyIfAttemptAlreadyDue = false}) async {
     if (onlyIfAttemptAlreadyDue && !autoFillMergeAttemptDue) {
       return;
     }
@@ -2265,7 +2509,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       final newFile = await _localVaultRepo.tryAutofillMerge(user, creds, s.vault);
 
       if (newFile != null && user != null) {
-        await upload(user, newFile);
+        await _upload(user, newFile);
       } else {
         await emitVaultLoaded(newFile ?? s.vault, user, immediateRemoteRefresh: false, safe: true);
       }

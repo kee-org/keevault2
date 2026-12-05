@@ -663,11 +663,9 @@ packages:
   kdbx:
     dependency: "direct main"
     description:
-      path: "."
-      ref: master
-      resolved-ref: d0ebc464da4cdfc6917e9b70e0014e50c4b11cbd
-      url: "https://github.com/kee-org/kdbx.dart.git"
-    source: git
+      path: "../kdbx.dart"
+      relative: true
+    source: path
     version: "0.6.2"
   leak_tracker:
     dependency: transitive

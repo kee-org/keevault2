@@ -1642,6 +1642,146 @@ check('kee vault 1 data: a file list alone (fileInfo<id>) skips the first-visit 
 
 // ---------------------------------------------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------------------------------------------
+// Saving a large vault in the real app, through its UI (tool/e2e_web/flutter_ui.js), without an account: the import, a save
+// that fails in the browser's storage and is retried, a save, and opening the vault again. Times are noted (measured by the
+// page) together with how long the UI was frozen (long tasks): compare them with tool/benchmark's numbers.
+
+const VAULT_SHAPE = process.env.E2E_VAULT_SHAPE || 'large';
+const VAULT_PASSWORD = 'Benchmark vault: correct horse battery staple 2026!';
+
+/** A generated vault (tool/benchmark/bin/make_vault.dart), made once. Kept below the repository: Chromium installed as a
+ * snap cannot read /tmp. */
+function largeVaultFile() {
+  const file = path.join(WORK, `vault-${VAULT_SHAPE.replace(/[^a-z0-9]/gi, '_')}.kdbx`);
+  if (!fs.existsSync(file)) {
+    const [cmd, ...args] = (process.env.DART || 'fvm dart').split(' ');
+    execFileSync(cmd, [...args, 'run', 'tool/benchmark/bin/make_vault.dart', `out=${file}`, `shape=${VAULT_SHAPE}`, `password=${VAULT_PASSWORD}`], { cwd: REPO, stdio: 'pipe' });
+  }
+  return file;
+}
+
+/** In the page: whether something on the screen has this exact text */
+const onScreen = (text) => `() => [...document.querySelectorAll('flt-semantics')].some((e) => !e.childElementCount && e.textContent.trim() === ${JSON.stringify(text)})`;
+
+/** In the page: the size and time of the free vault in IndexedDB (lib/storage/vault_storage_web.dart), or null */
+const storedVault = `() => new Promise((resolve) => {
+  const open = indexedDB.open('keevault-dev');
+  open.onerror = () => resolve(null);
+  open.onsuccess = () => {
+    const db = open.result;
+    if (!db.objectStoreNames.contains('files')) { db.close(); resolve(null); return; }
+    const get = db.transaction('files', 'readonly').objectStore('files').get('local_user/current.kdbx');
+    get.onsuccess = () => { db.close(); resolve(get.result ? { bytes: get.result.bytes.length, at: get.result.lastModified } : null); };
+    get.onerror = () => { db.close(); resolve(null); };
+  };
+})`;
+
+const describe = (m) =>
+  `${(m.ms / 1000).toFixed(1)} s (long tasks ${(m.blockedMs / 1000).toFixed(1)} s, longest ${(m.longestTaskMs / 1000).toFixed(2)} s; ` +
+  `${m.frames} frames, longest without one ${(m.longestFrameGapMs / 1000).toFixed(2)} s` +
+  (m.firstProgressMs === null ? '' : `; progress shown after ${(m.firstProgressMs / 1000).toFixed(2)} s, ${m.progressLabels.length} steps`) +
+  ')';
+
+check('large vault: import through the UI, a failed save that Try again recovers, save and reopen (times noted)', async ({ server }) => {
+  const ui = require('./flutter_ui');
+  const vaultFile = largeVaultFile();
+  const page = await newPage(server, { log: !!process.env.E2E_LOG });
+  // Wide enough for the two-pane layout, as on a desktop browser
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.goto(server.origin + '/#dest=free');
+
+  // A new vault without an account
+  await ui.waitFind(page, /^Create my Vault$/, { timeout: 120000, allowDisabled: true });
+  await ui.check(page, /I understand that this vault could be lost/);
+  await ui.fill(page, /^New password$/, VAULT_PASSWORD);
+  await ui.fill(page, /^New password \(please repeat\)$/, VAULT_PASSWORD);
+  await ui.check(page, /I understand and agree/);
+  await ui.tapUntil(page, /^Create my Vault$/, /^Lock$/, { wait: 20000 });
+  await ui.observeLongTasks(page);
+
+  // Import the large vault (same password, so no prompt)
+  await ui.tapUntil(page, /^Main menu$/, /^Import \/ Export$/);
+  await ui.tapUntil(page, /^Import \/ Export$/, /^Export$/);
+  // The tap can be lost while the screen is still sliding in, so tap until the browser's file chooser opens
+  let chooser;
+  for (let attempt = 0; !chooser; attempt++) {
+    const opened = page.waitForFileChooser({ timeout: 5000 });
+    await ui.tap(page, /^Import$/, { role: 'button' });
+    chooser = await opened.catch((e) => {
+      if (attempt >= 4) throw e;
+      return null;
+    });
+  }
+  const imported = await ui.measure(
+    page,
+    () => chooser.accept([vaultFile]),
+    `() => (${onScreen('Continue to your Vault')})() || (${onScreen('OK')})()`,
+  );
+  assert(!(await ui.find(page, /^OK$/)), 'the import failed with an error:\n' + (await ui.dump(page)));
+  assert(imported.progressLabels.some((l) => l.startsWith('Importing: ')), 'no import progress was shown: ' + JSON.stringify(imported));
+  await ui.tapUntil(page, /^Continue to your Vault$/, /^SAVE$/);
+
+  // The next write to IndexedDB is aborted, as a full or failing browser store would. Before the fix, this left the vault in
+  // the saving state for good: Save stayed disabled and nothing could be saved again until the page was reloaded.
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    window.__kvFailNextVaultWrite = true;
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = put.apply(this, args);
+      if (window.__kvFailNextVaultWrite && this.name === 'files') {
+        window.__kvFailNextVaultWrite = false;
+        this.transaction.abort();
+      }
+      return request;
+    };
+  });
+  await ui.tap(page, /^SAVE$/);
+  await ui.waitFind(page, /could not save your changes on this device|^OK$/, { timeout: 120000 });
+  // Only the error that offers to try again: not also the dialog for unexpected errors, which says to restart the app
+  assert(!(await ui.find(page, /^OK$/)), 'the failed save also showed the unexpected error dialog:\n' + (await ui.dump(page)));
+  assert(await page.evaluate(() => window.__kvFailNextVaultWrite === false), 'the save did not reach IndexedDB');
+  // Only the new, empty vault that creating it stored
+  const beforeRetry = await page.evaluate(`(${storedVault})()`);
+  assert(beforeRetry && beforeRetry.bytes < 100000, 'the imported vault was stored although the write was aborted: ' + JSON.stringify(beforeRetry));
+  const saveAfterFailure = await ui.find(page, /^SAVE$/);
+  assert(saveAfterFailure && !saveAfterFailure.disabled, 'Save is not offered after the failed save:\n' + (await ui.dump(page)));
+
+  // Try again (the error's action) saves it
+  const saved = await ui.measure(
+    page,
+    () => ui.tap(page, /^Try again$/),
+    `async () => !(${onScreen('SAVE')})() && ((await (${storedVault})())?.bytes ?? 0) > 1000000`,
+  );
+  const stored = await page.evaluate(`(${storedVault})()`);
+  // The save's progress was shown as it went, and the work was done in the vault worker
+  assert(saved.progressLabels.some((l) => l.startsWith('Saving: ')), 'no saving progress was shown: ' + JSON.stringify(saved));
+  assert(saved.progressLabels.length >= 3, 'the saving progress did not move: ' + JSON.stringify(saved.progressLabels));
+  assert(
+    page.workers().some((w) => w.url().includes('kdbx_body/kdbx_body_worker.js')),
+    'the vault worker did not run: ' + page.workers().map((w) => w.url()).join(', '),
+  );
+
+  // Reopen: the saved vault, unlocked with its password, still has the imported entries
+  await page.reload();
+  await ui.fill(page, /^Password\b/, VAULT_PASSWORD);
+  await ui.observeLongTasks(page);
+  const opened = await ui.measure(
+    page,
+    () => ui.tap(page, /^Unlock$/),
+    `() => [...document.querySelectorAll('flt-semantics')].some((e) => /user\\d+\\.\\w+@example\\.com/.test(e.getAttribute('aria-label') || ''))`,
+  );
+
+  assert(opened.progressLabels.some((l) => l.startsWith('Opening: ')), 'no opening progress was shown: ' + JSON.stringify(opened));
+  notes.push(
+    `large vault (${VAULT_SHAPE}, ${(fs.statSync(vaultFile).size / 1048576).toFixed(1)} MB file, stored ${(stored.bytes / 1048576).toFixed(1)} MB): ` +
+      `import ${describe(imported)}; save via Try again after an aborted write ${describe(saved)}; unlock ${describe(opened)}`,
+  );
+  assert(server.state.cspReports.length === 0, 'CSP reports: ' + JSON.stringify(describeReports(server)));
+  assert(page.errors.length === 0, 'page errors: ' + JSON.stringify(page.errors));
+  await page.context_.close();
+});
+
 (async () => {
   assert(fs.existsSync(path.join(BUILD_DIR, 'sw.js')), `${BUILD_DIR}/sw.js missing: run tool/build_web.sh first`);
   fs.mkdirSync(WORK, { recursive: true });

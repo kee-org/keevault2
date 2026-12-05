@@ -21,6 +21,7 @@ import 'layout/layout_class.dart';
 import 'kee/kee_status_icon.dart';
 import 'layout/side_sheet.dart';
 import 'vault_drawer.dart';
+import 'vault_work_indicator.dart';
 
 /// The main menu: the contents of the bottom sheet on phones and of the side drawer of the wide layouts
 class BottomDrawerWidget extends StatelessWidget {
@@ -308,7 +309,8 @@ class BottomBarContent extends StatelessWidget {
 bool _saveVaultVisible(VaultCubit vaultCubit, VaultLoaded state, {required bool entryEditing}) =>
     !vaultCubit.isAutofilling() &&
     !entryEditing &&
-    state.vault.files.current.isDirty &&
+    // Changes merged from another device ("Save needed") are saved too
+    (state.vault.files.current.isDirty || state.vault.hasPendingChanges) &&
     state is! VaultSaving &&
     state is! VaultUpdatingLocalFromRemote &&
     state is! VaultUpdatingLocalFromAutofill;
@@ -398,9 +400,8 @@ class BottomBarWidget extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
               ),
               VaultStatusIconWidget(),
-              if (loadedVaultState is VaultSaving || loadedVaultState is VaultUpdatingLocalFromAutofill) sipi,
-              if (loadedVaultState is! VaultSaving && loadedVaultState is! VaultUpdatingLocalFromAutofill)
-                SizedBox(width: 40, height: 40),
+              if (showsSaveInProgress(loadedVaultState)) sipi,
+              if (!showsSaveInProgress(loadedVaultState)) SizedBox(width: 40, height: 40),
             ],
             centre:
                 centreButton ??
@@ -523,7 +524,7 @@ class _SaveButtonWidgetState extends State<SaveButtonWidget> {
           final accCubit = BlocProvider.of<AccountCubit>(context);
           await BlocProvider.of<InteractionCubit>(context).databaseSaved();
           await iam.showIfAppropriate(InAppMessageTrigger.vaultSaved);
-          await vaultCubit.save(accCubit.currentUserIfKnown);
+          await vaultCubit.saveFromUser(accCubit.currentUserIfKnown);
         },
         child: Text(widget.title),
       ),
@@ -531,36 +532,25 @@ class _SaveButtonWidgetState extends State<SaveButtonWidget> {
   }
 }
 
-class SaveInProgressIndicatorWidget extends StatefulWidget {
+/// Whether [state] is one in which [SaveInProgressIndicatorWidget] shows: saving, uploading, or merging changes made
+/// elsewhere into the vault
+bool showsSaveInProgress(VaultState? state) =>
+    state is VaultSaving || state is VaultUpdatingLocalFromAutofill || state is VaultUpdatingLocalFromRemote;
+
+/// Shown while the vault is saved, uploaded or updated: how far a save or merge has got, or that the app is busy
+class SaveInProgressIndicatorWidget extends StatelessWidget {
   const SaveInProgressIndicatorWidget({super.key});
-
-  @override
-  State<SaveInProgressIndicatorWidget> createState() => _SaveInProgressIndicatorWidgetState();
-}
-
-class _SaveInProgressIndicatorWidgetState extends State<SaveInProgressIndicatorWidget> with TickerProviderStateMixin {
-  final Tween<double> _tween = Tween(begin: 0.66, end: 1);
-
-  late final AnimationController _controller = AnimationController(
-    duration: const Duration(milliseconds: 1000),
-    vsync: this,
-  )..repeat(reverse: true);
-  late final Animation<double> _animation = CurvedAnimation(parent: _controller, curve: Curves.ease);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final str = S.of(context);
-    return Tooltip(
-      message: str.saveExplainerAlertTitle,
-      child: ScaleTransition(
-        scale: _tween.animate(_animation),
-        child: const Padding(padding: EdgeInsets.all(8.0), child: Icon(Icons.lock)),
+    return BlocBuilder<VaultCubit, VaultState>(
+      builder: (context, state) => VaultSavingIndicator(
+        busyLabel: switch (state) {
+          VaultSaving(remotely: true) => str.vaultStatusUploading,
+          VaultUpdatingLocalFromAutofill() || VaultUpdatingLocalFromRemote() => str.vaultStatusRefreshing,
+          _ => str.saveExplainerAlertTitle,
+        },
       ),
     );
   }

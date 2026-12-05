@@ -67,15 +67,21 @@ class IndexedDbVaultStorage implements VaultStorage {
   }
 
   /// Completes when the transaction has been committed, not merely when the request has succeeded.
+  ///
+  /// A failed write fires both `error` (the request's, bubbling up) and then `abort`, so only the first may complete it:
+  /// completing it twice would throw inside the browser's event handler.
   Future<void> _complete(web.IDBTransaction transaction) {
     final completer = Completer<void>();
-    transaction.oncomplete = ((web.Event _) => completer.complete()).toJS;
-    transaction.onerror = ((web.Event _) => completer.completeError(
-      StateError('IndexedDB transaction failed: ${transaction.error?.message}'),
-    )).toJS;
-    transaction.onabort = ((web.Event _) => completer.completeError(
-      StateError('IndexedDB transaction aborted: ${transaction.error?.message}'),
-    )).toJS;
+    void fail(String what) {
+      if (completer.isCompleted) return;
+      completer.completeError(StateError('IndexedDB transaction $what: ${transaction.error?.message}'));
+    }
+
+    transaction.oncomplete = ((web.Event _) {
+      if (!completer.isCompleted) completer.complete();
+    }).toJS;
+    transaction.onerror = ((web.Event _) => fail('failed')).toJS;
+    transaction.onabort = ((web.Event _) => fail('aborted')).toJS;
     return completer.future;
   }
 

@@ -12,6 +12,7 @@ import 'package:keevault/widgets/coloured_safe_area_widget.dart';
 import 'package:keevault/widgets/import/import_instructions.dart';
 import 'package:keevault/widgets/import/import_preview.dart';
 import 'package:keevault/widgets/import/import_sources.dart';
+import 'package:keevault/widgets/vault_work_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The import screen for one format (`/import/:format`): instructions, choosing the file, the password if it is
@@ -199,7 +200,8 @@ class _Progress extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5)),
+        // Fills while the entries are imported into the vault
+        SizedBox(width: 24, height: 24, child: VaultOpeningIndicator(idleLabel: text, strokeWidth: 2.5)),
         const SizedBox(width: 12),
         Expanded(child: Text(text)),
       ],
