@@ -25,7 +25,8 @@ class VaultDrawerWidget extends StatelessWidget {
           builder: (context, state) {
             final isSaveEnabled =
                 entryState is! EntryLoaded &&
-                (state is VaultLoaded && state.vault.files.current.isDirty) &&
+                // Changes merged from another device ("Save needed") are saved too
+                (state is VaultLoaded && (state.vault.files.current.isDirty || state.vault.hasPendingChanges)) &&
                 !(state is VaultSaving && state.locally);
             var title = _buildTitle(state, str);
             return Row(
@@ -47,6 +48,18 @@ class VaultDrawerWidget extends StatelessWidget {
                     ),
                   ),
                 ),
+                // After an error that saving would not retry (nothing is left to save), offer to retry the sync itself
+                if (state is VaultBackgroundError && state.retryable && !isSaveEnabled)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: TextButton(
+                      onPressed: () async {
+                        final accountCubit = BlocProvider.of<AccountCubit>(context);
+                        await BlocProvider.of<VaultCubit>(context).retrySync(accountCubit.currentUserIfKnown);
+                      },
+                      child: Text(str.tryAgain),
+                    ),
+                  ),
                 if (showActions)
                   FilledButton(
                     onPressed: isSaveEnabled
@@ -57,7 +70,7 @@ class VaultDrawerWidget extends StatelessWidget {
                             await BlocProvider.of<InteractionCubit>(context).databaseSaved();
                             await iam.showIfAppropriate(InAppMessageTrigger.vaultSaved);
                             User? user = accountCubit.currentUserIfKnown;
-                            await vaultCubit.save(user);
+                            await vaultCubit.saveFromUser(user);
                           }
                         : null,
                     child: Text(str.save.toUpperCase()),

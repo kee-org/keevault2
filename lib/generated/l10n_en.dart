@@ -312,6 +312,26 @@ class SEn extends S {
   String get vaultStatusRefreshing => 'Refreshing';
 
   @override
+  String vaultSavingProgress(Object percent) {
+    return 'Saving: $percent%';
+  }
+
+  @override
+  String vaultOpeningProgress(Object percent) {
+    return 'Opening: $percent%';
+  }
+
+  @override
+  String vaultMergingProgress(Object percent) {
+    return 'Merging: $percent%';
+  }
+
+  @override
+  String vaultImportingProgress(Object percent) {
+    return 'Importing: $percent%';
+  }
+
+  @override
   String get vaultStatusError => 'Error';
 
   @override
@@ -340,7 +360,23 @@ class SEn extends S {
 
   @override
   String get vaultStatusDescSaveNeeded =>
-      'There are changes from other devices which will be merged with this device when you next save.';
+      'There are changes from your other devices that have not been combined with the changes on this device yet. Save to combine them.';
+
+  @override
+  String get vaultSyncFailed =>
+      'Kee Vault could not finish saving or synchronising your vault. Nothing has been lost: your changes are still open on this device.';
+
+  @override
+  String get vaultSaveFailedLocally =>
+      'Kee Vault could not save your changes on this device. They are still open, so try again. If this keeps happening, check that your device (or browser) has free storage space.';
+
+  @override
+  String get vaultUploadFailed =>
+      'Your changes are saved on this device but could not be uploaded. Kee Vault will try again automatically, or you can try now.';
+
+  @override
+  String get vaultSyncNeedsPasswordSaveFirst =>
+      'Kee Vault needs your password again before it can synchronise, perhaps because it was changed on another device. Save your changes and you will then be asked for it.';
 
   @override
   String get vaultStatusDescLoaded => 'Your Vault is loaded and ready for use.';

@@ -213,8 +213,20 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
               await AppConfig.router.navigateTo(context, Routes.root, clearStack: true);
             } else if (state is VaultBackgroundError) {
               if (state.toast) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(state.message), duration: Duration(seconds: 8)));
+                final vaultCubit = BlocProvider.of<VaultCubit>(context);
+                final accountCubit = BlocProvider.of<AccountCubit>(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(state.message),
+                    duration: Duration(seconds: state.retryable ? 20 : 8),
+                    action: state.retryable
+                        ? SnackBarAction(
+                            label: str.tryAgain,
+                            onPressed: () => unawaited(vaultCubit.retrySync(accountCubit.currentUserIfKnown)),
+                          )
+                        : null,
+                  ),
+                );
               }
             }
           },

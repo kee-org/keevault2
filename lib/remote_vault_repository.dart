@@ -6,13 +6,12 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keevault/password_strength.dart';
 import 'package:keevault/vault_backend/user.dart';
 
-import 'kdf_cache.dart';
+import 'kdbx_format_factory.dart';
 import 'locked_vault_file.dart';
 import 'vault_backend/exceptions.dart';
 import 'vault_backend/storage_item.dart';
 import 'vault_backend/storage_service.dart';
 import 'vault_backend/user_service.dart';
-import 'kdf/argon2_factory.dart';
 
 import 'package:keevault/extension_methods.dart';
 
@@ -25,7 +24,7 @@ class RemoteVaultRepository {
 
   // KdbxFormat orchestrates methods for dealing with files and data streams in the form of a kdbx file
   static KdbxFormat kdbxFormat() {
-    return KdbxFormat(KeeVaultKdfCache(), createArgon2());
+    return createKdbxFormat();
   }
 
   Future<LockedVaultFile?> download(User user, Credentials? credentials, String? lastRemoteEtag) async {
