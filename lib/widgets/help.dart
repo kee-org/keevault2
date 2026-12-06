@@ -109,6 +109,7 @@ class _HelpWidgetState extends State<HelpWidget> with TraceableClientMixin {
                   Text('Application version: ${_packageInfo.version}'),
                   Text('Build number: ${_packageInfo.buildNumber}'),
                   Text('Package ID: ${_packageInfo.packageName}'),
+                  if (EnvironmentConfig.webCompiler != null) Text('Web app mode: ${EnvironmentConfig.webCompiler}'),
                   Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: OutlinedButton(
