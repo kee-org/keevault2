@@ -516,7 +516,7 @@ class LogConsoleState extends State<LogConsole> {
     return '''Diagnostic data:
 
 Build info:
-stage: ${EnvironmentConfig.stage}, channel: ${EnvironmentConfig.channel}, platform: ${KeeVaultPlatform.operatingSystem}
+stage: ${EnvironmentConfig.stage}, channel: ${EnvironmentConfig.channel}, platform: ${KeeVaultPlatform.operatingSystem}${EnvironmentConfig.webCompiler != null ? ', web app mode: ${EnvironmentConfig.webCompiler}' : ''}
 
 Platform info:
 ${packageInfo.data}

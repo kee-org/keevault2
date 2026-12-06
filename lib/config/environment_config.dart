@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart' show IterableExtension;
+import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:keevault/vault_backend/remote_service.dart';
 
 class EnvironmentConfig {
@@ -15,6 +16,11 @@ class EnvironmentConfig {
 
   /// The app name shown in diagnostics: "Kee Vault" for production, otherwise with the stage, for example "Kee Vault (beta)"
   static String get diagnosticsAppName => stage == 'prod' ? 'Kee Vault' : 'Kee Vault ($stage)';
+
+  /// On the web, which compiler built the running app: WebAssembly (dart2wasm) or the JavaScript fallback (dart2js),
+  /// chosen by the browser at load time. Null on other platforms.
+  static const String? webCompiler = kIsWeb ? (kIsWasm ? 'WebAssembly (dart2wasm)' : 'JavaScript (dart2js)') : null;
+
   static const iapAppleAppStore = bool.hasEnvironment('IAP_APPLE_APP_STORE');
   static const iapGooglePlay = bool.hasEnvironment('IAP_GOOGLE_PLAY');
 
