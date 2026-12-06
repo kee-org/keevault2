@@ -23,6 +23,9 @@ class PlatformCapabilities {
     required this.suppressesBrowserContextMenu,
     required this.supportsKeeEventBridge,
     required this.supportsKeeWebSocketServer,
+    required this.supportsSshAgent,
+    required this.supportsPageant,
+    required this.usesWindowsSystemOpenSsh,
     required this.supportsKv1DataRecovery,
   });
 
@@ -87,6 +90,20 @@ class PlatformCapabilities {
   /// only: a web page cannot listen on a port.
   final bool supportsKeeWebSocketServer;
 
+  /// This app serves an SSH agent on a Unix socket (Linux and macOS) or a named pipe (Windows) that ordinary `ssh`, `git`
+  /// and PuTTY clients can use, signing with keys from the unlocked vault. Desktop only: a web page or a phone cannot
+  /// serve a socket or a pipe. The agent itself is turned on by a device setting, and this only says the platform can.
+  final bool supportsSshAgent;
+
+  /// The agent can also serve PuTTY's Pageant transports: the Pageant named pipe and the Pageant `WM_COPYDATA` window.
+  /// Windows only (the transports are native code in the Windows runner). The settings for them only appear where this
+  /// is true, and each is off by default.
+  final bool supportsPageant;
+
+  /// Git for Windows ships its own ssh, which does not reach the vault's agent pipe, so the Git signing helper points
+  /// `core.sshCommand` and `gpg.ssh.program` at the System32 OpenSSH programs. Windows only.
+  final bool usesWindowsSystemOpenSsh;
+
   /// Kee Vault 1 ran on this origin before this app replaced it, so the browser may hold its data (an encrypted copy of
   /// the vault and its settings), including changes that it never uploaded (web only).
   final bool supportsKv1DataRecovery;
@@ -144,6 +161,9 @@ class PlatformCapabilities {
       suppressesBrowserContextMenu: isWeb,
       supportsKeeEventBridge: isWeb,
       supportsKeeWebSocketServer: isDesktop,
+      supportsSshAgent: isDesktop,
+      supportsPageant: isWindows,
+      usesWindowsSystemOpenSsh: isWindows,
       supportsKv1DataRecovery: isWeb,
     );
   }

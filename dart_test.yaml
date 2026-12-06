@@ -6,3 +6,7 @@ tags:
   # (--run-skipped is what lets the tag filter reach these tests; see the header of test/marketing/render_test.dart).
   marketing:
     skip: "marketing renderer: flutter test --tags marketing --run-skipped test/marketing"
+  # `flutter test -t e2e` runs the end-to-end tests that need real ssh, sshd, git and (optionally) plink, and
+  # `flutter test -x e2e` leaves them out. See test/ssh_agent/e2e/ and tool/e2e_ssh_agent/.
+  e2e:
+    timeout: 5m

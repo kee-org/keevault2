@@ -1,0 +1,28 @@
+[package]
+name = "kv_ssh_crypto"
+version = "0.1.0"
+edition = "2021"
+description = "Private-key arithmetic for the Kee Vault SSH agent (stage 4D native signer)"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+name = "kv_ssh_crypto"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# ssh-key 0.7.0 (not 0.6.x: its RSA keypair conversion passes `p` twice, see reports/ssh_agent_spikes.md 0B).
+ssh-key = { version = "0.7", default-features = false, features = ["std", "alloc", "getrandom", "ed25519", "ecdsa", "p256", "p384", "p521", "rsa"] }
+# rsa 0.10 is the first release that is not vulnerable to RUSTSEC-2023-0071 (Marvin). Do not downgrade.
+rsa = "0.10"
+# Same major line as the sha1 that rsa 0.10 uses, so the digest types line up for pkcs1v15 SHA-1 signing.
+sha1 = { version = "0.11", default-features = false, features = ["oid"] }
+zeroize = "1"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "unwind"
+strip = true
