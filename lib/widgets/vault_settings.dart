@@ -13,6 +13,7 @@ import 'package:keevault/cubit/account_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/logging/logger.dart';
+import 'package:keevault/ssh_agent/app/ssh_agent_vault_settings.dart';
 import 'package:keevault/urls.dart';
 import 'package:keevault/vault_settings/vault_settings.dart';
 import 'package:keevault/widgets/bottom.dart';
@@ -418,6 +419,7 @@ class _VaultSettingsFormState extends State<VaultSettingsForm> {
                       ..._vaultSection(str, invalid),
                       ..._historySection(str, invalid),
                       ..._generatorSection(str),
+                      ..._sshSection(str),
                       ..._matchingSection(str),
                       ..._placeholderSection(str),
                       ..._boostSection(str),
@@ -542,6 +544,47 @@ class _VaultSettingsFormState extends State<VaultSettingsForm> {
       ),
     ]),
   ];
+
+  // The SSH agent's vault-wide settings. Shown on every platform: other devices that open the vault may run the agent.
+  List<Widget> _sshSection(S str) => [
+    _section(str.sshAgentVaultSection, [
+      SwitchListTile(
+        key: const ValueKey('vault-settings-ssh-always-confirm'),
+        title: Text(str.sshAgentAlwaysConfirmTitle),
+        subtitle: Text(str.sshAgentAlwaysConfirmExplainer),
+        isThreeLine: true,
+        value: _draft.sshAlwaysConfirm,
+        onChanged: (v) => _edit((d) => d.copyWith(sshAlwaysConfirm: v)),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Text(str.sshAgentDefaultApprovalTitle, style: Theme.of(context).textTheme.titleMedium),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Text(str.sshAgentDefaultApprovalExplainer, style: Theme.of(context).textTheme.bodyMedium),
+      ),
+      for (final mode in SshVaultApprovalDefault.values)
+        RadioListTile<SshVaultApprovalDefault>(
+          key: ValueKey('vault-settings-ssh-approval-${mode.storageName}'),
+          title: Text(_sshApprovalLabel(str, mode)),
+          value: mode,
+          groupValue: _draft.sshDefaultApproval,
+          onChanged: (value) {
+            if (value != null) _edit((d) => d.copyWith(sshDefaultApproval: value));
+          },
+        ),
+      if (_draft.sshDefaultApproval == SshVaultApprovalDefault.neverAsk)
+        _note(str.sshAgentApprovalNeverWarning, icon: Icons.warning_amber, color: Theme.of(context).colorScheme.error),
+    ]),
+  ];
+
+  String _sshApprovalLabel(S str, SshVaultApprovalDefault mode) => switch (mode) {
+    SshVaultApprovalDefault.eachDevice => str.sshAgentApprovalEachDevice,
+    SshVaultApprovalDefault.askEveryTime => str.sshAgentApprovalAskEveryTime,
+    SshVaultApprovalDefault.rememberUntilLock => str.sshAgentApprovalRemember,
+    SshVaultApprovalDefault.neverAsk => str.sshAgentApprovalNever,
+  };
 
   List<Widget> _generatorSection(S str) => [
     _section(str.vaultSettingsSectionGenerator, [

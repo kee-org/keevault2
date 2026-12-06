@@ -75,6 +75,8 @@ String importIssueMessage(S s, ImportIssue issue) {
       return s.importIssueLargeAttachments;
     case ImportIssueCodes.controlCharsRemoved:
       return s.importIssueControlCharsRemoved;
+    case ImportIssueCodes.sshKeyNotConverted:
+      return s.importIssueSshKeyNotConverted;
     default:
       return s.importIssueOther;
   }

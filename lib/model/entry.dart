@@ -6,6 +6,9 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/logging/logger.dart';
+import 'package:keevault/ssh_agent/keeagent/keeagent_settings.dart';
+import 'package:keevault/ssh_agent/keeagent/keevault_ssh_policy.dart';
+import 'package:keevault/ssh_agent/keeagent/ssh_key_entry.dart';
 import 'package:keevault/urls.dart';
 
 import '../colors.dart';
@@ -276,6 +279,7 @@ class EntryViewModel {
         entry.history.map((he) => _kdbxEntryToViewModel(he)).toList(),
         expires: expires,
         expiryTime: expiryTime,
+        ssh: SshEntryDraft.read(entry),
       );
     }
   }
@@ -405,11 +409,98 @@ class EntryViewModel {
   }
 }
 
+/// The SSH key state of an entry while it is being edited (the section in `lib/widgets/ssh_agent/`). Nothing reaches the
+/// entry until commit, and then only what changed is written: the KeeAgent settings when [settingsChanged] is set, and
+/// the Kee Vault policy when [policyChanged] is set. Both writers also compare with what is stored (plan D2 and D3).
+class SshEntryDraft {
+  const SshEntryDraft({
+    this.settings,
+    this.settingsUnreadable = false,
+    this.policy = KeeVaultSshPolicy.defaults,
+    this.policyMalformed = false,
+    this.settingsChanged = false,
+    this.policyChanged = false,
+  });
+
+  /// The `KeeAgent.settings` of the entry, as edited. Null when the entry has none, or when the stored one cannot be read
+  /// (see [settingsUnreadable]).
+  final KeeAgentSettings? settings;
+
+  /// True when the entry has a `KeeAgent.settings` attachment that cannot be read.
+  final bool settingsUnreadable;
+
+  /// The Kee Vault policy, as edited (the defaults when none is stored).
+  final KeeVaultSshPolicy policy;
+
+  /// True when a stored policy could not be read and the defaults were used.
+  final bool policyMalformed;
+
+  final bool settingsChanged;
+  final bool policyChanged;
+
+  bool get changed => settingsChanged || policyChanged;
+
+  SshEntryDraft withSettings(KeeAgentSettings value) => SshEntryDraft(
+    settings: value,
+    policy: policy,
+    policyMalformed: policyMalformed,
+    settingsChanged: true,
+    policyChanged: policyChanged,
+  );
+
+  SshEntryDraft withPolicy(KeeVaultSshPolicy value) => SshEntryDraft(
+    settings: settings,
+    settingsUnreadable: settingsUnreadable,
+    policy: value,
+    policyMalformed: policyMalformed,
+    settingsChanged: settingsChanged,
+    policyChanged: true,
+  );
+
+  /// Reads the SSH state of a stored entry. Reading never changes the entry.
+  static SshEntryDraft read(KdbxEntry entry) {
+    final policyRead = KeeVaultSshPolicy.parse(entry.getCustomData(KeeVaultSshPolicy.customDataKey));
+    final settingsBinary = entry.getBinary(KdbxKey(keeAgentSettingsAttachmentName));
+    KeeAgentSettings? settings;
+    var unreadable = false;
+    if (settingsBinary != null) {
+      try {
+        settings = KeeAgentSettings.fromBytes(settingsBinary.value);
+      } on KeeAgentFormatException {
+        unreadable = true;
+      }
+    }
+    return SshEntryDraft(
+      settings: settings,
+      settingsUnreadable: unreadable,
+      policy: policyRead.policy,
+      policyMalformed: policyRead.malformed,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SshEntryDraft &&
+      other.settings == settings &&
+      other.settingsUnreadable == settingsUnreadable &&
+      other.policy == policy &&
+      other.policyMalformed == policyMalformed &&
+      other.settingsChanged == settingsChanged &&
+      other.policyChanged == policyChanged;
+
+  @override
+  int get hashCode =>
+      Object.hash(settings, settingsUnreadable, policy, policyMalformed, settingsChanged, policyChanged);
+}
+
 class EditEntryViewModel extends EntryViewModel {
   final List<EntryViewModel> history;
   bool _isDirty = false;
 
-  bool get isDirty => _isDirty || fields.any((f) => f.isDirty);
+  /// The SSH key state, written to the entry on commit when it has changed.
+  final SshEntryDraft ssh;
+
+  bool get isDirty => _isDirty || ssh.changed || fields.any((f) => f.isDirty);
   KdbxGroup group;
   List<String> get groupNames => _createGroupNames(group);
 
@@ -431,6 +522,7 @@ class EditEntryViewModel extends EntryViewModel {
     this.history, {
     super.expires = false,
     super.expiryTime,
+    this.ssh = const SshEntryDraft(),
   }) : super(
          customIcon,
          icon,
@@ -562,6 +654,8 @@ class EditEntryViewModel extends EntryViewModel {
     entry.file!.clearTagsCache();
     entry.androidPackageNames = androidPackageNames;
 
+    // Attachments that are still in the list keep their KdbxBinary (and so their protection flag) and are not recreated.
+    // A new one is created with the protection flag it was given when it was added.
     final oldBinaries = entry.binaryEntries;
     final newBinaries = binaryMapEntries
         .where((nb) => !oldBinaries.any((ob) => ob.key == nb.key && ob.value == nb.value))
@@ -573,7 +667,15 @@ class EditEntryViewModel extends EntryViewModel {
       entry.removeBinary(rb.key);
     }
     for (var nb in newBinaries) {
-      entry.createBinary(isProtected: false, name: nb.key.key, bytes: nb.value.value);
+      entry.createBinary(isProtected: nb.value.isProtected, name: nb.key.key, bytes: nb.value.value);
+    }
+
+    // Only what the user changed in the SSH section is written, and each writer compares with the stored value first.
+    if (ssh.settingsChanged && ssh.settings != null) {
+      SshKeyEntryWriter.setSettings(entry, ssh.settings!);
+    }
+    if (ssh.policyChanged) {
+      SshKeyEntryWriter.setPolicy(entry, ssh.policy);
     }
   }
 
@@ -598,11 +700,12 @@ class EditEntryViewModel extends EntryViewModel {
         super == other &&
         other._isDirty == _isDirty &&
         other.group == group &&
+        other.ssh == ssh &&
         ListEquality().equals(other.history, history);
   }
 
   @override
-  int get hashCode => super.hashCode ^ _isDirty.hashCode ^ group.hashCode ^ ListEquality().hash(history);
+  int get hashCode => super.hashCode ^ _isDirty.hashCode ^ group.hashCode ^ ssh.hashCode ^ ListEquality().hash(history);
 
   @override
   EditEntryViewModel copyWith({
@@ -621,6 +724,7 @@ class EditEntryViewModel extends EntryViewModel {
     List<EntryViewModel>? history,
     bool? expires,
     DateTime? expiryTime,
+    SshEntryDraft? ssh,
   }) {
     return EditEntryViewModel(
       customIcon,
@@ -640,12 +744,18 @@ class EditEntryViewModel extends EntryViewModel {
       history ?? this.history,
       expires: expires ?? this.expires,
       expiryTime: expiryTime ?? this.expiryTime,
+      ssh: ssh ?? this.ssh,
     );
   }
 
-  MapEntry<KdbxKey, KdbxBinary> createBinaryForCopy({required String name, required Uint8List bytes}) {
+  /// A new attachment for this entry, not yet stored. [isProtected] is kept when the entry is committed.
+  MapEntry<KdbxKey, KdbxBinary> createBinaryForCopy({
+    required String name,
+    required Uint8List bytes,
+    bool isProtected = false,
+  }) {
     final key = _uniqueBinaryName(path.basename(name));
-    final binary = KdbxBinary(isInline: false, isProtected: false, value: bytes);
+    final binary = KdbxBinary(isInline: false, isProtected: isProtected, value: bytes);
     return MapEntry(key, binary);
   }
 }

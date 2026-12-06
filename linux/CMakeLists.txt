@@ -72,6 +72,43 @@ add_subdirectory("runner")
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
 
+# Native SSH signer (native/kv_ssh_crypto, stage 4D). Built with cargo on every build (cargo skips work that is already
+# done) and installed into the bundle's lib/ directory next to the plugin libraries. Cargo is found through $CARGO, then
+# $HOME/.cargo/bin/cargo, then PATH. If it is not found, this prints a warning and the app still builds: at startup it
+# falls back to the Dart signer (lib/ssh_agent/crypto/ssh_signer_factory.dart).
+set(KV_SSH_CRYPTO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../native/kv_ssh_crypto")
+set(KV_SSH_CRYPTO_TARGET_DIR "${CMAKE_BINARY_DIR}/kv_ssh_crypto")
+set(KV_SSH_CRYPTO_LIBRARY "${KV_SSH_CRYPTO_TARGET_DIR}/release/libkv_ssh_crypto.so")
+set(KV_SSH_CARGO "")
+if(DEFINED ENV{CARGO} AND EXISTS "$ENV{CARGO}")
+  set(KV_SSH_CARGO "$ENV{CARGO}")
+elseif(EXISTS "$ENV{HOME}/.cargo/bin/cargo")
+  set(KV_SSH_CARGO "$ENV{HOME}/.cargo/bin/cargo")
+else()
+  find_program(KV_SSH_CARGO_ON_PATH cargo)
+  if(KV_SSH_CARGO_ON_PATH)
+    set(KV_SSH_CARGO "${KV_SSH_CARGO_ON_PATH}")
+  endif()
+endif()
+set(KV_SSH_CRYPTO_BUILT FALSE)
+if(KV_SSH_CARGO)
+  get_filename_component(KV_SSH_CARGO_DIR "${KV_SSH_CARGO}" DIRECTORY)
+  add_custom_target(kv_ssh_crypto ALL
+    # cargo finds rustc next to itself through PATH, so the rustup bin directory goes first.
+    COMMAND ${CMAKE_COMMAND} -E env "PATH=${KV_SSH_CARGO_DIR}:$ENV{PATH}"
+            "${KV_SSH_CARGO}" build --release
+            --manifest-path "${KV_SSH_CRYPTO_DIR}/Cargo.toml"
+            --target-dir "${KV_SSH_CRYPTO_TARGET_DIR}"
+    WORKING_DIRECTORY "${KV_SSH_CRYPTO_DIR}"
+    COMMENT "Building the native SSH signer (kv_ssh_crypto)"
+    VERBATIM)
+  set(KV_SSH_CRYPTO_BUILT TRUE)
+else()
+  message(WARNING "cargo was not found (set CARGO, or install Rust with rustup). The native SSH signer "
+    "(kv_ssh_crypto) is not built; Kee Vault will use the Dart SSH signer.")
+endif()
+
+
 # Only the install-generated bundle's copy of the executable will launch
 # correctly, since the resources must in the right relative locations. To avoid
 # people trying to run the unbundled copy, put it in a subdirectory instead of
@@ -117,6 +154,12 @@ foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endforeach(bundled_library)
+
+# The native SSH signer, when it was built (see above).
+if(KV_SSH_CRYPTO_BUILT)
+  install(FILES "${KV_SSH_CRYPTO_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+    COMPONENT Runtime)
+endif()
 
 # Copy the native assets provided by the build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/linux/")
