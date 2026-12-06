@@ -5445,6 +5445,1524 @@ abstract class S {
   /// In en, this message translates to:
   /// **'The password was copied but its backup could not be saved in your vault yet.'**
   String get generatedPasswordBackupFailed;
+
+  /// No description provided for @sshAgentGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH agent'**
+  String get sshAgentGroup;
+
+  /// No description provided for @sshAgentEnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Serve SSH keys from Kee Vault'**
+  String get sshAgentEnableTitle;
+
+  /// No description provided for @sshAgentEnableDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault answers SSH clients with the keys in the unlocked vault. Private keys are only kept in memory while the vault is unlocked.'**
+  String get sshAgentEnableDescription;
+
+  /// No description provided for @sshAgentStatusStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the SSH agent.'**
+  String get sshAgentStatusStarting;
+
+  /// No description provided for @sshAgentStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH agent is off.'**
+  String get sshAgentStatusOff;
+
+  /// No description provided for @sshAgentStatusUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH agent is not available on this platform.'**
+  String get sshAgentStatusUnsupported;
+
+  /// No description provided for @sshAgentStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening on {path}.'**
+  String sshAgentStatusRunning(Object path);
+
+  /// No description provided for @sshAgentStatusConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Another SSH agent is already using {path}. Kee Vault left it alone. Choose another socket path below.'**
+  String sshAgentStatusConflict(Object path);
+
+  /// No description provided for @sshAgentStatusPathTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The socket path is too long for this system. Choose a shorter one below.'**
+  String get sshAgentStatusPathTooLong;
+
+  /// No description provided for @sshAgentStatusNotASocket.
+  ///
+  /// In en, this message translates to:
+  /// **'Another file is at the socket path. Kee Vault left it alone. Choose another path below.'**
+  String get sshAgentStatusNotASocket;
+
+  /// No description provided for @sshAgentStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH agent could not start.'**
+  String get sshAgentStatusFailed;
+
+  /// No description provided for @sshAgentSocketPathTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Socket path'**
+  String get sshAgentSocketPathTitle;
+
+  /// No description provided for @sshAgentSocketPathHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for the default path. Otherwise enter an absolute path.'**
+  String get sshAgentSocketPathHelper;
+
+  /// No description provided for @sshAgentSocketPathInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an absolute path, or leave it empty.'**
+  String get sshAgentSocketPathInvalid;
+
+  /// No description provided for @sshAgentSocketPathLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Socket'**
+  String get sshAgentSocketPathLabel;
+
+  /// No description provided for @sshAgentCopyPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the socket path'**
+  String get sshAgentCopyPath;
+
+  /// No description provided for @sshAgentSnippetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Point SSH at Kee Vault'**
+  String get sshAgentSnippetsTitle;
+
+  /// No description provided for @sshAgentSnippetsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy one of these into your SSH configuration or shell startup file. Each one uses the socket path above.'**
+  String get sshAgentSnippetsIntro;
+
+  /// No description provided for @sshAgentSnippetAllHostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All hosts (~/.ssh/config)'**
+  String get sshAgentSnippetAllHostsTitle;
+
+  /// No description provided for @sshAgentSnippetAllHostsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes every SSH connection use Kee Vault.'**
+  String get sshAgentSnippetAllHostsIntro;
+
+  /// No description provided for @sshAgentSnippetHostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One host (~/.ssh/config)'**
+  String get sshAgentSnippetHostTitle;
+
+  /// No description provided for @sshAgentSnippetHostIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace example.com with the host name. Use this to limit Kee Vault to some hosts.'**
+  String get sshAgentSnippetHostIntro;
+
+  /// No description provided for @sshAgentSnippetShellTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Git and other programs (shell startup file)'**
+  String get sshAgentSnippetShellTitle;
+
+  /// No description provided for @sshAgentSnippetShellIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Git signing ignores IdentityAgent and needs SSH_AUTH_SOCK. Add this line to your shell startup file.'**
+  String get sshAgentSnippetShellIntro;
+
+  /// No description provided for @sshAgentCopySnippet.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get sshAgentCopySnippet;
+
+  /// No description provided for @sshAgentCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied.'**
+  String get sshAgentCopied;
+
+  /// No description provided for @sshAgentListWhileLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listing keys while the vault is locked'**
+  String get sshAgentListWhileLockedTitle;
+
+  /// No description provided for @sshAgentListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer with no keys'**
+  String get sshAgentListEmpty;
+
+  /// No description provided for @sshAgentListPromptUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to unlock first'**
+  String get sshAgentListPromptUnlock;
+
+  /// No description provided for @sshAgentApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving key use by default'**
+  String get sshAgentApprovalTitle;
+
+  /// No description provided for @sshAgentApprovalEachDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Each device decides (set in that device\'s settings)'**
+  String get sshAgentApprovalEachDevice;
+
+  /// No description provided for @sshAgentApprovalAskEveryTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask every time'**
+  String get sshAgentApprovalAskEveryTime;
+
+  /// No description provided for @sshAgentApprovalRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask once, remember until the vault locks'**
+  String get sshAgentApprovalRemember;
+
+  /// No description provided for @sshAgentApprovalNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never ask'**
+  String get sshAgentApprovalNever;
+
+  /// No description provided for @sshAgentApprovalNeverWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Never ask lets every program that can reach the socket use your keys without a prompt. Access is then only restricted by file permissions. Forwarded and unrecognised requests still ask.'**
+  String get sshAgentApprovalNeverWarning;
+
+  /// No description provided for @sshAgentCloseHidesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing the window keeps the agent running'**
+  String get sshAgentCloseHidesTitle;
+
+  /// No description provided for @sshAgentCloseHidesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing the window saves, locks the vault, clears the clipboard and hides Kee Vault, so the agent stays available. Turn this off to quit instead.'**
+  String get sshAgentCloseHidesDescription;
+
+  /// No description provided for @sshAgentVaultSection.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH agent'**
+  String get sshAgentVaultSection;
+
+  /// No description provided for @sshAgentAlwaysConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require confirmation for every SSH key use'**
+  String get sshAgentAlwaysConfirmTitle;
+
+  /// No description provided for @sshAgentAlwaysConfirmExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Every use of a key asks first, whatever the key\'s own approval setting says.'**
+  String get sshAgentAlwaysConfirmExplainer;
+
+  /// No description provided for @sshAgentDefaultApprovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default SSH approval'**
+  String get sshAgentDefaultApprovalTitle;
+
+  /// No description provided for @sshAgentDefaultApprovalExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Used for keys whose entry does not choose an approval mode. Applies to every device that opens this vault.'**
+  String get sshAgentDefaultApprovalExplainer;
+
+  /// No description provided for @sshAgentApprovalDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an SSH key?'**
+  String get sshAgentApprovalDialogTitle;
+
+  /// No description provided for @sshAgentApprovalEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry: {title}'**
+  String sshAgentApprovalEntry(Object title);
+
+  /// No description provided for @sshAgentApprovalGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group: {group}'**
+  String sshAgentApprovalGroup(Object group);
+
+  /// No description provided for @sshAgentApprovalKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key: {keyType}, fingerprint {fingerprint}'**
+  String sshAgentApprovalKey(Object keyType, Object fingerprint);
+
+  /// No description provided for @sshAgentApprovalProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Program: {program}'**
+  String sshAgentApprovalProgram(Object program);
+
+  /// No description provided for @sshAgentApprovalProgramWithPid.
+  ///
+  /// In en, this message translates to:
+  /// **'Program: {program} (process {pid})'**
+  String sshAgentApprovalProgramWithPid(Object program, Object pid);
+
+  /// No description provided for @sshAgentApprovalUnknownProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown program. Kee Vault cannot tell which program is asking.'**
+  String get sshAgentApprovalUnknownProgram;
+
+  /// No description provided for @sshAgentApprovalUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unverified: the system did not confirm which program this is, so the name is only a hint.'**
+  String get sshAgentApprovalUnverified;
+
+  /// No description provided for @sshAgentApprovalParents.
+  ///
+  /// In en, this message translates to:
+  /// **'Started by: {chain}'**
+  String sshAgentApprovalParents(Object chain);
+
+  /// No description provided for @sshAgentApprovalUserAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH login as user {user}.'**
+  String sshAgentApprovalUserAuth(Object user);
+
+  /// No description provided for @sshAgentApprovalToHost.
+  ///
+  /// In en, this message translates to:
+  /// **'To host {fingerprint}.'**
+  String sshAgentApprovalToHost(Object fingerprint);
+
+  /// No description provided for @sshAgentApprovalForwarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded via host {fingerprint}. Only allow this if you trust that host.'**
+  String sshAgentApprovalForwarded(Object fingerprint);
+
+  /// No description provided for @sshAgentApprovalForwardedUnknownHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded through another host. Only allow this if you trust that host.'**
+  String get sshAgentApprovalForwardedUnknownHost;
+
+  /// No description provided for @sshAgentApprovalSignNamespace.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign data in namespace {namespace}.'**
+  String sshAgentApprovalSignNamespace(Object namespace);
+
+  /// No description provided for @sshAgentApprovalNamespaceGit.
+  ///
+  /// In en, this message translates to:
+  /// **'Namespace git: a Git commit, tag or other object is being signed.'**
+  String get sshAgentApprovalNamespaceGit;
+
+  /// No description provided for @sshAgentApprovalNamespaceFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Namespace file: ssh-keygen is signing a file.'**
+  String get sshAgentApprovalNamespaceFile;
+
+  /// No description provided for @sshAgentApprovalOtherPayload.
+  ///
+  /// In en, this message translates to:
+  /// **'This is neither a login nor a signature the agent recognises. Only allow it if you know what it is for.'**
+  String get sshAgentApprovalOtherPayload;
+
+  /// No description provided for @sshAgentApprovalDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get sshAgentApprovalDeny;
+
+  /// No description provided for @sshAgentApprovalAllowOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow once'**
+  String get sshAgentApprovalAllowOnce;
+
+  /// No description provided for @sshAgentApprovalAllowRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow until the vault locks'**
+  String get sshAgentApprovalAllowRemember;
+
+  /// No description provided for @sshAgentUnlockBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'An SSH client wants to use a key. Unlock Kee Vault.'**
+  String get sshAgentUnlockBanner;
+
+  /// No description provided for @sshAgentUnlockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get sshAgentUnlockAction;
+
+  /// No description provided for @sshAgentConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Another SSH agent or program is already using {path}. Kee Vault did not change it. Close that agent, or choose another socket path in Settings.'**
+  String sshAgentConflictBody(Object path);
+
+  /// No description provided for @sshAgentKeyNeedsPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH key in \"{title}\" is protected by a passphrase. Put the passphrase in the entry\'s Password field.'**
+  String sshAgentKeyNeedsPassphrase(Object title);
+
+  /// No description provided for @sshAgentKeyWrongPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'The passphrase in the Password field of \"{title}\" does not open its SSH key. Correct it to use the key.'**
+  String sshAgentKeyWrongPassphrase(Object title);
+
+  /// No description provided for @sshAgentEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH key'**
+  String get sshAgentEntryTitle;
+
+  /// No description provided for @sshAgentEntryExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault can use a private key stored in this entry\'s attachments as an SSH key, as KeeAgent and KeePassXC do. The key stays in the vault and is only used while the vault is unlocked.'**
+  String get sshAgentEntryExplainer;
+
+  /// No description provided for @sshAgentEntryNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry does not hold an SSH key.'**
+  String get sshAgentEntryNoKey;
+
+  /// No description provided for @sshAgentEntryUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The KeeAgent settings attachment of this entry cannot be read. Choosing a key replaces it.'**
+  String get sshAgentEntryUnreadable;
+
+  /// No description provided for @sshAgentEntryUseKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an SSH key with this entry'**
+  String get sshAgentEntryUseKey;
+
+  /// No description provided for @sshAgentEntryChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the SSH key'**
+  String get sshAgentEntryChooseTitle;
+
+  /// No description provided for @sshAgentEntryChooseExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'An attachment of this entry'**
+  String get sshAgentEntryChooseExisting;
+
+  /// No description provided for @sshAgentEntryUseAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this attachment'**
+  String get sshAgentEntryUseAttachment;
+
+  /// No description provided for @sshAgentEntryAttachKeyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a key file'**
+  String get sshAgentEntryAttachKeyFile;
+
+  /// No description provided for @sshAgentEntryNoCandidates.
+  ///
+  /// In en, this message translates to:
+  /// **'No attachment of this entry holds a private key. Attach a key file instead.'**
+  String get sshAgentEntryNoCandidates;
+
+  /// No description provided for @sshAgentEntryKeyAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Key attachment'**
+  String get sshAgentEntryKeyAttachment;
+
+  /// No description provided for @sshAgentEntryKeyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The attachment this key uses is not in this entry. Choose another.'**
+  String get sshAgentEntryKeyMissing;
+
+  /// No description provided for @sshAgentEntryReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the key.'**
+  String get sshAgentEntryReading;
+
+  /// No description provided for @sshAgentEntryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get sshAgentEntryType;
+
+  /// No description provided for @sshAgentEntryFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint (SHA-256)'**
+  String get sshAgentEntryFingerprint;
+
+  /// No description provided for @sshAgentEntryComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get sshAgentEntryComment;
+
+  /// No description provided for @sshAgentEntryUsesPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses this entry\'s password as the passphrase.'**
+  String get sshAgentEntryUsesPassword;
+
+  /// No description provided for @sshAgentEntryNeedsPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'The key is encrypted. Put its passphrase in this entry\'s Password field to use it.'**
+  String get sshAgentEntryNeedsPassphrase;
+
+  /// No description provided for @sshAgentEntryWrongPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'The passphrase in this entry\'s Password field does not open this key.'**
+  String get sshAgentEntryWrongPassphrase;
+
+  /// No description provided for @sshAgentEntryUnsupportedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault cannot use this kind of key ({type}).'**
+  String sshAgentEntryUnsupportedType(Object type);
+
+  /// No description provided for @sshAgentEntryUnsupportedFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'This key file format is not supported.'**
+  String get sshAgentEntryUnsupportedFormat;
+
+  /// No description provided for @sshAgentEntryInvalidKey.
+  ///
+  /// In en, this message translates to:
+  /// **'This attachment is not a readable SSH private key.'**
+  String get sshAgentEntryInvalidKey;
+
+  /// No description provided for @sshAgentEntryAllowUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the SSH agent to use this key'**
+  String get sshAgentEntryAllowUse;
+
+  /// No description provided for @sshAgentEntryOfferAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer automatically'**
+  String get sshAgentEntryOfferAutomatically;
+
+  /// No description provided for @sshAgentEntryOfferAutomaticallyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer the key to the agent when the vault opens.'**
+  String get sshAgentEntryOfferAutomaticallyHint;
+
+  /// No description provided for @sshAgentEntryAlwaysAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Always ask before use'**
+  String get sshAgentEntryAlwaysAsk;
+
+  /// No description provided for @sshAgentEntryUseFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for'**
+  String get sshAgentEntryUseFor;
+
+  /// No description provided for @sshAgentEntryUseForAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH logins'**
+  String get sshAgentEntryUseForAuth;
+
+  /// No description provided for @sshAgentEntryUseForSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing (git and ssh-keygen -Y)'**
+  String get sshAgentEntryUseForSign;
+
+  /// No description provided for @sshAgentEntryUseForBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH logins and signing'**
+  String get sshAgentEntryUseForBoth;
+
+  /// No description provided for @sshAgentEntryAllowForwarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow forwarded use'**
+  String get sshAgentEntryAllowForwarded;
+
+  /// No description provided for @sshAgentEntryConstraints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} destination constraints apply. Edit them in KeeAgent: KeePassXC drops them when it edits the entry.'**
+  String sshAgentEntryConstraints(Object count);
+
+  /// No description provided for @sshAgentEntryCopyPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy public key'**
+  String get sshAgentEntryCopyPublicKey;
+
+  /// No description provided for @sshAgentEntryStopUsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop using as SSH key'**
+  String get sshAgentEntryStopUsing;
+
+  /// No description provided for @sshAgentEntryGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a new key'**
+  String get sshAgentEntryGenerate;
+
+  /// No description provided for @sshAgentEntryImportKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a key file'**
+  String get sshAgentEntryImportKey;
+
+  /// No description provided for @sshAgentEntrySavePublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Save public key'**
+  String get sshAgentEntrySavePublicKey;
+
+  /// No description provided for @sshAgentEntryExportPrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Export private key'**
+  String get sshAgentEntryExportPrivateKey;
+
+  /// No description provided for @sshAgentEntryExportUnencrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Export without a passphrase'**
+  String get sshAgentEntryExportUnencrypted;
+
+  /// No description provided for @sshAgentKeyGenerateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a new SSH key'**
+  String get sshAgentKeyGenerateTitle;
+
+  /// No description provided for @sshAgentKeyTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Key type'**
+  String get sshAgentKeyTypeLabel;
+
+  /// No description provided for @sshAgentKeyTypeEd25519.
+  ///
+  /// In en, this message translates to:
+  /// **'Ed25519 (recommended)'**
+  String get sshAgentKeyTypeEd25519;
+
+  /// No description provided for @sshAgentKeyTypeRsa3072.
+  ///
+  /// In en, this message translates to:
+  /// **'RSA 3072'**
+  String get sshAgentKeyTypeRsa3072;
+
+  /// No description provided for @sshAgentKeyTypeRsa4096.
+  ///
+  /// In en, this message translates to:
+  /// **'RSA 4096'**
+  String get sshAgentKeyTypeRsa4096;
+
+  /// No description provided for @sshAgentKeyTypeEcdsaP256.
+  ///
+  /// In en, this message translates to:
+  /// **'ECDSA P-256'**
+  String get sshAgentKeyTypeEcdsaP256;
+
+  /// No description provided for @sshAgentKeyRsaSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'RSA keys take a few seconds to generate.'**
+  String get sshAgentKeyRsaSlow;
+
+  /// No description provided for @sshAgentKeyCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get sshAgentKeyCommentLabel;
+
+  /// No description provided for @sshAgentKeyProtectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect the key with this entry\'s Password'**
+  String get sshAgentKeyProtectTitle;
+
+  /// No description provided for @sshAgentKeyProtectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The private key is stored encrypted with the Password field. Programs ask for that password when they first use the key.'**
+  String get sshAgentKeyProtectHint;
+
+  /// No description provided for @sshAgentKeyUnprotectedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a passphrase, anyone who gets the key file can use the key. Keep this off unless you have a reason to need it.'**
+  String get sshAgentKeyUnprotectedWarning;
+
+  /// No description provided for @sshAgentKeyGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating the key. This can take a few seconds.'**
+  String get sshAgentKeyGenerating;
+
+  /// No description provided for @sshAgentKeyGenerateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get sshAgentKeyGenerateAction;
+
+  /// No description provided for @sshAgentKeyGenerateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The key could not be generated. Try again.'**
+  String get sshAgentKeyGenerateFailed;
+
+  /// No description provided for @sshAgentKeyPasswordEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Password field is empty'**
+  String get sshAgentKeyPasswordEmptyTitle;
+
+  /// No description provided for @sshAgentKeyPasswordEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The key is protected with this entry\'s Password field, and that field is empty. Generate a password for it now, or store the key without a passphrase.'**
+  String get sshAgentKeyPasswordEmptyBody;
+
+  /// No description provided for @sshAgentKeyGeneratePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a password'**
+  String get sshAgentKeyGeneratePassword;
+
+  /// No description provided for @sshAgentKeyStoreUnencrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Store without a passphrase'**
+  String get sshAgentKeyStoreUnencrypted;
+
+  /// No description provided for @sshAgentKeyPassphraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get sshAgentKeyPassphraseTitle;
+
+  /// No description provided for @sshAgentKeyPassphraseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is protected by a passphrase. Enter it to read the key.'**
+  String get sshAgentKeyPassphraseBody;
+
+  /// No description provided for @sshAgentKeyPassphraseWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That passphrase does not open this key. Try again.'**
+  String get sshAgentKeyPassphraseWrong;
+
+  /// No description provided for @sshAgentKeyPassphraseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get sshAgentKeyPassphraseLabel;
+
+  /// No description provided for @sshAgentImportConvertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import this key'**
+  String get sshAgentImportConvertTitle;
+
+  /// No description provided for @sshAgentImportConvertBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is not in OpenSSH format. KeePassXC, Strongbox and KeeAgent read OpenSSH keys, so Kee Vault can save an OpenSSH copy too.'**
+  String get sshAgentImportConvertBody;
+
+  /// No description provided for @sshAgentImportConvertOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Convert to OpenSSH for use in KeePassXC, Strongbox and KeeAgent'**
+  String get sshAgentImportConvertOption;
+
+  /// No description provided for @sshAgentImportConvertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The OpenSSH copy is protected with this entry\'s Password. If the Password field is empty you can generate one or store it without a passphrase.'**
+  String get sshAgentImportConvertHint;
+
+  /// No description provided for @sshAgentImportKeepOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the original file'**
+  String get sshAgentImportKeepOriginal;
+
+  /// No description provided for @sshAgentImportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get sshAgentImportAction;
+
+  /// No description provided for @sshAgentImportUnsupportedType.
+  ///
+  /// In en, this message translates to:
+  /// **'This kind of key is not supported. Kee Vault cannot use a {type} key.'**
+  String sshAgentImportUnsupportedType(Object type);
+
+  /// No description provided for @sshAgentImportInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a private key that Kee Vault can read.'**
+  String get sshAgentImportInvalid;
+
+  /// No description provided for @sshAgentImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The key could not be imported.'**
+  String get sshAgentImportFailed;
+
+  /// No description provided for @sshAgentExportPassphraseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export private key'**
+  String get sshAgentExportPassphraseTitle;
+
+  /// No description provided for @sshAgentExportPassphraseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The exported file is protected with this passphrase. Enter it twice to be sure.'**
+  String get sshAgentExportPassphraseBody;
+
+  /// No description provided for @sshAgentExportPassphraseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get sshAgentExportPassphraseLabel;
+
+  /// No description provided for @sshAgentExportRepeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat passphrase'**
+  String get sshAgentExportRepeatLabel;
+
+  /// No description provided for @sshAgentExportMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passphrases do not match.'**
+  String get sshAgentExportMismatch;
+
+  /// No description provided for @sshAgentExportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a passphrase. To export without one, use Export without a passphrase.'**
+  String get sshAgentExportEmpty;
+
+  /// No description provided for @sshAgentExportUnencryptedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export without a passphrase?'**
+  String get sshAgentExportUnencryptedTitle;
+
+  /// No description provided for @sshAgentExportUnencryptedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The private key will be saved as plain text. Anyone who gets the file can use the key to log in to your servers. Keep it somewhere safe and delete it when you no longer need it.'**
+  String get sshAgentExportUnencryptedBody;
+
+  /// No description provided for @sshAgentExportUnencryptedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Export without a passphrase'**
+  String get sshAgentExportUnencryptedAction;
+
+  /// No description provided for @sshAgentExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The key could not be exported.'**
+  String get sshAgentExportFailed;
+
+  /// No description provided for @sshAgentPageantPipeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Serve PuTTY\'s Pageant pipe'**
+  String get sshAgentPageantPipeTitle;
+
+  /// No description provided for @sshAgentPageantPipeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'PuTTY, plink and psftp 0.75 or later use Kee Vault when this is on. Restarts the agent.'**
+  String get sshAgentPageantPipeDescription;
+
+  /// No description provided for @sshAgentPageantWindowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Serve the Pageant window (older PuTTY, WinSCP)'**
+  String get sshAgentPageantWindowTitle;
+
+  /// No description provided for @sshAgentPageantWindowDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Older PuTTY versions and tools such as WinSCP use the Pageant window. Restarts the agent.'**
+  String get sshAgentPageantWindowDescription;
+
+  /// No description provided for @sshAgentWebNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH agent needs the Kee Vault desktop app'**
+  String get sshAgentWebNote;
+
+  /// No description provided for @importIssueSshKeyNotConverted.
+  ///
+  /// In en, this message translates to:
+  /// **'An SSH key could not be converted for use with SSH agents; it is kept in the entry\'s fields.'**
+  String get importIssueSshKeyNotConverted;
+
+  /// No description provided for @trayOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Kee Vault'**
+  String get trayOpen;
+
+  /// No description provided for @trayLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get trayLock;
+
+  /// No description provided for @trayQuit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quit'**
+  String get trayQuit;
+
+  /// No description provided for @sshAgentTrayTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault: the SSH agent is running'**
+  String get sshAgentTrayTooltip;
+
+  /// No description provided for @sshAgentTrayHiddenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault is still running'**
+  String get sshAgentTrayHiddenTitle;
+
+  /// No description provided for @sshAgentTrayHiddenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault is still running in the tray so the SSH agent keeps working. Use Quit in the tray menu to exit.'**
+  String get sshAgentTrayHiddenBody;
+
+  /// No description provided for @sshAgentTrayDontShowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t show again'**
+  String get sshAgentTrayDontShowAgain;
+
+  /// No description provided for @sshAgentTrayNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault could not save the vault, so it stays open. Your changes have not been discarded. Fix the problem and try again.'**
+  String get sshAgentTrayNotSaved;
+
+  /// No description provided for @sshAgentNotifyUseSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify when a vault key is used'**
+  String get sshAgentNotifyUseSettingTitle;
+
+  /// No description provided for @sshAgentNotifyUseSettingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a notification each time a signature is made with a key from this vault, even when it was approved without asking. At most one per key and program every 10 seconds. Approval requests always show.'**
+  String get sshAgentNotifyUseSettingDescription;
+
+  /// No description provided for @sshAgentEntryAllowForwardedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets a host you connected to through agent forwarding (ssh -A) use this key through Kee Vault. Each such request still asks you, and is refused unless this is on.'**
+  String get sshAgentEntryAllowForwardedHint;
+
+  /// No description provided for @sshAgentEntryAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get sshAgentEntryAdvanced;
+
+  /// No description provided for @sshAgentEntryAllowOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow other signing requests (not logins or SSH signatures)'**
+  String get sshAgentEntryAllowOther;
+
+  /// No description provided for @sshAgentEntryAllowOtherWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Dangerous. Other requests are neither SSH logins nor SSHSIG signatures, so Kee Vault cannot tell what they are for. Turn this on only for a program you trust, and only for this key.'**
+  String get sshAgentEntryAllowOtherWarning;
+
+  /// No description provided for @sshAgentEntryConstraintsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination constraints (read only)'**
+  String get sshAgentEntryConstraintsTitle;
+
+  /// No description provided for @sshAgentEntryConstraintToUser.
+  ///
+  /// In en, this message translates to:
+  /// **'To user'**
+  String get sshAgentEntryConstraintToUser;
+
+  /// No description provided for @sshAgentEntryConstraintToHost.
+  ///
+  /// In en, this message translates to:
+  /// **'To host'**
+  String get sshAgentEntryConstraintToHost;
+
+  /// No description provided for @sshAgentEntryConstraintToHostKey.
+  ///
+  /// In en, this message translates to:
+  /// **'To host key'**
+  String get sshAgentEntryConstraintToHostKey;
+
+  /// No description provided for @sshAgentEntryConstraintFromHost.
+  ///
+  /// In en, this message translates to:
+  /// **'From host'**
+  String get sshAgentEntryConstraintFromHost;
+
+  /// No description provided for @sshAgentEntryConstraintFromHostKey.
+  ///
+  /// In en, this message translates to:
+  /// **'From host key'**
+  String get sshAgentEntryConstraintFromHostKey;
+
+  /// No description provided for @sshAgentEntryHostKeyUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'not a readable host key (this constraint never matches)'**
+  String get sshAgentEntryHostKeyUnreadable;
+
+  /// No description provided for @sshAgentEntryHostKeyCa.
+  ///
+  /// In en, this message translates to:
+  /// **'{fingerprint} (CA)'**
+  String sshAgentEntryHostKeyCa(Object fingerprint);
+
+  /// No description provided for @sshAgentNotifyUseSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault used an SSH key'**
+  String get sshAgentNotifyUseSummary;
+
+  /// No description provided for @sshAgentNotifyUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Key: {title}\nProgram: {program}'**
+  String sshAgentNotifyUseBody(Object title, Object program);
+
+  /// No description provided for @sshAgentNotifyApprovalSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow SSH key use?'**
+  String get sshAgentNotifyApprovalSummary;
+
+  /// No description provided for @sshAgentNotifyApprovalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Key: {title}\nProgram: {program}\n{kind}'**
+  String sshAgentNotifyApprovalBody(Object title, Object program, Object kind);
+
+  /// No description provided for @sshAgentNotifyForwarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded via host {fingerprint}. Only allow this if you trust that host.'**
+  String sshAgentNotifyForwarded(Object fingerprint);
+
+  /// No description provided for @sshAgentNotifyForwardedUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded through another host. Only allow this if you trust that host.'**
+  String get sshAgentNotifyForwardedUnknown;
+
+  /// No description provided for @sshAgentNotifyUnknownProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'an unknown program'**
+  String get sshAgentNotifyUnknownProgram;
+
+  /// No description provided for @sshAgentNotifyUnverifiedProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'{program} (unverified)'**
+  String sshAgentNotifyUnverifiedProgram(Object program);
+
+  /// No description provided for @sshAgentNotifyKindUserAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH login as user {user}'**
+  String sshAgentNotifyKindUserAuth(Object user);
+
+  /// No description provided for @sshAgentNotifyKindUserAuthNoUser.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH login'**
+  String get sshAgentNotifyKindUserAuthNoUser;
+
+  /// No description provided for @sshAgentNotifyKindSshSig.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature in namespace {namespace}'**
+  String sshAgentNotifyKindSshSig(Object namespace);
+
+  /// No description provided for @sshAgentNotifyKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other request. Only allow it if you know what it is for.'**
+  String get sshAgentNotifyKindOther;
+
+  /// No description provided for @sshAgentNotifyApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve once'**
+  String get sshAgentNotifyApprove;
+
+  /// No description provided for @sshAgentNotifyDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get sshAgentNotifyDeny;
+
+  /// No description provided for @sshAgentNotifyRememberNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow until the vault locks is only offered in Kee Vault.'**
+  String get sshAgentNotifyRememberNote;
+
+  /// No description provided for @sshAgentHostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Host names for this key'**
+  String get sshAgentHostsTitle;
+
+  /// No description provided for @sshAgentHostsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The names you use in ssh for this key, such as github.com or *.example.com. They go into the ~/.ssh/config block.'**
+  String get sshAgentHostsIntro;
+
+  /// No description provided for @sshAgentHostsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Host name'**
+  String get sshAgentHostsHint;
+
+  /// No description provided for @sshAgentHostsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get sshAgentHostsAdd;
+
+  /// No description provided for @sshAgentHostsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove host name'**
+  String get sshAgentHostsRemove;
+
+  /// No description provided for @sshAgentHostsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No host names yet.'**
+  String get sshAgentHostsEmpty;
+
+  /// No description provided for @sshAgentHostsInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A host name cannot be empty or contain spaces, quotes, backslashes, commas, equals signs or #.'**
+  String get sshAgentHostsInvalid;
+
+  /// No description provided for @sshAgentHelperConfigButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Show ~/.ssh/config block'**
+  String get sshAgentHelperConfigButton;
+
+  /// No description provided for @sshAgentHelperConfigTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'~/.ssh/config block'**
+  String get sshAgentHelperConfigTitle;
+
+  /// No description provided for @sshAgentHelperConfigIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this block to ~/.ssh/config. ssh then offers only this key, and only to these hosts.'**
+  String get sshAgentHelperConfigIntro;
+
+  /// No description provided for @sshAgentHelperConfigSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First save the public key as {path} with Save public key above. ssh reads the IdentityFile from that path.'**
+  String sshAgentHelperConfigSaveFirst(Object path);
+
+  /// No description provided for @sshAgentHelperConfigNoHosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one host name first.'**
+  String get sshAgentHelperConfigNoHosts;
+
+  /// No description provided for @sshAgentHelperConfigNoAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH agent is not running on this device, so this block has no IdentityAgent line. Turn the agent on in Settings to add it.'**
+  String get sshAgentHelperConfigNoAgent;
+
+  /// No description provided for @sshAgentHelperConfigWebNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The SSH agent runs only in the desktop app, so this block has no IdentityAgent line.'**
+  String get sshAgentHelperConfigWebNote;
+
+  /// No description provided for @sshAgentHelperConfigCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy block'**
+  String get sshAgentHelperConfigCopy;
+
+  /// No description provided for @sshAgentGitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Git signing'**
+  String get sshAgentGitButton;
+
+  /// No description provided for @sshAgentGitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Git signing with this key'**
+  String get sshAgentGitTitle;
+
+  /// No description provided for @sshAgentGitIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Git signs commits and tags over SSH. It checks signatures with the allowed signers file, and reads the agent through SSH_AUTH_SOCK, so set that for new sessions in the agent settings.'**
+  String get sshAgentGitIntro;
+
+  /// No description provided for @sshAgentGitEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email for the allowed signers file'**
+  String get sshAgentGitEmail;
+
+  /// No description provided for @sshAgentGitEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an email address with no spaces or quotes.'**
+  String get sshAgentGitEmailInvalid;
+
+  /// No description provided for @sshAgentGitKeyFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key file: {path}. Save it there with Save public key first.'**
+  String sshAgentGitKeyFile(Object path);
+
+  /// No description provided for @sshAgentGitAllowedSignersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed signers line'**
+  String get sshAgentGitAllowedSignersTitle;
+
+  /// No description provided for @sshAgentGitSaveSigners.
+  ///
+  /// In en, this message translates to:
+  /// **'Save allowed signers file'**
+  String get sshAgentGitSaveSigners;
+
+  /// No description provided for @sshAgentGitSignersPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed signers file: {path}'**
+  String sshAgentGitSignersPath(Object path);
+
+  /// No description provided for @sshAgentGitCommandsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands'**
+  String get sshAgentGitCommandsTitle;
+
+  /// No description provided for @sshAgentGitAlsoSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign every commit (commit.gpgsign)'**
+  String get sshAgentGitAlsoSign;
+
+  /// No description provided for @sshAgentGitAlsoSignHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. Without it, sign a commit with git commit -S.'**
+  String get sshAgentGitAlsoSignHint;
+
+  /// No description provided for @sshAgentGitCopyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy commands'**
+  String get sshAgentGitCopyAll;
+
+  /// No description provided for @sshAgentGitCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy command'**
+  String get sshAgentGitCopy;
+
+  /// No description provided for @sshAgentGitRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run these commands'**
+  String get sshAgentGitRun;
+
+  /// No description provided for @sshAgentGitRunConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run these git commands?'**
+  String get sshAgentGitRunConfirmTitle;
+
+  /// No description provided for @sshAgentGitRunConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault runs each command below with git. They change your global Git configuration. Undo removes the keys this run sets.'**
+  String get sshAgentGitRunConfirmBody;
+
+  /// No description provided for @sshAgentGitRunAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get sshAgentGitRunAction;
+
+  /// No description provided for @sshAgentGitUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get sshAgentGitUndo;
+
+  /// No description provided for @sshAgentGitResultCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit code {code}'**
+  String sshAgentGitResultCode(Object code);
+
+  /// No description provided for @sshAgentGitNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'git could not be started. Is it installed and on the PATH?'**
+  String get sshAgentGitNotStarted;
+
+  /// No description provided for @sshAgentGitWindowsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On Windows, Git uses the OpenSSH programs in System32, which talk to the vault agent pipe.'**
+  String get sshAgentGitWindowsNote;
+
+  /// No description provided for @sshAgentHelperSystemdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set SSH_AUTH_SOCK for new sessions'**
+  String get sshAgentHelperSystemdTitle;
+
+  /// No description provided for @sshAgentHelperSystemdIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes a systemd user environment file, so new graphical logins start with SSH_AUTH_SOCK set. Log out and back in to apply it.'**
+  String get sshAgentHelperSystemdIntro;
+
+  /// No description provided for @sshAgentHelperSystemdActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault has set SSH_AUTH_SOCK in {path}.'**
+  String sshAgentHelperSystemdActive(Object path);
+
+  /// No description provided for @sshAgentHelperRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get sshAgentHelperRemove;
+
+  /// No description provided for @sshAgentHelperWriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write this file?'**
+  String get sshAgentHelperWriteTitle;
+
+  /// No description provided for @sshAgentHelperWriteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault will write this file:\n\n{path}\n\n{content}'**
+  String sshAgentHelperWriteBody(Object path, Object content);
+
+  /// No description provided for @sshAgentHelperWriteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Write file'**
+  String get sshAgentHelperWriteAction;
+
+  /// No description provided for @sshAgentHelperRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this file?'**
+  String get sshAgentHelperRemoveTitle;
+
+  /// No description provided for @sshAgentHelperRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault removes only this file, and only because it wrote it:\n\n{path}'**
+  String sshAgentHelperRemoveBody(Object path);
+
+  /// No description provided for @sshAgentHelperRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed.'**
+  String get sshAgentHelperRemoved;
+
+  /// No description provided for @sshAgentHelperWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'Written. Log out and back in for it to apply.'**
+  String get sshAgentHelperWritten;
+
+  /// No description provided for @sshAgentHelperNotOurs.
+  ///
+  /// In en, this message translates to:
+  /// **'A file with this name was not written by Kee Vault, so it was left alone.'**
+  String get sshAgentHelperNotOurs;
+
+  /// No description provided for @sshAgentHelperFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault could not do that. Run these commands yourself instead.'**
+  String get sshAgentHelperFailed;
+
+  /// No description provided for @sshAgentHelperRunInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Run these commands in a terminal:'**
+  String get sshAgentHelperRunInstead;
+
+  /// No description provided for @sshAgentHelperMacSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set SSH_AUTH_SOCK for this login session'**
+  String get sshAgentHelperMacSessionTitle;
+
+  /// No description provided for @sshAgentHelperMacSessionIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs launchctl setenv for this login. Apps started from now on get the variable. It is lost at logout.'**
+  String get sshAgentHelperMacSessionIntro;
+
+  /// No description provided for @sshAgentHelperMacSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set for this login session'**
+  String get sshAgentHelperMacSet;
+
+  /// No description provided for @sshAgentHelperMacUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get sshAgentHelperMacUndo;
+
+  /// No description provided for @sshAgentHelperMacAgentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set it at every login (LaunchAgent)'**
+  String get sshAgentHelperMacAgentTitle;
+
+  /// No description provided for @sshAgentHelperMacAgentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Writes {path}, which runs the same command at every login.'**
+  String sshAgentHelperMacAgentIntro(Object path);
+
+  /// No description provided for @sshAgentHelperMacAgentInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install LaunchAgent'**
+  String get sshAgentHelperMacAgentInstall;
+
+  /// No description provided for @sshAgentHelperMacAgentActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault has installed the LaunchAgent at {path}.'**
+  String sshAgentHelperMacAgentActive(Object path);
+
+  /// No description provided for @sshAgentHelperMacUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified on macOS yet.'**
+  String get sshAgentHelperMacUnverified;
+
+  /// No description provided for @sshAgentHelperWindowsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set SSH_AUTH_SOCK on Windows'**
+  String get sshAgentHelperWindowsTitle;
+
+  /// No description provided for @sshAgentHelperWindowsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault does not change the environment on Windows. Run this command in a terminal to set it for your user account:'**
+  String get sshAgentHelperWindowsIntro;
+
+  /// No description provided for @sshAgentHelperSetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Set for this login session. Apps started from now on get it.'**
+  String get sshAgentHelperSetDone;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

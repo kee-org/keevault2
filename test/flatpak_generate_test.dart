@@ -27,6 +27,7 @@ void main() {
       '--device=dri',
       '--talk-name=org.freedesktop.ScreenSaver',
       '--talk-name=org.gnome.ScreenSaver',
+      '--talk-name=org.kde.StatusNotifierWatcher',
       '--system-talk-name=org.freedesktop.login1',
     ]);
     for (final stage in stages) {

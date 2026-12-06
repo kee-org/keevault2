@@ -27,8 +27,10 @@ jobs:
       - name: Run analyzer
         run: flutter analyze
 
+      # Excludes the SSH agent end-to-end tests (tag e2e): they need ssh and sshd, which this runner does not set up. They run in
+      # build-linux, where sshd and plink are installed.
       - name: Run VM tests
-        run: flutter test
+        run: flutter test -x e2e
 
       # The files marked @TestOn('browser') are the ones that need a browser (IndexedDB, the Argon2 Web Worker, the exporter).
       # Both compilers are tested: the JavaScript build is the fallback for browsers without WasmGC and stays first class (spec 8.10).
@@ -123,16 +125,36 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev \
-            xvfb xclip x11-utils dbus dbus-x11 libx11-dev gcc g++
+            xvfb xclip x11-utils dbus dbus-x11 libx11-dev libxi-dev gcc g++
 
       - name: Set up Flutter
         uses: ./.github/actions/flutter-setup
+
+      # Rust for the native SSH signer (native/kv_ssh_crypto, stage 4D): CMake runs cargo during the Flutter build.
+      - name: Set up Rust (native SSH signer)
+        uses: dtolnay/rust-toolchain@stable
+
+      # Unit tests of the native signer's C ABI (native/kv_ssh_crypto/tests/abi.rs)
+      - name: Run native signer tests (Rust)
+        working-directory: native/kv_ssh_crypto
+        run: cargo test --release
 
       # No JDK is installed or needed (the build unsets JAVA_HOME so that no libdartjni.so is bundled)
       - name: Build Linux
         env:
           FLUTTER: flutter
         run: tool/build_desktop.sh linux beta
+
+      # SSH agent end to end (tool/e2e_ssh_agent, tag e2e): the real agent against ssh, ssh-add, ssh-keygen and git (already on
+      # the runner) and plink (putty-tools), and a throwaway sshd (openssh-server) run as this user on 127.0.0.1
+      - name: Install SSH agent end-to-end tools
+        run: sudo apt-get install -y openssh-server putty-tools
+
+      - name: Run SSH agent end-to-end tests (Linux)
+        env:
+          FLUTTER: flutter
+          SSHD: /usr/sbin/sshd
+        run: PLINK="$(command -v plink)" tool/e2e_ssh_agent/run.sh
 
       # Private Xvfb, D-Bus session and HOME (see the script headers). X11 checks: title, sizes, single instance, close, restore
       - name: Run window checks (X11)
@@ -202,12 +224,25 @@ jobs:
       - name: Set up Flutter
         uses: ./.github/actions/flutter-setup
 
+      # Rust for the native SSH signer (native/kv_ssh_crypto, stage 4D): CMake runs cargo during the Flutter build.
+      - name: Set up Rust (native SSH signer)
+        uses: dtolnay/rust-toolchain@stable
+
       # The script writes build/kee-vault-windows-beta.zip and an UNSIGNED build/kee-vault-beta.msix (no certificate is used)
       - name: Build Windows
         env:
           FLUTTER: flutter
           DART: dart
         run: tool/build_desktop.sh windows beta
+
+      # UNVERIFIED: the SSH agent's Dart tests (not the e2e group) on Windows, to see what runs there. Not blocking until a Windows
+      # run has shown them green (reports/ssh_agent_manual_checks.md, 3A and 3B).
+      - name: Run SSH agent unit tests (Windows, not blocking)
+        continue-on-error: true
+        env:
+          FLUTTER: flutter
+          DART: dart
+        run: flutter test -x e2e test/ssh_agent
 
       - name: Upload Windows builds
         uses: actions/upload-artifact@v4
@@ -233,6 +268,11 @@ jobs:
 
       - name: Set up Flutter
         uses: ./.github/actions/flutter-setup
+
+      # Installed for the native SSH signer. The Xcode project does not build the crate yet (UNVERIFIED integration, see
+      # reports/ssh_agent_manual_checks.md, 4D), so the macOS build works without the library and falls back to the Dart signer.
+      - name: Set up Rust (native SSH signer)
+        uses: dtolnay/rust-toolchain@stable
 
       # The project asks for development team signing, which needs a certificate that CI does not have (Q7): the build is made with
       # code signing switched off, which is enough to check that it compiles, links and is Apple Silicon only. FLUTTER_XCODE_ variables

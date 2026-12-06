@@ -10,7 +10,9 @@ add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
   "os_lock.cpp"
+  "pageant_window.cpp"
   "secure_clipboard.cpp"
+  "ssh_agent_pipes.cpp"
   "utils.cpp"
   "win32_window.cpp"
   "window_theme.cpp"
@@ -42,6 +44,11 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "wtsapi32.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "advapi32.lib")
+# Pageant (pageant_window.cpp): CryptProtectMemory, BCrypt SHA-256 and GetUserNameExA.
+target_link_libraries(${BINARY_NAME} PRIVATE "crypt32.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "bcrypt.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "secur32.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

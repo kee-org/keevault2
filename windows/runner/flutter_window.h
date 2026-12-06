@@ -7,6 +7,7 @@
 #include <memory>
 
 #include "os_lock.h"
+#include "ssh_agent_pipes.h"
 #include "secure_clipboard.h"
 #include "win32_window.h"
 #include "window_theme.h"
@@ -36,6 +37,7 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<SecureClipboardChannel> secure_clipboard_;
   std::unique_ptr<OsLockChannel> os_lock_;
   std::unique_ptr<WindowThemeChannel> window_theme_;
+  std::unique_ptr<SshAgentPipes> ssh_agent_pipes_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

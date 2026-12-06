@@ -3136,4 +3136,873 @@ class SEn extends S {
   @override
   String get generatedPasswordBackupFailed =>
       'The password was copied but its backup could not be saved in your vault yet.';
+
+  @override
+  String get sshAgentGroup => 'SSH agent';
+
+  @override
+  String get sshAgentEnableTitle => 'Serve SSH keys from Kee Vault';
+
+  @override
+  String get sshAgentEnableDescription =>
+      'Kee Vault answers SSH clients with the keys in the unlocked vault. Private keys are only kept in memory while the vault is unlocked.';
+
+  @override
+  String get sshAgentStatusStarting => 'Starting the SSH agent.';
+
+  @override
+  String get sshAgentStatusOff => 'The SSH agent is off.';
+
+  @override
+  String get sshAgentStatusUnsupported => 'The SSH agent is not available on this platform.';
+
+  @override
+  String sshAgentStatusRunning(Object path) {
+    return 'Listening on $path.';
+  }
+
+  @override
+  String sshAgentStatusConflict(Object path) {
+    return 'Another SSH agent is already using $path. Kee Vault left it alone. Choose another socket path below.';
+  }
+
+  @override
+  String get sshAgentStatusPathTooLong => 'The socket path is too long for this system. Choose a shorter one below.';
+
+  @override
+  String get sshAgentStatusNotASocket =>
+      'Another file is at the socket path. Kee Vault left it alone. Choose another path below.';
+
+  @override
+  String get sshAgentStatusFailed => 'The SSH agent could not start.';
+
+  @override
+  String get sshAgentSocketPathTitle => 'Socket path';
+
+  @override
+  String get sshAgentSocketPathHelper => 'Leave empty for the default path. Otherwise enter an absolute path.';
+
+  @override
+  String get sshAgentSocketPathInvalid => 'Enter an absolute path, or leave it empty.';
+
+  @override
+  String get sshAgentSocketPathLabel => 'Socket';
+
+  @override
+  String get sshAgentCopyPath => 'Copy the socket path';
+
+  @override
+  String get sshAgentSnippetsTitle => 'Point SSH at Kee Vault';
+
+  @override
+  String get sshAgentSnippetsIntro =>
+      'Copy one of these into your SSH configuration or shell startup file. Each one uses the socket path above.';
+
+  @override
+  String get sshAgentSnippetAllHostsTitle => 'All hosts (~/.ssh/config)';
+
+  @override
+  String get sshAgentSnippetAllHostsIntro => 'Makes every SSH connection use Kee Vault.';
+
+  @override
+  String get sshAgentSnippetHostTitle => 'One host (~/.ssh/config)';
+
+  @override
+  String get sshAgentSnippetHostIntro =>
+      'Replace example.com with the host name. Use this to limit Kee Vault to some hosts.';
+
+  @override
+  String get sshAgentSnippetShellTitle => 'Git and other programs (shell startup file)';
+
+  @override
+  String get sshAgentSnippetShellIntro =>
+      'Git signing ignores IdentityAgent and needs SSH_AUTH_SOCK. Add this line to your shell startup file.';
+
+  @override
+  String get sshAgentCopySnippet => 'Copy';
+
+  @override
+  String get sshAgentCopied => 'Copied.';
+
+  @override
+  String get sshAgentListWhileLockedTitle => 'Listing keys while the vault is locked';
+
+  @override
+  String get sshAgentListEmpty => 'Answer with no keys';
+
+  @override
+  String get sshAgentListPromptUnlock => 'Ask to unlock first';
+
+  @override
+  String get sshAgentApprovalTitle => 'Approving key use by default';
+
+  @override
+  String get sshAgentApprovalEachDevice => 'Each device decides (set in that device\'s settings)';
+
+  @override
+  String get sshAgentApprovalAskEveryTime => 'Ask every time';
+
+  @override
+  String get sshAgentApprovalRemember => 'Ask once, remember until the vault locks';
+
+  @override
+  String get sshAgentApprovalNever => 'Never ask';
+
+  @override
+  String get sshAgentApprovalNeverWarning =>
+      'Never ask lets every program that can reach the socket use your keys without a prompt. Access is then only restricted by file permissions. Forwarded and unrecognised requests still ask.';
+
+  @override
+  String get sshAgentCloseHidesTitle => 'Closing the window keeps the agent running';
+
+  @override
+  String get sshAgentCloseHidesDescription =>
+      'Closing the window saves, locks the vault, clears the clipboard and hides Kee Vault, so the agent stays available. Turn this off to quit instead.';
+
+  @override
+  String get sshAgentVaultSection => 'SSH agent';
+
+  @override
+  String get sshAgentAlwaysConfirmTitle => 'Require confirmation for every SSH key use';
+
+  @override
+  String get sshAgentAlwaysConfirmExplainer =>
+      'Every use of a key asks first, whatever the key\'s own approval setting says.';
+
+  @override
+  String get sshAgentDefaultApprovalTitle => 'Default SSH approval';
+
+  @override
+  String get sshAgentDefaultApprovalExplainer =>
+      'Used for keys whose entry does not choose an approval mode. Applies to every device that opens this vault.';
+
+  @override
+  String get sshAgentApprovalDialogTitle => 'Use an SSH key?';
+
+  @override
+  String sshAgentApprovalEntry(Object title) {
+    return 'Entry: $title';
+  }
+
+  @override
+  String sshAgentApprovalGroup(Object group) {
+    return 'Group: $group';
+  }
+
+  @override
+  String sshAgentApprovalKey(Object keyType, Object fingerprint) {
+    return 'Key: $keyType, fingerprint $fingerprint';
+  }
+
+  @override
+  String sshAgentApprovalProgram(Object program) {
+    return 'Program: $program';
+  }
+
+  @override
+  String sshAgentApprovalProgramWithPid(Object program, Object pid) {
+    return 'Program: $program (process $pid)';
+  }
+
+  @override
+  String get sshAgentApprovalUnknownProgram => 'Unknown program. Kee Vault cannot tell which program is asking.';
+
+  @override
+  String get sshAgentApprovalUnverified =>
+      'Unverified: the system did not confirm which program this is, so the name is only a hint.';
+
+  @override
+  String sshAgentApprovalParents(Object chain) {
+    return 'Started by: $chain';
+  }
+
+  @override
+  String sshAgentApprovalUserAuth(Object user) {
+    return 'SSH login as user $user.';
+  }
+
+  @override
+  String sshAgentApprovalToHost(Object fingerprint) {
+    return 'To host $fingerprint.';
+  }
+
+  @override
+  String sshAgentApprovalForwarded(Object fingerprint) {
+    return 'Forwarded via host $fingerprint. Only allow this if you trust that host.';
+  }
+
+  @override
+  String get sshAgentApprovalForwardedUnknownHost =>
+      'Forwarded through another host. Only allow this if you trust that host.';
+
+  @override
+  String sshAgentApprovalSignNamespace(Object namespace) {
+    return 'Sign data in namespace $namespace.';
+  }
+
+  @override
+  String get sshAgentApprovalNamespaceGit => 'Namespace git: a Git commit, tag or other object is being signed.';
+
+  @override
+  String get sshAgentApprovalNamespaceFile => 'Namespace file: ssh-keygen is signing a file.';
+
+  @override
+  String get sshAgentApprovalOtherPayload =>
+      'This is neither a login nor a signature the agent recognises. Only allow it if you know what it is for.';
+
+  @override
+  String get sshAgentApprovalDeny => 'Deny';
+
+  @override
+  String get sshAgentApprovalAllowOnce => 'Allow once';
+
+  @override
+  String get sshAgentApprovalAllowRemember => 'Allow until the vault locks';
+
+  @override
+  String get sshAgentUnlockBanner => 'An SSH client wants to use a key. Unlock Kee Vault.';
+
+  @override
+  String get sshAgentUnlockAction => 'Unlock';
+
+  @override
+  String sshAgentConflictBody(Object path) {
+    return 'Another SSH agent or program is already using $path. Kee Vault did not change it. Close that agent, or choose another socket path in Settings.';
+  }
+
+  @override
+  String sshAgentKeyNeedsPassphrase(Object title) {
+    return 'The SSH key in \"$title\" is protected by a passphrase. Put the passphrase in the entry\'s Password field.';
+  }
+
+  @override
+  String sshAgentKeyWrongPassphrase(Object title) {
+    return 'The passphrase in the Password field of \"$title\" does not open its SSH key. Correct it to use the key.';
+  }
+
+  @override
+  String get sshAgentEntryTitle => 'SSH key';
+
+  @override
+  String get sshAgentEntryExplainer =>
+      'Kee Vault can use a private key stored in this entry\'s attachments as an SSH key, as KeeAgent and KeePassXC do. The key stays in the vault and is only used while the vault is unlocked.';
+
+  @override
+  String get sshAgentEntryNoKey => 'This entry does not hold an SSH key.';
+
+  @override
+  String get sshAgentEntryUnreadable =>
+      'The KeeAgent settings attachment of this entry cannot be read. Choosing a key replaces it.';
+
+  @override
+  String get sshAgentEntryUseKey => 'Use an SSH key with this entry';
+
+  @override
+  String get sshAgentEntryChooseTitle => 'Choose the SSH key';
+
+  @override
+  String get sshAgentEntryChooseExisting => 'An attachment of this entry';
+
+  @override
+  String get sshAgentEntryUseAttachment => 'Use this attachment';
+
+  @override
+  String get sshAgentEntryAttachKeyFile => 'Attach a key file';
+
+  @override
+  String get sshAgentEntryNoCandidates => 'No attachment of this entry holds a private key. Attach a key file instead.';
+
+  @override
+  String get sshAgentEntryKeyAttachment => 'Key attachment';
+
+  @override
+  String get sshAgentEntryKeyMissing => 'The attachment this key uses is not in this entry. Choose another.';
+
+  @override
+  String get sshAgentEntryReading => 'Reading the key.';
+
+  @override
+  String get sshAgentEntryType => 'Type';
+
+  @override
+  String get sshAgentEntryFingerprint => 'Fingerprint (SHA-256)';
+
+  @override
+  String get sshAgentEntryComment => 'Comment';
+
+  @override
+  String get sshAgentEntryUsesPassword => 'Uses this entry\'s password as the passphrase.';
+
+  @override
+  String get sshAgentEntryNeedsPassphrase =>
+      'The key is encrypted. Put its passphrase in this entry\'s Password field to use it.';
+
+  @override
+  String get sshAgentEntryWrongPassphrase => 'The passphrase in this entry\'s Password field does not open this key.';
+
+  @override
+  String sshAgentEntryUnsupportedType(Object type) {
+    return 'Kee Vault cannot use this kind of key ($type).';
+  }
+
+  @override
+  String get sshAgentEntryUnsupportedFormat => 'This key file format is not supported.';
+
+  @override
+  String get sshAgentEntryInvalidKey => 'This attachment is not a readable SSH private key.';
+
+  @override
+  String get sshAgentEntryAllowUse => 'Allow the SSH agent to use this key';
+
+  @override
+  String get sshAgentEntryOfferAutomatically => 'Offer automatically';
+
+  @override
+  String get sshAgentEntryOfferAutomaticallyHint => 'Offer the key to the agent when the vault opens.';
+
+  @override
+  String get sshAgentEntryAlwaysAsk => 'Always ask before use';
+
+  @override
+  String get sshAgentEntryUseFor => 'Use for';
+
+  @override
+  String get sshAgentEntryUseForAuth => 'SSH logins';
+
+  @override
+  String get sshAgentEntryUseForSign => 'Signing (git and ssh-keygen -Y)';
+
+  @override
+  String get sshAgentEntryUseForBoth => 'SSH logins and signing';
+
+  @override
+  String get sshAgentEntryAllowForwarded => 'Allow forwarded use';
+
+  @override
+  String sshAgentEntryConstraints(Object count) {
+    return '$count destination constraints apply. Edit them in KeeAgent: KeePassXC drops them when it edits the entry.';
+  }
+
+  @override
+  String get sshAgentEntryCopyPublicKey => 'Copy public key';
+
+  @override
+  String get sshAgentEntryStopUsing => 'Stop using as SSH key';
+
+  @override
+  String get sshAgentEntryGenerate => 'Generate a new key';
+
+  @override
+  String get sshAgentEntryImportKey => 'Import a key file';
+
+  @override
+  String get sshAgentEntrySavePublicKey => 'Save public key';
+
+  @override
+  String get sshAgentEntryExportPrivateKey => 'Export private key';
+
+  @override
+  String get sshAgentEntryExportUnencrypted => 'Export without a passphrase';
+
+  @override
+  String get sshAgentKeyGenerateTitle => 'Generate a new SSH key';
+
+  @override
+  String get sshAgentKeyTypeLabel => 'Key type';
+
+  @override
+  String get sshAgentKeyTypeEd25519 => 'Ed25519 (recommended)';
+
+  @override
+  String get sshAgentKeyTypeRsa3072 => 'RSA 3072';
+
+  @override
+  String get sshAgentKeyTypeRsa4096 => 'RSA 4096';
+
+  @override
+  String get sshAgentKeyTypeEcdsaP256 => 'ECDSA P-256';
+
+  @override
+  String get sshAgentKeyRsaSlow => 'RSA keys take a few seconds to generate.';
+
+  @override
+  String get sshAgentKeyCommentLabel => 'Comment';
+
+  @override
+  String get sshAgentKeyProtectTitle => 'Protect the key with this entry\'s Password';
+
+  @override
+  String get sshAgentKeyProtectHint =>
+      'The private key is stored encrypted with the Password field. Programs ask for that password when they first use the key.';
+
+  @override
+  String get sshAgentKeyUnprotectedWarning =>
+      'Without a passphrase, anyone who gets the key file can use the key. Keep this off unless you have a reason to need it.';
+
+  @override
+  String get sshAgentKeyGenerating => 'Generating the key. This can take a few seconds.';
+
+  @override
+  String get sshAgentKeyGenerateAction => 'Generate';
+
+  @override
+  String get sshAgentKeyGenerateFailed => 'The key could not be generated. Try again.';
+
+  @override
+  String get sshAgentKeyPasswordEmptyTitle => 'The Password field is empty';
+
+  @override
+  String get sshAgentKeyPasswordEmptyBody =>
+      'The key is protected with this entry\'s Password field, and that field is empty. Generate a password for it now, or store the key without a passphrase.';
+
+  @override
+  String get sshAgentKeyGeneratePassword => 'Generate a password';
+
+  @override
+  String get sshAgentKeyStoreUnencrypted => 'Store without a passphrase';
+
+  @override
+  String get sshAgentKeyPassphraseTitle => 'Passphrase';
+
+  @override
+  String get sshAgentKeyPassphraseBody => 'This key is protected by a passphrase. Enter it to read the key.';
+
+  @override
+  String get sshAgentKeyPassphraseWrong => 'That passphrase does not open this key. Try again.';
+
+  @override
+  String get sshAgentKeyPassphraseLabel => 'Passphrase';
+
+  @override
+  String get sshAgentImportConvertTitle => 'Import this key';
+
+  @override
+  String get sshAgentImportConvertBody =>
+      'This key is not in OpenSSH format. KeePassXC, Strongbox and KeeAgent read OpenSSH keys, so Kee Vault can save an OpenSSH copy too.';
+
+  @override
+  String get sshAgentImportConvertOption => 'Convert to OpenSSH for use in KeePassXC, Strongbox and KeeAgent';
+
+  @override
+  String get sshAgentImportConvertHint =>
+      'The OpenSSH copy is protected with this entry\'s Password. If the Password field is empty you can generate one or store it without a passphrase.';
+
+  @override
+  String get sshAgentImportKeepOriginal => 'Keep the original file';
+
+  @override
+  String get sshAgentImportAction => 'Import';
+
+  @override
+  String sshAgentImportUnsupportedType(Object type) {
+    return 'This kind of key is not supported. Kee Vault cannot use a $type key.';
+  }
+
+  @override
+  String get sshAgentImportInvalid => 'This file is not a private key that Kee Vault can read.';
+
+  @override
+  String get sshAgentImportFailed => 'The key could not be imported.';
+
+  @override
+  String get sshAgentExportPassphraseTitle => 'Export private key';
+
+  @override
+  String get sshAgentExportPassphraseBody =>
+      'The exported file is protected with this passphrase. Enter it twice to be sure.';
+
+  @override
+  String get sshAgentExportPassphraseLabel => 'Passphrase';
+
+  @override
+  String get sshAgentExportRepeatLabel => 'Repeat passphrase';
+
+  @override
+  String get sshAgentExportMismatch => 'The two passphrases do not match.';
+
+  @override
+  String get sshAgentExportEmpty => 'Enter a passphrase. To export without one, use Export without a passphrase.';
+
+  @override
+  String get sshAgentExportUnencryptedTitle => 'Export without a passphrase?';
+
+  @override
+  String get sshAgentExportUnencryptedBody =>
+      'The private key will be saved as plain text. Anyone who gets the file can use the key to log in to your servers. Keep it somewhere safe and delete it when you no longer need it.';
+
+  @override
+  String get sshAgentExportUnencryptedAction => 'Export without a passphrase';
+
+  @override
+  String get sshAgentExportFailed => 'The key could not be exported.';
+
+  @override
+  String get sshAgentPageantPipeTitle => 'Serve PuTTY\'s Pageant pipe';
+
+  @override
+  String get sshAgentPageantPipeDescription =>
+      'PuTTY, plink and psftp 0.75 or later use Kee Vault when this is on. Restarts the agent.';
+
+  @override
+  String get sshAgentPageantWindowTitle => 'Serve the Pageant window (older PuTTY, WinSCP)';
+
+  @override
+  String get sshAgentPageantWindowDescription =>
+      'Older PuTTY versions and tools such as WinSCP use the Pageant window. Restarts the agent.';
+
+  @override
+  String get sshAgentWebNote => 'The SSH agent needs the Kee Vault desktop app';
+
+  @override
+  String get importIssueSshKeyNotConverted =>
+      'An SSH key could not be converted for use with SSH agents; it is kept in the entry\'s fields.';
+
+  @override
+  String get trayOpen => 'Open Kee Vault';
+
+  @override
+  String get trayLock => 'Lock';
+
+  @override
+  String get trayQuit => 'Quit';
+
+  @override
+  String get sshAgentTrayTooltip => 'Kee Vault: the SSH agent is running';
+
+  @override
+  String get sshAgentTrayHiddenTitle => 'Kee Vault is still running';
+
+  @override
+  String get sshAgentTrayHiddenBody =>
+      'Kee Vault is still running in the tray so the SSH agent keeps working. Use Quit in the tray menu to exit.';
+
+  @override
+  String get sshAgentTrayDontShowAgain => 'Don\'t show again';
+
+  @override
+  String get sshAgentTrayNotSaved =>
+      'Kee Vault could not save the vault, so it stays open. Your changes have not been discarded. Fix the problem and try again.';
+
+  @override
+  String get sshAgentNotifyUseSettingTitle => 'Notify when a vault key is used';
+
+  @override
+  String get sshAgentNotifyUseSettingDescription =>
+      'Show a notification each time a signature is made with a key from this vault, even when it was approved without asking. At most one per key and program every 10 seconds. Approval requests always show.';
+
+  @override
+  String get sshAgentEntryAllowForwardedHint =>
+      'Lets a host you connected to through agent forwarding (ssh -A) use this key through Kee Vault. Each such request still asks you, and is refused unless this is on.';
+
+  @override
+  String get sshAgentEntryAdvanced => 'Advanced';
+
+  @override
+  String get sshAgentEntryAllowOther => 'Allow other signing requests (not logins or SSH signatures)';
+
+  @override
+  String get sshAgentEntryAllowOtherWarning =>
+      'Dangerous. Other requests are neither SSH logins nor SSHSIG signatures, so Kee Vault cannot tell what they are for. Turn this on only for a program you trust, and only for this key.';
+
+  @override
+  String get sshAgentEntryConstraintsTitle => 'Destination constraints (read only)';
+
+  @override
+  String get sshAgentEntryConstraintToUser => 'To user';
+
+  @override
+  String get sshAgentEntryConstraintToHost => 'To host';
+
+  @override
+  String get sshAgentEntryConstraintToHostKey => 'To host key';
+
+  @override
+  String get sshAgentEntryConstraintFromHost => 'From host';
+
+  @override
+  String get sshAgentEntryConstraintFromHostKey => 'From host key';
+
+  @override
+  String get sshAgentEntryHostKeyUnreadable => 'not a readable host key (this constraint never matches)';
+
+  @override
+  String sshAgentEntryHostKeyCa(Object fingerprint) {
+    return '$fingerprint (CA)';
+  }
+
+  @override
+  String get sshAgentNotifyUseSummary => 'Kee Vault used an SSH key';
+
+  @override
+  String sshAgentNotifyUseBody(Object title, Object program) {
+    return 'Key: $title\nProgram: $program';
+  }
+
+  @override
+  String get sshAgentNotifyApprovalSummary => 'Allow SSH key use?';
+
+  @override
+  String sshAgentNotifyApprovalBody(Object title, Object program, Object kind) {
+    return 'Key: $title\nProgram: $program\n$kind';
+  }
+
+  @override
+  String sshAgentNotifyForwarded(Object fingerprint) {
+    return 'Forwarded via host $fingerprint. Only allow this if you trust that host.';
+  }
+
+  @override
+  String get sshAgentNotifyForwardedUnknown =>
+      'Forwarded through another host. Only allow this if you trust that host.';
+
+  @override
+  String get sshAgentNotifyUnknownProgram => 'an unknown program';
+
+  @override
+  String sshAgentNotifyUnverifiedProgram(Object program) {
+    return '$program (unverified)';
+  }
+
+  @override
+  String sshAgentNotifyKindUserAuth(Object user) {
+    return 'SSH login as user $user';
+  }
+
+  @override
+  String get sshAgentNotifyKindUserAuthNoUser => 'SSH login';
+
+  @override
+  String sshAgentNotifyKindSshSig(Object namespace) {
+    return 'Signature in namespace $namespace';
+  }
+
+  @override
+  String get sshAgentNotifyKindOther => 'Other request. Only allow it if you know what it is for.';
+
+  @override
+  String get sshAgentNotifyApprove => 'Approve once';
+
+  @override
+  String get sshAgentNotifyDeny => 'Deny';
+
+  @override
+  String get sshAgentNotifyRememberNote => 'Allow until the vault locks is only offered in Kee Vault.';
+
+  @override
+  String get sshAgentHostsTitle => 'Host names for this key';
+
+  @override
+  String get sshAgentHostsIntro =>
+      'The names you use in ssh for this key, such as github.com or *.example.com. They go into the ~/.ssh/config block.';
+
+  @override
+  String get sshAgentHostsHint => 'Host name';
+
+  @override
+  String get sshAgentHostsAdd => 'Add';
+
+  @override
+  String get sshAgentHostsRemove => 'Remove host name';
+
+  @override
+  String get sshAgentHostsEmpty => 'No host names yet.';
+
+  @override
+  String get sshAgentHostsInvalid =>
+      'A host name cannot be empty or contain spaces, quotes, backslashes, commas, equals signs or #.';
+
+  @override
+  String get sshAgentHelperConfigButton => 'Show ~/.ssh/config block';
+
+  @override
+  String get sshAgentHelperConfigTitle => '~/.ssh/config block';
+
+  @override
+  String get sshAgentHelperConfigIntro =>
+      'Add this block to ~/.ssh/config. ssh then offers only this key, and only to these hosts.';
+
+  @override
+  String sshAgentHelperConfigSaveFirst(Object path) {
+    return 'First save the public key as $path with Save public key above. ssh reads the IdentityFile from that path.';
+  }
+
+  @override
+  String get sshAgentHelperConfigNoHosts => 'Add at least one host name first.';
+
+  @override
+  String get sshAgentHelperConfigNoAgent =>
+      'The SSH agent is not running on this device, so this block has no IdentityAgent line. Turn the agent on in Settings to add it.';
+
+  @override
+  String get sshAgentHelperConfigWebNote =>
+      'The SSH agent runs only in the desktop app, so this block has no IdentityAgent line.';
+
+  @override
+  String get sshAgentHelperConfigCopy => 'Copy block';
+
+  @override
+  String get sshAgentGitButton => 'Configure Git signing';
+
+  @override
+  String get sshAgentGitTitle => 'Git signing with this key';
+
+  @override
+  String get sshAgentGitIntro =>
+      'Git signs commits and tags over SSH. It checks signatures with the allowed signers file, and reads the agent through SSH_AUTH_SOCK, so set that for new sessions in the agent settings.';
+
+  @override
+  String get sshAgentGitEmail => 'Email for the allowed signers file';
+
+  @override
+  String get sshAgentGitEmailInvalid => 'Enter an email address with no spaces or quotes.';
+
+  @override
+  String sshAgentGitKeyFile(Object path) {
+    return 'Public key file: $path. Save it there with Save public key first.';
+  }
+
+  @override
+  String get sshAgentGitAllowedSignersTitle => 'Allowed signers line';
+
+  @override
+  String get sshAgentGitSaveSigners => 'Save allowed signers file';
+
+  @override
+  String sshAgentGitSignersPath(Object path) {
+    return 'Allowed signers file: $path';
+  }
+
+  @override
+  String get sshAgentGitCommandsTitle => 'Commands';
+
+  @override
+  String get sshAgentGitAlsoSign => 'Sign every commit (commit.gpgsign)';
+
+  @override
+  String get sshAgentGitAlsoSignHint => 'Off by default. Without it, sign a commit with git commit -S.';
+
+  @override
+  String get sshAgentGitCopyAll => 'Copy commands';
+
+  @override
+  String get sshAgentGitCopy => 'Copy command';
+
+  @override
+  String get sshAgentGitRun => 'Run these commands';
+
+  @override
+  String get sshAgentGitRunConfirmTitle => 'Run these git commands?';
+
+  @override
+  String get sshAgentGitRunConfirmBody =>
+      'Kee Vault runs each command below with git. They change your global Git configuration. Undo removes the keys this run sets.';
+
+  @override
+  String get sshAgentGitRunAction => 'Run';
+
+  @override
+  String get sshAgentGitUndo => 'Undo';
+
+  @override
+  String sshAgentGitResultCode(Object code) {
+    return 'Exit code $code';
+  }
+
+  @override
+  String get sshAgentGitNotStarted => 'git could not be started. Is it installed and on the PATH?';
+
+  @override
+  String get sshAgentGitWindowsNote =>
+      'On Windows, Git uses the OpenSSH programs in System32, which talk to the vault agent pipe.';
+
+  @override
+  String get sshAgentHelperSystemdTitle => 'Set SSH_AUTH_SOCK for new sessions';
+
+  @override
+  String get sshAgentHelperSystemdIntro =>
+      'Writes a systemd user environment file, so new graphical logins start with SSH_AUTH_SOCK set. Log out and back in to apply it.';
+
+  @override
+  String sshAgentHelperSystemdActive(Object path) {
+    return 'Kee Vault has set SSH_AUTH_SOCK in $path.';
+  }
+
+  @override
+  String get sshAgentHelperRemove => 'Remove';
+
+  @override
+  String get sshAgentHelperWriteTitle => 'Write this file?';
+
+  @override
+  String sshAgentHelperWriteBody(Object path, Object content) {
+    return 'Kee Vault will write this file:\n\n$path\n\n$content';
+  }
+
+  @override
+  String get sshAgentHelperWriteAction => 'Write file';
+
+  @override
+  String get sshAgentHelperRemoveTitle => 'Remove this file?';
+
+  @override
+  String sshAgentHelperRemoveBody(Object path) {
+    return 'Kee Vault removes only this file, and only because it wrote it:\n\n$path';
+  }
+
+  @override
+  String get sshAgentHelperRemoved => 'Removed.';
+
+  @override
+  String get sshAgentHelperWritten => 'Written. Log out and back in for it to apply.';
+
+  @override
+  String get sshAgentHelperNotOurs => 'A file with this name was not written by Kee Vault, so it was left alone.';
+
+  @override
+  String get sshAgentHelperFailed => 'Kee Vault could not do that. Run these commands yourself instead.';
+
+  @override
+  String get sshAgentHelperRunInstead => 'Run these commands in a terminal:';
+
+  @override
+  String get sshAgentHelperMacSessionTitle => 'Set SSH_AUTH_SOCK for this login session';
+
+  @override
+  String get sshAgentHelperMacSessionIntro =>
+      'Runs launchctl setenv for this login. Apps started from now on get the variable. It is lost at logout.';
+
+  @override
+  String get sshAgentHelperMacSet => 'Set for this login session';
+
+  @override
+  String get sshAgentHelperMacUndo => 'Undo';
+
+  @override
+  String get sshAgentHelperMacAgentTitle => 'Set it at every login (LaunchAgent)';
+
+  @override
+  String sshAgentHelperMacAgentIntro(Object path) {
+    return 'Writes $path, which runs the same command at every login.';
+  }
+
+  @override
+  String get sshAgentHelperMacAgentInstall => 'Install LaunchAgent';
+
+  @override
+  String sshAgentHelperMacAgentActive(Object path) {
+    return 'Kee Vault has installed the LaunchAgent at $path.';
+  }
+
+  @override
+  String get sshAgentHelperMacUnverified => 'Not verified on macOS yet.';
+
+  @override
+  String get sshAgentHelperWindowsTitle => 'Set SSH_AUTH_SOCK on Windows';
+
+  @override
+  String get sshAgentHelperWindowsIntro =>
+      'Kee Vault does not change the environment on Windows. Run this command in a terminal to set it for your user account:';
+
+  @override
+  String get sshAgentHelperSetDone => 'Set for this login session. Apps started from now on get it.';
 }

@@ -42,6 +42,7 @@ import 'entry_field.dart';
 import 'entry_history.dart';
 import 'entry_integration_settings.dart';
 import 'group_move_tree.dart';
+import 'ssh_agent/entry_ssh_section.dart';
 
 class EntryWidget extends StatelessWidget {
   final Function endEditing;
@@ -118,7 +119,9 @@ class EntryWidget extends StatelessWidget {
     cubit.changeExpiry(expiryTime);
   }
 
-  Future<void> _attachFile(BuildContext context) async {
+  /// Picks a file and attaches it. Returns the name the attachment was given, or null when nothing was attached.
+  /// [isProtected] attaches it as a protected attachment (used for SSH key files).
+  Future<KdbxKey?> _attachFile(BuildContext context, {bool isProtected = false}) async {
     final str = S.of(context);
     try {
       final result = await FilePicker.pickFile(type: FileType.any);
@@ -128,19 +131,21 @@ class EntryWidget extends StatelessWidget {
       if (bytes == null) {
         // User canceled the picker
         await cleanupFuture;
-        return;
+        return null;
       }
       final fileName = result?.name ?? UuidUtil.createNonCryptoUuid();
+      KdbxKey? attached;
       if (context.mounted) {
-        await _attachFileContent(context, fileName, bytes);
+        attached = await _attachFileContent(context, fileName, bytes, isProtected: isProtected);
       }
       await cleanupFuture;
+      return attached;
     } on Exception catch (e) {
       l.e('${str.attachmentError} ${str.attachmentErrorDetails}');
       if (e is PlatformException) {
         if (e.code == 'read_external_storage_denied' && context.mounted) {
           alertUserToPermissionsProblem(context, 'attach');
-          return;
+          return null;
         }
       }
       if (context.mounted) {
@@ -148,16 +153,22 @@ class EntryWidget extends StatelessWidget {
       } else {
         l.w('context was destroyed so could not notify user of previous error');
       }
+      return null;
     }
   }
 
-  Future<void> _attachFileContent(BuildContext context, String fileName, Uint8List bytes) async {
+  Future<KdbxKey?> _attachFileContent(
+    BuildContext context,
+    String fileName,
+    Uint8List bytes, {
+    bool isProtected = false,
+  }) async {
     final str = S.of(context);
     final cubit = BlocProvider.of<EntryCubit>(context);
 
     if (bytes.lengthInBytes > 250 * 1024) {
       await DialogUtils.showErrorDialog(context, str.vaultStatusError, str.entryAttachmentSizeError);
-      return;
+      return null;
     }
 
     if (bytes.lengthInBytes > 20 * 1024) {
@@ -165,11 +176,11 @@ class EntryWidget extends StatelessWidget {
         context: context,
         params: ConfirmDialogParams(content: str.entryAttachmentSizeWarning),
       )) {
-        return;
+        return null;
       }
     }
 
-    cubit.attachFile(fileName: fileName, bytes: bytes);
+    return cubit.attachFile(fileName: fileName, bytes: bytes, isProtected: isProtected);
   }
 
   Future<void> _selectCustomKey(BuildContext context) async {
@@ -622,6 +633,8 @@ class EntryWidget extends StatelessWidget {
                                     ),
                                     Divider(indent: 16, endIndent: 16),
                                     IntegrationSettingsWidget(),
+                                    Divider(indent: 16, endIndent: 16),
+                                    EntrySshSectionWidget(),
                                     Divider(indent: 16, endIndent: 16),
                                     Row(
                                       children: [

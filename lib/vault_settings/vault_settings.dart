@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/generated_password_backups.dart';
+import 'package:keevault/ssh_agent/app/ssh_agent_vault_settings.dart';
 
 import 'vault_display_name.dart';
 import 'vault_kdf_settings.dart';
@@ -26,6 +27,8 @@ enum VaultSettingsField {
   placeholdersEnabled,
   backupGeneratedPasswords,
   kdf,
+  sshAlwaysConfirm,
+  sshDefaultApproval,
 }
 
 /// The limits and defaults of the history settings, and the normalisation of stored values
@@ -119,6 +122,8 @@ class VaultSettings {
     required this.showPlaceholderOption,
     required this.backupGeneratedPasswords,
     required this.kdf,
+    this.sshAlwaysConfirm = false,
+    this.sshDefaultApproval = SshVaultApprovalDefault.eachDevice,
   }) : matchedUrlAccuracyOverrides = Map.unmodifiable(matchedUrlAccuracyOverrides);
 
   /// The vault's display name ([vaultDisplayName]). Written to both the database name and the root group's name.
@@ -158,6 +163,12 @@ class VaultSettings {
   /// The key derivation ("password security boost")
   final VaultKdfSettings kdf;
 
+  /// The SSH agent's "require confirmation for every key" vault setting ([sshAgentAlwaysConfirmSetting]). Off by default.
+  final bool sshAlwaysConfirm;
+
+  /// The SSH agent's vault-wide default approval ([sshAgentDefaultApprovalSetting]). Each device decides by default.
+  final SshVaultApprovalDefault sshDefaultApproval;
+
   /// The settings of an open vault, normalised as described on the class.
   ///
   /// The rest of the Kee browser extension settings (`rootUUID` and `displayPriorityField`) are not part of the model
@@ -178,6 +189,8 @@ class VaultSettings {
       showPlaceholderOption: browser.displayGlobalPlaceholderOption || placeholdersEnabled,
       backupGeneratedPasswords: GeneratedPasswordBackups.isEnabled(file),
       kdf: _readKdf(file),
+      sshAlwaysConfirm: sshAgentAlwaysConfirmSetting.read(file),
+      sshDefaultApproval: sshAgentDefaultApprovalSetting.read(file),
     );
   }
 
@@ -192,6 +205,8 @@ class VaultSettings {
     bool? placeholdersEnabled,
     bool? backupGeneratedPasswords,
     VaultKdfSettings? kdf,
+    bool? sshAlwaysConfirm,
+    SshVaultApprovalDefault? sshDefaultApproval,
   }) => VaultSettings(
     name: name ?? this.name,
     defaultUserName: defaultUserName ?? this.defaultUserName,
@@ -204,6 +219,8 @@ class VaultSettings {
     showPlaceholderOption: showPlaceholderOption,
     backupGeneratedPasswords: backupGeneratedPasswords ?? this.backupGeneratedPasswords,
     kdf: kdf ?? this.kdf,
+    sshAlwaysConfirm: sshAlwaysConfirm ?? this.sshAlwaysConfirm,
+    sshDefaultApproval: sshDefaultApproval ?? this.sshDefaultApproval,
   );
 
   /// [latest] with the fields that the user edited in this draft: every field of this draft that differs from [initial]
@@ -234,6 +251,10 @@ class VaultSettings {
         ? backupGeneratedPasswords
         : latest.backupGeneratedPasswords,
     kdf: kdf != initial.kdf ? kdf : latest.kdf,
+    sshAlwaysConfirm: sshAlwaysConfirm != initial.sshAlwaysConfirm ? sshAlwaysConfirm : latest.sshAlwaysConfirm,
+    sshDefaultApproval: sshDefaultApproval != initial.sshDefaultApproval
+        ? sshDefaultApproval
+        : latest.sshDefaultApproval,
   );
 
   /// The fields of this draft that cannot be saved. [initial] (the settings as [read]) lets a key derivation that is
@@ -299,6 +320,8 @@ class VaultSettings {
       if (GeneratedPasswordBackups.isEnabled(file) != next.backupGeneratedPasswords)
         VaultSettingsField.backupGeneratedPasswords,
       if (rawKdf != next.kdf) VaultSettingsField.kdf,
+      if (sshAgentAlwaysConfirmSetting.read(file) != next.sshAlwaysConfirm) VaultSettingsField.sshAlwaysConfirm,
+      if (sshAgentDefaultApprovalSetting.read(file) != next.sshDefaultApproval) VaultSettingsField.sshDefaultApproval,
     };
 
     if (changed.contains(VaultSettingsField.name)) {
@@ -343,6 +366,13 @@ class VaultSettings {
       _writeArgon2(file, next.kdf);
       meta.masterKeyChanged.setToNow();
     }
+    // Each SSH setting is a SyncedSetting, which writes only a real change (see SshAgentVaultSettings)
+    if (changed.contains(VaultSettingsField.sshAlwaysConfirm)) {
+      SshAgentVaultSettings.applyAlwaysConfirm(file, next.sshAlwaysConfirm);
+    }
+    if (changed.contains(VaultSettingsField.sshDefaultApproval)) {
+      SshAgentVaultSettings.applyDefaultApproval(file, next.sshDefaultApproval);
+    }
     return VaultSettingsChanges(changed);
   }
 
@@ -362,7 +392,9 @@ class VaultSettings {
           ) &&
           other.placeholdersEnabled == placeholdersEnabled &&
           other.backupGeneratedPasswords == backupGeneratedPasswords &&
-          other.kdf == kdf;
+          other.kdf == kdf &&
+          other.sshAlwaysConfirm == sshAlwaysConfirm &&
+          other.sshDefaultApproval == sshDefaultApproval;
 
   @override
   int get hashCode => Object.hash(
@@ -376,6 +408,8 @@ class VaultSettings {
     placeholdersEnabled,
     backupGeneratedPasswords,
     kdf,
+    sshAlwaysConfirm,
+    sshDefaultApproval,
   );
 
   // Values are deliberately left out: a name and default username are personal data

@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/config/environment_config.dart';
 import 'package:keevault/desktop/window_bounds.dart';
+import 'package:keevault/desktop/tray_controller.dart';
 import 'package:keevault/desktop/window_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeWindow implements DesktopWindow {
+  @override
+  Future<bool> isFocused() async => true;
+
   List<ScreenArea> screenAreas = const [ScreenArea(0, 0, 1920, 1080)];
   String? title;
   double? minWidth;
@@ -46,6 +50,50 @@ class _FakeWindow implements DesktopWindow {
 
   @override
   Future<void> focus() async => focused++;
+
+  int shown = 0;
+  int hidden = 0;
+  int minimized = 0;
+
+  @override
+  Future<void> show() async => shown++;
+
+  @override
+  Future<void> hide() async => hidden++;
+
+  @override
+  Future<void> minimize() async => minimized++;
+}
+
+class _FakeTray implements DesktopTray {
+  bool isAvailable = true;
+  int shows = 0;
+  int hides = 0;
+  TrayLabels? labels;
+  Future<void> Function()? open;
+  Future<void> Function()? lock;
+  Future<void> Function()? quit;
+
+  @override
+  Future<bool> get available async => isAvailable;
+
+  @override
+  Future<void> show(TrayLabels labels) async {
+    shows++;
+    this.labels = labels;
+  }
+
+  @override
+  Future<void> hide() async => hides++;
+
+  @override
+  set onOpen(Future<void> Function() callback) => open = callback;
+
+  @override
+  set onLock(Future<void> Function() callback) => lock = callback;
+
+  @override
+  set onQuit(Future<void> Function() callback) => quit = callback;
 }
 
 void main() {
@@ -292,6 +340,240 @@ void main() {
       await Future.wait([first, second]);
       expect(lockCalls, 1);
       expect(window.destroyed, 1);
+    });
+  });
+
+  group('DesktopWindowController with the tray (closing hides while the SSH agent runs)', () {
+    late _FakeWindow window;
+    late _FakeTray tray;
+    late int lockCalls;
+    late bool lockResult;
+    late bool quitAnyway;
+    late int confirmCalls;
+    late int discards;
+    late bool closesToTray;
+    late int notSavedCalls;
+    late int noticeCalls;
+    late bool dontShowAgainChoice;
+
+    DesktopWindowController make({bool withTray = true}) => DesktopWindowController(
+      window: window,
+      store: WindowBoundsStore(),
+      title: 'Kee Vault',
+      lockAndSave: () async {
+        lockCalls++;
+        return lockResult;
+      },
+      confirmQuitAnyway: () async {
+        confirmCalls++;
+        return quitAnyway;
+      },
+      discardSecrets: () async => discards++,
+      saveDelay: const Duration(milliseconds: 10),
+      closeHides: () => closesToTray,
+      tray: withTray ? tray : null,
+      trayLabels: () => const TrayLabels(tooltip: 'tip', open: 'Open', lock: 'Lock', quit: 'Quit'),
+      trayPoll: null,
+      showHideNotice: () async {
+        noticeCalls++;
+        return dontShowAgainChoice;
+      },
+      notSaved: () async => notSavedCalls++,
+    );
+
+    setUp(() {
+      window = _FakeWindow();
+      tray = _FakeTray();
+      lockCalls = 0;
+      confirmCalls = 0;
+      discards = 0;
+      notSavedCalls = 0;
+      noticeCalls = 0;
+      lockResult = true;
+      quitAnyway = false;
+      closesToTray = true;
+      dontShowAgainChoice = false;
+    });
+
+    test('the tray icon is shown on start while closing hides, with its labels', () async {
+      await make().start();
+      expect(tray.shows, 1);
+      expect(tray.labels?.open, 'Open');
+      expect(tray.hides, 0);
+    });
+
+    test('the tray icon is not shown while closing quits', () async {
+      closesToTray = false;
+      await make().start();
+      expect(tray.shows, 0);
+    });
+
+    test('close saves, locks and clears the clipboard, then hides the window and does not quit', () async {
+      await make().start();
+      await window.close!();
+      expect(lockCalls, 1);
+      expect(discards, 1);
+      expect(window.hidden, 1);
+      expect(window.minimized, 0);
+      expect(window.destroyed, 0);
+      expect(confirmCalls, 0);
+    });
+
+    test('close minimises instead of hiding when the tray icon is not available', () async {
+      tray.isAvailable = false;
+      await make().start();
+      await window.close!();
+      expect(lockCalls, 1);
+      expect(discards, 1);
+      expect(window.hidden, 0);
+      expect(window.minimized, 1);
+      expect(window.destroyed, 0);
+    });
+
+    test('close minimises when there is no tray at all', () async {
+      await make(withTray: false).start();
+      await window.close!();
+      expect(window.hidden, 0);
+      expect(window.minimized, 1);
+      expect(window.destroyed, 0);
+    });
+
+    test('close quits, as before, when closing does not hide', () async {
+      closesToTray = false;
+      await make().start();
+      await window.close!();
+      expect(lockCalls, 1);
+      expect(window.hidden, 0);
+      expect(window.minimized, 0);
+      expect(window.destroyed, 1);
+    });
+
+    test('a failed save on close keeps the window open, says why, and never offers to quit', () async {
+      lockResult = false;
+      quitAnyway = true;
+      await make().start();
+      await window.close!();
+      expect(notSavedCalls, 1);
+      expect(confirmCalls, 0, reason: 'quit anyway is not offered when hiding');
+      expect(discards, 0);
+      expect(window.hidden, 0);
+      expect(window.minimized, 0);
+      expect(window.destroyed, 0);
+      expect(window.focused, 1);
+      // a later close, once the save works, hides
+      lockResult = true;
+      await window.close!();
+      expect(window.hidden, 1);
+    });
+
+    test('an operating system quit request still quits and is not turned into a hide', () async {
+      await make().start();
+      expect(await window.quit!(), isTrue);
+      expect(lockCalls, 1);
+      expect(window.hidden, 0);
+      expect(window.destroyed, 0, reason: 'the native side ends the process when the answer is true');
+    });
+
+    test('an operating system quit request after a failed save asks, as before', () async {
+      lockResult = false;
+      quitAnyway = false;
+      await make().start();
+      expect(await window.quit!(), isFalse);
+      expect(confirmCalls, 1);
+      expect(window.hidden, 0);
+    });
+
+    test('the tray Quit runs the full quit: save, lock, and end the process', () async {
+      await make().start();
+      await tray.quit!();
+      expect(lockCalls, 1);
+      expect(window.hidden, 0);
+      expect(window.destroyed, 1);
+    });
+
+    test('the tray Quit asks quit anyway after a failed save, and discards only when told to', () async {
+      lockResult = false;
+      quitAnyway = false;
+      await make().start();
+      await tray.quit!();
+      expect(confirmCalls, 1);
+      expect(window.destroyed, 0);
+      quitAnyway = true;
+      await tray.quit!();
+      expect(discards, 1);
+      expect(window.destroyed, 1);
+    });
+
+    test('the tray Lock saves and locks but leaves the window where it is', () async {
+      await make().start();
+      await tray.lock!();
+      expect(lockCalls, 1);
+      expect(window.hidden, 0);
+      expect(window.minimized, 0);
+      expect(window.destroyed, 0);
+      expect(discards, 0);
+    });
+
+    test('the tray Lock with a failed save shows the window and says why', () async {
+      lockResult = false;
+      await make().start();
+      await tray.lock!();
+      expect(window.focused, 1);
+      expect(notSavedCalls, 1);
+      expect(window.destroyed, 0);
+    });
+
+    test('the tray Open shows the window', () async {
+      await make().start();
+      await window.close!();
+      await tray.open!();
+      expect(window.shown, 1);
+      expect(window.focused, 1);
+    });
+
+    test('the first time the window is shown again after a hide, the explanation is shown once', () async {
+      await make().start();
+      await window.close!();
+      expect(noticeCalls, 0, reason: 'the explanation waits until the window comes back');
+      await tray.open!();
+      expect(noticeCalls, 1);
+      await window.close!();
+      await tray.open!();
+      expect(noticeCalls, 2, reason: 'without "don\'t show again" it comes back after the next hide');
+    });
+
+    test('"don\'t show again" stops the explanation for good', () async {
+      dontShowAgainChoice = true;
+      await make().start();
+      await window.close!();
+      await tray.open!();
+      expect(noticeCalls, 1);
+      await window.close!();
+      await tray.open!();
+      expect(noticeCalls, 1);
+    });
+
+    test('opening the window without a hide shows no explanation', () async {
+      await make().start();
+      await tray.open!();
+      expect(noticeCalls, 0);
+    });
+
+    test('a minimised window (no tray) does not trigger the explanation', () async {
+      tray.isAvailable = false;
+      await make().start();
+      await window.close!();
+      await tray.open!();
+      expect(noticeCalls, 0);
+    });
+
+    test('a quit request while a hide is being handled is ignored', () async {
+      await make().start();
+      final first = window.close!();
+      expect(await window.quit!(), isFalse);
+      await first;
+      expect(lockCalls, 1);
+      expect(window.destroyed, 0);
     });
   });
 

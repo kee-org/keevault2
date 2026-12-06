@@ -31,6 +31,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../logging/logger.dart';
 import 'coloured_safe_area_widget.dart';
 import 'kee/kee_settings.dart';
+import 'ssh_agent/ssh_agent_settings.dart';
 import 'web_storage_settings.dart';
 import 'dialog_utils.dart';
 import 'centered_max_width.dart';
@@ -270,6 +271,9 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
                   if (KeeVaultPlatform.isWeb) const WebStorageSettingsGroup(),
                   if (PlatformCapabilities.current.supportsKeeEventBridge) const KeeWebSettingsGroup(),
                   if (PlatformCapabilities.current.supportsKeeWebSocketServer) const KeeDesktopSettingsGroup(),
+                  if (PlatformCapabilities.current.supportsSshAgent) const SshAgentSettingsGroup(),
+                  // The web has no agent (plan D12): one line says where to get one. Shown where the Kee web settings are.
+                  if (PlatformCapabilities.current.supportsKeeEventBridge) const SshAgentWebNoteGroup(),
                   if (PlatformCapabilities.current.supportsOsAutofill)
                     SettingsGroup(
                       title: str.deviceAutoFill,

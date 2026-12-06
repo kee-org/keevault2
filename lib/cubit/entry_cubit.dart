@@ -8,6 +8,8 @@ import 'package:keevault/extension_methods.dart';
 import 'package:keevault/logging/logger.dart';
 import 'package:keevault/model/entry.dart';
 import 'package:keevault/model/field.dart';
+import 'package:keevault/ssh_agent/keeagent/keeagent_settings.dart';
+import 'package:keevault/ssh_agent/keeagent/keevault_ssh_policy.dart';
 
 import '../colors.dart';
 part 'entry_state.dart';
@@ -317,10 +319,26 @@ class EntryCubit extends Cubit<EntryState> {
     _emitLoaded(updated);
   }
 
-  void attachFile({required String fileName, required Uint8List bytes}) {
+  /// Adds an attachment and returns the name it was given (made unique within the entry).
+  KdbxKey attachFile({required String fileName, required Uint8List bytes, bool isProtected = false}) {
     final entry = (state as EntryLoaded).entry;
-    final binary = entry.createBinaryForCopy(name: fileName, bytes: bytes);
+    final binary = entry.createBinaryForCopy(name: fileName, bytes: bytes, isProtected: isProtected);
     final updated = entry.copyWith(isDirty: true, binaryMapEntries: [...entry.binaryMapEntries, binary]);
+    _emitLoaded(updated);
+    return binary.key;
+  }
+
+  /// Sets the KeeAgent settings of the entry being edited. Written to the entry on commit.
+  void setSshSettings(KeeAgentSettings settings) {
+    final entry = (state as EntryLoaded).entry;
+    final updated = entry.copyWith(isDirty: true, ssh: entry.ssh.withSettings(settings));
+    _emitLoaded(updated);
+  }
+
+  /// Sets the Kee Vault SSH policy of the entry being edited. Written to the entry on commit.
+  void setSshPolicy(KeeVaultSshPolicy policy) {
+    final entry = (state as EntryLoaded).entry;
+    final updated = entry.copyWith(isDirty: true, ssh: entry.ssh.withPolicy(policy));
     _emitLoaded(updated);
   }
 

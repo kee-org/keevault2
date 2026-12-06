@@ -1,9 +1,19 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:keevault/import/formats/bitwarden.dart';
+import 'package:keevault/import/formats/onepassword_1pux.dart';
 import 'package:keevault/import/import_batch.dart';
+import 'package:keevault/import/input/import_input.dart';
 import 'package:keevault/import/kdbx_builder.dart';
+import 'package:keevault/ssh_agent/keeagent/keeagent_settings.dart';
+import 'package:keevault/ssh_agent/keeagent/ssh_key_entry.dart';
+import 'package:keevault/ssh_agent/keys/key_file.dart';
 import 'package:xml/xml.dart';
 
 const _sourceTag = 'Imported from Test';
@@ -671,6 +681,213 @@ void main() {
       expect(second.getString(KdbxKey('KPEX_PASSKEY_USER_HANDLE')), isNull);
       expect(second.browserSettings.includeUrls, isEmpty);
       expect(_str(second, 'URL'), 'https://site.example.com');
+    });
+  });
+
+  group('SSH keys from Bitwarden and 1Password', () {
+    const vectors = 'test/ssh_agent/vectors';
+
+    String vectorText(String relative) => File('$vectors/$relative').readAsStringSync();
+
+    Uint8List vectorBytes(String relative) => File('$vectors/$relative').readAsBytesSync();
+
+    /// The manifest fingerprint of one vector file.
+    String manifestFingerprint(String file) {
+      final manifest = jsonDecode(File('$vectors/manifest.json').readAsStringSync()) as Map<String, dynamic>;
+      final files = (manifest['files'] as List).cast<Map<String, dynamic>>();
+      return files.singleWhere((f) => f['file'] == file)['fingerprint'] as String;
+    }
+
+    ImportedItem bitwardenSshItem({required String privateKey, String? publicKey, String name = 'Deploy key'}) {
+      final batch = parseBitwardenJsonData({
+        'folders': <Map<String, dynamic>>[],
+        'collections': <Map<String, dynamic>>[],
+        'items': [
+          {
+            'type': 5,
+            'name': name,
+            'notes': null,
+            'favorite': false,
+            'deletedDate': null,
+            'folderId': null,
+            'collectionIds': null,
+            'sshKey': {'privateKey': privateKey, 'publicKey': publicKey, 'keyFingerprint': null},
+          },
+        ],
+      });
+      expect(batch.items, hasLength(1));
+      return batch.items.single;
+    }
+
+    Future<ImportBatch> onePasswordSshBatch(String privateKey) {
+      final archive = Archive();
+      final data = {
+        'accounts': [
+          {
+            'attrs': {'accountName': 'Test'},
+            'vaults': [
+              {
+                'attrs': {'name': 'Personal'},
+                'items': [
+                  {
+                    'uuid': 'ssh-1',
+                    'categoryUuid': '114',
+                    'overview': {'title': 'Deploy key'},
+                    'details': {
+                      'sections': [
+                        {
+                          'title': '',
+                          'fields': [
+                            {
+                              'title': 'private key',
+                              'id': 'private_key',
+                              'value': {
+                                'sshKey': {
+                                  'metadata': {'privateKey': privateKey, 'publicKey': 'ssh-ed25519 AAAA'},
+                                },
+                              },
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      };
+      final json = utf8.encode(jsonEncode(data));
+      archive.addFile(ArchiveFile('export.data', json.length, json));
+      final bytes = Uint8List.fromList(ZipEncoder().encode(archive));
+      return parse1pux(ImportInput('export.1pux', bytes));
+    }
+
+    /// The `KeeAgent.settings` of [entry], read back.
+    KeeAgentSettings settingsOf(KdbxEntry entry) =>
+        KeeAgentSettings.fromBytes(entry.getBinary(KdbxKey(keeAgentSettingsAttachmentName))!.value);
+
+    test('an OpenSSH key from Bitwarden becomes id_ed25519, its .pub and not-yet-allowed settings', () {
+      const file = 'openssh/ed25519-256_plain';
+      final privateKey = vectorText(file);
+      final item = bitwardenSshItem(privateKey: privateKey, publicKey: 'ssh-ed25519 AAAA alice@example');
+      final result = _build(_batch([item]));
+      expect(result.issues, isEmpty);
+      final entry = _titled(result.file, 'Deploy key');
+
+      // The string fields are unchanged: the private key stays protected in its string field.
+      expect(_str(entry, 'Public key'), 'ssh-ed25519 AAAA alice@example');
+      expect(entry.getString(KdbxKey('Private key')), isA<ProtectedValue>());
+      expect(_str(entry, 'Private key'), privateKey);
+
+      final key = entry.getBinary(KdbxKey('id_ed25519'))!;
+      expect(key.isProtected, isTrue);
+      expect(key.value, vectorBytes(file), reason: 'an OpenSSH key is kept byte for byte');
+
+      final pub = entry.getBinary(KdbxKey('id_ed25519.pub'))!;
+      expect(pub.isProtected, isFalse);
+      final pubText = utf8.decode(pub.value);
+      expect(pubText, endsWith('\n'));
+      // The .pub line is `type base64-blob comment`; its fingerprint is SHA-256 of the blob, as ssh-keygen -lf shows.
+      final blob = base64.decode(pubText.trim().split(' ')[1]);
+      final fingerprint = 'SHA256:${base64.encode(sha256.convert(blob).bytes).replaceAll('=', '')}';
+      expect(fingerprint, manifestFingerprint(file));
+
+      final settingsBinary = entry.getBinary(KdbxKey(keeAgentSettingsAttachmentName))!;
+      expect(settingsBinary.isProtected, isFalse);
+      final settings = settingsOf(entry);
+      expect(settings.allowUseOfSshKey, isFalse);
+      expect(settings.addAtDatabaseOpen, isTrue);
+      expect(settings.location.selectedType, KeeAgentLocationType.attachment);
+      expect(settings.location.attachmentName, 'id_ed25519');
+    });
+
+    test('the imported entry reads as an SSH key entry: not allowed yet, with its key and .pub found', () {
+      final item = bitwardenSshItem(privateKey: vectorText('openssh/ed25519-256_plain'));
+      final entry = _titled(_build(_batch([item])).file, 'Deploy key');
+      final info = SshKeyEntryInfo.read(entry);
+      expect(info.status, SshKeyEntryStatus.notAllowed);
+      expect(info.keyAttachmentName, 'id_ed25519');
+      expect(info.keyBytes, isNotNull);
+      expect(info.publicKeySource, SshPublicKeySource.publicKeyFile);
+      expect(info.publicKeyBytes, isNotNull);
+    });
+
+    test('a PKCS#8 RSA key from 1Password is converted to OpenSSH, with the same public key', () async {
+      const file = 'pkcs8/rsa-2048_plain.pem';
+      final source = vectorText(file);
+      final batch = await onePasswordSshBatch(source);
+      expect(batch.items, hasLength(1));
+      expect(batch.issues, isEmpty);
+      final item = batch.items.single;
+      expect(item.kind, ImportItemKind.sshKey);
+
+      final result = _build(_batch([item]));
+      expect(result.issues, isEmpty);
+      final entry = _titled(result.file, 'Deploy key');
+      expect(_str(entry, 'private key'), source);
+      expect(entry.getString(KdbxKey('private key')), isA<ProtectedValue>());
+
+      final key = entry.getBinary(KdbxKey('id_rsa'))!;
+      expect(key.isProtected, isTrue);
+      final converted = utf8.decode(key.value);
+      expect(converted, startsWith('-----BEGIN OPENSSH PRIVATE KEY-----'));
+
+      final sourceParsed = parseSshKeyFile(Uint8List.fromList(utf8.encode(source)));
+      final convertedParsed = parseSshKeyFile(Uint8List.fromList(key.value));
+      expect(sourceParsed, isA<SshKeyParsed>());
+      expect(convertedParsed, isA<SshKeyParsed>());
+      final sourceKey = (sourceParsed as SshKeyParsed).key;
+      final convertedKey = (convertedParsed as SshKeyParsed).key;
+      expect(convertedParsed.format, SshKeyFileFormat.openssh);
+      expect(convertedKey.publicKey.authorizedKeysLine(), sourceKey.publicKey.authorizedKeysLine());
+      expect(
+        utf8.decode(entry.getBinary(KdbxKey('id_rsa.pub'))!.value),
+        '${sourceKey.publicKey.authorizedKeysLine()}\n',
+      );
+      expect(settingsOf(entry).location.attachmentName, 'id_rsa');
+      expect(settingsOf(entry).allowUseOfSshKey, isFalse);
+      expect(SshKeyEntryInfo.read(entry).status, SshKeyEntryStatus.notAllowed);
+    });
+
+    test('a key that does not parse leaves the string field alone and adds an issue, without key attachments', () {
+      final item = bitwardenSshItem(
+        privateKey: '-----BEGIN OPENSSH PRIVATE KEY-----\nTHIS-IS-NOT-A-REAL-KEY\n-----END OPENSSH PRIVATE KEY-----\n',
+        name: 'Broken key',
+      );
+      item.sourceId = 'item 9';
+      final result = _build(_batch([item]));
+      expect(result.issues.map((i) => (i.code, i.detail)), [(ImportIssueCodes.sshKeyNotConverted, 'item 9')]);
+      final entry = _titled(result.file, 'Broken key');
+      expect(entry.getString(KdbxKey('Private key')), isA<ProtectedValue>());
+      expect(entry.getBinary(KdbxKey('id_ed25519')), isNull);
+      expect(entry.getBinary(KdbxKey('id_ed25519.pub')), isNull);
+      expect(entry.getBinary(KdbxKey(keeAgentSettingsAttachmentName)), isNull);
+    });
+
+    test('an encrypted key needs a passphrase, so it is not converted and gets an issue', () {
+      final item = bitwardenSshItem(privateKey: vectorText('openssh/ed25519-256_aes256-ctr'));
+      final result = _build(_batch([item]));
+      expect(result.issues.map((i) => i.code), [ImportIssueCodes.sshKeyNotConverted]);
+      final entry = _titled(result.file, 'Deploy key');
+      expect(entry.getBinary(KdbxKey('id_ed25519')), isNull);
+      expect(entry.getBinary(KdbxKey(keeAgentSettingsAttachmentName)), isNull);
+    });
+
+    test('an Ed25519 PKCS#8 key needs async reading, so it is not converted and gets an issue', () {
+      final item = bitwardenSshItem(privateKey: vectorText('pkcs8/ed25519-256_plain.pem'));
+      final result = _build(_batch([item]));
+      expect(result.issues.map((i) => i.code), [ImportIssueCodes.sshKeyNotConverted]);
+      expect(_titled(result.file, 'Deploy key').getBinary(KdbxKey('id_ed25519')), isNull);
+    });
+
+    test('an sshKey item without a private key gets no conversion and no issue', () {
+      final item = bitwardenSshItem(privateKey: '', publicKey: 'ssh-ed25519 AAAA');
+      final result = _build(_batch([item]));
+      expect(result.issues, isEmpty);
+      final entry = _titled(result.file, 'Deploy key');
+      expect(entry.getBinary(KdbxKey(keeAgentSettingsAttachmentName)), isNull);
     });
   });
 }

@@ -116,6 +116,24 @@ void main() {
     });
   }
 
+  test('the SSH agent is offered on desktop only', () {
+    expect(caps(isWindows: true).supportsSshAgent, isTrue);
+    expect(caps(isMacOS: true).supportsSshAgent, isTrue);
+    expect(caps(isLinux: true).supportsSshAgent, isTrue);
+    expect(caps(isWeb: true).supportsSshAgent, isFalse);
+    expect(caps(isAndroid: true).supportsSshAgent, isFalse);
+    expect(caps(isIOS: true).supportsSshAgent, isFalse);
+  });
+
+  test('the Pageant transports are offered on Windows only', () {
+    expect(caps(isWindows: true).supportsPageant, isTrue);
+    expect(caps(isMacOS: true).supportsPageant, isFalse);
+    expect(caps(isLinux: true).supportsPageant, isFalse);
+    expect(caps(isWeb: true).supportsPageant, isFalse);
+    expect(caps(isAndroid: true).supportsPageant, isFalse);
+    expect(caps(isIOS: true).supportsPageant, isFalse);
+  });
+
   group('secondary click', () {
     test('mouse platforms use right-click, touch-only platforms keep long press', () {
       expect(caps(isWeb: true).supportsSecondaryClick, isTrue);

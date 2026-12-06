@@ -98,10 +98,24 @@ class _ManagedWindow with WindowListener implements DesktopWindow {
       KeeVaultPlatform.isMacOS ? _lifecycleChannel.invokeMethod<void>('quit') : windowManager.destroy();
 
   @override
+  Future<bool> isFocused() => windowManager.isFocused();
+
+  @override
   Future<void> focus() async {
     await windowManager.show();
     await windowManager.focus();
   }
+
+  // macOS: hiding keeps the app running and its Dock icon (the window is not closed). A click on the Dock icon does not
+  // bring the window back by itself, so the tray menu's Open item is the way back (see tray_platform_native.dart).
+  @override
+  Future<void> show() => windowManager.show();
+
+  @override
+  Future<void> hide() => windowManager.hide();
+
+  @override
+  Future<void> minimize() => windowManager.minimize();
 
   @override
   void onWindowClose() {

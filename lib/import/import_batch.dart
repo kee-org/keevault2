@@ -105,6 +105,10 @@ abstract final class ImportIssueCodes {
   static const formFillProfiles = 'formFillProfiles';
   static const largeAttachments = 'largeAttachments';
   static const controlCharsRemoved = 'controlCharsRemoved';
+
+  /// An sshKey item's private key could not be converted to a KeeAgent key (encrypted, unsupported, or needs async
+  /// reading). The string field is still imported. The detail is the item's sourceId.
+  static const sshKeyNotConverted = 'sshKeyNotConverted';
 }
 
 /// One item from a source file, in a neutral form that holds only plain Dart data.

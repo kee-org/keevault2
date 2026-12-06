@@ -10,6 +10,7 @@ import 'package:keevault/argon2_params.dart';
 import 'package:keevault/autofill_matching.dart';
 import 'package:keevault/extension_methods.dart';
 import 'package:keevault/urls.dart';
+import 'package:keevault/ssh_agent/app/ssh_agent_vault_settings.dart';
 import 'package:keevault/vault_settings/vault_settings.dart';
 import 'package:public_suffix/public_suffix.dart';
 
@@ -67,6 +68,10 @@ Future<void> main() async {
         expect(line, isNot(contains('dart:io')), reason: file.path);
         expect(line, isNot(contains('dart:isolate')), reason: file.path);
         expect(line, isNot(contains('package:flutter')), reason: file.path);
+        expect(line, isNot(contains('package:material_ui')), reason: file.path);
+        expect(line, isNot(contains('flutter_settings_screens')), reason: file.path);
+        // The SSH agent's device settings file imports Flutter; the vault-wide settings live in a plain Dart file
+        expect(line, isNot(contains('ssh_agent_settings.dart')), reason: file.path);
         expect(line, isNot(contains('extension_methods')), reason: file.path);
       }
     }
@@ -840,6 +845,8 @@ Future<void> main() async {
         placeholdersEnabled: true,
         backupGeneratedPasswords: true,
         kdf: _cheapKdf,
+        sshAlwaysConfirm: true,
+        sshDefaultApproval: SshVaultApprovalDefault.neverAsk,
       );
       final changes = _apply(file, next);
       expect(changes.fields, VaultSettingsField.values.toSet());

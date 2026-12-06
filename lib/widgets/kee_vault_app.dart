@@ -64,6 +64,9 @@ import '../config/app.dart';
 import '../config/router.dart';
 import '../config/routes.dart';
 import '../desktop/quit_lock.dart';
+import '../desktop/tray_controller.dart';
+import '../desktop/tray_dialogs.dart';
+import '../desktop/tray_platform.dart';
 import '../files/attachment_opener.dart';
 import '../desktop/window_controller.dart';
 import '../desktop/window_platform.dart';
@@ -72,6 +75,16 @@ import '../kee_clipboard.dart';
 import '../kprpc/app/kprpc_settings.dart';
 import '../kprpc/kprpc_controller.dart';
 import 'kee/kee_scope.dart';
+import '../ssh_agent/app/key_registry.dart';
+import '../ssh_agent/app/ssh_agent_notifier.dart';
+import '../ssh_agent/app/ssh_agent_notifier_platform.dart';
+import '../ssh_agent/app/ssh_agent_settings.dart';
+import '../ssh_agent/app/vault_port_adapter.dart';
+import '../ssh_agent/crypto/ssh_signer_factory.dart';
+import '../ssh_agent/ssh_agent_controller.dart';
+import '../ssh_agent/ssh_agent_ui_delegate.dart';
+import 'ssh_agent/ssh_agent_scope.dart';
+import 'ssh_agent/ssh_agent_ui_delegate_impl.dart';
 import 'kee/kee_ui_delegate.dart';
 import 'dialog_utils.dart';
 import '../web/browser_platform.dart';
@@ -153,6 +166,7 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
     if (KeeVaultPlatform.isWeb) _initWebServices();
     if (KeeVaultPlatform.isDesktop) _initDesktopWindow();
     _scheduleKprpcInit();
+    _scheduleSshAgentInit();
     final startupLink = widget.startupLink;
     if (startupLink != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_handleStartupLink(startupLink)));
@@ -288,10 +302,40 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
       confirmQuitAnyway: _confirmQuitAnyway,
       discardSecrets: KeeClipboard.clearIfOurs,
       beforeExit: _beforeExit,
+      closeHides: _sshAgentClosesToTray,
+      tray: createDesktopTray(),
+      trayLabels: _trayLabels,
+      showHideNotice: _showTrayHideNotice,
+      notSaved: _showTrayNotSaved,
     );
     unawaited(
       controller.start().catchError((Object e, StackTrace st) => l.e('Window setup failed', error: e, stackTrace: st)),
     );
+  }
+
+  /// Closing hides the window instead of quitting while the SSH agent is enabled and "closing keeps the agent running" is on
+  /// (plan D11). Read at each close.
+  bool _sshAgentClosesToTray() {
+    if (!PlatformCapabilities.current.supportsSshAgent) return false;
+    const settings = FlutterSshAgentSettingsSource();
+    return settings.enabled && settings.closeHides;
+  }
+
+  TrayLabels _trayLabels() {
+    final str = CurrentStrings.current;
+    return TrayLabels(tooltip: str.sshAgentTrayTooltip, open: str.trayOpen, lock: str.trayLock, quit: str.trayQuit);
+  }
+
+  Future<bool> _showTrayHideNotice() async {
+    final context = widget.navigatorKey.currentState?.overlay?.context;
+    if (context == null || !context.mounted) return false;
+    return showTrayHideNotice(context);
+  }
+
+  Future<void> _showTrayNotSaved() async {
+    final context = widget.navigatorKey.currentState?.overlay?.context;
+    if (context == null || !context.mounted) return;
+    await showTrayNotSaved(context);
   }
 
   /// The KeePassRPC server for the Kee browser extension (plan section 9 K2 and K4). It starts after the first frame,
@@ -339,6 +383,66 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
     _keeController.value = controller;
   }
 
+  /// The SSH agent (plan "Wiring"). Built like the Kee connection: after the first frame, on platforms that have one. Its
+  /// listener starts only when the agent is enabled in the settings.
+  SshAgentController? _sshAgent;
+  SshAgentNotifier? _sshAgentNotifier;
+  SshKeyRegistry? _sshAgentRegistry;
+  VaultCubitSshAgentPort? _sshAgentPort;
+
+  /// The agent for the widgets (see [SshAgentScope]). Filled in once the controller has started.
+  final ValueNotifier<SshAgentController?> _sshAgentController = ValueNotifier(null);
+
+  /// Starts the SSH agent after the first frame that has the navigator (the same wait as [_scheduleKprpcInit]).
+  void _scheduleSshAgentInit() {
+    if (!PlatformCapabilities.current.supportsSshAgent) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _sshAgent != null) return;
+      final context = widget.navigatorKey.currentState?.overlay?.context;
+      if (context == null || !context.mounted) {
+        _scheduleSshAgentInit();
+        return;
+      }
+      unawaited(_initSshAgent(context));
+    });
+  }
+
+  Future<void> _initSshAgent(BuildContext context) async {
+    final notifier = _sshAgentNotifier = createSshAgentNotifier(
+      focusWindow: () async => _desktopWindow?.window.focus(),
+    );
+    final delegate = SshAgentUiDelegateImpl(
+      navigatorKey: widget.navigatorKey,
+      window: _desktopWindow?.window,
+      notifier: notifier,
+    );
+    final port = _sshAgentPort = VaultCubitSshAgentPort(
+      vaultCubit: BlocProvider.of<VaultCubit>(context),
+      entryCubit: entryCubit,
+      ui: SshAgentDelegateActions(delegate),
+    );
+    // The native signer when its library loads and passes the known-answer self-test, else the Dart one (plan D6).
+    final signer = await createSshSigner();
+    if (!mounted) {
+      port.dispose();
+      return;
+    }
+    final registry = _sshAgentRegistry = SshKeyRegistry(port: port, signer: signer);
+    final controller = _sshAgent = SshAgentController(
+      port: port,
+      registry: registry,
+      delegate: delegate,
+      settings: const FlutterSshAgentSettingsSource(),
+    );
+    try {
+      await controller.start();
+    } catch (e, st) {
+      l.e('The SSH agent could not start', error: e, stackTrace: st);
+    }
+    if (!mounted) return;
+    _sshAgentController.value = controller;
+  }
+
   /// Saves any changes locally and locks the vault before the process ends (see [lockForQuit]).
   Future<bool> _lockForQuit() => lockForQuit(
     autoLock: _autoLock,
@@ -356,6 +460,7 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
   /// removed. A quit that the user cancels never gets here, so the extension is not told of an exit that does not happen.
   Future<void> _beforeExit() async {
     _kprpc?.notifyExiting();
+    await _sshAgent?.notifyExiting();
     await AttachmentOpener.instance.deleteTemporaryCopies();
   }
 
@@ -422,6 +527,11 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
     _tabCoordinator?.dispose();
     _kprpc?.dispose();
     _keeController.dispose();
+    _sshAgent?.dispose();
+    _sshAgentRegistry?.dispose();
+    _sshAgentPort?.dispose();
+    _sshAgentNotifier?.dispose();
+    _sshAgentController.dispose();
     _desktopWindow?.dispose();
     _startupLinkHandler?.dispose();
     if (KeeVaultPlatform.isAndroid) unawaited(_receiveIntentSubscription?.cancel());
@@ -597,12 +707,15 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
                       // This prevents third-party dependency runtime crashes. TODO: Review in mid-2027.
                       final bridged = KeeControllerScope(
                         holder: _keeController,
-                        child: KeeVaultPlatform.isWindows
-                            ? WindowThemeSync(
-                                mode: appSettingsState.themeMode,
-                                child: MaterialUiCompatibilityBridge(child: child!),
-                              )
-                            : MaterialUiCompatibilityBridge(child: child!),
+                        child: SshAgentScope(
+                          holder: _sshAgentController,
+                          child: KeeVaultPlatform.isWindows
+                              ? WindowThemeSync(
+                                  mode: appSettingsState.themeMode,
+                                  child: MaterialUiCompatibilityBridge(child: child!),
+                                )
+                              : MaterialUiCompatibilityBridge(child: child!),
+                        ),
                       );
                       // Toasts are at most 1000 wide. Narrower windows keep the default snack bar layout.
                       // The Theme is there at every width: the tree above the navigator must keep its shape when the

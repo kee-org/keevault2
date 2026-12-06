@@ -11,9 +11,10 @@ const runtime = 'org.gnome.Platform';
 const sdk = 'org.gnome.Sdk';
 const runtimeVersion = '49';
 
-/// Exactly the permissions of the plan (section 12.2): network, Wayland with an X11 fallback, shared IPC and GPU for rendering, the
-/// screensaver names and logind for the "lock when the screen locks" signal. File dialogs need nothing extra: they go through the
-/// xdg-desktop-portal, which every sandboxed app can reach.
+/// Exactly the permissions of the plan (section 12.2), plus the tray's StatusNotifierWatcher name (stage 2F): network,
+/// Wayland with an X11 fallback, shared IPC and GPU for rendering, the screensaver names and logind for the "lock when the
+/// screen locks" signal. File dialogs need nothing extra: they go through the xdg-desktop-portal, which every sandboxed app
+/// can reach.
 const finishArgs = [
   '--share=network',
   '--socket=wayland',
@@ -22,6 +23,8 @@ const finishArgs = [
   '--device=dri',
   '--talk-name=org.freedesktop.ScreenSaver',
   '--talk-name=org.gnome.ScreenSaver',
+  // The tray icon (plan D11): a StatusNotifierItem is registered with this name's host (KDE, GNOME with AppIndicator)
+  '--talk-name=org.kde.StatusNotifierWatcher',
   '--system-talk-name=org.freedesktop.login1',
 ];
 

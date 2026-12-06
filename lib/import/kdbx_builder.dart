@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
 import 'package:kdbx/kdbx.dart';
@@ -6,6 +8,10 @@ import 'package:keevault/import/import_batch.dart';
 import 'package:keevault/import/mapping/otp.dart';
 import 'package:keevault/import/mapping/text_clean.dart';
 import 'package:keevault/import/mapping/urls.dart';
+import 'package:keevault/ssh_agent/keeagent/keeagent_settings.dart';
+import 'package:keevault/ssh_agent/keys/key_file.dart';
+import 'package:keevault/ssh_agent/keys/key_type.dart';
+import 'package:keevault/ssh_agent/keys/openssh_key.dart';
 
 /// The in-memory file built from a batch, plus the warnings found while building it.
 ///
@@ -97,6 +103,15 @@ class _Past {
   const _Past(this.password, this.time);
 }
 
+/// A binary to store on the entry. Key files are protected, as KeeAgent expects; the rest are not.
+class _Binary {
+  final String name;
+  final Uint8List bytes;
+  final bool protected;
+
+  const _Binary(this.name, this.bytes, {required this.protected});
+}
+
 /// Everything about one item that is the same for the entry and its history copies.
 class _Prepared {
   final String title;
@@ -112,6 +127,9 @@ class _Prepared {
   final List<_Past> history;
   final List<ImportedAttachment> attachments;
 
+  /// KeeAgent's form of an SSH key (key file, .pub and settings), made from an sshKey item's private key.
+  final List<_Binary> keyFiles;
+
   const _Prepared({
     required this.title,
     required this.strings,
@@ -125,6 +143,7 @@ class _Prepared {
     required this.modified,
     required this.history,
     required this.attachments,
+    required this.keyFiles,
   });
 
   /// The copy used for a second or later passkey: the same title (numbered), username, URLs, icon, tags and times, and
@@ -148,6 +167,7 @@ class _Prepared {
     modified: modified,
     history: const [],
     attachments: const [],
+    keyFiles: const [],
   );
 }
 
@@ -190,6 +210,10 @@ class _Builder {
       _attachmentBytes += attachment.bytes.length;
       final name = _text(attachment.name).trim();
       entry.createBinary(isProtected: false, name: name.isEmpty ? 'attachment' : name, bytes: attachment.bytes);
+    }
+    for (final file in p.keyFiles) {
+      _attachmentBytes += file.bytes.length;
+      entry.createBinary(isProtected: file.protected, name: file.name, bytes: file.bytes);
     }
 
     // KeePassXC holds one passkey per entry, so the first stays here and each further one gets its own entry.
@@ -272,6 +296,7 @@ class _Builder {
     if (notesText.isNotEmpty) strings.add(_Str(KdbxKeyCommon.NOTES, notesText, _protection.notes));
 
     final usedNames = {for (final name in _standardFieldNames) name.toLowerCase()};
+    String? sshPrivateKey;
     final rawOtp = item.otp == null ? '' : _text(item.otp!);
     if (rawOtp.trim().isNotEmpty) {
       final otp = normaliseOtp(rawOtp, issuer: title, account: username, fallbackHost: host);
@@ -292,6 +317,9 @@ class _Builder {
       final name = _allocateName(_text(field.name).trim(), usedNames);
       final protected = field.protected || _looksSecret(name);
       strings.add(_Str(KdbxKey(name), value, protected));
+      if (item.kind == ImportItemKind.sshKey && sshPrivateKey == null && _isPrivateKeyField(field.name)) {
+        sshPrivateKey = value;
+      }
     }
 
     final modified = item.modified?.toUtc() ?? _now;
@@ -310,8 +338,62 @@ class _Builder {
       modified: modified,
       history: _historyOf(item, modified),
       attachments: item.attachments,
+      keyFiles: sshPrivateKey == null
+          ? const []
+          : _keeAgentFiles(item, sshPrivateKey, {for (final a in item.attachments) _text(a.name).trim().toLowerCase()}),
     );
   }
+
+  /// The KeeAgent form of the private key of an sshKey item: the key file (`id_<type>`), its public key
+  /// (`id_<type>.pub`) and the `KeeAgent.settings` that point at the key. The entry is offered to the agent only once
+  /// the user allows it, so `AllowUseOfSshKey` is false.
+  ///
+  /// Only keys that parse without a passphrase and without asynchronous work are converted (Bitwarden and 1Password
+  /// export OpenSSH keys, which always parse this way). Anything else keeps the string field only and adds an issue.
+  /// [takenNames] are the attachment names already on the item, lower case.
+  List<_Binary> _keeAgentFiles(ImportedItem item, String privateKeyText, Set<String> takenNames) {
+    final bytes = Uint8List.fromList(utf8.encode(privateKeyText));
+    final parsed = parseSshKeyFile(bytes);
+    if (parsed is! SshKeyParsed) {
+      _issues.add(ImportIssue(ImportIssueCodes.sshKeyNotConverted, detail: item.sourceId));
+      return const [];
+    }
+    final key = parsed.key;
+    try {
+      final typeName = _keeAgentKeyTypeName(key.type);
+      if (typeName == null) {
+        _issues.add(ImportIssue(ImportIssueCodes.sshKeyNotConverted, detail: item.sourceId));
+        return const [];
+      }
+      final name = 'id_$typeName';
+      final publicName = '$name.pub';
+      if ({
+        name,
+        publicName,
+        keeAgentSettingsAttachmentName.toLowerCase(),
+      }.any((n) => takenNames.contains(n.toLowerCase()))) {
+        _issues.add(ImportIssue(ImportIssueCodes.sshKeyNotConverted, detail: item.sourceId));
+        return const [];
+      }
+      // An OpenSSH file is kept exactly as the source wrote it. Other formats are written as unencrypted OpenSSH.
+      final keyFile = parsed.format == SshKeyFileFormat.openssh ? bytes : writeOpenSshPrivateKey(key);
+      final publicKeyFile = Uint8List.fromList(utf8.encode('${key.publicKey.authorizedKeysLine()}\n'));
+      final settings = KeeAgentSettings(
+        location: KeeAgentLocation(selectedType: KeeAgentLocationType.attachment, attachmentName: name),
+      ).toBytes();
+      return [
+        _Binary(name, keyFile, protected: true),
+        _Binary(publicName, publicKeyFile, protected: false),
+        _Binary(keeAgentSettingsAttachmentName, settings, protected: false),
+      ];
+    } finally {
+      key.wipe();
+    }
+  }
+
+  /// True for the field that holds an sshKey item's private key. Parsers name it "Private key" (Bitwarden) or after the
+  /// 1Password field title, which contains the same words.
+  bool _isPrivateKeyField(String name) => name.toLowerCase().contains('private key');
 
   /// Sets everything except the times. Each call to a setter modifies the entry, which resets
   /// `lastModificationTime`, so the times are set last by the caller.
@@ -442,6 +524,14 @@ class _Builder {
     return _issues;
   }
 }
+
+/// The part of a KeeAgent attachment name after `id_`, for a supported key type. Null for anything else.
+String? _keeAgentKeyTypeName(SshKeyType type) => switch (type) {
+  SshKeyType.ed25519 => 'ed25519',
+  SshKeyType.rsa => 'rsa',
+  SshKeyType.ecdsaP256 || SshKeyType.ecdsaP384 || SshKeyType.ecdsaP521 => 'ecdsa',
+  _ => null,
+};
 
 List<String> _unique(Iterable<String> values) {
   final out = <String>[];

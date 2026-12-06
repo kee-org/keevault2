@@ -83,3 +83,6 @@ android/build/
 
 # Marketing demo data, embedded by tool/marketing/patrol.sh (private to kee-marketing)
 integration_test/marketing_demo_data.g.dart
+
+# SSH agent native signer build output
+/native/kv_ssh_crypto/target/
