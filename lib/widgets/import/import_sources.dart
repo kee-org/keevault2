@@ -64,7 +64,7 @@ String importIssueMessage(S s, ImportIssue issue) {
     case ImportIssueCodes.skippedUnsupported:
       return s.importIssueSkippedUnsupported;
     case ImportIssueCodes.passkeyKept:
-      return s.importIssuePasskeyKept;
+      return s.importIssuePasskeyKeptKeeCanUse;
     case ImportIssueCodes.steamOtp:
       return s.importIssueSteamOtp;
     case ImportIssueCodes.iosAppDropped:

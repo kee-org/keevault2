@@ -78,13 +78,15 @@ class KprpcWriteQueue {
   /// [entryUuid] is the entry the change is about (32 upper-case hex), or null for a change to no entry in particular.
   /// Throws [KprpcMethodException] when the vault stays busy, the entry stays in an unsaved edit, or no vault is open.
   /// Whatever [apply] throws is passed on unchanged.
-  Future<T> run<T>({required String? entryUuid, required Future<T> Function() apply}) {
-    final result = _tail.then((_) => _runWhenReady(entryUuid, apply));
+  ///
+  /// [busyWait], when given, replaces [busyTimeout] for this write only (the durable passkey write waits 20 s).
+  Future<T> run<T>({required String? entryUuid, required Future<T> Function() apply, Duration? busyWait}) {
+    final result = _tail.then((_) => _runWhenReady(entryUuid, apply, busyWait ?? busyTimeout));
     _tail = result.then<void>((_) {}, onError: (Object _) {});
     return result;
   }
 
-  Future<T> _runWhenReady<T>(String? entryUuid, Future<T> Function() apply) async {
+  Future<T> _runWhenReady<T>(String? entryUuid, Future<T> Function() apply, Duration busyTimeout) async {
     while (true) {
       final idle = await _waitUntil(() => signals.isLocked || !signals.isBusy, busyTimeout);
       if (!idle) throw const KprpcMethodException(kprpcVaultBusyMessage);

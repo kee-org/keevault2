@@ -19,14 +19,21 @@ import 'package:keevault/kprpc/dto/light_entry2.dart';
 import 'package:keevault/kprpc/matching/kprpc_entry_config.dart';
 import 'package:keevault/kprpc/matching/kprpc_matcher.dart';
 import 'package:keevault/kprpc/matching/match_accuracy.dart';
+import 'package:keevault/kprpc/passkeys/passkey_removal.dart';
 import 'package:keevault/kprpc/placeholders/placeholder_resolver.dart';
 import 'package:keevault/kprpc/service/hibp_status.dart';
 import 'package:keevault/kprpc/service/kprpc_entry_configuration.dart';
+import 'package:keevault/kprpc/service/secret_field_guard.dart';
 import 'package:keevault/kprpc/service/vault_port.dart';
 
 /// What the client asked for, from its features (the same checks as KeePassRPC's `ClientMetadata.Features`).
 class KprpcDtoOptions {
-  const KprpcDtoOptions({required this.iconReferences, required this.entryClientMatchers, required this.iconSet1});
+  const KprpcDtoOptions({
+    required this.iconReferences,
+    required this.entryClientMatchers,
+    required this.iconSet1,
+    this.passkeys = false,
+  });
 
   /// `KPRPC_FEATURE_ICON_REFERENCES`: icons are sent as an index or a custom icon id, not as base64.
   final bool iconReferences;
@@ -36,6 +43,10 @@ class KprpcDtoOptions {
 
   /// `KPRPC_FEATURE_ICON_SET_1`: the client knows standard icons 0 to 67 already.
   final bool iconSet1;
+
+  /// The client has `KPRPC_FEATURE_PASSKEYS` and the server offers passkeys, so full entries carry the `passkey`
+  /// summary.
+  final bool passkeys;
 }
 
 /// The uuid of a KDBX object as KeePassRPC writes it: 32 upper-case hex characters.
@@ -182,21 +193,18 @@ class KprpcVaultMapper {
     final dbDefaultEnabled = _dbPlaceholdersEnabled;
     for (final field in conf.fields ?? const <Field>[]) {
       final ffValue = _valueOfField(entry, field);
-      final derefValue = _placeholdersEnabled(field, dbDefaultEnabled)
-          ? _placeholders.dereference(ffValue, entry)
-          : ffValue;
       if (ffValue.isNotEmpty) {
         fields.add(
           ResolvedField(
             uuid: field.uuid,
             name: field.name,
             valuePath: field.valuePath,
-            value: field.value,
+            value: _rawValueOut(entry, field.value),
             page: field.page,
             type: field.type,
             placeholderHandling: field.placeholderHandling,
             matcherConfigs: field.matcherConfigs ?? <FieldMatcherConfig>[],
-            resolvedValue: derefValue,
+            resolvedValue: _resolvedValueOf(entry, field, ffValue, dbDefaultEnabled),
           ),
         );
       }
@@ -219,10 +227,12 @@ class KprpcVaultMapper {
       expiryTime: _expiryOf(entry),
       passwordLeaked: hibp.leaked,
       passwordLeakCount: hibp.count,
+      passkey: options.passkeys ? passkeySummaryOf(entry) : null,
     );
   }
 
-  /// `GetEntry2FromPwEntry`, light form: the URLs, the title, and the username of the entry's UserName field.
+  /// `GetEntry2FromPwEntry`, light form: the URLs, the title, the username of the entry's UserName field, and the
+  /// passkey summary when [KprpcDtoOptions.passkeys] is set (the same gate as the full form).
   LightEntry2 lightEntry(k.KdbxEntry entry, {required KprpcDtoOptions options}) {
     final conf = configOf(entry);
     final urls = <String>[];
@@ -238,9 +248,7 @@ class KprpcVaultMapper {
       final ffValue = _valueOfField(entry, field);
       final name = field.name;
       usernameName = (name != null && name.trim().isNotEmpty) ? name : 'username';
-      usernameValue = _placeholdersEnabled(field, dbDefaultEnabled)
-          ? _placeholders.dereference(ffValue, entry)
-          : ffValue;
+      usernameValue = _resolvedValueOf(entry, field, ffValue, dbDefaultEnabled);
     }
 
     final hibp = _hibpStatusOf(entry);
@@ -255,6 +263,7 @@ class KprpcVaultMapper {
       expiryTime: _expiryOf(entry),
       passwordLeaked: hibp.leaked,
       passwordLeakCount: hibp.count,
+      passkey: options.passkeys ? passkeySummaryOf(entry) : null,
     );
   }
 
@@ -377,12 +386,30 @@ class KprpcVaultMapper {
         (handling == PlaceholderHandling.defaultHandling && dbDefaultEnabled);
   }
 
-  /// `ffValue`: the literal value for `.`, else the raw string named by the value path. Not dereferenced.
+  /// `ffValue`: the literal value for `.`, else the raw string named by the value path. Not dereferenced. A passkey
+  /// private key is never read, so a field whose path names one is empty and is left out.
   String _valueOfField(k.KdbxEntry entry, Field field) {
     final path = field.valuePath;
     if (path == null) return '';
+    if (isPrivateKeyFieldName(path)) return '';
     if (path == '.') return field.value ?? '';
     return _stringOf(entry, path);
+  }
+
+  /// The `resolvedValue` of a field: [ffValue] dereferenced when the field's placeholders are enabled, then checked for
+  /// passkey private keys. A template that names a private key is not resolved at all, and gives ''.
+  String _resolvedValueOf(k.KdbxEntry entry, Field field, String ffValue, bool dbDefaultEnabled) {
+    if (templateMentionsPrivateKey(ffValue)) return '';
+    final value = _placeholdersEnabled(field, dbDefaultEnabled) ? _placeholders.dereference(ffValue, entry) : ffValue;
+    return filterOutput(entry, value);
+  }
+
+  /// The `value` of a field as sent (the template of a `.` field, for instance). Same rules as [_resolvedValueOf],
+  /// without the placeholders.
+  String? _rawValueOut(k.KdbxEntry entry, String? value) {
+    if (value == null) return null;
+    if (templateMentionsPrivateKey(value)) return '';
+    return filterOutput(entry, value);
   }
 
   // ---- Expiry, recycle bin, uuids -------------------------------------------------------------------------------------
@@ -414,8 +441,13 @@ class KprpcVaultMapper {
 
   String _stringOf(k.KdbxEntry entry, String key) => entry.getString(k.KdbxKey(key))?.getText() ?? '';
 
-  k.KdbxGroup _resolveHomeGroup() {
-    final rootUuid = _settings?.rootUUID;
+  k.KdbxGroup _resolveHomeGroup() => keeHomeGroupOf(file);
+
+  /// `GetRootPwGroup` for [file]: the group named by `RootUUID` in its `KeePassRPC.Config`, or the root group when there
+  /// is none. Throws [KprpcMatchException] when the named group is missing or in the recycle bin. Shared with the
+  /// passkey store, which uses the same default group as AddEntry.
+  static k.KdbxGroup keeHomeGroupOf(k.KdbxFile file) {
+    final rootUuid = _browserSettingsOf(file)?.rootUUID;
     final root = file.body.rootGroup;
     if (rootUuid == null || rootUuid.trim().isEmpty || rootUuid.length != 32) return root;
 

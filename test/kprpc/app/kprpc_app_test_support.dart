@@ -326,13 +326,17 @@ class RecordingUiDelegate implements KprpcUiDelegate {
 }
 
 class FakeKprpcSettings implements KprpcSettingsSource {
-  FakeKprpcSettings({this.serverEnabled = true, this.serverPort = kprpcServerPortDefault});
+  FakeKprpcSettings({this.serverEnabled = true, this.serverPort = kprpcServerPortDefault, this.passkeysEnabled = true});
 
   @override
   bool serverEnabled;
 
   @override
   int serverPort;
+
+  /// The passkey setting (plan P4.4). Tests turn it off to check the advertisement and PASSKEY_DISABLED.
+  @override
+  bool passkeysEnabled;
 }
 
 // ---- Storage and key store ---------------------------------------------------------------------------------------

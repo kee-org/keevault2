@@ -10,6 +10,9 @@ import 'kee_addon_bridge.dart';
 /// null when nothing is sent back (a notification). The coordinator passes the dispatcher with `KprpcSessionKind.event`.
 typedef KprpcRequestHandler = Future<String?> Function(String request, List<String> clientFeatures);
 
+/// The default feature list of the event session (the list in `kprpc_features.dart`).
+List<String> _defaultEventFeatures() => eventFeaturesOffered;
+
 /// What the toolbar and settings show about the Kee extension (plan K2 step 3).
 enum KeeConnectionState {
   /// Another tab holds the active-tab lock, so this tab does not talk to the extension.
@@ -52,7 +55,12 @@ class KprpcEventSession {
     required this.buildSignal,
     required this.heartbeat,
     this.notDetectedTimeout = const Duration(seconds: 3),
-  });
+    List<String> Function()? featuresOffered,
+  }) : _featuresOffered = featuresOffered ?? _defaultEventFeatures;
+
+  /// The features sent to the extension after it connects. Read each time, so a change to the passkey setting applies
+  /// from the next connection.
+  final List<String> Function() _featuresOffered;
 
   final KeeAddonBridge bridge;
   final KprpcRequestHandler handleRequest;
@@ -176,7 +184,7 @@ class KprpcEventSession {
     _set(KeeConnectionState.enabled);
     final tokens = _tokenMessage;
     if (tokens != null) bridge.sendToAddon({'tokens': tokens});
-    bridge.sendToAddon({'features': eventFeaturesOffered});
+    bridge.sendToAddon({'features': _featuresOffered()});
   }
 
   void _onNotDetected() {

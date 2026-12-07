@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:keevault/model/entry.dart' show isPasskeyStringName;
 import 'package:keevault/model/search_options.dart';
 
 import '../colors.dart';
@@ -145,8 +146,11 @@ class FilterCubit extends Cubit<FilterState> {
   }
 
   bool matchEntryVersion(KdbxEntry entry, SearchOptions opts, bool Function(String) compare) {
+    // KPEX_PASSKEY* values (passkey data, including the private key) are never searched
     for (var mapEntry in entry.stringEntries.where(
-      (me) => !['KPRPC JSON', 'TOTP Seed', 'TOTP Settings', 'OTPAuth'].contains(me.key.key),
+      (me) =>
+          !['KPRPC JSON', 'TOTP Seed', 'TOTP Settings', 'OTPAuth'].contains(me.key.key) &&
+          !isPasskeyStringName(me.key.key),
     )) {
       if (mapEntry.key == KdbxKeyCommon.USER_NAME) {
         if (opts.username && compare(mapEntry.value!.getText())) {

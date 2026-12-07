@@ -38,10 +38,12 @@ import 'package:keevault/kprpc/dto/icon.dart';
 import 'package:keevault/kprpc/jsonrpc/dispatcher.dart';
 import 'package:keevault/kprpc/kprpc_features.dart';
 import 'package:keevault/kprpc/matching/kprpc_matcher.dart';
+import 'package:keevault/kprpc/passkeys/passkey_feature.dart';
 import 'package:keevault/kprpc/service/custom_password_generator.dart';
 import 'package:keevault/kprpc/service/custom_password_profile.dart';
 import 'package:keevault/kprpc/service/kdbx_to_dto.dart';
 import 'package:keevault/kprpc/service/kprpc_entry_configuration.dart';
+import 'package:keevault/kprpc/service/kprpc_passkeys.dart';
 import 'package:keevault/kprpc/service/kprpc_writes.dart';
 import 'package:keevault/kprpc/service/vault_port.dart';
 import 'package:keevault/logging/logger.dart';
@@ -77,6 +79,7 @@ class KprpcService {
     required List<String> standardIconsBase64,
     this.suffixRules,
     KprpcUuidGenerator? uuidGenerator,
+    KprpcPasskeyGate? passkeys,
   }) : _standardIcons = List<String>.unmodifiable(standardIconsBase64),
        _uuidGenerator = uuidGenerator ?? kprpcRandomUuid {
     _writer = KprpcEntryWriter(
@@ -85,7 +88,15 @@ class KprpcService {
       uuidGenerator: _uuidGenerator,
       suffixRules: suffixRules,
     );
+    // Passkeys are on unless the caller gates them (the controller does, from the setting and the self-test).
+    _passkeys = KprpcPasskeyMethods(
+      port,
+      suffixRules: suffixRules,
+      gate: passkeys ?? KprpcPasskeyGate.defaults(enabled: _passkeysEnabledByDefault),
+    );
   }
+
+  static bool _passkeysEnabledByDefault() => true;
 
   /// The app side of the service.
   final KprpcVaultPort port;
@@ -96,6 +107,7 @@ class KprpcService {
   final List<String> _standardIcons;
   final KprpcUuidGenerator _uuidGenerator;
   late final KprpcEntryWriter _writer;
+  late final KprpcPasskeyMethods _passkeys;
 
   k.KdbxFile? _iconCacheFile;
   KprpcIconCache _iconCache = KprpcIconCache();
@@ -129,6 +141,7 @@ class KprpcService {
       ..register('UpdateEntry', _updateEntry, parameterCount: 4)
       ..register('GetAddonSettings', _getAddonSettings, parameterCount: 0)
       ..register('UpdateAddonSettings', _updateAddonSettings, parameterCount: 2);
+    _passkeys.registerOn(dispatcher);
     for (final name in _dtoV1Methods) {
       dispatcher.register(name, _refuseDtoV1);
     }
@@ -547,6 +560,7 @@ class KprpcService {
       iconReferences: context.hasFeature(kprpcFeatureIconReferences),
       entryClientMatchers: context.hasFeature(kprpcFeatureEntryClientMatchers),
       iconSet1: context.hasFeature(kprpcFeatureIconSet1),
+      passkeys: context.hasFeature(kprpcFeaturePasskeys) && _passkeys.gate.offered,
     );
   }
 

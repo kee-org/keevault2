@@ -949,6 +949,118 @@ const List<KprpcServiceGoldenCase> kprpcServiceGoldenCases = [
     features: ['KPRPC_FEATURE_DTO_V2'],
     vaults: ['kprpc-main.kdbx'],
   ),
+  (
+    file: 'passkey-01-capabilities.json',
+    method: 'GetPasskeyCapabilities',
+    params: '[]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-02-find-rp-all.json',
+    method: 'FindPasskeys',
+    params: '[{"rpId":"example.com","origin":"https://example.com","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx"}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-03-find-credential-ids.json',
+    method: 'FindPasskeys',
+    params: '[{"rpId":"example.com","origin":"https://example.com","credentialIds":["oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8"],"dbFileName":""}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-04-find-rp-without-passkeys.json',
+    method: 'FindPasskeys',
+    params: '[{"rpId":"nopasskey.example.org","origin":"https://nopasskey.example.org","dbFileName":""}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-05-create-new-entry.json',
+    method: 'CreatePasskey',
+    params: '[{"requestId":"UgUAAAAAAAAAAAAAAAAAAA","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx","parentGroupUuid":"6BBD99887E58E96909FF59699AB45CB7","rpId":"create.example.com","rpName":"Create Example","userHandle":"FRYX","userName":"new-user","userDisplayName":"New User","origin":"https://create.example.com","challenge":"QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8","clientDataJson":"{\\"type\\":\\"webauthn.create\\",\\"challenge\\":\\"QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8\\",\\"origin\\":\\"https://create.example.com\\",\\"crossOrigin\\":false}","excludeCredentialIds":[],"uv":"preferred"}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-06-create-existing-entry.json',
+    method: 'CreatePasskey',
+    params: '[{"requestId":"UgYAAAAAAAAAAAAAAAAAAA","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx","existingEntryUuid":"09C4FDE720F1E51A600B4BE456723335","rpId":"plain.example.com","rpName":"Plain","userHandle":"AQIDBA","userName":"plain-user","userDisplayName":"Plain User","origin":"https://plain.example.com","challenge":"QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8","clientDataJson":"{\\"type\\":\\"webauthn.create\\",\\"challenge\\":\\"QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8\\",\\"origin\\":\\"https://plain.example.com\\",\\"crossOrigin\\":false}","uv":"preferred"}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-07-create-no-group.json',
+    method: 'CreatePasskey',
+    params: '[{"requestId":"UgcAAAAAAAAAAAAAAAAAAA","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx","rpId":"nogroup.example.com","rpName":"No Group","userHandle":"AQIDBA","userName":"nogroup-user","userDisplayName":"No Group User","origin":"https://nogroup.example.com","challenge":"QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8","clientDataJson":"{\\"type\\":\\"webauthn.create\\",\\"challenge\\":\\"QEFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaW1xdXl8\\",\\"origin\\":\\"https://nogroup.example.com\\",\\"crossOrigin\\":false}","uv":"preferred"}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-08-get-assertion-fixed-key.json',
+    method: 'GetPasskeyAssertion',
+    params: '[{"requestId":"UggAAAAAAAAAAAAAAAAAAA","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx","entryUuid":"414D14ADFEA1432A198B497D72C6603B","credentialId":"oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8","rpId":"example.com","origin":"https://login.example.com","challenge":"FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI","clientDataJson":"{\\"type\\":\\"webauthn.get\\",\\"challenge\\":\\"FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI\\",\\"origin\\":\\"https://login.example.com\\",\\"crossOrigin\\":false}","uv":"preferred","includeUserHandle":true}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-09-remove-passkey-mode.json',
+    method: 'RemovePasskey',
+    params: '[{"requestId":"UgkAAAAAAAAAAAAAAAAAAA","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx","entryUuid":"414D14ADFEA1432A198B497D72C6603B","credentialId":"oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8","mode":"passkey"}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-10-remove-entry-mode.json',
+    method: 'RemovePasskey',
+    params: '[{"requestId":"UgoAAAAAAAAAAAAAAAAAAA","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx","entryUuid":"414D14ADFEA1432A198B497D72C6603B","credentialId":"oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8","mode":"entry"}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-11-signal-unknown-credential.json',
+    method: 'SignalPasskeys',
+    params: '[{"requestId":"UgsAAAAAAAAAAAAAAAAAAA","rpId":"example.com","origin":"https://example.com","kind":"unknownCredential","credentialId":"oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8"}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-12-signal-all-accepted.json',
+    method: 'SignalPasskeys',
+    params: '[{"requestId":"UgwAAAAAAAAAAAAAAAAAAA","rpId":"example.com","origin":"https://example.com","kind":"allAcceptedCredentials","userHandle":"AQIDBA","acceptedCredentialIds":["sLGys7S1tre4ubq7vL2-v8DBwsPExcbHyMnKy8zNzs8"]}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-13-signal-current-user-details.json',
+    method: 'SignalPasskeys',
+    params: '[{"requestId":"Ug0AAAAAAAAAAAAAAAAAAA","rpId":"example.com","origin":"https://example.com","kind":"currentUserDetails","userHandle":"AQIDBA","name":"Renamed User","displayName":"Renamed"}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-14-error-bad-rpid.json',
+    method: 'FindPasskeys',
+    params: '[{"rpId":"https://example.com","origin":"https://example.com","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx"}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-15-error-replayed-request-id.json',
+    method: 'GetPasskeyAssertion',
+    params: '[{"requestId":"Ug8AAAAAAAAAAAAAAAAAAA","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx","entryUuid":"414D14ADFEA1432A198B497D72C6603B","credentialId":"oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8","rpId":"example.com","origin":"https://login.example.com","challenge":"FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI","clientDataJson":"{\\"type\\":\\"webauthn.get\\",\\"challenge\\":\\"FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI\\",\\"origin\\":\\"https://login.example.com\\",\\"crossOrigin\\":false}","uv":"preferred","includeUserHandle":true}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
+  (
+    file: 'passkey-16-error-unknown-credential.json',
+    method: 'GetPasskeyAssertion',
+    params: '[{"requestId":"UhAAAAAAAAAAAAAAAAAAAA","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx","entryUuid":"414D14ADFEA1432A198B497D72C6603B","credentialId":"4OHi4-Tl5ufo6err7O3u7_Dx8vP09fb3-Pn6-_z9_v8","rpId":"example.com","origin":"https://login.example.com","challenge":"FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI","clientDataJson":"{\\"type\\":\\"webauthn.get\\",\\"challenge\\":\\"FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI\\",\\"origin\\":\\"https://login.example.com\\",\\"crossOrigin\\":false}","uv":"preferred","includeUserHandle":true}]',
+    features: ['KPRPC_FEATURE_DTO_V2', 'KPRPC_FEATURE_PASSKEYS'],
+    vaults: ['kprpc-passkeys.kdbx'],
+  ),
 ];
 
 /// What the harness checked about a result that is random and so not recorded (GeneratePasswordFromProfile).
@@ -961,5 +1073,14 @@ const Map<String, KprpcGoldenResultSummary> kprpcGoldenResultSummaries = {
   'genprofile-17-valid-profile.json': (
     length: 20,
     satisfies: ['allowedChars', 'requiredCharSets', 'maxConsecutiveRepeats', 'excludeLookAlike'],
+  ),
+};
+
+/// Passkey replay cases: golden file name -> the request sent first, on the same service, which must succeed.
+/// The case itself is then sent with the same requestId and must give the golden error (PASSKEY_REPLAY).
+const Map<String, ({String method, String params})> kprpcGoldenPriorRequests = {
+  'passkey-15-error-replayed-request-id.json': (
+    method: 'GetPasskeyAssertion',
+    params: '[{"requestId":"Ug8AAAAAAAAAAAAAAAAAAA","dbFileName":"keevault://kprpc-fixtures/kprpc-passkeys.kdbx","entryUuid":"414D14ADFEA1432A198B497D72C6603B","credentialId":"oKGio6SlpqeoqaqrrK2ur7CxsrO0tba3uLm6u7y9vr8","rpId":"example.com","origin":"https://login.example.com","challenge":"FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI","clientDataJson":"{\\"type\\":\\"webauthn.get\\",\\"challenge\\":\\"FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI\\",\\"origin\\":\\"https://login.example.com\\",\\"crossOrigin\\":false}","uv":"preferred","includeUserHandle":true}]',
   ),
 };

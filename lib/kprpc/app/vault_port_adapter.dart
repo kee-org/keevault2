@@ -14,6 +14,8 @@ import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/kprpc/jsonrpc/dispatcher.dart';
 import 'package:keevault/kprpc/kprpc_ui_delegate.dart';
 import 'package:keevault/kprpc/service/kdbx_to_dto.dart';
+import 'package:keevault/kprpc/passkeys/passkey_errors.dart';
+import 'package:keevault/kprpc/passkeys/passkey_store.dart';
 import 'package:keevault/kprpc/service/vault_port.dart';
 import 'package:keevault/kprpc/service/write_queue.dart';
 import 'package:keevault/logging/logger.dart';
@@ -230,6 +232,45 @@ class VaultCubitKprpcPort implements KprpcVaultPort {
       },
     );
   }
+
+  @override
+  Future<T> applyChangeDurably<T>(
+    T Function(KdbxFile file) change,
+    void Function(KdbxFile file, T result) rollback, {
+    String? entryUuid,
+  }) async {
+    try {
+      return await _queue.run<T>(
+        entryUuid: entryUuid,
+        busyWait: kprpcDurableBusyTimeout,
+        apply: () => vaultCubit.applyChangeDurably<T>(change, rollback, busyTimeout: kprpcDurableBusyTimeout),
+      );
+    } on VaultExternalChangeRefused catch (e) {
+      // A busy vault and a closed one are different answers, so the extension can tell the user which
+      throw e.busy
+          ? const PasskeyError(PasskeyErrorCodes.storageFailed, 'Kee Vault is busy. Nothing was changed.')
+          : const PasskeyError(PasskeyErrorCodes.dbLocked, 'No database is open.');
+    } on KprpcMethodException catch (e) {
+      // The write queue's own refusals: a locked vault, a busy vault, or an entry that stays in an unsaved edit
+      if (e.message == kprpcNoDatabaseOpenMessage) {
+        throw const PasskeyError(PasskeyErrorCodes.dbLocked, 'No database is open.');
+      }
+      throw const PasskeyError(
+        PasskeyErrorCodes.storageFailed,
+        'Kee Vault could not save the change. Nothing was changed.',
+      );
+    }
+  }
+
+  @override
+  bool get canCreatePasskeys => passkeyCanCreate(
+    vaultLoaded: vaultCubit.state is VaultLoaded,
+    // The demo vault is never loaded into VaultCubit (DemoVaultFile is not a LocalVaultFile), so this is always false
+    isDemo: false,
+    // The app has no read-only vault state today: a loaded vault is writable. The parameter is kept for when one exists
+    readOnly: false,
+    autofilling: vaultCubit.isAutofilling(),
+  );
 
   /// Called by the queue after a change to an entry that was open and clean in the editor. Reloads the editor so that
   /// it does not later save stale values over the change.

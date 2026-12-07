@@ -566,4 +566,26 @@ void main() {
       expect(component('https://x.example/', '{URL:USERINFO}'), ':');
     });
   });
+
+  group('V2-C6 passkey secrets are never expanded', () {
+    test(
+      '{S:} of any KPEX_PASSKEY_PRIVATE name gives an empty value, and an ordinary passkey string still resolves',
+      () {
+        final file = _newFile();
+        final entry = _addEntry(
+          file,
+          fields: {'Title': 'T', 'KPEX_PASSKEY_PRIVATE_PRF_SECRET': 'prf-secret', 'KPEX_PASSKEY_USERNAME': 'alice'},
+          protectedFields: {'KPEX_PASSKEY_PRIVATE_PRF_SECRET'},
+        );
+        final resolver = PlaceholderResolver(file);
+        expect(resolver.resolve('{S:KPEX_PASSKEY_PRIVATE_PRF_SECRET}', entry), '');
+        expect(
+          resolver.resolve('{s:kpex_passkey_privatex}', entry),
+          '',
+          reason: 'a name with no string is still a secret',
+        );
+        expect(resolver.resolve('{S:KPEX_PASSKEY_USERNAME}', entry), 'alice');
+      },
+    );
+  });
 }

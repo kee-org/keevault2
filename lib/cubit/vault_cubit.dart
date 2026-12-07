@@ -1616,7 +1616,14 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       l.w('Saving although the vault is still in the ${s.runtimeType} state');
     }
     l.d('saving vault');
-    final vault = s.vault;
+    final mergedOrCurrentVaultFile = await _saveLocally(user, s.vault, countsAsActivity: countsAsActivity);
+    await _finishSave(user, mergedOrCurrentVaultFile, s, skipRemote);
+  }
+
+  /// The local part of a save: the vault is written to this device's storage (the file on desktop, IndexedDB on web),
+  /// and nothing is uploaded. Emits [VaultSaving] first and, when the local save fails, a retryable error, then passes the
+  /// error on. [applyExternalChange] and [save] both use it, and [applyChangeDurably] returns once it has completed.
+  Future<LocalVaultFile> _saveLocally(User? user, LocalVaultFile vault, {required bool countsAsActivity}) async {
     emit(VaultSaving(vault, true, false));
     // Show that saving has started before the work begins, rather than when it first pauses
     await VaultWork.showBusyState();
@@ -1643,7 +1650,12 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     //     'entries': entries.toJSONStringTODO(),
     //   });
     // }
+    return mergedOrCurrentVaultFile;
+  }
 
+  /// What a save does after its local part ([_saveLocally]): the upload, or the wait for the password. [s] is the state
+  /// the save started from. Unchanged from the save that [_save] used to run in one piece.
+  Future<void> _finishSave(User? user, LocalVaultFile mergedOrCurrentVaultFile, VaultLoaded s, bool skipRemote) async {
     if (_closedSinceStarted) {
       // Locked or signed out while saving. What was saved is uploaded by the next refresh after the vault is opened.
       l.i('The vault was closed while it was being saved, so it will be uploaded next time');
@@ -1755,6 +1767,70 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       rethrow;
     }
     return result;
+  }
+
+  /// The durable form of [applyExternalChange], for the passkey writes (plan P4.2, decision D6). It returns what [change]
+  /// returns once the **local** save has completed. The upload that follows is queued after this returns and keeps the
+  /// normal retries, so a slow or failed upload neither delays the result nor undoes it.
+  ///
+  /// A busy vault is waited for at most [busyTimeout] (20 s, inside the extension's 30 s RPC timeout), then
+  /// [VaultExternalChangeRefused] is thrown with busy true. Nothing is changed then. If [change] throws, nothing is saved
+  /// and the exception is passed on. If the local save fails, [rollback] runs on the current copy of the vault and on the
+  /// pending copy (when there is one), so that the change does not go out with the next save, and the error is passed on.
+  /// The save restarts the idle auto-lock timer, as any save does.
+  Future<T> applyChangeDurably<T>(
+    T Function(KdbxFile file) change,
+    void Function(KdbxFile file, T result) rollback, {
+    Duration busyTimeout = const Duration(seconds: 20),
+  }) async {
+    final deadline = DateTime.now().add(busyTimeout);
+    while (true) {
+      final current = state;
+      if (current is! VaultLoaded) throw const VaultExternalChangeRefused(busy: false);
+      if (!isBusyState(current)) break;
+      final remaining = deadline.difference(DateTime.now());
+      if (remaining <= Duration.zero || !await _waitUntilNotBusy(remaining)) {
+        throw const VaultExternalChangeRefused(busy: true);
+      }
+    }
+
+    final user = _accountCubit.currentUserIfKnown;
+    // The change and its local save are one turn of the sync queue, so no other save runs in between. The upload is
+    // queued after that turn, when the queue is free again.
+    final saved = await _sync.run<_DurableSave<T>>('durable save', () async {
+      final s = state;
+      if (s is! VaultLoaded) throw const VaultExternalChangeRefused(busy: false);
+      if (isBusyState(s)) throw const VaultExternalChangeRefused(busy: true);
+      final vault = s.vault;
+      final result = change(vault.files.current);
+      try {
+        final merged = await _saveLocally(user, vault, countsAsActivity: true);
+        return _DurableSave<T>(result, merged, s);
+      } catch (e, st) {
+        l.e('A change from outside the app could not be saved on this device', error: e, stackTrace: st);
+        await _rollBackUnsaved(vault, (file) => rollback(file, result));
+        rethrow;
+      }
+    });
+    unawaited(_runSync('upload after a durable save', () => _finishSave(user, saved.file, saved.from, false)));
+    return saved.result;
+  }
+
+  /// Runs [undo] on the current copy of [vault] and on its pending copy, when one exists. A failure of [undo] is logged
+  /// by type only, so that the error of the save that failed is the one that reaches the caller.
+  Future<void> _rollBackUnsaved(LocalVaultFile vault, void Function(KdbxFile file) undo) async {
+    try {
+      undo(vault.files.current);
+      KdbxFile? pending;
+      try {
+        pending = await vault.files.pending;
+      } catch (e) {
+        l.w('The pending copy could not be read to roll back an unsaved change (${e.runtimeType})');
+      }
+      if (pending != null && !identical(pending, vault.files.current)) undo(pending);
+    } catch (e) {
+      l.e('An unsaved change could not be rolled back (${e.runtimeType})');
+    }
   }
 
   /// Stores a backup of [password], which the user has just copied from the app's own password generator, when the
@@ -2603,6 +2679,16 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     // device to check the filesystem.
     return KeeVaultPlatform.isIOS && (autoFillMergeAttemptDue || state is VaultUpdatingLocalFromAutofill);
   }
+}
+
+/// What [VaultCubit.applyChangeDurably] returns from its sync turn: the change's result, the saved file and the state the
+/// save started from (the upload after the save needs it).
+class _DurableSave<T> {
+  const _DurableSave(this.result, this.file, this.from);
+
+  final T result;
+  final LocalVaultFile file;
+  final VaultLoaded from;
 }
 
 /// Thrown by [VaultCubit.applyExternalChange] when the vault cannot take a change from outside the app right now.

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/kprpc/kprpc_features.dart';
+import 'package:keevault/kprpc/passkeys/passkey_feature.dart';
 import 'package:keevault/kprpc/session/channel_crypto.dart';
 import 'package:keevault/kprpc/session/paired_key_store.dart';
 import 'package:keevault/kprpc/session/pairing_throttle.dart';
@@ -436,6 +437,30 @@ void main() {
         'messageParams': ['A'],
       });
       expect(noA.sentJson.single['features'], websocketFeaturesOffered);
+    });
+
+    test('the features offered are read for each session, so a passkey offer applies to the next session', () async {
+      final c = srpCase('srp-1');
+      var passkeys = false;
+      List<String> offer() => withPasskeyFeature(websocketFeaturesOffered, offered: passkeys);
+      const identify =
+          '{"protocol":"setup","srp":{"stage":"identifyToServer","I":"x","securityLevel":2},"version":$kprpcProtocolVersion}';
+
+      final first = SessionHarness(
+        random: ScriptedRandom([c['password']['pw4'] as String, c['s']['randomBytes'] as String]),
+        featuresOffered: offer,
+      );
+      await first.receive(identify);
+      expect(first.sentJson.single['features'], websocketFeaturesOffered);
+
+      // The setting changed between the two sessions (plan P4.4).
+      passkeys = true;
+      final second = SessionHarness(
+        random: ScriptedRandom([c['password']['pw4'] as String, c['s']['randomBytes'] as String]),
+        featuresOffered: offer,
+      );
+      await second.receive(identify);
+      expect(second.sentJson.single['features'], [...websocketFeaturesOffered, 'KPRPC_FEATURE_PASSKEYS']);
     });
 
     test('an A that is zero gets AUTH_INVALID_PARAM and no dialog', () async {
@@ -1034,6 +1059,32 @@ void main() {
       await h.receive(k1['wire']['step2'] as String);
       expect(h.sentJson.last, serverWireJson(k1['wire']['step3'] as String));
       expect(h.session.authorised, isTrue);
+    });
+
+    test('5.2: a reconnect with the stored key gives the session the client name it was paired with', () async {
+      final store = await _storeWith(_srp1StoredKey());
+      final h = await _reconnectSrp1(store: store);
+      expect(h.session.authorised, isTrue);
+      expect(
+        h.session.clientName,
+        'Kee',
+        reason: 'the key step sends no clientDisplayName, so it comes from the store',
+      );
+    });
+
+    test('5.2: a stored name is sanitised again on reconnect before it can reach the audit line', () async {
+      final key = PairedKey(
+        username: _srp1Id,
+        keyHex: _srp1Key,
+        expiry: DateTime.utc(2100),
+        clientName: 'Kee\u{202E}\u0007 Pass<script>',
+        clientDescription: '',
+        securityLevel: 2,
+      );
+      final store = await _storeWith(key);
+      final h = await _reconnectSrp1(store: store);
+      expect(h.session.authorised, isTrue);
+      expect(h.session.clientName, 'Kee Passscript');
     });
 
     test('leading zero in cc is hashed as sent (kcr-2)', () async {

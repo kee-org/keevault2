@@ -103,7 +103,16 @@ class _SwitchEntryFieldState extends _EntryFieldState {
           labelText: str.renameFieldEnterNewName,
           initialValue: widget.field.name,
         ).show(context);
-        if (newName != null) {
+        if (newName != null && isPasskeyStringName(newName)) {
+          if (context.mounted) {
+            await DialogUtils.showSimpleAlertDialog(
+              context,
+              str.renamingField,
+              str.fieldNameReserved,
+              routeAppend: 'fieldNameReserved',
+            );
+          }
+        } else if (newName != null) {
           cubit.renameField(widget.field.key, widget.field.browserModel?.name, newName);
         }
         break;
@@ -375,7 +384,16 @@ class _EntryTextFieldState extends _EntryFieldState implements FieldDelegate {
           labelText: str.renameFieldEnterNewName,
           initialValue: widget.field.name,
         ).show(context);
-        if (newName != null) {
+        if (newName != null && isPasskeyStringName(newName)) {
+          if (context.mounted) {
+            await DialogUtils.showSimpleAlertDialog(
+              context,
+              str.renamingField,
+              str.fieldNameReserved,
+              routeAppend: 'fieldNameReserved',
+            );
+          }
+        } else if (newName != null) {
           cubit.renameField(widget.field.key, widget.field.browserModel?.name, newName);
         }
         break;
