@@ -98,12 +98,16 @@ enum KprpcSessionKind {
 
 /// Facts about the caller that a handler may need.
 class KprpcCallContext {
-  const KprpcCallContext({required this.features, required this.sessionKind});
+  const KprpcCallContext({required this.features, required this.sessionKind, this.clientName = ''});
 
   /// The client's features, as the extension sent them (`KPRPC_FEATURE_DTO_V2` and so on).
   final List<String> features;
 
   final KprpcSessionKind sessionKind;
+
+  /// The client's display name, sanitised, or empty when the session does not know it. Only the passkey audit lines
+  /// use it.
+  final String clientName;
 
   bool hasFeature(String feature) => features.contains(feature);
 }

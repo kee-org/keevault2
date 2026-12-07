@@ -48,6 +48,8 @@ Request examples: `FindEntries` params are `[urls, requireFullUrlMatches, uuid, 
   No private helper is called directly.
 - Fixture vaults are written by KeePassLib (`SaveAs`, KDBX 4.1, AES KDF with 100 rounds, password `kprpc-fixture`) and
   every request re-opens a fresh copy from disk, so the goldens come from the same bytes as the committed `.kdbx` files.
+- Passkey writes run their UI-thread work at once and their save succeeds in memory (the database is marked unmodified and
+  nothing is written to disk), in the build copy only; the saver's active-document switch is a no-op there.
 - GUI-free: the main window is an uninitialised `MainForm`. KeePassRPC's `MainWindow.BeginInvoke` calls (the disk save
   after AddEntry and UpdateEntry) are recorded by a seam that exists only in the build copy of KeePassRPC, so no save
   happens; `state.json` captures the in-memory database instead. The placeholder confirmation dialog
@@ -57,6 +59,26 @@ Request examples: `FindEntries` params are `[urls, requireFullUrlMatches, uuid, 
   own icon set).
 - Determinism: `run.sh` runs the harness twice and fails unless the golden files, `index.json` and the fixture README
   are byte-identical. They are. The `.kdbx` bytes differ between runs (random seeds and IVs); their content does not.
+
+## Passkey cases (`passkey-NN-*`)
+
+These are recorded in a second run, from KeePassRPC `feature/passkeys-wip` at 2091aa3 (the `keepassrpcPasskeys` record of
+`index.json`). The base commit has no passkey methods, so the base run cannot produce them. They run against the fixture
+vault `kprpc-passkeys.kdbx`, whose logical name is `keevault://kprpc-fixtures/kprpc-passkeys.kdbx`: KeePassRPC does not
+treat that name as a local file, so the vault is writable and `canCreate` is true. Its fixture entries carry the
+`KPEX_PASSKEY*` strings, the removal marker and the site-unknown marker where a case needs them. The Dart replay is
+`test/kprpc/service/golden_passkey_test.dart`; its header lists the normalisation and the differences it found.
+
+- `CreatePasskey`: the credential id and a new entry's uuid are `<random-N>`, and so is the stored private key PEM. The
+  attestation object has its credential id and its 77-byte COSE public key zeroed (the same bytes on both sides); the
+  rest is compared byte for byte.
+- `GetPasskeyAssertion`: the key is the shared vector key (`test/kprpc/passkeys/passkey-vectors.json`) and the signature
+  is RFC 6979, so it is not normalised. The vector's own signature is not that output (node signs with a random nonce),
+  so the Dart test verifies the golden signature with the vector key instead.
+- Write cases: the state is the whole passkeys vault after the call (the entries that were there, sorted by uuid, then the
+  entries added), each with `parentGroupUuid`. `KEE_PASSKEY_SITE_UNKNOWN` is `<time>`.
+- `passkey-15`: its `prior` request in `index.json` is sent first, on the same service, so the case's own request is
+  refused as `PASSKEY_REPLAY`.
 
 ## Normalisation (random values)
 

@@ -145,12 +145,14 @@ void main() {
   // As in test/kprpc/matching/golden_find_entries_test.dart: the browser has no 64 bit integer accessors.
   setUpAll(() => KdbxFormat.dartWebWorkaround = kIsWeb);
 
-  test('the case list has 86 read cases, 31 write cases that golden_write_test.dart runs and 17 generator cases', () {
+  test('the case list has 86 read cases, 31 write cases that golden_write_test.dart runs, 17 generator cases and '
+      '16 passkey cases that golden_passkey_test.dart runs', () {
     final read = kprpcServiceGoldenCases.where((c) => _readMethods.contains(c.method)).length;
     expect(read, 86);
     expect(kprpcServiceGoldenCases.where((c) => c.method == 'AddEntry' || c.method == 'UpdateEntry').length, 31);
     expect(kprpcServiceGoldenCases.where((c) => c.method == _generateMethod).length, 17);
-    expect(kprpcServiceGoldenCases.length, 86 + 31 + 17);
+    expect(kprpcServiceGoldenCases.where((c) => c.method.contains('Passkey')).length, 16);
+    expect(kprpcServiceGoldenCases.length, 86 + 31 + 17 + 16);
   });
 
   for (final c in kprpcServiceGoldenCases) {

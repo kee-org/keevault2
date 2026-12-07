@@ -1,4 +1,6 @@
-import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:keevault/kprpc/passkeys/base64url.dart';
 
 final _hexAndDashes = RegExp(r'^[0-9a-fA-F-]+$');
 final _trailingPadding = RegExp(r'=+$');
@@ -13,8 +15,10 @@ String credentialIdToBase64Url(String id) {
   if (_hexAndDashes.hasMatch(trimmed)) {
     final hex = trimmed.replaceAll('-', '');
     if (hex.length == 32) {
-      final bytes = [for (var i = 0; i < hex.length; i += 2) int.parse(hex.substring(i, i + 2), radix: 16)];
-      return base64UrlEncode(bytes).replaceAll(_trailingPadding, '');
+      final bytes = Uint8List.fromList([
+        for (var i = 0; i < hex.length; i += 2) int.parse(hex.substring(i, i + 2), radix: 16),
+      ]);
+      return Base64Url.encode(bytes);
     }
   }
   return trimmed.replaceAll(_trailingPadding, '');
@@ -27,9 +31,8 @@ String? pkcs8PemFromBase64(String? key) {
   final trimmed = key?.trim();
   if (trimmed == null || trimmed.isEmpty) return null;
   if (trimmed.startsWith('-----BEGIN')) return trimmed;
-  final base64 = trimmed.replaceAll(_whitespace, '').replaceAll('-', '+').replaceAll('_', '/').replaceAll('=', '');
-  if (base64.isEmpty) return null;
-  final padded = base64.padRight(base64.length + (4 - base64.length % 4) % 4, '=');
+  final padded = Base64Url.toStandardBase64(trimmed.replaceAll(_whitespace, ''));
+  if (padded.isEmpty) return null;
   final lines = [
     for (var i = 0; i < padded.length; i += 64) padded.substring(i, i + 64 > padded.length ? padded.length : i + 64),
   ];

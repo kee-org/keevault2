@@ -79,6 +79,8 @@ void main() {
       if (caseFile.endsWith('.state.json') || !caseFile.endsWith('.json')) continue;
       // GeneratePasswordFromProfile answers with a bare string, which is not a DTO (its result is redacted too)
       if (caseFile.startsWith('genprofile-')) continue;
+      // The passkey replies are checked by golden_passkey_test.dart, which replays them through the service
+      if (caseFile.startsWith('passkey-')) continue;
       final response = jsonDecode(entry.value) as Map<String, dynamic>;
       if (!response.containsKey('result')) continue; // error replies are covered by the dispatcher tests
 

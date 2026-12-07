@@ -1,5 +1,6 @@
 import 'package:keevault/kprpc/dto/icon.dart';
 import 'package:keevault/kprpc/dto/json_support.dart';
+import 'package:keevault/kprpc/dto/passkey_dtos.dart';
 
 /// `Models/DataExchange/V2/LightEntry2.cs`. An entry in a list, without its fields.
 class LightEntry2 implements KprpcJsonObject {
@@ -14,6 +15,7 @@ class LightEntry2 implements KprpcJsonObject {
     this.expiryTime,
     this.passwordLeaked,
     this.passwordLeakCount,
+    this.passkey,
   });
 
   factory LightEntry2.fromJson(Map<String, dynamic> json) =>
@@ -30,6 +32,7 @@ class LightEntry2 implements KprpcJsonObject {
     expiryTime: reader.string('expiryTime'),
     passwordLeaked: reader.boolean('passwordLeaked'),
     passwordLeakCount: reader.integer('passwordLeakCount'),
+    passkey: reader.object('passkey', EntryPasskeySummary.fromJson),
   );
 
   /// URL, plus the alternative URLs of the entry's browser settings.
@@ -62,6 +65,12 @@ class LightEntry2 implements KprpcJsonObject {
   /// KPRPC_FEATURE_PASSWORD_LEAK_STATUS.
   final int? passwordLeakCount;
 
+  /// The passkey summary of the entry (section 2a of the V2 contract), or null. Sent on light entries and on full
+  /// entries alike, only when the client has KPRPC_FEATURE_PASSKEYS and the server offers passkeys, and only for an
+  /// entry with a live passkey. It holds the RP ID, the user name, the canonical credential id and siteUnknown, and
+  /// never any secret.
+  final EntryPasskeySummary? passkey;
+
   Map<String, Object?> toJsonMembers() => {
     'urls': urls,
     'title': title,
@@ -73,6 +82,7 @@ class LightEntry2 implements KprpcJsonObject {
     'expiryTime': expiryTime,
     'passwordLeaked': passwordLeaked,
     'passwordLeakCount': passwordLeakCount,
+    'passkey': passkey?.toJson(),
   };
 
   @override

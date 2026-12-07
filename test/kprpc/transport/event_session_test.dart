@@ -4,6 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/kprpc/jsonrpc/dispatcher.dart';
 import 'package:keevault/kprpc/kprpc_features.dart';
+import 'package:keevault/kprpc/passkeys/passkey_feature.dart';
 import 'package:keevault/kprpc/transport/event_session.dart';
 import 'package:keevault/kprpc/transport/kee_addon_bridge.dart';
 import 'package:logger/logger.dart';
@@ -82,9 +83,10 @@ class FakeBridge implements KeeAddonBridge {
 }
 
 class Harness {
-  Harness({this.timeout = const Duration(seconds: 3)}) {
+  Harness({this.timeout = const Duration(seconds: 3), List<String> Function()? featuresOffered}) {
     session = KprpcEventSession(
       bridge: bridge,
+      featuresOffered: featuresOffered,
       handleRequest: (request, features) {
         requests.add((request, features));
         return handler(request, features);
@@ -214,6 +216,20 @@ void main() {
       expect(h.sent, [
         {'features': eventFeaturesOffered},
       ]);
+    });
+
+    test('the features sent follow the offer, so the passkey flag appears only when the offer adds it', () {
+      var passkeys = false;
+      final offering = Harness(featuresOffered: () => withPasskeyFeature(eventFeaturesOffered, offered: passkeys));
+      addTearDown(offering.dispose);
+      offering.session.activate();
+      offering.bridge.fireEnabled();
+      expect(offering.sent.single['features'], eventFeaturesOffered);
+
+      // A new connection reads the offer again: the setting changed in between (plan P4.4).
+      passkeys = true;
+      offering.bridge.fireEnabled();
+      expect(offering.sent.last['features'], [...eventFeaturesOffered, 'KPRPC_FEATURE_PASSKEYS']);
     });
 
     test('the features message holds the event features offered, with the browser flags', () {

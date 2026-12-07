@@ -23,6 +23,9 @@ import 'package:keevault/logging/logger.dart';
 /// (a notification, or a message with no method): the dispatcher writes nothing in that case, and so does the session.
 typedef KprpcJsonRpcHandler = Future<String?> Function(String jsonRpcRequest, List<String> clientFeatures);
 
+/// The default feature list of a WebSocket session: the KeePassRPC list plus `BROWSER_SETTINGS_SYNC`.
+List<String> _keePassRpcWebSocketFeatures() => websocketFeaturesOffered;
+
 /// Called when a pairing starts, so the UI can show the code. The returned future is only watched for errors (an error
 /// cancels the pairing). Pairing ends when [KprpcPairingRequest.done] completes, not when this future does.
 typedef KprpcPairingUi = Future<void> Function(KprpcPairingRequest request);
@@ -130,6 +133,7 @@ final class KprpcSecureSession {
     required PairedKeyStore keyStore,
     required KprpcPairingUi onPairingRequested,
     required KprpcJsonRpcHandler handleJsonRpc,
+    List<String> Function()? featuresOffered,
     int securityLevel = 2,
     int minimumClientSecurityLevel = 2,
     Duration pairingTimeout = const Duration(minutes: 10),
@@ -142,6 +146,7 @@ final class KprpcSecureSession {
        _keyStore = keyStore,
        _onPairingRequested = onPairingRequested,
        _handleJsonRpc = handleJsonRpc,
+       _featuresOffered = featuresOffered ?? _keePassRpcWebSocketFeatures,
        _serverSecurityLevel = securityLevel,
        _minimumClientSecurityLevel = minimumClientSecurityLevel,
        _pairingTimeout = pairingTimeout,
@@ -162,6 +167,10 @@ final class KprpcSecureSession {
   final PairedKeyStore _keyStore;
   final KprpcPairingUi _onPairingRequested;
   final KprpcJsonRpcHandler _handleJsonRpc;
+
+  // The features offered in each message. Read when the message is built, so a session started after the setting changed
+  // offers the new list (passkeys, plan P4.4).
+  final List<String> Function() _featuresOffered;
   final int _serverSecurityLevel;
   final int _minimumClientSecurityLevel;
   final Duration _pairingTimeout;
@@ -182,6 +191,9 @@ final class KprpcSecureSession {
   List<String>? _clientFeatures;
   KprpcChannelCrypto? _crypto;
   PairedKey? _authorisedKey;
+
+  /// The display name the client gave in its pairing request, sanitised, or empty. Used in the passkey audit lines only.
+  String get clientName => _clientName ?? '';
 
   // Pairing (identifyToServer, proofToServer).
   KprpcSrpServer? _srp;
@@ -409,7 +421,7 @@ final class KprpcSecureSession {
             code: KprpcErrorCode.authFailed,
             messageParams: [_throttledMessage(retryAfter)],
             srp: identifyStage,
-            features: websocketFeaturesOffered,
+            features: _featuresOffered(),
           ),
         );
         return;
@@ -435,7 +447,7 @@ final class KprpcSecureSession {
           code: KprpcErrorCode.authMissingParam,
           messageParams: const ['I'],
           srp: identifyStage,
-          features: websocketFeaturesOffered,
+          features: _featuresOffered(),
         ),
       );
       return;
@@ -447,7 +459,7 @@ final class KprpcSecureSession {
           code: KprpcErrorCode.authMissingParam,
           messageParams: const ['A'],
           srp: identifyStage,
-          features: websocketFeaturesOffered,
+          features: _featuresOffered(),
         ),
       );
       return;
@@ -456,9 +468,7 @@ final class KprpcSecureSession {
     server.setup();
     final result = server.handshake(clientA);
     if (result != KprpcErrorCode.success) {
-      _sendError(
-        _errorEnvelope(protocol: 'setup', code: result, srp: identifyStage, features: websocketFeaturesOffered),
-      );
+      _sendError(_errorEnvelope(protocol: 'setup', code: result, srp: identifyStage, features: _featuresOffered()));
       return;
     }
 
@@ -482,7 +492,7 @@ final class KprpcSecureSession {
         'protocol': 'setup',
         'srp': {'B': server.bHex, 's': salt, 'stage': 'identifyToClient', 'securityLevel': _serverSecurityLevel},
         'version': kprpcProtocolVersion,
-        'features': websocketFeaturesOffered,
+        'features': _featuresOffered(),
       }),
     );
     l.i('kprpc: pairing started (requested security level $clientLevel)');
@@ -651,7 +661,7 @@ final class KprpcSecureSession {
         'protocol': 'setup',
         'key': {'sc': sc, 'securityLevel': _serverSecurityLevel},
         'version': kprpcProtocolVersion,
-        'features': websocketFeaturesOffered,
+        'features': _featuresOffered(),
       }),
     );
   }
@@ -771,6 +781,9 @@ final class KprpcSecureSession {
   void _authorise(PairedKey key) {
     _crypto = KprpcChannelCrypto(keyHex: key.keyHex, random: _random);
     _authorisedKey = key;
+    // A reconnect with the stored key sends no clientDisplayName (only identify does), so the name comes from the
+    // paired key the client was authorised with. The stored text is sanitised again, as it is at pairing.
+    _clientName = _nonEmptyString(kprpcSanitiseClientName(key.clientName));
     _authorised = true;
   }
 

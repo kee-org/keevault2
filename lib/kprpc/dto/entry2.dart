@@ -6,6 +6,7 @@ import 'package:keevault/kprpc/dto/group2.dart';
 import 'package:keevault/kprpc/dto/icon.dart';
 import 'package:keevault/kprpc/dto/json_support.dart';
 import 'package:keevault/kprpc/dto/light_entry2.dart';
+import 'package:keevault/kprpc/dto/passkey_dtos.dart';
 
 /// `Models/DataExchange/V2/Entry2.cs`. A full entry, as returned by FindEntries, AddEntry and UpdateEntry.
 class Entry2 extends LightEntry2 {
@@ -20,6 +21,7 @@ class Entry2 extends LightEntry2 {
     super.expiryTime,
     super.passwordLeaked,
     super.passwordLeakCount,
+    super.passkey,
     this.realm,
     this.fields,
     this.behaviour,
@@ -42,6 +44,7 @@ class Entry2 extends LightEntry2 {
       expiryTime: reader.string('expiryTime'),
       passwordLeaked: reader.boolean('passwordLeaked'),
       passwordLeakCount: reader.integer('passwordLeakCount'),
+      passkey: reader.object('passkey', EntryPasskeySummary.fromJson),
       realm: reader.string('realm'),
       fields: reader.objectList('fields', ResolvedField.fromJson),
       behaviour: reader.enumValue('behaviour', EntryAutomationBehaviour.values),

@@ -5,6 +5,7 @@ import 'package:keevault/kprpc/matching/kprpc_entry_config.dart';
 import 'package:keevault/kprpc/matching/match_accuracy.dart';
 import 'package:keevault/kprpc/matching/url_summary.dart';
 import 'package:keevault/kprpc/placeholders/placeholder_resolver.dart';
+import 'package:keevault/kprpc/service/secret_field_guard.dart';
 import 'package:keevault/logging/logger.dart';
 
 /// Called once per entry and pattern when a regular expression cannot be compiled. The pattern is skipped, as in
@@ -233,10 +234,11 @@ class KprpcMatcher {
   }
 
   /// Title, user name, URL, notes, other strings and tags contain [needle] (lower case). The `Password` string is not
-  /// searched.
+  /// searched, and neither are the passkey strings (`KPEX_PASSKEY*`), so a search cannot test what a passkey private
+  /// key contains.
   static bool _entryContains(KdbxEntry entry, String needle) {
     for (final kv in entry.stringEntries) {
-      if (kv.key.key == 'Password') continue;
+      if (kv.key.key == 'Password' || isPasskeyFieldName(kv.key.key)) continue;
       final value = kv.value?.getText() ?? '';
       if (value.toLowerCase().contains(needle)) return true;
     }

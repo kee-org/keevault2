@@ -312,6 +312,37 @@ class EntryCubit extends Cubit<EntryState> {
     _emitLoaded(updated);
   }
 
+  /// Removes the passkey of the entry being edited. Written on commit: every `KPEX_PASSKEY*` string is deleted (the
+  /// history is kept, as for any edit), and "passkey" leaves the authentication methods, which becomes ["password"] if
+  /// nothing else is left.
+  void removePasskey() {
+    final entry = (state as EntryLoaded).entry;
+    if (entry.passkey == null) return;
+    var methods = entry.browserSettings.authenticationMethods;
+    if (methods != null && methods.contains('passkey')) {
+      methods = methods.where((m) => m != 'passkey').toList();
+      if (methods.isEmpty) methods = ['password'];
+    }
+    final updated = entry.copyWith(
+      isDirty: true,
+      browserSettings: entry.browserSettings.copyWith(authenticationMethods: methods),
+      clearPasskey: true,
+      passkeyRemoved: true,
+    );
+    emit(EntryLoaded(updated));
+  }
+
+  /// Restores a passkey the site said was unknown (the "Restore" action). Written on commit: the site-unknown marker string
+  /// is deleted, so the passkey is offered for sign-in again. Nothing else changes.
+  void restorePasskeySiteMarker() {
+    final entry = (state as EntryLoaded).entry;
+    final passkey = entry.passkey;
+    if (passkey == null || !passkey.siteUnknown) return;
+    final restored = PasskeySummary(rpId: passkey.rpId, userName: passkey.userName, created: passkey.created);
+    final updated = entry.copyWith(isDirty: true, passkey: restored, passkeySiteMarkerRestored: true);
+    emit(EntryLoaded(updated));
+  }
+
   /// Sets the expiry instant (UTC) and turns expiry on, or turns expiry off when [expiryTime] is null.
   void changeExpiry(DateTime? expiryTime) {
     final entry = (state as EntryLoaded).entry;

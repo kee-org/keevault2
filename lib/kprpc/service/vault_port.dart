@@ -11,6 +11,10 @@ import 'package:kdbx/kdbx.dart';
 /// version to read offline).
 const String kprpcUnknownAppVersion = 'unknown';
 
+/// How long a durable write waits for a busy vault before it fails (plan D6). It leaves margin inside the extension's
+/// 30 s RPC timeout.
+const Duration kprpcDurableBusyTimeout = Duration(seconds: 20);
+
 /// Identifies the vault to the extension, as KeePassRPC's `fileName` and `name` identify a database (plan §7.3).
 class KprpcDatabaseIdentity {
   const KprpcDatabaseIdentity({required this.fileName, required this.name});
@@ -91,4 +95,19 @@ abstract interface class KprpcVaultPort {
   ///
   /// Throws `KprpcMethodException` when no vault is open, the vault stays busy, or an edit of the entry stays unsaved.
   Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid});
+
+  /// Runs [change] on the open vault and returns its result once the **local** save has completed (plan P4.2, D6), for
+  /// the passkey writes. The upload goes on in the background with the normal retries. A busy vault is waited for at most
+  /// [kprpcDurableBusyTimeout] (20 s), then the write fails. If the local save fails, [rollback] runs with the result and
+  /// removes what [change] added, and the write fails. Both failures are a `PasskeyError` with code `PASSKEY_STORAGE_FAILED`
+  /// (`PASSKEY_DB_LOCKED` when no vault is open). If [change] throws, nothing is saved and its exception is passed on.
+  Future<T> applyChangeDurably<T>(
+    T Function(KdbxFile file) change,
+    void Function(KdbxFile file, T result) rollback, {
+    String? entryUuid,
+  });
+
+  /// Whether a passkey may be created in the open vault now (`passkeyCanCreate`): a vault is loaded, it is not the demo
+  /// vault, it is writable and the app is not in autofill mode. False while the vault is locked.
+  bool get canCreatePasskeys;
 }

@@ -1,5 +1,6 @@
 import 'package:kdbx/kdbx.dart';
 import 'package:keevault/kprpc/jsonrpc/dispatcher.dart';
+import 'package:keevault/kprpc/passkeys/passkey_errors.dart';
 import 'package:keevault/kprpc/service/vault_port.dart';
 
 /// A [KprpcVaultPort] for the tests. It holds a vault (or none, when locked) and records every UI call, so a test can
@@ -84,6 +85,10 @@ class FakeKprpcVaultPort implements KprpcVaultPort {
   /// The entry uuid given with each [applyChange], in order (null for a change to no entry in particular).
   final List<String?> appliedEntryUuids = [];
 
+  /// When true, the next [applyChange] runs its change and then fails as a save does when it cannot write the file (the
+  /// real port passes the save error on). The flag is then cleared. Nothing is rolled back, as for the app's own save.
+  bool failNextChange = false;
+
   /// Applies [change] at once to the open vault. The real port waits in the write queue first, and nothing is saved
   /// here. A locked vault gives the queue's "no database" error.
   @override
@@ -91,6 +96,59 @@ class FakeKprpcVaultPort implements KprpcVaultPort {
     final file = openFile;
     if (file == null) throw const KprpcMethodException('No database is open.');
     appliedEntryUuids.add(entryUuid);
-    return change(file);
+    final result = change(file);
+    if (failNextChange) {
+      failNextChange = false;
+      throw StateError('the database could not be saved');
+    }
+    return result;
+  }
+
+  // ---- Durable writes (passkeys, D6) -------------------------------------------------------------------------------
+
+  /// Whether a passkey may be created. Tests set it to false for the refusal.
+  @override
+  bool canCreatePasskeys = true;
+
+  /// When true, a durable write fails at once as a busy vault does after its 20 s wait. Nothing is changed.
+  bool vaultBusy = false;
+
+  /// When true, the next durable write's local save "fails": [rollback] runs and the write fails with
+  /// `PASSKEY_STORAGE_FAILED`. The flag is then cleared.
+  bool failNextLocalSave = false;
+
+  /// The number of durable writes whose local save completed.
+  int durableSaves = 0;
+
+  /// The number of durable writes that were refused or failed (busy, or a failed local save).
+  int durableFailures = 0;
+
+  /// Mirrors the app's durable write: [change] runs at once, and a failed local save runs [rollback] with the result
+  /// before the write fails. A closed vault gives `PASSKEY_DB_LOCKED`.
+  @override
+  Future<T> applyChangeDurably<T>(
+    T Function(KdbxFile file) change,
+    void Function(KdbxFile file, T result) rollback, {
+    String? entryUuid,
+  }) async {
+    final file = openFile;
+    if (file == null) throw const PasskeyError(PasskeyErrorCodes.dbLocked, 'No database is open.');
+    if (vaultBusy) {
+      durableFailures++;
+      throw const PasskeyError(PasskeyErrorCodes.storageFailed, 'Kee Vault is busy. Nothing was changed.');
+    }
+    appliedEntryUuids.add(entryUuid);
+    final result = change(file);
+    if (failNextLocalSave) {
+      failNextLocalSave = false;
+      durableFailures++;
+      rollback(file, result);
+      throw const PasskeyError(
+        PasskeyErrorCodes.storageFailed,
+        'The database could not be saved. Nothing was changed.',
+      );
+    }
+    durableSaves++;
+    return result;
   }
 }

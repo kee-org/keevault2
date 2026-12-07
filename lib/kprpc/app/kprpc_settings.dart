@@ -14,10 +14,17 @@ const bool kprpcServerEnabledDefault = true;
 const String kprpcServerPortSettingKey = 'kprpcServerPort';
 const int kprpcServerPortDefault = kprpcDefaultWebSocketPort;
 
+/// Whether the Kee extension may use the passkeys stored in this vault (plan P4.4). On by default. When it is off, the
+/// server does not advertise `KPRPC_FEATURE_PASSKEYS` and refuses the passkey methods with `PASSKEY_DISABLED`. A change
+/// applies to the next session.
+const String kprpcPasskeysEnabledSettingKey = 'kprpcPasskeysEnabled';
+const bool kprpcPasskeysEnabledDefault = true;
+
 /// What the controller reads. Tests pass their own; the app uses [FlutterKprpcSettingsSource].
 abstract interface class KprpcSettingsSource {
   bool get serverEnabled;
   int get serverPort;
+  bool get passkeysEnabled;
 }
 
 /// Reads the settings through `Settings` (flutter_settings_screens). A value of the wrong type, or a port outside 1 to
@@ -35,6 +42,9 @@ final class FlutterKprpcSettingsSource implements KprpcSettingsSource {
     final port = text != null ? int.tryParse(text.trim()) : _read<int>(kprpcServerPortSettingKey);
     return port != null && port >= 1 && port <= 65535 ? port : kprpcServerPortDefault;
   }
+
+  @override
+  bool get passkeysEnabled => _read<bool>(kprpcPasskeysEnabledSettingKey) ?? kprpcPasskeysEnabledDefault;
 
   static T? _read<T>(String key) {
     try {
