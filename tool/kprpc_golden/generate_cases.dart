@@ -1,24 +1,43 @@
-// Generates the Dart case lists that the golden tests read, from test/kprpc/golden/index.json.
+// Generates the Dart test data from the KeePassRPC golden harness output (tool/kprpc_golden/run.sh).
 //
-// Run by tool/kprpc_golden/run.sh after it has copied the harness output into the repository (or by hand, from
-// anywhere: `dart tool/kprpc_golden/generate_cases.dart`). It writes, in the keevault2 repository:
-//   test/kprpc/service/golden_cases.g.dart       every case: file, method, params, features, vaults, and the summaries
-//                                                of results that are not recorded (GeneratePasswordFromProfile)
-//   test/kprpc/dto/golden_write_params.dart      the `params` text of every AddEntry and UpdateEntry case
+// Run by tool/kprpc_golden/run.sh after it has copied the harness output into the repository, or by hand, from
+// anywhere: `dart tool/kprpc_golden/generate_cases.dart`. It writes, in the keevault2 repository:
+//   test/kprpc/golden/index.json                   with --passkeys-index <file>: the passkey cases of that index are
+//                                                  merged into the base index first (their golden files must already
+//                                                  be in test/kprpc/golden, which run.sh copies)
+//   test/kprpc/kprpc_fixtures.g.dart               the fixture vaults (base64 of the .kdbx files in test/kprpc/fixtures),
+//                                                  the master password and every golden response and state
+//   test/kprpc/service/golden_cases.g.dart         every case: file, method, params, features, vaults, the summaries of
+//                                                  results that are not recorded (GeneratePasswordFromProfile), and the
+//                                                  prior request of a passkey replay case
+//   test/kprpc/dto/golden_write_params.dart        the `params` text of every AddEntry and UpdateEntry case
 //   test/kprpc/matching/find_entries_cases.g.dart  every FindEntries case that runs against one vault
-// Browser tests cannot read index.json, so the data is compiled in. Only dart:io and dart:convert are used, so the
-// plain Dart SDK runs it. The output is formatted with `dart format --line-length 120`.
+// Browser tests cannot read files, so the data is compiled in. Only dart:io, dart:convert and dart:typed_data are used,
+// so the plain Dart SDK runs it. The Dart files are formatted with `dart format --line-length 120`.
 
 import 'dart:convert';
 import 'dart:io';
 
-void main() async {
+void main(List<String> args) async {
   final repo = _repositoryRoot();
-  final index =
-      jsonDecode(File('${repo.path}/test/kprpc/golden/index.json').readAsStringSync()) as Map<String, dynamic>;
-  final cases = [for (final c in index['cases'] as List<dynamic>) c as Map<String, dynamic>];
+  final golden = Directory('${repo.path}/test/kprpc/golden');
+  final indexFile = File('${golden.path}/index.json');
+  var index = jsonDecode(indexFile.readAsStringSync()) as Map<String, dynamic>;
 
+  final passkeysFlag = args.indexOf('--passkeys-index');
+  if (passkeysFlag >= 0) {
+    if (passkeysFlag + 1 >= args.length) {
+      stderr.writeln('usage: generate_cases.dart [--passkeys-index <index.json of the passkey run>]');
+      exit(2);
+    }
+    final passkeys = jsonDecode(File(args[passkeysFlag + 1]).readAsStringSync()) as Map<String, dynamic>;
+    index = _mergePasskeys(index, passkeys);
+    indexFile.writeAsStringSync(_indexText(index));
+  }
+
+  final cases = [for (final c in index['cases'] as List<dynamic>) c as Map<String, dynamic>];
   final written = <String>[
+    _write(repo, 'test/kprpc/kprpc_fixtures.g.dart', _fixtures(repo, index)),
     _write(repo, 'test/kprpc/service/golden_cases.g.dart', _goldenCases(cases)),
     _write(repo, 'test/kprpc/dto/golden_write_params.dart', _writeParams(cases)),
     _write(repo, 'test/kprpc/matching/find_entries_cases.g.dart', _findEntriesCases(cases)),
@@ -28,7 +47,7 @@ void main() async {
     'format',
     '--line-length',
     '120',
-    ...written.map((p) => '${repo.path}/$p'),
+    ...written.where((p) => p.endsWith('.dart') && !p.endsWith('kprpc_fixtures.g.dart')).map((p) => '${repo.path}/$p'),
   ]);
   if (result.exitCode != 0) {
     stderr.writeln(result.stdout);
@@ -51,6 +70,48 @@ Directory _repositoryRoot() {
 String _write(Directory repo, String path, String text) {
   File('${repo.path}/$path').writeAsStringSync(text);
   return path;
+}
+
+/// index.json in the layout the harness writes: one top-level member per line, and one case per line in `cases`.
+String _indexText(Map<String, dynamic> index) {
+  final out = StringBuffer('{\n');
+  final keys = index.keys.where((k) => k != 'cases').toList();
+  for (final key in keys) {
+    out.writeln('  ${jsonEncode(key)}: ${jsonEncode(index[key])},');
+  }
+  out.writeln('  "cases": [');
+  final cases = index['cases'] as List<dynamic>;
+  for (var i = 0; i < cases.length; i++) {
+    out.write('    ${jsonEncode(cases[i])}');
+    out.writeln(i < cases.length - 1 ? ',' : '');
+  }
+  out.writeln('  ]');
+  out.writeln('}');
+  return out.toString();
+}
+
+/// Adds the passkey run's cases, and its record and notes, to the base index. The base index is the one run.sh copied
+/// from the base run, so it has no passkey cases; a second merge would be refused.
+Map<String, dynamic> _mergePasskeys(Map<String, dynamic> base, Map<String, dynamic> passkeys) {
+  if (passkeys['set'] != 'passkeys') throw StateError('the passkeys index has set ${passkeys['set']}');
+  if (base.containsKey('keepassrpcPasskeys')) throw StateError('the base index already holds passkey cases');
+  final baseCases = [for (final c in base['cases'] as List<dynamic>) c as Map<String, dynamic>];
+  final passkeyCases = [for (final c in passkeys['cases'] as List<dynamic>) c as Map<String, dynamic>];
+  final files = {for (final c in baseCases) c['file']};
+  for (final c in passkeyCases) {
+    if (files.contains(c['file'])) throw StateError('${c['file']} is in both sets');
+  }
+  return {
+    ...base,
+    'set': 'base',
+    'sets': ['base', 'passkeys'],
+    'keepassrpcPasskeys': passkeys['keepassrpc'],
+    'passkeyNormalisation': passkeys['passkeyNormalisation'],
+    'cases': [
+      ...baseCases,
+      for (final c in passkeyCases) {...c, 'set': 'passkeys'},
+    ],
+  };
 }
 
 /// A single-quoted Dart string literal.
@@ -85,6 +146,52 @@ String _list(Object? items) => '[${[for (final i in items as List<dynamic>) _q(i
 
 /// The golden file name's directory-less part, `golden/x.json` -> `x.json`.
 String _fileOf(Map<String, dynamic> c) => (c['file'] as String).substring('golden/'.length);
+
+/// The kprpc_fixtures.g.dart file: the same content and layout the harness wrote before this script took it over.
+String _fixtures(Directory repo, Map<String, dynamic> index) {
+  final fixtures = [for (final f in index['fixtures'] as List<dynamic>) f as Map<String, dynamic>];
+  final cases = [for (final c in index['cases'] as List<dynamic>) c as Map<String, dynamic>];
+  final out = StringBuffer()
+    ..writeln('// GENERATED by tool/kprpc_golden/run.sh - do not edit')
+    ..writeln('//')
+    ..writeln(
+      '// Fixture vaults (base64 of the .kdbx bytes, the same files as test/kprpc/fixtures/), the master password and',
+    )
+    ..writeln(
+      '// the golden KeePassRPC JSON responses (exact compact Jayrock output, see test/kprpc/golden/index.json).',
+    )
+    ..writeln('// Browser tests cannot read files, so the data is compiled in.')
+    ..writeln()
+    ..writeln('const String kprpcFixturePassword = ${_q(index['password'] as String)};')
+    ..writeln()
+    ..writeln('/// File name -> base64 of the .kdbx bytes.')
+    ..writeln('const Map<String, String> kprpcFixtureVaultsBase64 = {');
+  for (final f in fixtures) {
+    final name = (f['file'] as String).substring('fixtures/'.length);
+    final bytes = File('${repo.path}/test/kprpc/fixtures/$name').readAsBytesSync();
+    out
+      ..writeln('  ${_q(name)}:')
+      ..writeln('      ${_q(base64.encode(bytes))},');
+  }
+  out
+    ..writeln('};')
+    ..writeln()
+    ..writeln('/// Golden file name (without directory) -> exact KeePassRPC JSON response.')
+    ..writeln('const Map<String, String> kprpcGolden = {');
+  for (final c in cases) {
+    out
+      ..writeln('  ${_q(_fileOf(c))}:')
+      ..writeln('      ${_q(File('${repo.path}/test/kprpc/${c['file']}').readAsStringSync())},');
+    if (c['stateFile'] != null) {
+      final stateFile = (c['stateFile'] as String).substring('golden/'.length);
+      out
+        ..writeln('  ${_q(stateFile)}:')
+        ..writeln('      ${_q(File('${repo.path}/test/kprpc/${c['stateFile']}').readAsStringSync())},');
+    }
+  }
+  out.writeln('};');
+  return out.toString();
+}
 
 String _goldenCases(List<Map<String, dynamic>> cases) {
   final out = StringBuffer()
@@ -133,6 +240,23 @@ String _goldenCases(List<Map<String, dynamic>> cases) {
     final summary = c['resultSummary'] as Map<String, dynamic>?;
     if (summary == null) continue;
     out.writeln('  ${_q(_fileOf(c))}: (length: ${summary['length']}, satisfies: ${_list(summary['satisfies'])}),');
+  }
+  out
+    ..writeln('};')
+    ..writeln()
+    ..writeln(
+      '/// Passkey replay cases: golden file name -> the request sent first, on the same service, which must succeed.',
+    )
+    ..writeln(
+      '/// The case itself is then sent with the same requestId and must give the golden error (PASSKEY_REPLAY).',
+    )
+    ..writeln('const Map<String, ({String method, String params})> kprpcGoldenPriorRequests = {');
+  for (final c in cases) {
+    final prior = c['prior'] as Map<String, dynamic>?;
+    if (prior == null) continue;
+    out.writeln(
+      '  ${_q(_fileOf(c))}: (method: ${_q(prior['method'] as String)}, params: ${_q(prior['params'] as String)}),',
+    );
   }
   out.writeln('};');
   return out.toString();

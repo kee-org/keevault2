@@ -5,6 +5,8 @@ import 'package:base32/base32.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:keevault/kprpc/passkeys/kpex_fields.dart';
+import 'package:keevault/kprpc/passkeys/passkey_removal.dart';
 import 'package:keevault/logging/logger.dart';
 import 'package:keevault/ssh_agent/keeagent/keeagent_settings.dart';
 import 'package:keevault/ssh_agent/keeagent/keevault_ssh_policy.dart';
@@ -138,6 +140,8 @@ class EntryViewModel {
 
     final fields = entry.stringEntries
         .where((me) => !['KPRPC JSON', 'TOTP Seed', 'TOTP Settings', 'OTPAuth'].contains(me.key.key))
+        // Passkey strings are shown in the passkey section (or not at all), never as custom fields
+        .where((me) => !isPasskeyStringName(me.key.key))
         .map((me) {
           if (me.key == KdbxKeyCommon.USER_NAME) {
             return FieldViewModel.fromCustomAndBrowser(me.key, me.value ?? PlainValue(''), userBrowserField);
@@ -280,6 +284,7 @@ class EntryViewModel {
         expires: expires,
         expiryTime: expiryTime,
         ssh: SshEntryDraft.read(entry),
+        passkey: PasskeySummary.read(entry),
       );
     }
   }
@@ -409,6 +414,54 @@ class EntryViewModel {
   }
 }
 
+/// True for the KeePassXC passkey strings (`KPEX_PASSKEY*`, including the private key, and KeePassXC's
+/// `KPXC_PASSKEY_USERNAME`) and for the site-unknown marker (section 4, F6). They are owned by the passkey section, so the
+/// custom field list, the editor and the search never show them, saving keeps them as they are, and "Remove passkey"
+/// removes the KPEX strings.
+bool isPasskeyStringName(String name) =>
+    name.startsWith(KpexFields.prefix) || name == KpexFields.kpxcUserName || name == kPasskeySiteUnknownKey;
+
+/// What the passkey section shows about an entry's passkey. Read-only and free of the private key: the private key is
+/// never copied into this object.
+class PasskeySummary {
+  const PasskeySummary({required this.rpId, required this.userName, this.created, this.siteUnknown = false});
+
+  /// The relying party ID, or null when the entry has no `KPEX_PASSKEY_RELYING_PARTY`.
+  final String? rpId;
+
+  /// The username the passkey signs in with (KeePassXC precedence, see [KpexFields.readUserName]). Empty if none.
+  final String userName;
+
+  /// The entry's creation time, which is when Kee stored the passkey. Null if the entry has none.
+  final DateTime? created;
+
+  /// True when the site said this passkey no longer exists (the site-unknown marker, section 4 F6). The passkey is not
+  /// offered for sign-in until the user restores it.
+  final bool siteUnknown;
+
+  /// Null when the entry holds no `KPEX_PASSKEY*` string.
+  static PasskeySummary? read(KdbxEntry entry) {
+    if (!KpexFields.hasPasskey(entry)) return null;
+    return PasskeySummary(
+      rpId: KpexFields.readRelyingParty(entry),
+      userName: KpexFields.readUserName(entry),
+      created: entry.times.creationTime.get()?.toLocal(),
+      siteUnknown: isPasskeySiteUnknown(entry),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PasskeySummary &&
+      other.rpId == rpId &&
+      other.userName == userName &&
+      other.created == created &&
+      other.siteUnknown == siteUnknown;
+
+  @override
+  int get hashCode => Object.hash(rpId, userName, created, siteUnknown);
+}
+
 /// The SSH key state of an entry while it is being edited (the section in `lib/widgets/ssh_agent/`). Nothing reaches the
 /// entry until commit, and then only what changed is written: the KeeAgent settings when [settingsChanged] is set, and
 /// the Kee Vault policy when [policyChanged] is set. Both writers also compare with what is stored (plan D2 and D3).
@@ -500,7 +553,19 @@ class EditEntryViewModel extends EntryViewModel {
   /// The SSH key state, written to the entry on commit when it has changed.
   final SshEntryDraft ssh;
 
-  bool get isDirty => _isDirty || ssh.changed || fields.any((f) => f.isDirty);
+  /// The passkey shown in the passkey section, or null when the entry has none (or it was removed in this edit).
+  final PasskeySummary? passkey;
+
+  /// True when "Remove passkey" was used in this edit. Commit then deletes every `KPEX_PASSKEY*` string. Without it,
+  /// commit never touches those strings.
+  final bool passkeyRemoved;
+
+  /// True when "Restore" was used in this edit on a passkey the site said was unknown. Commit then deletes the
+  /// site-unknown marker string.
+  final bool passkeySiteMarkerRestored;
+
+  bool get isDirty =>
+      _isDirty || ssh.changed || passkeyRemoved || passkeySiteMarkerRestored || fields.any((f) => f.isDirty);
   KdbxGroup group;
   List<String> get groupNames => _createGroupNames(group);
 
@@ -523,6 +588,9 @@ class EditEntryViewModel extends EntryViewModel {
     super.expires = false,
     super.expiryTime,
     this.ssh = const SshEntryDraft(),
+    this.passkey,
+    this.passkeyRemoved = false,
+    this.passkeySiteMarkerRestored = false,
   }) : super(
          customIcon,
          icon,
@@ -638,8 +706,9 @@ class EditEntryViewModel extends EntryViewModel {
     newFields.forEach((key, value) {
       entry.setString(key, value);
     });
+    // The passkey strings are not in [fields], so they are kept as they are unless the passkey was removed in this edit.
     entry.stringEntries
-        .where((e) => newFields[e.key] == null && e.key != browserSettingsKey)
+        .where((e) => newFields[e.key] == null && e.key != browserSettingsKey && !isPasskeyStringName(e.key.key))
         .toList() // create a copy to avoid concurrent modifications
         .forEach((e) => entry.setString(e.key, null));
 
@@ -653,6 +722,11 @@ class EditEntryViewModel extends EntryViewModel {
     entry.tags.set(tags.map((t) => t.name).toList());
     entry.file!.clearTagsCache();
     entry.androidPackageNames = androidPackageNames;
+
+    // "Remove passkey" is the same change as RemovePasskey (marker, passkey strings, tag, method and history scrub), so
+    // it runs last, after the tags and the browser settings above.
+    if (passkeyRemoved) removePasskeyFromEntry(entry);
+    if (passkeySiteMarkerRestored) entry.setString(KdbxKey(kPasskeySiteUnknownKey), null);
 
     // Attachments that are still in the list keep their KdbxBinary (and so their protection flag) and are not recreated.
     // A new one is created with the protection flag it was given when it was added.
@@ -701,11 +775,22 @@ class EditEntryViewModel extends EntryViewModel {
         other._isDirty == _isDirty &&
         other.group == group &&
         other.ssh == ssh &&
+        other.passkey == passkey &&
+        other.passkeyRemoved == passkeyRemoved &&
+        other.passkeySiteMarkerRestored == passkeySiteMarkerRestored &&
         ListEquality().equals(other.history, history);
   }
 
   @override
-  int get hashCode => super.hashCode ^ _isDirty.hashCode ^ group.hashCode ^ ssh.hashCode ^ ListEquality().hash(history);
+  int get hashCode =>
+      super.hashCode ^
+      _isDirty.hashCode ^
+      group.hashCode ^
+      ssh.hashCode ^
+      passkey.hashCode ^
+      passkeyRemoved.hashCode ^
+      passkeySiteMarkerRestored.hashCode ^
+      ListEquality().hash(history);
 
   @override
   EditEntryViewModel copyWith({
@@ -725,6 +810,10 @@ class EditEntryViewModel extends EntryViewModel {
     bool? expires,
     DateTime? expiryTime,
     SshEntryDraft? ssh,
+    PasskeySummary? passkey,
+    bool clearPasskey = false,
+    bool? passkeyRemoved,
+    bool? passkeySiteMarkerRestored,
   }) {
     return EditEntryViewModel(
       customIcon,
@@ -745,6 +834,9 @@ class EditEntryViewModel extends EntryViewModel {
       expires: expires ?? this.expires,
       expiryTime: expiryTime ?? this.expiryTime,
       ssh: ssh ?? this.ssh,
+      passkey: clearPasskey ? null : (passkey ?? this.passkey),
+      passkeyRemoved: passkeyRemoved ?? this.passkeyRemoved,
+      passkeySiteMarkerRestored: passkeySiteMarkerRestored ?? this.passkeySiteMarkerRestored,
     );
   }
 

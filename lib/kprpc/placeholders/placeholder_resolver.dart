@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:kdbx/kdbx.dart';
+import 'package:keevault/kprpc/service/secret_field_guard.dart';
 import 'package:keevault/logging/logger.dart';
 
 /// Resolves the KeePass placeholders that KeePassRPC sends to the browser extension
@@ -56,6 +57,9 @@ import 'package:keevault/logging/logger.dart';
 ///   ProtectedValue's internal representation, so it never matches the plain text.
 /// * Cycles and the depth limit do not throw (kdbx recurses without bound and overflows
 ///   on a cycle).
+/// * A passkey private key (`KPEX_PASSKEY_PRIVATE*`, V2-C6) is never expanded. `{S:<name>}` for that name gives '', and
+///   every value read from an entry is checked by `withoutKeyMaterial` (secret_field_guard.dart) before it is expanded or
+///   inserted. The `@O:` search skips these strings.
 ///
 /// URL parsing follows WHATWG `URL` (the browser's `new URL`), which kdbx-placeholders
 /// uses, for the parts in use: lower-cased special-scheme hosts, default ports removed
@@ -118,11 +122,16 @@ class PlaceholderResolver {
 
       final resolved = _resolveToken(token, context);
       if (resolved == null) return token;
-      if (!resolved.expand) return resolved.value;
+      // Every value read from an entry is checked against that entry's passkey private key, so a value reached through
+      // a custom string or a REF cannot carry the key into the output (see secret_field_guard.dart). Only the key
+      // material check runs here: this resolver also serves the SSH agent, whose passphrases may legitimately contain
+      // the words "private key". The KeePassRPC mapper applies the full filterOutput to what it sends.
+      final value = withoutKeyMaterial(resolved.context, resolved.value);
+      if (!resolved.expand) return value;
 
       stack.add(key);
       try {
-        return _expandText(resolved.value, resolved.context, depth + 1, stack);
+        return _expandText(value, resolved.context, depth + 1, stack);
       } finally {
         stack.removeLast();
       }
@@ -154,7 +163,10 @@ class PlaceholderResolver {
 
     final customMatch = _custom.firstMatch(body);
     if (customMatch != null) {
-      final value = entry.getString(KdbxKey(customMatch.group(1)!));
+      final name = customMatch.group(1)!;
+      // A passkey private key is never expanded: the token becomes '' whether or not the entry has the string.
+      if (isPrivateKeyFieldName(name)) return _Resolved('', entry, expand: false);
+      final value = entry.getString(KdbxKey(name));
       return value == null ? null : _Resolved(value.getText(), entry);
     }
 
@@ -198,7 +210,10 @@ class PlaceholderResolver {
 
   bool _searchMatches(KdbxEntry entry, String searchIn, String needle) {
     if (searchIn == 'O') {
-      return entry.stringEntries.any((s) => (s.value?.getText() ?? '').toUpperCase().contains(needle));
+      // Passkey private keys are not searched, so a REF cannot be used to test what they contain.
+      return entry.stringEntries.any(
+        (s) => !isPrivateKeyFieldName(s.key.key) && (s.value?.getText() ?? '').toUpperCase().contains(needle),
+      );
     }
     return _text(entry, _keyForCode(searchIn)).toUpperCase().contains(needle);
   }

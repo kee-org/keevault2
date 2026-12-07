@@ -1,0 +1,1 @@
+{"id":1,"error":{"name":"JSONRPCError","message":"PASSKEY_RPID_INVALID: syntax","errors":[{"name":"PasskeyException","message":"PASSKEY_RPID_INVALID: syntax"}]}}

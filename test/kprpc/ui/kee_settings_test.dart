@@ -196,7 +196,10 @@ void main() {
       expect(find.text('Kee in Chrome'), findsOneWidget);
       expect(find.textContaining('Expires'), findsOneWidget);
 
-      // Cancel keeps the client.
+      // Cancel keeps the client. The passkey switch sits above the paired clients, so the Revoke button can be below the
+      // test viewport: scroll it into view first.
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Revoke'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Revoke'));
       await tester.pumpAndSettle();
       expect(
@@ -208,6 +211,8 @@ void main() {
       expect(controller.revoked, isEmpty);
 
       // Confirm revokes and the list is read again.
+      await tester.ensureVisible(find.widgetWithText(TextButton, 'Revoke'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Revoke'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Revoke').last);

@@ -4582,11 +4582,11 @@ abstract class S {
   /// **'Items of a type that Kee Vault cannot import were skipped.'**
   String get importIssueSkippedUnsupported;
 
-  /// No description provided for @importIssuePasskeyKept.
+  /// No description provided for @importIssuePasskeyKeptKeeCanUse.
   ///
   /// In en, this message translates to:
-  /// **'Passkeys were kept in their entries as KeePassXC-style attributes. Kee Vault cannot use them yet.'**
-  String get importIssuePasskeyKept;
+  /// **'Passkeys were kept in their entries as KeePassXC-style attributes. Kee can use ES256 passkeys through the browser extension.'**
+  String get importIssuePasskeyKeptKeeCanUse;
 
   /// No description provided for @importIssueSteamOtp.
   ///
@@ -4731,6 +4731,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Enter a port number from 1024 to 65535.'**
   String get keePortInvalid;
+
+  /// No description provided for @keePasskeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the Kee browser extension to use passkeys stored in this vault'**
+  String get keePasskeysTitle;
+
+  /// No description provided for @keePasskeysDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee can create and sign in with passkeys kept in this vault. Turn this off to stop Kee using them.'**
+  String get keePasskeysDescription;
 
   /// No description provided for @keeServerStatusOff.
   ///
@@ -6963,6 +6975,78 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Set for this login session. Apps started from now on get it.'**
   String get sshAgentHelperSetDone;
+
+  /// No description provided for @passkeySectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey'**
+  String get passkeySectionTitle;
+
+  /// No description provided for @passkeyExplainer.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry holds a passkey that Kee can use to sign in to the site below through the browser extension. The private key is never shown.'**
+  String get passkeyExplainer;
+
+  /// No description provided for @passkeyRelyingParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Site (RP ID)'**
+  String get passkeyRelyingParty;
+
+  /// No description provided for @passkeyUserName.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get passkeyUserName;
+
+  /// No description provided for @passkeyNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get passkeyNotSet;
+
+  /// No description provided for @passkeyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove passkey'**
+  String get passkeyRemove;
+
+  /// No description provided for @passkeyRemoveConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this passkey?'**
+  String get passkeyRemoveConfirmTitle;
+
+  /// No description provided for @passkeyRemoveConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The site will no longer accept this passkey to sign in. The passkey is removed from this entry when you save. The entry\'s history and its other fields are kept.'**
+  String get passkeyRemoveConfirmBody;
+
+  /// No description provided for @passkeyRemoveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get passkeyRemoveAction;
+
+  /// No description provided for @passkeySiteUnknownNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The site says this passkey no longer exists'**
+  String get passkeySiteUnknownNotice;
+
+  /// No description provided for @passkeySiteUnknownRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get passkeySiteUnknownRestore;
+
+  /// No description provided for @fieldNameReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Names that start with KPEX_PASSKEY are reserved for passkey data. Choose another name.'**
+  String get fieldNameReserved;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

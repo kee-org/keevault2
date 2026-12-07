@@ -28,6 +28,7 @@ import 'package:keevault/kprpc/app/vault_port_adapter.dart';
 import 'package:keevault/kprpc/jsonrpc/dispatcher.dart';
 import 'package:keevault/kprpc/kprpc_features.dart';
 import 'package:keevault/kprpc/kprpc_ui_delegate.dart';
+import 'package:keevault/kprpc/passkeys/passkey_feature.dart';
 import 'package:keevault/kprpc/service/kprpc_service.dart';
 import 'package:keevault/kprpc/service/standard_icons.dart';
 import 'package:keevault/kprpc/session/deferred_paired_key_store.dart';
@@ -184,6 +185,7 @@ class KprpcController {
     KprpcKeyStoreFactory? keyStoreFactory,
     this.keyStoreTimeout = kprpcKeyStoreOpenTimeout,
     KprpcPairingThrottle? pairingThrottle,
+    bool Function()? passkeySelfTest,
   }) : capabilities = PlatformCapabilities.current,
        _loadStandardIcons = loadStandardIcons ?? _defaultLoadStandardIcons,
        _loadPackageInfo = loadPackageInfo ?? loadAppPackageInfo,
@@ -192,7 +194,8 @@ class KprpcController {
        _ticker = ticker ?? _defaultTicker,
        _serverFactory = serverFactory ?? _defaultServerFactory,
        _keyStoreFactory = keyStoreFactory ?? _openPlatformKeyStore,
-       _pairingThrottle = pairingThrottle ?? KprpcPairingThrottle();
+       _pairingThrottle = pairingThrottle ?? KprpcPairingThrottle(),
+       _passkeySelfTest = passkeySelfTest ?? passkeySelfTestPassed;
 
   final VaultCubit vaultCubit;
   final AccountCubit accountCubit;
@@ -223,6 +226,16 @@ class KprpcController {
   // One throttle for the controller's whole lifetime, shared by every connection and kept across [restartServer], so
   // reconnecting (or restarting the server) does not give a guesser a fresh allowance of pairing attempts.
   final KprpcPairingThrottle _pairingThrottle;
+
+  // Passkeys (plan P4.3, P4.4): the self-test, cached for the process, and the setting, which is read again for each
+  // session, so a change applies to the next session.
+  final bool Function() _passkeySelfTest;
+
+  KprpcPasskeyGate get _passkeyGate =>
+      KprpcPasskeyGate(enabled: () => settings.passkeysEnabled, selfTestPassed: _passkeySelfTest);
+
+  /// [base] with the passkey feature added at the end when the server offers passkeys (see `withPasskeyFeature`).
+  List<String> _offeredFeatures(List<String> base) => withPasskeyFeature(base, offered: _passkeyGate.offered);
 
   /// The longest the key store may take to open before the memory-only store is used.
   final Duration keyStoreTimeout;
@@ -296,6 +309,7 @@ class KprpcController {
       port,
       standardIconsBase64: icons,
       suffixRules: suffixRules ?? DefaultSuffixRules.rules,
+      passkeys: _passkeyGate,
     ).registerOn(dispatcher);
 
     _signals = KprpcSignalTracker(vaultCubit.state);
@@ -311,15 +325,22 @@ class KprpcController {
 
   // ---- Web ---------------------------------------------------------------------------------------------------------
 
+  static const String _eventClientName = 'Kee';
+
   Future<void> _startWebSession() async {
     final dispatcher = _dispatcher!;
     final session = _eventSession = KprpcEventSession(
       bridge: _bridgeFactory(),
-      handleRequest: (request, features) =>
-          dispatcher.handle(request, KprpcCallContext(features: features, sessionKind: KprpcSessionKind.event)),
+      // Only the Kee browser extension connects through the page's event bridge, and it sends no display name on this
+      // transport, so the audit lines name it here.
+      handleRequest: (request, features) => dispatcher.handle(
+        request,
+        KprpcCallContext(features: features, sessionKind: KprpcSessionKind.event, clientName: _eventClientName),
+      ),
       showGenerator: delegate.showGenerator,
       buildSignal: (signal) => dispatcher.buildSignal(signal, kind: KprpcSessionKind.event),
       heartbeat: _heartbeatFactory(),
+      featuresOffered: () => _offeredFeatures(eventFeaturesOffered),
     );
     _syncTokens();
     session.state.addListener(_onConnectionStateChanged);
@@ -479,15 +500,20 @@ class KprpcController {
       unawaited(connection.close());
       return;
     }
-    final session = KprpcSecureSession(
+    // Late so that the handler can read the client's name from the session it belongs to (the passkey audit lines).
+    late final KprpcSecureSession session;
+    session = KprpcSecureSession(
       send: connection.send,
       close: (_) => unawaited(connection.close()),
       keyStore: _sessionStore,
       pairingThrottle: _pairingThrottle,
       onPairingRequested: delegate.showPairing,
       // A null reply (a notification) is sent as nothing; the session stays authorised.
-      handleJsonRpc: (request, features) =>
-          dispatcher.handle(request, KprpcCallContext(features: features, sessionKind: KprpcSessionKind.websocket)),
+      handleJsonRpc: (request, features) => dispatcher.handle(
+        request,
+        KprpcCallContext(features: features, sessionKind: KprpcSessionKind.websocket, clientName: session.clientName),
+      ),
+      featuresOffered: () => _offeredFeatures(websocketFeaturesOffered),
     );
     final live = _LiveConnection(connection, session);
     _sessions.add(live);

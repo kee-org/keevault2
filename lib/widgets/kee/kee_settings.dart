@@ -23,6 +23,7 @@ class KeeWebSettingsGroup extends StatelessWidget {
     return SettingsGroup(
       title: str.keeBrowserExtensionGroup,
       children: [
+        const _PasskeysSwitch(),
         SettingsContainer(
           children: [
             Padding(
@@ -46,6 +47,26 @@ class KeeWebSettingsGroup extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The passkey switch (plan P4.4), in both Kee settings groups: the desktop server and the web event session advertise
+/// passkeys from the same setting, from the next session on.
+class _PasskeysSwitch extends StatelessWidget {
+  const _PasskeysSwitch();
+
+  @override
+  Widget build(BuildContext context) {
+    final str = S.of(context);
+    return SwitchSettingsTile(
+      settingKey: kprpcPasskeysEnabledSettingKey,
+      title: str.keePasskeysTitle,
+      subtitle: str.keePasskeysDescription,
+      defaultValue: kprpcPasskeysEnabledDefault,
+      onChange: (value) async {
+        await Settings.setValue<bool>(kprpcPasskeysEnabledSettingKey, value);
+      },
     );
   }
 }
@@ -143,6 +164,7 @@ class KeeDesktopSettingsGroup extends StatelessWidget {
           },
         ),
         Padding(padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 8.0), child: Text(str.keePortDescription)),
+        const _PasskeysSwitch(),
         if (controller == null)
           Padding(padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 16.0), child: Text(str.keeStatusStarting))
         else ...[

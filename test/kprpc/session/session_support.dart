@@ -72,6 +72,7 @@ final class SessionHarness {
     this.handler,
     this.pairingUi,
     KprpcPairingThrottle? pairingThrottle,
+    List<String> Function()? featuresOffered,
   }) : keyStore = store ?? InMemoryPairedKeyStore() {
     session = KprpcSecureSession(
       send: (frame) {
@@ -100,6 +101,7 @@ final class SessionHarness {
       now: now,
       random: random.draw,
       pairingThrottle: pairingThrottle,
+      featuresOffered: featuresOffered,
     );
   }
 

@@ -6,8 +6,18 @@
 // calls for each message, so the golden bytes are the wire output. Nothing in the golden output is written
 // by hand; the only values KeePassRPC generates randomly are normalised (see index.json "normalisation").
 //
-// Usage: Harness <outDir> <keepassDir> <keepassrpcBinDir> <keepassrpcCommit> <keepassrpcBranch> <publicSuffixList>
+// Usage: Harness <outDir> <keepassDir> <keepassrpcBinDir> <keepassrpcCommit> <keepassrpcBranch> <publicSuffixList> [set]
 // Run it through tool/kprpc_golden/run.sh, which builds the inputs.
+//
+// Two case sets, each run from its own KeePassRPC build (run.sh):
+//   base (default)  every case that existed before the passkey methods. Writes the fixture vaults, the fixture README
+//                   and index.json. The committed goldens come from this set.
+//   passkeys        the passkey cases (GetPasskeyCapabilities, FindPasskeys, CreatePasskey, GetPasskeyAssertion,
+//                   RemovePasskey, SignalPasskeys) against the passkeys fixture vault. Writes only golden files and an
+//                   index.json holding the passkey cases. Its fixture vault is built by the same code as the base set's,
+//                   so the logical content is the same; the committed .kdbx bytes come from the base set.
+//                   Every passkey case uses requestIds that no other case uses, because KeePassRPC's replay cache is
+//                   per process and this harness runs every case in one process.
 //
 // Environment (debug aids, never used for the real outputs):
 //   KPRPC_GOLDEN_ONLY=<case id>  run one case
@@ -78,9 +88,14 @@ namespace KprpcGolden
         const string MainLogicalPath = "/kprpc-fixtures/kprpc-main.kdbx";
         const string OverridesLogicalPath = "/kprpc-fixtures/kprpc-overrides.kdbx";
         const string LeakLogicalPath = "/kprpc-fixtures/kprpc-leakstatus.kdbx";
+        // The passkeys vault is not a file on disk for KeePassRPC: its path is not a local file, so PasskeyEligibility
+        // counts it as writable (canCreate) and the passkey writes run without a file. Like Kee Vault's own databases,
+        // its identity is not a path on this machine.
+        const string PasskeysLogicalPath = "keevault://kprpc-fixtures/kprpc-passkeys.kdbx";
         const string MainFile = "kprpc-main.kdbx";
         const string OverridesFile = "kprpc-overrides.kdbx";
         const string LeakFile = "kprpc-leakstatus.kdbx";
+        const string PasskeysFile = "kprpc-passkeys.kdbx";
         // The status field the third-party "HIBP Offline Check" plugin writes (HibpStatus.DefaultColumnName)
         const string HibpField = "Have I been pwned?";
         const int KdfRounds = 100;
@@ -666,16 +681,131 @@ namespace KprpcGolden
             db.SetKPRPCConfig(conf);
         }
 
+        // ------------------------------------------------------------------------------------
+        // Passkeys fixture vault (the passkeys set; built by both sets, its bytes written by the base set)
+        // ------------------------------------------------------------------------------------
+
+        // The shared vector key (test/kprpc/passkeys/passkey-vectors.json, "key"). A public test key whose scalar is test data.
+        const string VectorD = "6b1f363a4b6d7a0f5c1ff3998647e4a61f2ac6bb6841fd81e358fb038cf072cb";
+        const string VectorX = "f5de465f03a75286f5d01c97c0fc66a45cf4a30ad3aa8a5452a0b92a7df9721c";
+        const string VectorY = "58057d65d9ca299a7739440de01b9106537070676856a4b20285cd559d4742a4";
+        // The RFC 6979 A.2.5 key (KeePassRPCTest/PasskeyCryptoTests.cs), used for the other fixture passkeys.
+        const string RfcD = "C9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721";
+        const string RfcX = "60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6";
+        const string RfcY = "7903FE1008B8BC99A41AE9E95628BC64F2F1B20C2D7E9F5177A3C294D4462299";
+        // The same keys as PKCS#8 PEM (the layout Pkcs8Ec.EncodePkcs8 writes; checked with openssl pkey). Written out here so
+        // the harness does not depend on the passkey code of KeePassRPC, which the base commit does not have.
+        const string VectorPem = "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgax82Oktteg9cH/OZ\nhkfkph8qxrtoQf2B41j7A4zwcsuhRANCAAT13kZfA6dShvXQHJfA/GakXPSjCtOq\nilRSoLkqfflyHFgFfWXZyimadzlEDeAbkQZTcHBnaFaksgKFzVWdR0Kk\n-----END PRIVATE KEY-----\n";
+        const string RfcPem = "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgya+p2EW6dRZrXCFX\nZ7HWk05Qw9s26JsSe4piKxIPZyGhRANCAARg/tS6JVqdMclh63TGNW1owEm4kjth\n+mzmaWIuYPKftnkD/hAIuLyZpBrp6VYovGTy8bIMLX6fUXejwpTURiKZ\n-----END PRIVATE KEY-----\n";
+
+        static byte[] Hx(string hex)
+        {
+            var b = new byte[hex.Length / 2];
+            for (int i = 0; i < b.Length; i++)
+                b[i] = Convert.ToByte(hex.Substring(2 * i, 2), 16);
+            return b;
+        }
+
+        static byte[] Fill(byte start, int count)
+        {
+            var b = new byte[count];
+            for (int i = 0; i < count; i++)
+                b[i] = (byte)(start + i);
+            return b;
+        }
+
+        // base64url without padding: the wire form of every binary passkey value
+        static string B64Url(byte[] bytes)
+        {
+            return Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        }
+
+        static byte[] B64UrlDecode(string text)
+        {
+            string s = text.Replace('-', '+').Replace('_', '/');
+            while (s.Length % 4 != 0)
+                s += "=";
+            return Convert.FromBase64String(s);
+        }
+
+        // A requestId: 16 bytes. Every passkey case has its own, because the replay cache lives as long as the process.
+        static string RequestId(int n)
+        {
+            var b = new byte[16];
+            b[0] = 0x52;
+            b[1] = (byte)n;
+            return B64Url(b);
+        }
+
+        // The canonical clientDataJson the server builds (ClientDataCanonical.Build)
+        static string ClientData(string type, string challenge, string origin)
+        {
+            return "{\"type\":\"" + type + "\",\"challenge\":\"" + challenge + "\",\"origin\":\"" + origin +
+                   "\",\"crossOrigin\":false}";
+        }
+
+        static PwEntry PasskeyEntry(PwGroup parent, string label, string title, string url, byte[] credentialId, string rpId,
+            string userName, byte[] userHandle, string pem, string description, string siteUnknown)
+        {
+            // A password that is not empty: kdbx.dart reads an empty protected string as having no value (see the Dart test)
+            PwEntry e = Entry("passkeys", parent, label, title, url, userName, "fixture-password", description);
+            e.Strings.Set("KPEX_PASSKEY_CREDENTIAL_ID", new ProtectedString(true, B64Url(credentialId)));
+            e.Strings.Set("KPEX_PASSKEY_RELYING_PARTY", new ProtectedString(false, rpId));
+            e.Strings.Set("KPEX_PASSKEY_USERNAME", new ProtectedString(false, userName));
+            e.Strings.Set("KPEX_PASSKEY_USER_HANDLE", new ProtectedString(true, B64Url(userHandle)));
+            e.Strings.Set("KPEX_PASSKEY_FLAG_BE", new ProtectedString(false, "1"));
+            e.Strings.Set("KPEX_PASSKEY_FLAG_BS", new ProtectedString(false, "1"));
+            e.Strings.Set("KPEX_PASSKEY_PRIVATE_KEY_PEM", new ProtectedString(true, pem));
+            if (siteUnknown != null)
+                e.Strings.Set("KEE_PASSKEY_SITE_UNKNOWN", new ProtectedString(false, siteUnknown));
+            e.SetKPRPCConfig(new EntryConfigv2
+            {
+                MatcherConfigs = new[] { UrlMatcher(MatchAccuracyMethod.Hostname) },
+                AuthenticationMethods = new[] { "passkey" },
+                Behaviour = EntryAutomationBehaviour.NeverAutoFillNeverAutoSubmit
+            });
+            return e;
+        }
+
+        static void BuildPasskeys(PwDatabase db)
+        {
+            PwGroup root = db.RootGroup;
+            PwGroup logins = Group(root, "g-pk-logins", "Logins", 1);
+            PwGroup pk = Group(root, "g-pk-passkeys", "Passkeys", 0);
+            PwGroup rb = Group(root, "g-pk-recycle-bin", "Recycle Bin");
+            db.RecycleBinEnabled = true;
+            db.RecycleBinUuid = rb.Uuid;
+
+            Entry("passkeys", logins, "PK-E-plain", "Plain login", "https://plain.example.com/login", "plain-user", "plain-pass",
+                "No passkey. The entry that CreatePasskey adds a passkey to (existingEntryUuid).");
+            string vectorPem = VectorPem;
+            string rfcPem = RfcPem;
+            PasskeyEntry(pk, "PK-fixed", "Fixture passkey", "https://passkey.example.com/", Fill(0xA0, 32), "example.com",
+                "fixture-user", new byte[] { 1, 2, 3, 4 }, vectorPem,
+                "Passkey with the shared vector key. Its assertion over vector 0 gives the vector's signature.", null);
+            PasskeyEntry(pk, "PK-second", "Second passkey", "https://second.example.com/", Fill(0xB0, 32), "example.com",
+                "second-user", new byte[] { 5, 6, 7, 8 }, rfcPem,
+                "A second passkey for the same RP ID, with the RFC 6979 key.", null);
+            PasskeyEntry(pk, "PK-other-rp", "Other site passkey", "https://other.example.net/", Fill(0xC0, 32), "other.example.net",
+                "other-user", new byte[] { 9, 10 }, vectorPem, "A passkey for another RP ID.", null);
+            PasskeyEntry(pk, "PK-site-unknown", "Site-unknown passkey", "https://gone.example.com/", Fill(0xD0, 32),
+                "gone.example.com", "gone-user", new byte[] { 11 }, rfcPem,
+                "A passkey the site has said is gone (KEE_PASSKEY_SITE_UNKNOWN): FindPasskeys does not list it.",
+                "2030-01-02T03:04:05Z");
+        }
+
         // Builds a fixture vault and returns its bytes (saved as KDBX by KeePassLib).
         static byte[] BuildFixture(string workDir, string name, out string savedFormat)
         {
             string tmp = Path.Combine(workDir, "build-" + name);
             string title = name == "overrides" ? "KeePassRPC fixture: overrides"
-                : name == "leakstatus" ? "KeePassRPC fixture: leak status" : "KeePassRPC fixture: main";
+                : name == "leakstatus" ? "KeePassRPC fixture: leak status"
+                : name == "passkeys" ? "KeePassRPC fixture: passkeys" : "KeePassRPC fixture: main";
             PwDatabase db = NewDatabase(tmp, title);
             db.RecycleBinChanged = T0;
             if (name == "overrides") BuildOverrides(db);
             else if (name == "leakstatus") BuildLeakStatus(db);
+            else if (name == "passkeys") BuildPasskeys(db);
             else BuildMain(db);
             SetDatabaseConfig(db, name == "overrides");
             // Custom icons need an explicit change time for stable output
@@ -751,6 +881,7 @@ namespace KprpcGolden
         static byte[] _mainBytes;
         static byte[] _overridesBytes;
         static byte[] _leakBytes;
+        static byte[] _passkeysBytes;
         static string _workDir;
         static string _sessionRoot;
         static int _sessionCounter;
@@ -779,7 +910,9 @@ namespace KprpcGolden
                     ? OpenCopy(_mainBytes, MainFile, MainLogicalPath)
                     : v == "leakstatus"
                         ? OpenCopy(_leakBytes, LeakFile, LeakLogicalPath)
-                        : OpenCopy(_overridesBytes, OverridesFile, OverridesLogicalPath);
+                        : v == "passkeys"
+                            ? OpenCopy(_passkeysBytes, PasskeysFile, PasskeysLogicalPath)
+                            : OpenCopy(_overridesBytes, OverridesFile, OverridesLogicalPath);
                 session.Open[v] = db;
                 var doc = new PwDocument();
                 SetField(doc, "m_pd", db);
@@ -980,6 +1113,9 @@ namespace KprpcGolden
             public bool Write;          // capture stored state after the call
             public string Target;       // UpdateEntry target label (for state capture)
             public GeneratedCheck Generated; // success is random: record a summary of the result, never the value
+            public string PriorMethod;  // passkey replay case: a request sent first, on the same process, that must succeed
+            public string PriorParams;  //   (its reply is not recorded; the case's own reply must be the error)
+            public bool Passkey;        // a passkey case: its state is the whole vault, and the passkey normalisation applies
         }
 
         // GeneratePasswordFromProfile returns a random password. The golden records only that the call succeeded and
@@ -1027,7 +1163,8 @@ namespace KprpcGolden
 
         static string VaultFile(string vault)
         {
-            return vault == "main" ? MainFile : vault == "leakstatus" ? LeakFile : OverridesFile;
+            return vault == "main" ? MainFile : vault == "leakstatus" ? LeakFile
+                : vault == "passkeys" ? PasskeysFile : OverridesFile;
         }
 
         static string Arr(params string[] items)
@@ -1553,6 +1690,7 @@ namespace KprpcGolden
 
         static Result RunCase(Case c)
         {
+            if (c.Passkey) return RunPasskeyCase(c);
             Session s = NewSession(c.Vaults);
             string request = Request(c.Method, c.Params);
 
@@ -1615,6 +1753,289 @@ namespace KprpcGolden
                 Summary = summary,
             };
             return r;
+        }
+
+        // ------------------------------------------------------------------------------------
+        // Passkey cases
+        // ------------------------------------------------------------------------------------
+
+        // The attestation object's credential id and COSE public key are random (a new key pair and id). They are
+        // replaced by zero bytes of the same length before the object is recorded, so the rest of it (the RP ID hash,
+        // the flags, the sign count, the AAGUID, the lengths and the format) is compared byte for byte.
+        // The COSE_Key of ES256 starts a5 01 02 03 26 20 01 21 58 20 and is 77 bytes long (x and y, 32 bytes each).
+        static readonly byte[] CoseEs256Prefix = Hx("a5010203262001215820");
+        const int CoseEs256Length = 77;
+
+        static int IndexOfBytes(byte[] haystack, byte[] needle)
+        {
+            for (int i = 0; i + needle.Length <= haystack.Length; i++)
+            {
+                bool same = true;
+                for (int k = 0; k < needle.Length && same; k++)
+                    same = haystack[i + k] == needle[k];
+                if (same) return i;
+            }
+            return -1;
+        }
+
+        static string NormaliseAttestation(string attestationB64, byte[] credentialId)
+        {
+            byte[] b = B64UrlDecode(attestationB64);
+            int at = IndexOfBytes(b, credentialId);
+            if (at < 0) throw new InvalidOperationException("the credential id is not in the attestation object");
+            Array.Clear(b, at, credentialId.Length);
+            int key = IndexOfBytes(b, CoseEs256Prefix);
+            if (key < 0) throw new InvalidOperationException("the COSE key is not in the attestation object");
+            Array.Clear(b, key, CoseEs256Length);
+            return B64Url(b);
+        }
+
+        // The state of one passkey write: the entry as StateJson writes it, plus the group it is in (a passkey write can
+        // move an entry, and the recycle bin is a group). A KEE_PASSKEY_SITE_UNKNOWN marker holds the time the write
+        // happened, which is not repeatable, so its value is written as <time> (checked here to be an ISO 8601 UTC time).
+        static readonly Regex SiteUnknownValue =
+            new Regex(@"""KEE_PASSKEY_SITE_UNKNOWN"":\{""value"":""([^""]*)""", RegexOptions.CultureInvariant);
+        static readonly Regex IsoUtc = new Regex(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$", RegexOptions.CultureInvariant);
+
+        static string PasskeyStateJson(PwEntry e)
+        {
+            string s = StateJson(e);
+            s = SiteUnknownValue.Replace(s, m =>
+            {
+                if (!IsoUtc.IsMatch(m.Groups[1].Value))
+                    throw new InvalidOperationException("KEE_PASSKEY_SITE_UNKNOWN is not an ISO 8601 UTC time");
+                return m.Value.Replace(m.Groups[1].Value, "<time>");
+            });
+            string group = e.ParentGroup == null ? "null" : Q(Hex(e.ParentGroup.Uuid));
+            return s.Substring(0, s.Length - 1) + ",\"parentGroupUuid\":" + group + "}";
+        }
+
+        static Result RunPasskeyCase(Case c)
+        {
+            // The prior request runs in a session of its own, before the case's request, on the same replay cache
+            if (c.PriorMethod != null)
+            {
+                Session prior = NewSession(c.Vaults);
+                string priorReply = Dispatch(prior, c.Features, Request(c.PriorMethod, c.PriorParams));
+                if (priorReply.Contains("\"error\""))
+                    throw new InvalidOperationException(c.Id + ": the prior request failed: " + priorReply);
+            }
+
+            Session s = NewSession(c.Vaults);
+            var before = new HashSet<string>(AllEntries(s.Open.Values).Select(e => Hex(e.Uuid)));
+            string response = Dispatch(s, c.Features, Request(c.Method, c.Params));
+
+            // A recorded outcome must be the one the case is for: a result, or the error code the case names. A setup
+            // problem (for example a feature that is not offered) must stop the run, not become a golden.
+            bool wantError = c.Id.Contains("-error-");
+            if (response.Contains("\"error\"") != wantError)
+                throw new InvalidOperationException(c.Id + ": expected " + (wantError ? "an error" : "a result") + ": " + response);
+            string wantCode = c.Id == "passkey-14-error-bad-rpid" ? "PASSKEY_RPID_INVALID"
+                : c.Id == "passkey-15-error-replayed-request-id" ? "PASSKEY_REPLAY"
+                : c.Id == "passkey-16-error-unknown-credential" ? "PASSKEY_NOT_FOUND" : null;
+            if (wantCode != null && !response.Contains(wantCode))
+                throw new InvalidOperationException(c.Id + ": expected " + wantCode + ": " + response);
+
+            var explicitRandom = new List<string>();
+            if (c.Method == "CreatePasskey" && response.Contains("\"result\""))
+            {
+                var parsed = Jayrock.Json.Conversion.JsonConvert.Import(response) as Jayrock.Json.JsonObject;
+                var result = (Jayrock.Json.JsonObject)parsed["result"];
+                string credentialId = (string)result["credentialId"];
+                string attestation = (string)result["attestationObject"];
+                string entryUuid = (string)result["entryUuid"];
+                response = response.Replace(attestation, NormaliseAttestation(attestation, B64UrlDecode(credentialId)));
+                explicitRandom.Add(credentialId);
+                // The uuid of a new entry is random; an existing entry's uuid is the one the request named (fixed)
+                if (!before.Contains(entryUuid)) explicitRandom.Add(entryUuid);
+                // The private key is new for every create, whether the entry is new or existing: its escaped text in the state
+                PwEntry created = EntriesByLabelUuid(s.Open.Values, entryUuid);
+                string pemJson = Q(created.Strings.ReadSafe("KPEX_PASSKEY_PRIVATE_KEY_PEM"));
+                explicitRandom.Add(pemJson.Substring(1, pemJson.Length - 2));
+            }
+
+            string statePart = null;
+            if (c.Write)
+            {
+                // The whole vault after the write: the entries that were there before, by uuid, then the new ones
+                List<PwEntry> all = AllEntries(s.Open.Values);
+                var existing = all.Where(e => before.Contains(Hex(e.Uuid))).OrderBy(e => Hex(e.Uuid), StringComparer.Ordinal);
+                var added = all.Where(e => !before.Contains(Hex(e.Uuid)));
+                statePart = "[" + string.Join(",", existing.Concat(added).Select(PasskeyStateJson)) + "]";
+            }
+
+            var parts = new List<string> { response };
+            if (statePart != null) parts.Add(statePart);
+            List<string> randomValues;
+            string[] norm = Normalise(parts.ToArray(), explicitRandom, out randomValues);
+            return new Result
+            {
+                Case = c,
+                Golden = norm[0],
+                State = statePart == null ? null : norm[1],
+                RandomValues = randomValues,
+                Request = Request(c.Method, c.Params),
+                Summary = null
+            };
+        }
+
+        // JSON object text from members written as "name":value
+        static string Obj(params string[] members)
+        {
+            return "{" + string.Join(",", members) + "}";
+        }
+
+        static string Mem(string name, string jsonValue)
+        {
+            return Q(name) + ":" + jsonValue;
+        }
+
+        static string Str(string s)
+        {
+            return Q(s);
+        }
+
+        // A group or entry uuid of the passkeys vault (hex), as a JSON string
+        static string UuidOf(string label)
+        {
+            return Q(GroupUuidByLabel.ContainsKey(label) ? GroupUuidByLabel[label] : EntryUuidByLabel[label]);
+        }
+
+        static readonly string PkChallenge = B64Url(Fill(0x40, 32));
+
+        // GetPasskeyAssertion over the fixture passkey PK-fixed. With the vector's RP ID, origin and clientDataJSON the
+        // signed data is the vector's signedData. The signature is RFC 6979 (deterministic), so the golden holds the
+        // one KeePassRPC gives; it is not the vector's signatureDer, which node made with a random nonce. Its
+        // verification with the vector's public key is checked by the Kee Vault 2 test.
+        static string AssertionParams(int requestNumber, byte[] credentialId)
+        {
+            return "[" + Obj(
+                Mem("requestId", Str(RequestId(requestNumber))),
+                Mem("dbFileName", Str(PasskeysLogicalPath)),
+                Mem("entryUuid", UuidOf("PK-fixed")),
+                Mem("credentialId", Str(B64Url(credentialId))),
+                Mem("rpId", Str("example.com")),
+                Mem("origin", Str("https://login.example.com")),
+                Mem("challenge", Str("FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI")),
+                Mem("clientDataJson", Str(ClientData("webauthn.get", "FyxvmpMNFvzvTRzhJF_XqM93eyQY-DcC4Pq_bD4AetI",
+                    "https://login.example.com"))),
+                Mem("uv", Str("preferred")),
+                Mem("includeUserHandle", "true")) + "]";
+        }
+
+        static List<Case> BuildPasskeyCases()
+        {
+            var cases = new List<Case>();
+            var vaults = new[] { "passkeys" };
+            var features = new[] { "KPRPC_FEATURE_DTO_V2", "KPRPC_FEATURE_PASSKEYS" };
+            string db = Str(PasskeysLogicalPath);
+            string credA = B64Url(Fill(0xA0, 32));
+            string credB = B64Url(Fill(0xB0, 32));
+            string userHandle = B64Url(new byte[] { 1, 2, 3, 4 });
+            string createOrigin = "https://create.example.com";
+
+            Action<string, string, string, string, bool, string, string> add = (id, method, paramsJson, note, write, priorMethod, priorParams) =>
+                cases.Add(new Case
+                {
+                    Id = id,
+                    Method = method,
+                    Params = paramsJson,
+                    Features = features,
+                    Vaults = vaults,
+                    Write = write,
+                    Passkey = true,
+                    PriorMethod = priorMethod,
+                    PriorParams = priorParams,
+                    Note = note
+                });
+
+            add("passkey-01-capabilities", "GetPasskeyCapabilities", "[]",
+                "GetPasskeyCapabilities: no parameters; user verification none, algorithms [-7]", false, null, null);
+            add("passkey-02-find-rp-all", "FindPasskeys",
+                "[" + Obj(Mem("rpId", Str("example.com")), Mem("origin", Str("https://example.com")), Mem("dbFileName", db)) + "]",
+                "FindPasskeys with no credentialIds: every passkey for example.com in the vault (the site-unknown one is not listed); canCreate", false, null, null);
+            add("passkey-03-find-credential-ids", "FindPasskeys",
+                "[" + Obj(Mem("rpId", Str("example.com")), Mem("origin", Str("https://example.com")),
+                    Mem("credentialIds", "[" + Str(credA) + "]"), Mem("dbFileName", Str(""))) + "]",
+                "FindPasskeys with credentialIds: only the passkey with that credential id; dbFileName empty means every open database", false, null, null);
+            add("passkey-04-find-rp-without-passkeys", "FindPasskeys",
+                "[" + Obj(Mem("rpId", Str("nopasskey.example.org")), Mem("origin", Str("https://nopasskey.example.org")),
+                    Mem("dbFileName", Str(""))) + "]",
+                "FindPasskeys for an RP ID with no passkeys: an empty passkeys array and the database listed", false, null, null);
+
+            add("passkey-05-create-new-entry", "CreatePasskey",
+                "[" + Obj(Mem("requestId", Str(RequestId(5))), Mem("dbFileName", db),
+                    Mem("parentGroupUuid", UuidOf("g-pk-passkeys")), Mem("rpId", Str("create.example.com")),
+                    Mem("rpName", Str("Create Example")), Mem("userHandle", Str(B64Url(new byte[] { 21, 22, 23 }))),
+                    Mem("userName", Str("new-user")), Mem("userDisplayName", Str("New User")),
+                    Mem("origin", Str(createOrigin)), Mem("challenge", Str(PkChallenge)),
+                    Mem("clientDataJson", Str(ClientData("webauthn.create", PkChallenge, createOrigin))),
+                    Mem("excludeCredentialIds", "[]"), Mem("uv", Str("preferred"))) + "]",
+                "CreatePasskey into a new entry in the Passkeys group; the random credential id, entry uuid, key and attestation key bytes are normalised",
+                true, null, null);
+            add("passkey-06-create-existing-entry", "CreatePasskey",
+                "[" + Obj(Mem("requestId", Str(RequestId(6))), Mem("dbFileName", db),
+                    Mem("existingEntryUuid", UuidOf("PK-E-plain")), Mem("rpId", Str("plain.example.com")),
+                    Mem("rpName", Str("Plain")), Mem("userHandle", Str(userHandle)),
+                    Mem("userName", Str("plain-user")), Mem("userDisplayName", Str("Plain User")),
+                    Mem("origin", Str("https://plain.example.com")), Mem("challenge", Str(PkChallenge)),
+                    Mem("clientDataJson", Str(ClientData("webauthn.create", PkChallenge, "https://plain.example.com"))),
+                    Mem("uv", Str("preferred"))) + "]",
+                "CreatePasskey into an existing entry without a passkey: the entry gets the passkey strings and the passkey method",
+                true, null, null);
+            add("passkey-07-create-no-group", "CreatePasskey",
+                "[" + Obj(Mem("requestId", Str(RequestId(7))), Mem("dbFileName", db),
+                    Mem("rpId", Str("nogroup.example.com")), Mem("rpName", Str("No Group")),
+                    Mem("userHandle", Str(userHandle)), Mem("userName", Str("nogroup-user")),
+                    Mem("userDisplayName", Str("No Group User")), Mem("origin", Str("https://nogroup.example.com")),
+                    Mem("challenge", Str(PkChallenge)),
+                    Mem("clientDataJson", Str(ClientData("webauthn.create", PkChallenge, "https://nogroup.example.com"))),
+                    Mem("uv", Str("preferred"))) + "]",
+                "CreatePasskey with no parentGroupUuid: KeePassRPC puts the entry in the root group (the Kee Vault 2 port uses its home group: documented difference, the state's parentGroupUuid is skipped there)",
+                true, null, null);
+
+            add("passkey-08-get-assertion-fixed-key", "GetPasskeyAssertion", AssertionParams(8, Fill(0xA0, 32)),
+                "GetPasskeyAssertion over PK-fixed with the shared vector key: an RFC 6979 signature over the vector's signed data (verified with the vector key by the Dart test)",
+                false, null, null);
+            add("passkey-09-remove-passkey-mode", "RemovePasskey",
+                "[" + Obj(Mem("requestId", Str(RequestId(9))), Mem("dbFileName", db), Mem("entryUuid", UuidOf("PK-fixed")),
+                    Mem("credentialId", Str(credA)), Mem("mode", Str("passkey"))) + "]",
+                "RemovePasskey mode passkey: the passkey strings go, the entry stays, the passkey method goes", true, null, null);
+            add("passkey-10-remove-entry-mode", "RemovePasskey",
+                "[" + Obj(Mem("requestId", Str(RequestId(10))), Mem("dbFileName", db), Mem("entryUuid", UuidOf("PK-fixed")),
+                    Mem("credentialId", Str(credA)), Mem("mode", Str("entry"))) + "]",
+                "RemovePasskey mode entry: the entry (whose methods are exactly passkey) moves to the recycle bin, with the removal marker",
+                true, null, null);
+            add("passkey-11-signal-unknown-credential", "SignalPasskeys",
+                "[" + Obj(Mem("requestId", Str(RequestId(11))), Mem("rpId", Str("example.com")),
+                    Mem("origin", Str("https://example.com")), Mem("kind", Str("unknownCredential")),
+                    Mem("credentialId", Str(credA))) + "]",
+                "SignalPasskeys unknownCredential: the site-unknown marker on the passkey with that id (the time is written as <time>)",
+                true, null, null);
+            add("passkey-12-signal-all-accepted", "SignalPasskeys",
+                "[" + Obj(Mem("requestId", Str(RequestId(12))), Mem("rpId", Str("example.com")),
+                    Mem("origin", Str("https://example.com")), Mem("kind", Str("allAcceptedCredentials")),
+                    Mem("userHandle", Str(userHandle)), Mem("acceptedCredentialIds", "[" + Str(credB) + "]")) + "]",
+                "SignalPasskeys allAcceptedCredentials: the user's passkeys the list leaves out are marked, the listed ones are unmarked",
+                true, null, null);
+            add("passkey-13-signal-current-user-details", "SignalPasskeys",
+                "[" + Obj(Mem("requestId", Str(RequestId(13))), Mem("rpId", Str("example.com")),
+                    Mem("origin", Str("https://example.com")), Mem("kind", Str("currentUserDetails")),
+                    Mem("userHandle", Str(userHandle)), Mem("name", Str("Renamed User")),
+                    Mem("displayName", Str("Renamed"))) + "]",
+                "SignalPasskeys currentUserDetails: the user name of the passkeys with that user handle changes",
+                true, null, null);
+
+            add("passkey-14-error-bad-rpid", "FindPasskeys",
+                "[" + Obj(Mem("rpId", Str("https://example.com")), Mem("origin", Str("https://example.com")),
+                    Mem("dbFileName", db)) + "]",
+                "An RP ID that is a URL, not a domain: PASSKEY_RPID_INVALID", false, null, null);
+            add("passkey-15-error-replayed-request-id", "GetPasskeyAssertion", AssertionParams(15, Fill(0xA0, 32)),
+                "The same requestId a second time (the first request, the prior, succeeds): PASSKEY_REPLAY",
+                false, "GetPasskeyAssertion", AssertionParams(15, Fill(0xA0, 32)));
+            add("passkey-16-error-unknown-credential", "GetPasskeyAssertion", AssertionParams(16, Fill(0xE0, 32)),
+                "A credential id that the entry does not store: PASSKEY_NOT_FOUND", false, null, null);
+            return cases;
         }
 
         // Replaces the generated password in a GeneratePasswordFromProfile response by a fixed text, after checking it
@@ -1696,7 +2117,7 @@ namespace KprpcGolden
             sb.AppendLine("Generated by `tool/kprpc_golden/run.sh` from `tool/kprpc_golden/Harness.cs`. Do not edit by hand.");
             sb.AppendLine();
             sb.AppendLine("- Master password: `" + Password + "` (constant `kprpcFixturePassword` in `test/kprpc/kprpc_fixtures.g.dart`).");
-            sb.AppendLine("- Format: " + formats[0] + " (main), " + formats[1] + " (overrides) and " + formats[2] + " (leakstatus), AES KDF with " + KdfRounds + " rounds (not Argon2), no key file.");
+            sb.AppendLine("- Format: " + formats[0] + " (main), " + formats[1] + " (overrides), " + formats[2] + " (leakstatus) and " + formats[3] + " (passkeys), AES KDF with " + KdfRounds + " rounds (not Argon2), no key file.");
             sb.AppendLine("- Logical file paths used in the golden files: `" + MainLogicalPath + "`, `" + OverridesLogicalPath + "` and `" + LeakLogicalPath + "`.");
             sb.AppendLine("- Entry and group UUIDs are fixed: SHA-256 of the label `kprpc-fixture:<label>`, first 16 bytes, shown here in KeePass hex form.");
             sb.AppendLine("- The .kdbx bytes change on every regeneration (KeePassLib uses fresh random seeds and IVs). The logical content does not.");
@@ -1728,75 +2149,17 @@ namespace KprpcGolden
             WriteText(Path.Combine(outDir, "fixtures", "README.md"), sb.ToString());
         }
 
-        static void WriteDartFixtures(string outDir, byte[] mainBytes, byte[] overridesBytes, byte[] leakBytes, Result[] results)
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine("// GENERATED by tool/kprpc_golden/run.sh - do not edit");
-            sb.AppendLine("//");
-            sb.AppendLine("// Fixture vaults (base64 of the .kdbx bytes, the same files as test/kprpc/fixtures/), the master password and");
-            sb.AppendLine("// the golden KeePassRPC JSON responses (exact compact Jayrock output, see test/kprpc/golden/index.json).");
-            sb.AppendLine("// Browser tests cannot read files, so the data is compiled in.");
-            sb.AppendLine();
-            sb.AppendLine("const String kprpcFixturePassword = " + DartStr(Password) + ";");
-            sb.AppendLine();
-            sb.AppendLine("/// File name -> base64 of the .kdbx bytes.");
-            sb.AppendLine("const Map<String, String> kprpcFixtureVaultsBase64 = {");
-            sb.AppendLine("  " + DartStr(MainFile) + ":");
-            sb.AppendLine("      " + DartStr(Convert.ToBase64String(mainBytes)) + ",");
-            sb.AppendLine("  " + DartStr(OverridesFile) + ":");
-            sb.AppendLine("      " + DartStr(Convert.ToBase64String(overridesBytes)) + ",");
-            sb.AppendLine("  " + DartStr(LeakFile) + ":");
-            sb.AppendLine("      " + DartStr(Convert.ToBase64String(leakBytes)) + ",");
-            sb.AppendLine("};");
-            sb.AppendLine();
-            sb.AppendLine("/// Golden file name (without directory) -> exact KeePassRPC JSON response.");
-            sb.AppendLine("const Map<String, String> kprpcGolden = {");
-            foreach (Result r in results)
-            {
-                sb.AppendLine("  " + DartStr(r.Case.Id + ".json") + ":");
-                sb.AppendLine("      " + DartStr(r.Golden) + ",");
-                if (r.State != null)
-                {
-                    sb.AppendLine("  " + DartStr(r.Case.Id + ".state.json") + ":");
-                    sb.AppendLine("      " + DartStr(r.State) + ",");
-                }
-            }
-            sb.AppendLine("};");
-            WriteText(Path.Combine(outDir, "kprpc_fixtures.g.dart"), sb.ToString());
-        }
-
-        static string DartStr(string s)
-        {
-            var sb = new StringBuilder("'");
-            foreach (char c in s)
-            {
-                switch (c)
-                {
-                    case '\\': sb.Append("\\\\"); break;
-                    case '\'': sb.Append("\\'"); break;
-                    case '$': sb.Append("\\$"); break;
-                    case '\n': sb.Append("\\n"); break;
-                    case '\r': sb.Append("\\r"); break;
-                    default:
-                        if (c < 0x20) sb.Append("\\u" + ((int)c).ToString("x4", CultureInfo.InvariantCulture));
-                        else sb.Append(c);
-                        break;
-                }
-            }
-            sb.Append('\'');
-            return sb.ToString();
-        }
-
         static string JsonArrayOfStrings(IEnumerable<string> items)
         {
             return "[" + string.Join(",", items.Select(Q)) + "]";
         }
 
-        static void WriteIndex(string outDir, string[] formats, Result[] results, string keepassVersion, string rpcCommit, string rpcBranch, string pluginVersion, string monoVersion)
+        static void WriteIndex(string outDir, string[] formats, Result[] results, string keepassVersion, string rpcCommit, string rpcBranch, string pluginVersion, string monoVersion, string set)
         {
             var sb = new StringBuilder();
             sb.Append("{\n");
             sb.Append("  \"generator\": \"tool/kprpc_golden/run.sh (Harness.cs)\",\n");
+            sb.Append("  \"set\": " + Q(set) + ",\n");
             sb.Append("  \"keepassrpc\": { \"branch\": " + Q(rpcBranch) + ", \"commit\": " + Q(rpcCommit) + ", \"pluginVersion\": " + Q(pluginVersion) + " },\n");
             sb.Append("  \"keepass\": " + Q(keepassVersion) + ",\n");
             sb.Append("  \"publicSuffixListSha256\": " + Q(_suffixListSha256) + ",\n");
@@ -1806,7 +2169,8 @@ namespace KprpcGolden
             sb.Append("  \"fixtures\": [\n");
             sb.Append("    { \"file\": \"fixtures/" + MainFile + "\", \"vault\": \"main\", \"format\": " + Q(formats[0]) + ", \"logicalPath\": " + Q(MainLogicalPath) + ", \"name\": \"KeePassRPC fixture: main\" },\n");
             sb.Append("    { \"file\": \"fixtures/" + OverridesFile + "\", \"vault\": \"overrides\", \"format\": " + Q(formats[1]) + ", \"logicalPath\": " + Q(OverridesLogicalPath) + ", \"name\": \"KeePassRPC fixture: overrides\" },\n");
-            sb.Append("    { \"file\": \"fixtures/" + LeakFile + "\", \"vault\": \"leakstatus\", \"format\": " + Q(formats[2]) + ", \"logicalPath\": " + Q(LeakLogicalPath) + ", \"name\": \"KeePassRPC fixture: leak status\" }\n");
+            sb.Append("    { \"file\": \"fixtures/" + LeakFile + "\", \"vault\": \"leakstatus\", \"format\": " + Q(formats[2]) + ", \"logicalPath\": " + Q(LeakLogicalPath) + ", \"name\": \"KeePassRPC fixture: leak status\" },\n");
+            sb.Append("    { \"file\": \"fixtures/" + PasskeysFile + "\", \"vault\": \"passkeys\", \"format\": " + Q(formats[3]) + ", \"logicalPath\": " + Q(PasskeysLogicalPath) + ", \"name\": \"KeePassRPC fixture: passkeys\" }\n");
             sb.Append("  ],\n");
             sb.Append("  \"standardIconsBase64\": { \"count\": 69, \"values\": \"STD0 .. STD68 (placeholder strings passed as standardIconsBase64; the Dart side substitutes its own icon set)\" },\n");
             sb.Append("  \"normalisation\": {\n");
@@ -1835,6 +2199,15 @@ namespace KprpcGolden
             sb.Append("    \"GeneratePasswordFromProfile returns a random password, so a successful golden holds the fixed text <redacted: generated password> and the case has a resultSummary (length and the rules the harness checked the password against). The harness fails if the password breaks a rule. Validation errors are deterministic and recorded as they are.\",\n");
             sb.Append("    \"Requests use KeePassRPC's own KprpcJsonRpcDispatcher.Process(TextReader, TextWriter, authorised: true) with ClientMetadata.Features set per request; the response text is the golden.\"\n");
             sb.Append("  ],\n");
+            if (set == "passkeys")
+            {
+                sb.Append("  \"passkeyNormalisation\": [\n");
+                sb.Append("    \"CreatePasskey: the credential id and the new entry's uuid are random (<random-N>). So is the private key PEM in the state, which is a placeholder too. The attestation object has its credential id and its COSE_Key zeroed (same length), so the rest of it (RP ID hash, flags, sign count, AAGUID, lengths, format) is compared byte for byte\",\n");
+                sb.Append("    \"KEE_PASSKEY_SITE_UNKNOWN in a state is the time of the write: written as <time> (checked to be ISO 8601 UTC)\",\n");
+                sb.Append("    \"The state of a passkey write is the whole passkeys vault after the write: the entries that were there before, sorted by uuid, then the entries that were added. Each has parentGroupUuid\",\n");
+                sb.Append("    \"GetPasskeyAssertion and GetPasskeyCapabilities are not normalised: the signing key is fixed and RFC 6979 signatures are deterministic\"\n");
+                sb.Append("  ],\n");
+            }
             sb.Append("  \"cases\": [\n");
             for (int i = 0; i < results.Length; i++)
             {
@@ -1843,6 +2216,7 @@ namespace KprpcGolden
                 sb.Append("    {");
                 sb.Append(" \"file\": " + Q("golden/" + c.Id + ".json"));
                 if (r.State != null) sb.Append(", \"stateFile\": " + Q("golden/" + c.Id + ".state.json"));
+                if (c.PriorMethod != null) sb.Append(", \"prior\": { \"method\": " + Q(c.PriorMethod) + ", \"params\": " + Q(c.PriorParams) + " }");
                 sb.Append(", \"method\": " + Q(c.Method));
                 sb.Append(", \"params\": " + Q(c.Params));
                 sb.Append(", \"features\": " + JsonArrayOfStrings(c.Features));
@@ -1884,9 +2258,15 @@ namespace KprpcGolden
 
         static int Main(string[] args)
         {
-            if (args.Length != 6)
+            if (args.Length != 6 && args.Length != 7)
             {
-                Console.Error.WriteLine("usage: Harness <outDir> <keepassDir> <keepassrpcBinDir> <keepassrpcCommit> <keepassrpcBranch> <publicSuffixList>");
+                Console.Error.WriteLine("usage: Harness <outDir> <keepassDir> <keepassrpcBinDir> <keepassrpcCommit> <keepassrpcBranch> <publicSuffixList> [base|passkeys]");
+                return 2;
+            }
+            string set = args.Length == 7 ? args[6] : "base";
+            if (set != "base" && set != "passkeys")
+            {
+                Console.Error.WriteLine("unknown case set: " + set);
                 return 2;
             }
             string outDir = Path.GetFullPath(args[0]);
@@ -1921,23 +2301,25 @@ namespace KprpcGolden
             InitPublicSuffixRules(suffixListPath);
 
             // Fixtures
-            string savedMain, savedOv, savedLeak;
+            string savedMain, savedOv, savedLeak, savedPk;
             _mainBytes = BuildFixture(_workDir, "main", out savedMain);
             _overridesBytes = BuildFixture(_workDir, "overrides", out savedOv);
             _leakBytes = BuildFixture(_workDir, "leakstatus", out savedLeak);
-            string[] formats = { savedMain, savedOv, savedLeak };
+            _passkeysBytes = BuildFixture(_workDir, "passkeys", out savedPk);
+            string[] formats = { savedMain, savedOv, savedLeak, savedPk };
 
             Directory.CreateDirectory(Path.Combine(outDir, "fixtures"));
             File.WriteAllBytes(Path.Combine(outDir, "fixtures", MainFile), _mainBytes);
             File.WriteAllBytes(Path.Combine(outDir, "fixtures", OverridesFile), _overridesBytes);
             File.WriteAllBytes(Path.Combine(outDir, "fixtures", LeakFile), _leakBytes);
+            File.WriteAllBytes(Path.Combine(outDir, "fixtures", PasskeysFile), _passkeysBytes);
 
             // Icons and KeePassRPC plugin object
             PrimeIconCache();
             _plugin = (KeePassRPCExt)FormatterServices.GetUninitializedObject(typeof(KeePassRPCExt));
 
             // Cases
-            var cases = BuildCases();
+            var cases = set == "passkeys" ? BuildPasskeyCases() : BuildCases();
             // Debug aid: KPRPC_GOLDEN_ONLY=<case id> runs just that case (never used for the real outputs)
             string only = Environment.GetEnvironmentVariable("KPRPC_GOLDEN_ONLY");
             if (!string.IsNullOrEmpty(only)) cases = cases.Where(c => c.Id == only).ToList();
@@ -1953,10 +2335,9 @@ namespace KprpcGolden
             }
 
             WriteFixtureReadme(outDir, formats);
-            WriteDartFixtures(outDir, _mainBytes, _overridesBytes, _leakBytes, results.ToArray());
             WriteIndex(outDir, formats, results.ToArray(), PwDefs.VersionString, rpcCommit, rpcBranch,
                 KeePassRPCExt.PluginVersion.ToString(3),
-                (Type.GetType("Mono.Runtime") != null ? "mono" : ".NET") + " " + Environment.Version);
+                (Type.GetType("Mono.Runtime") != null ? "mono" : ".NET") + " " + Environment.Version, set);
 
             Console.WriteLine("cases: " + results.Count);
             return 0;

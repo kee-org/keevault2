@@ -768,7 +768,7 @@
   "importIssueSkippedTrashed": "Items in the trash or bin were not imported.",
   "importIssueSkippedPasskey": "Passkeys were not imported.",
   "importIssueSkippedUnsupported": "Items of a type that Kee Vault cannot import were skipped.",
-  "importIssuePasskeyKept": "Passkeys were kept in their entries as KeePassXC-style attributes. Kee Vault cannot use them yet.",
+  "importIssuePasskeyKeptKeeCanUse": "Passkeys were kept in their entries as KeePassXC-style attributes. Kee can use ES256 passkeys through the browser extension.",
   "importIssueSteamOtp": "Some Steam codes could not be converted to one-time codes, so they were kept as a custom field.",
   "importIssueIosAppDropped": "iOS app links were not imported, because Kee Vault only matches Android apps.",
   "importIssueFormFillProfiles": "Form-fill profiles (saved addresses and names) were not imported.",
@@ -799,6 +799,8 @@
   "keePortTitle": "Port",
   "keePortDescription": "Kee must use the same port. The default is 12546.",
   "keePortInvalid": "Enter a port number from 1024 to 65535.",
+  "keePasskeysTitle": "Allow the Kee browser extension to use passkeys stored in this vault",
+  "keePasskeysDescription": "Kee can create and sign in with passkeys kept in this vault. Turn this off to stop Kee using them.",
   "keeServerStatusOff": "Off. Kee cannot connect to Kee Vault.",
   "keeServerStatusRunning": "Listening on port {port}. Connected Kee clients: {count}.",
   "@keeServerStatusRunning": {
@@ -1219,5 +1221,17 @@
   "sshAgentHelperMacUnverified": "Not verified on macOS yet.",
   "sshAgentHelperWindowsTitle": "Set SSH_AUTH_SOCK on Windows",
   "sshAgentHelperWindowsIntro": "Kee Vault does not change the environment on Windows. Run this command in a terminal to set it for your user account:",
-  "sshAgentHelperSetDone": "Set for this login session. Apps started from now on get it."
+  "sshAgentHelperSetDone": "Set for this login session. Apps started from now on get it.",
+  "passkeySectionTitle": "Passkey",
+  "passkeyExplainer": "This entry holds a passkey that Kee can use to sign in to the site below through the browser extension. The private key is never shown.",
+  "passkeyRelyingParty": "Site (RP ID)",
+  "passkeyUserName": "Username",
+  "passkeyNotSet": "Not set",
+  "passkeyRemove": "Remove passkey",
+  "passkeyRemoveConfirmTitle": "Remove this passkey?",
+  "passkeyRemoveConfirmBody": "The site will no longer accept this passkey to sign in. The passkey is removed from this entry when you save. The entry's history and its other fields are kept.",
+  "passkeyRemoveAction": "Remove",
+  "passkeySiteUnknownNotice": "The site says this passkey no longer exists",
+  "passkeySiteUnknownRestore": "Restore",
+  "fieldNameReserved": "Names that start with KPEX_PASSKEY are reserved for passkey data. Choose another name."
 }

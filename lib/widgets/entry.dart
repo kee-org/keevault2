@@ -19,6 +19,7 @@ import 'package:keevault/model/entry.dart';
 import 'package:keevault/model/field.dart';
 import 'package:keevault/uuid_util.dart';
 import 'package:keevault/widgets/icon_chooser.dart';
+import 'package:keevault/widgets/entry_passkey_section.dart';
 import 'package:keevault/widgets/labels.dart';
 import 'package:keevault/widgets/password_generator.dart';
 
@@ -188,6 +189,16 @@ class EntryWidget extends StatelessWidget {
     final cubit = BlocProvider.of<EntryCubit>(context);
     final key = await SimplePromptDialog(title: str.detNetField, labelText: str.fieldName).show(context);
     if (key != null && key.isNotEmpty) {
+      if (isPasskeyStringName(key)) {
+        if (!context.mounted) return;
+        await DialogUtils.showSimpleAlertDialog(
+          context,
+          str.detNetField,
+          str.fieldNameReserved,
+          routeAppend: 'fieldNameReserved',
+        );
+        return;
+      }
       final field = FieldViewModel.fromCustomAndBrowser(null, null, Field(name: key, value: ''));
       cubit.addField(field);
       //TODO:f focus keyboard on new field - maybe with an onNextAnimationFrame type of callback or maybe a bloclistener to inspect the old and new state
@@ -632,6 +643,10 @@ class EntryWidget extends StatelessWidget {
                                       ],
                                     ),
                                     Divider(indent: 16, endIndent: 16),
+                                    if (entry.passkey != null) ...[
+                                      EntryPasskeySection(passkey: entry.passkey!),
+                                      Divider(indent: 16, endIndent: 16),
+                                    ],
                                     IntegrationSettingsWidget(),
                                     Divider(indent: 16, endIndent: 16),
                                     EntrySshSectionWidget(),

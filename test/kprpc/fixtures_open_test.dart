@@ -19,11 +19,16 @@ void main() {
   // As in test/kdbx_compat_test.dart: the browser has no 64 bit integer accessors
   setUpAll(() => KdbxFormat.dartWebWorkaround = kIsWeb);
 
-  test('the fixture vaults are the three generated files', () {
+  test('the fixture vaults are the four generated files', () {
     expect(
       kprpcFixtureVaultsBase64.keys,
-      unorderedEquals(['kprpc-main.kdbx', 'kprpc-overrides.kdbx', 'kprpc-leakstatus.kdbx']),
+      unorderedEquals(['kprpc-main.kdbx', 'kprpc-overrides.kdbx', 'kprpc-leakstatus.kdbx', 'kprpc-passkeys.kdbx']),
     );
+  });
+
+  test('the passkeys vault opens and has its five passkey fixture entries', () async {
+    final file = await openFixture('kprpc-passkeys.kdbx');
+    expect(file.body.rootGroup.getAllEntries().length, 5);
   });
 
   test('the main vault opens with the fixture password and has all 23 entries', () async {

@@ -31,6 +31,11 @@ const String kprpcFeaturePasswordLeakStatus = 'KPRPC_FEATURE_PASSWORD_LEAK_STATU
 const String kprpcFeatureBrowserHosted = 'KPRPC_FEATURE_BROWSER_HOSTED';
 const String kprpcBrowserSettingsSync = 'BROWSER_SETTINGS_SYNC';
 
+// Passkeys (plan 14.1). Not in the lists below: a session adds it at the end, through `withPasskeyFeature`, only when the
+// self-test passed and the setting is on (`lib/kprpc/passkeys/passkey_feature.dart`). KeePassRPC advertises it the same
+// way.
+const String kprpcFeaturePasskeys = 'KPRPC_FEATURE_PASSKEYS';
+
 // Client features that the server requires (KeePassRPC `featuresRequired`, plus DTO v2 from decision P1-D1).
 
 const String kprpcFeatureWarnUserWhenFeatureMissing = 'KPRPC_FEATURE_WARN_USER_WHEN_FEATURE_MISSING';

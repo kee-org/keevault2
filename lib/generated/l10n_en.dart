@@ -2639,8 +2639,8 @@ class SEn extends S {
   String get importIssueSkippedUnsupported => 'Items of a type that Kee Vault cannot import were skipped.';
 
   @override
-  String get importIssuePasskeyKept =>
-      'Passkeys were kept in their entries as KeePassXC-style attributes. Kee Vault cannot use them yet.';
+  String get importIssuePasskeyKeptKeeCanUse =>
+      'Passkeys were kept in their entries as KeePassXC-style attributes. Kee can use ES256 passkeys through the browser extension.';
 
   @override
   String get importIssueSteamOtp =>
@@ -2721,6 +2721,13 @@ class SEn extends S {
 
   @override
   String get keePortInvalid => 'Enter a port number from 1024 to 65535.';
+
+  @override
+  String get keePasskeysTitle => 'Allow the Kee browser extension to use passkeys stored in this vault';
+
+  @override
+  String get keePasskeysDescription =>
+      'Kee can create and sign in with passkeys kept in this vault. Turn this off to stop Kee using them.';
 
   @override
   String get keeServerStatusOff => 'Off. Kee cannot connect to Kee Vault.';
@@ -4005,4 +4012,43 @@ class SEn extends S {
 
   @override
   String get sshAgentHelperSetDone => 'Set for this login session. Apps started from now on get it.';
+
+  @override
+  String get passkeySectionTitle => 'Passkey';
+
+  @override
+  String get passkeyExplainer =>
+      'This entry holds a passkey that Kee can use to sign in to the site below through the browser extension. The private key is never shown.';
+
+  @override
+  String get passkeyRelyingParty => 'Site (RP ID)';
+
+  @override
+  String get passkeyUserName => 'Username';
+
+  @override
+  String get passkeyNotSet => 'Not set';
+
+  @override
+  String get passkeyRemove => 'Remove passkey';
+
+  @override
+  String get passkeyRemoveConfirmTitle => 'Remove this passkey?';
+
+  @override
+  String get passkeyRemoveConfirmBody =>
+      'The site will no longer accept this passkey to sign in. The passkey is removed from this entry when you save. The entry\'s history and its other fields are kept.';
+
+  @override
+  String get passkeyRemoveAction => 'Remove';
+
+  @override
+  String get passkeySiteUnknownNotice => 'The site says this passkey no longer exists';
+
+  @override
+  String get passkeySiteUnknownRestore => 'Restore';
+
+  @override
+  String get fieldNameReserved =>
+      'Names that start with KPEX_PASSKEY are reserved for passkey data. Choose another name.';
 }
