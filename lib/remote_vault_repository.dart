@@ -8,6 +8,8 @@ import 'package:keevault/vault_backend/user.dart';
 
 import 'kdbx_format_factory.dart';
 import 'locked_vault_file.dart';
+import 'logging/logger.dart';
+import 'sync_record.dart';
 import 'vault_backend/exceptions.dart';
 import 'vault_backend/storage_item.dart';
 import 'vault_backend/storage_service.dart';
@@ -37,22 +39,44 @@ class RemoteVaultRepository {
     return lockedFile!;
   }
 
-  Future<String> latestEtag(User user) async {
-    var siList = await storageService.list(user);
+  /// The ETag of the server's copy, normalised ([SyncRecord.normaliseEtag])
+  Future<String> latestEtag(User user) =>
+      _withFreshLinksIfRefused(user, 'check version', (siList) => _headPrimaryFile(user, siList));
+
+  Future<LockedVaultFile> upload(User user, LockedVaultFile vault) => _withFreshLinksIfRefused(
+    user,
+    'upload',
+    (siList) => _putPrimaryFile(user, vault.kdbxBytes, siList, vault.credentials),
+  );
+
+  Future<List<StorageItem>> _storageItems(User user) async {
+    final siList = await storageService.list(user);
     if (siList.isEmpty) {
       throw KeeMissingPrimaryDBException();
     }
-    final latestEtag = await _headPrimaryFile(user, siList);
-    return latestEtag;
+    return siList;
   }
 
-  Future<LockedVaultFile> upload(User user, LockedVaultFile vault) async {
-    var siList = await storageService.list(user);
-    if (siList.isEmpty) {
-      throw KeeMissingPrimaryDBException();
+  /// Runs [request] with the storage links, and once more with new ones if the storage refuses it. The links are
+  /// presigned URLs that expire (and are reused for a few minutes), so a refusal is first taken to mean an expired link,
+  /// as Kee Vault 1 did, and only a second one to mean that the user has to sign in again. Before, the first refusal
+  /// asked for the password, or (with changes open) to save first, which then failed the same way again.
+  Future<T> _withFreshLinksIfRefused<T>(
+    User user,
+    String operation,
+    Future<T> Function(List<StorageItem> siList) request,
+  ) async {
+    try {
+      return await request(await _storageItems(user));
+    } on _LinkRefused {
+      l.w('[sync] The storage refused the $operation link; trying again with new links');
+      storageService.forgetLinks();
+      try {
+        return await request(await _storageItems(user));
+      } on _LinkRefused {
+        throw KeeLoginRequiredException();
+      }
     }
-    var result = await _putPrimaryFile(user, vault.kdbxBytes, siList, vault.credentials);
-    return result;
   }
 
   Future<LockedVaultFile> create(User user, StrengthAssessedCredentials credentialsWithStrength) async {
@@ -78,19 +102,16 @@ class RemoteVaultRepository {
     return lockedFile;
   }
 
-  Future<LockedVaultFile?> _downloadPrimaryFile(User user, Credentials? kdbxCredentials, String? lastRemoteEtag) async {
-    var siList = await storageService.list(user);
-    if (siList.isEmpty) {
-      throw KeeMissingPrimaryDBException();
-    }
-    if (lastRemoteEtag != null) {
-      final latestEtag = await _headPrimaryFile(user, siList);
-      if (latestEtag == lastRemoteEtag) {
-        return null;
+  Future<LockedVaultFile?> _downloadPrimaryFile(User user, Credentials? kdbxCredentials, String? lastRemoteEtag) {
+    return _withFreshLinksIfRefused(user, 'download', (siList) async {
+      if (lastRemoteEtag != null) {
+        final latestEtag = await _headPrimaryFile(user, siList);
+        if (SyncRecord.sameEtag(latestEtag, lastRemoteEtag)) {
+          return null;
+        }
       }
-    }
-    final lockedFile = await _getPrimaryFile(user, kdbxCredentials, siList);
-    return lockedFile;
+      return _getPrimaryFile(user, kdbxCredentials, siList);
+    });
   }
 
   Future<LockedVaultFile> _getPrimaryFile(User user, Credentials? kdbxCredentials, List<StorageItem> siList) async {
@@ -105,14 +126,17 @@ class RemoteVaultRepository {
     do {
       retriesRemaining--;
       try {
-        var response = await dio.get(dlUrl, options: Options(responseType: ResponseType.bytes));
+        var response = await dio.get(
+          dlUrl,
+          options: Options(responseType: ResponseType.bytes, headers: _notFromCache),
+        );
         final fileModifiedAt = parseHttpDate(response.headers['last-modified']![0]);
-        final etag = response.headers['etag']![0];
+        final etag = SyncRecord.normaliseEtag(response.headers['etag']![0]);
         final versionId = response.headers['x-amz-version-id']![0];
         return LockedVaultFile(response.data, fileModifiedAt, kdbxCredentials, etag, versionId);
       } on DioException catch (e, s) {
         await e.handle('Get primary file', s, retriesRemaining, () async {
-          throw KeeLoginRequiredException();
+          throw _LinkRefused();
         });
       } on Exception {
         continue;
@@ -145,12 +169,12 @@ class RemoteVaultRepository {
           data: fileData,
           options: Options(responseType: ResponseType.bytes, headers: {'content-type': 'binary/octet-stream'}),
         );
-        final etag = response.headers['etag']![0];
+        final etag = SyncRecord.normaliseEtag(response.headers['etag']![0]);
         final versionId = response.headers['x-amz-version-id']![0];
         return LockedVaultFile(fileData, DateTime.now(), credentials, etag, versionId);
       } on DioException catch (e, s) {
         await e.handle('Put primary file', s, retriesRemaining, () async {
-          throw KeeLoginRequiredException();
+          throw _LinkRefused();
         });
       } on Exception {
         continue;
@@ -171,12 +195,14 @@ class RemoteVaultRepository {
     do {
       retriesRemaining--;
       try {
-        var response = await dio.head(headUrl, options: Options(responseType: ResponseType.bytes));
-        final etag = response.headers['etag']![0];
-        return etag;
+        var response = await dio.head(
+          headUrl,
+          options: Options(responseType: ResponseType.bytes, headers: _notFromCache),
+        );
+        return SyncRecord.normaliseEtag(response.headers['etag']![0]);
       } on DioException catch (e, s) {
         await e.handle('Head primary file', s, retriesRemaining, () async {
-          throw KeeLoginRequiredException();
+          throw _LinkRefused();
         });
       } on Exception {
         continue;
@@ -185,3 +211,11 @@ class RemoteVaultRepository {
     throw KeeUnexpectedException('Failed to head primary file for unknown reason');
   }
 }
+
+/// Asks the browser (or any cache on the way) not to answer from its cache: the links are reused for a few minutes and
+/// S3's responses allow caching by heuristics, so a cached answer could describe the server's copy as it was before
+/// this device's last upload. The storage's CORS rules allow any request header.
+const _notFromCache = {'cache-control': 'no-cache'};
+
+/// The storage refused a presigned link (HTTP 403)
+class _LinkRefused implements Exception {}

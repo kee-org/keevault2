@@ -50,6 +50,32 @@ What was done, in order:
 | app | `tool/e2e_web/kdbx_body_worker_test.js` | the worker against kdbx.dart's output |
 | app | the `large vault` check of `tool/e2e_web/run.js` | the whole flow in the real app |
 
+## The save loop ("Save needed" with no other device)
+
+Fixed in December 2026, after the performance work. From the 2nd save on, every save (and every refresh) could take
+the app's own upload for a change from elsewhere: download it, merge it and upload again. That was slow, and with
+changes open it showed "Save needed" for changes that did not exist, so saving went round in circles. The
+recorded ETag (from the upload's response) and the ETag of the version check (HEAD) compared differently, although
+nothing else had changed. The fix (`lib/sync_record.dart`, `lib/remote_vault_repository.dart`):
+
+- ETags are compared and stored normalised, without quotes or `W/`, as Kee Vault 1 did.
+- A server copy that is byte for byte the one this device last synchronised (SHA-256 recorded with the ETag) is not a
+  change, whatever its ETag: its ETag is recorded and nothing is merged.
+- The version check and the download ask not to be answered from the browser's cache (`Cache-Control: no-cache`; the
+  storage's CORS rules allow any request header). The links are reused for 4 minutes, and S3's responses allow
+  heuristic caching.
+- A 403 from the storage is retried once with new links (they are presigned URLs that expire) before it means "sign in
+  again", as Kee Vault 1 did. Before, the first 403 asked for the password, or, with changes open, to save first,
+  which then failed the same way.
+
+`test/vault_cubit_sync_queue_test.dart` (group "the server copy that this device last synchronised...") reproduces the
+loop with a fake server: two of its tests fail without the fix. Which trigger hit real use is not known: the logs
+would show it. The `[sync]` lines name both ETags whenever the server's copy looks different, and "...found the copy
+this device last synchronised..." now marks a phantom change that was ignored. If that line keeps appearing, compare
+the two ETags it gives, and check whether the browser serves the HEAD or GET from its cache (DevTools, Network,
+"Size" column). Not covered by tests: the 403 retry (the repository makes its own `Dio`, so it would need an
+injectable client or a fake storage server) and the `Cache-Control` header against the real S3 CORS rules.
+
 ## Before release (blocking)
 
 1. **Ship kdbx.dart.**
@@ -123,4 +149,8 @@ What was done, in order:
 - **Running commands:**
   - `flutter` and `dart` commands (including `gen-l10n`) need to run outside the sandbox.
   - The sandbox cannot write to the sibling `../kdbx.dart` checkout: edit it with the editor tools, or copy files there from outside the sandbox.
+- **Times are to the second:** KDBX stores modification times to the second, in memory too (the model is XML
+  nodes). Two copies of an entry changed within the same second look the same to a merge, which then keeps the
+  target's version. Tests that edit and then merge must make the edit at least a second later (set
+  `lastModificationTime`), or they fail now and then.
 - **Flaky test:** the KeePassRPC end-to-end test `AddEntry through the event session...` gives up after about 1 s (`waitUntil`, 500 × 2 ms). It failed once under full-suite load and passes on its own. Raising that limit is reasonable if it recurs.
