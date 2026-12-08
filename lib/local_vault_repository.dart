@@ -17,6 +17,7 @@ import 'storage/vault_storage.dart';
 import 'credentials/quick_unlocker.dart';
 import 'vault_backend/user.dart';
 import 'vault_file.dart';
+import 'vault_repair/vault_repairs.dart';
 
 class LocalVaultRepository {
   final QuickUnlocker qu;
@@ -190,6 +191,7 @@ class LocalVaultRepository {
     }
 
     final persistedTime = await storage.write(currentKey, kdbxData);
+    VaultRepairs.trackPersisted(finalKdbx);
     trace?.mark('store');
     trace?.note('bytes', kdbxData.length);
 
@@ -229,6 +231,8 @@ class LocalVaultRepository {
       throw Exception('Invalid object passed to stageUpdate');
     }
 
+    // Repairs are not tracked here: a staged copy is read (and repaired) again and merged into the vault, and that save
+    // or merge reports them, once
     await storage.write(_stagedKey(user), bytes);
     l.d('staging complete');
   }
@@ -329,6 +333,7 @@ class LocalVaultRepository {
     trace.mark('store');
     trace.note('bytes', kdbxData.length);
     trace.finish();
+    VaultRepairs.trackPersisted(kdbxToSave);
     final files = VaultFileVersions(
       current: kdbxToSave,
       remoteMergeTargetLocked: LockedVaultFile(kdbxData, persistedTime, kdbxToSave.credentials, null, null),
@@ -366,6 +371,7 @@ class LocalVaultRepository {
       final kdbxData = await kdbxFormat().save(kdbxToMergeInto);
 
       final persistedTime = await storage.write(_currentKey(user), kdbxData);
+      VaultRepairs.trackPersisted(kdbxToMergeInto);
       final files = VaultFileVersions(
         current: kdbxToMergeInto,
         remoteMergeTargetLocked: LockedVaultFile(kdbxData, persistedTime, kdbxToMergeInto.credentials, null, null),

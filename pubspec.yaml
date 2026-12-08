@@ -145,6 +145,8 @@ dev_dependencies:
   #patrol: ^2.2.3
 
 dependency_overrides:
+  # kdbx:
+  #   path: ../kdbx.dart/
   # flutter_treeview:
   #   path: ../flutter_treeview/
 
