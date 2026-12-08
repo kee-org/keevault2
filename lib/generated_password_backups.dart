@@ -106,12 +106,12 @@ class GeneratedPasswordBackups {
     entry.setString(KdbxKeyCommon.PASSWORD, ProtectedValue.fromString(password));
     if (url.isNotEmpty) entry.setString(KdbxKeyCommon.URL, PlainValue(url));
     entry.setString(KdbxKeyCommon.NOTES, PlainValue(notesFor(source)));
-    entry.browserSettings = BrowserEntrySettings(
-      matcherConfigs: [
+    // The default fields (UserName and Password) and authentication method come from KeePassRPC's default config
+    entry.browserSettings = BrowserEntrySettings.defaultFor(MatchAccuracy.Hostname)
+      ..matcherConfigs = [
         EntryMatcherConfig.forDefaultUrlMatchBehaviour(MatchAccuracy.Hostname),
         EntryMatcherConfig(matcherType: EntryMatcherType.Hide),
-      ],
-    );
+      ];
     group.addEntry(entry);
     return entry;
   }

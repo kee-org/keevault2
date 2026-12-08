@@ -1,7 +1,7 @@
 import 'package:kdbx/kdbx.dart';
-import 'package:keevault/extension_methods.dart';
 
 import 'package:keevault/locked_vault_file.dart';
+import 'package:keevault/vault_repair/vault_repairs.dart';
 
 import 'kdbx_format_factory.dart';
 import 'password_strength.dart';
@@ -32,14 +32,14 @@ class VaultFileVersions {
 
   Future<KdbxFile> unlock(LockedVaultFile locked) async {
     final kdbx = await VaultFile._kdbxFormat().read(locked.kdbxBytes, locked.credentials!);
-    kdbx.ensureLatestVersion();
+    await kdbx.prepareAfterRead();
     return kdbx;
   }
 
   Future<List<KdbxFile>> unlockTwice(LockedVaultFile locked) async {
     final kdbxList = await VaultFile._kdbxFormat().readTwice(locked.kdbxBytes, locked.credentials!);
-    kdbxList[0].ensureLatestVersion();
-    kdbxList[1].ensureLatestVersion();
+    await kdbxList[0].prepareAfterRead();
+    await kdbxList[1].prepareAfterRead();
     return kdbxList;
   }
 
@@ -137,7 +137,7 @@ class RemoteVaultFile extends VaultFile {
 
   static Future<RemoteVaultFile> unlock(LockedVaultFile lockedKdbx) async {
     final kdbx = await VaultFile._kdbxFormat().read(lockedKdbx.kdbxBytes, lockedKdbx.credentials!);
-    kdbx.ensureLatestVersion();
+    await kdbx.prepareAfterRead();
     return RemoteVaultFile(
       kdbx,
       DateTime.now(),
@@ -156,7 +156,7 @@ class DemoVaultFile extends VaultFile {
 
   static Future<DemoVaultFile> unlock(LockedVaultFile lockedKdbx) async {
     final kdbx = await VaultFile._kdbxFormat().read(lockedKdbx.kdbxBytes, lockedKdbx.credentials!);
-    kdbx.ensureLatestVersion();
+    await kdbx.prepareAfterRead();
     return DemoVaultFile(
       kdbx,
       DateTime.now(),
@@ -181,7 +181,8 @@ class LocalVaultFile extends VaultFile {
   /// for a merge that most sessions never do. [importOnly] is kept for callers and makes no difference now.
   static Future<LocalVaultFile> unlock(LockedVaultFile lockedKdbx, {bool importOnly = false}) async {
     final current = await VaultFile._kdbxFormat().read(lockedKdbx.kdbxBytes, lockedKdbx.credentials!);
-    if (current.ensureLatestVersion()) {
+    // Repairs (see VaultRepairs) do not count: only an upgraded format is saved again here.
+    if (await current.prepareAfterRead()) {
       // just in case the lockedKdbx is uploaded, exported, etc. we will do a
       // full save and use the upgraded bytes instead
       lockedKdbx = lockedKdbx.copyWith(kdbxBytes: await current.save());

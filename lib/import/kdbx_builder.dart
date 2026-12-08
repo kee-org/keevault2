@@ -322,11 +322,13 @@ class _Builder {
     if (password != null && password.isNotEmpty) {
       entry.setString(KdbxKeyCommon.PASSWORD, ProtectedValue.fromString(password));
     }
-    entry.browserSettings = BrowserEntrySettings(
-      matcherConfigs: [EntryMatcherConfig.forDefaultUrlMatchBehaviour(_matchAccuracy)],
-      includeUrls: <Pattern>[...p.includeUrls],
-      realm: p.realm,
-    );
+    // KeePassRPC's default config supplies the UserName and Password fields (the Kee addon cannot fill without them)
+    // and the password authentication method. The URL matcher stays as this importer writes it.
+    final settings = BrowserEntrySettings.defaultFor(_matchAccuracy)
+      ..matcherConfigs = [EntryMatcherConfig.forDefaultUrlMatchBehaviour(_matchAccuracy)]
+      ..includeUrls = <Pattern>[...p.includeUrls]
+      ..realm = p.realm;
+    entry.browserSettings = settings;
     if (p.androidPackages.isNotEmpty) {
       entry.androidPackageNames = p.androidPackages;
     }
