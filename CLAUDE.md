@@ -86,6 +86,7 @@ Many critical dependencies are kee-org forks pulled from git (`kdbx`, `biometric
 **Vault storage & sync**:
 - `LockedVaultFile` (encrypted bytes) → unlocked into `LocalVaultFile` / `RemoteVaultFile` / `DemoVaultFile` (`lib/vault_file.dart`). `VaultFileVersions` tracks current, pending and remote-merge-target versions.
 - `LocalVaultRepository` reads/writes KDBX files on device. Remote updates are *staged* locally (`stageUpdate`/`loadStagedUpdate`) and merged with KDBX merge semantics; "free" users (no account) have a separate local file that can be imported into an account vault.
+- What this device last synchronised with the server is `SyncRecord` (`lib/sync_record.dart`): the ETag (always normalised, without quotes or `W/`), the version id and a SHA-256 of the bytes. A server copy that is byte for byte the one last synchronised is never merged as a change, whatever its ETag (that used to make every save after the first, and every refresh, download and merge the app's own upload, and show "Save needed" for changes that did not exist). The storage links are presigned URLs that expire: a 403 is retried once with new links before it means "sign in again".
 - `RemoteVaultRepository` + `lib/vault_backend/` talk to the Kee Vault service: SRP authentication (`srp.dart`), JWT tokens/claims/feature flags, `StorageService`, `UserService`, `SubscriptionService`. Backend errors are typed in `vault_backend/exceptions.dart`.
 - KDF: Argon2 via FFI (`kdbx_argon2_ffi.dart`), with derived-key caching in `kdf_cache.dart`.
 

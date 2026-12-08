@@ -82,7 +82,11 @@ void main() {
       kinds.clear();
       final bytes = await format.save(source);
       final other = await format.read(bytes, credentials);
-      other.body.rootGroup.getAllEntries().values.first.setString(KdbxKeyCommon.TITLE, PlainValue('Changed elsewhere'));
+      final changed = other.body.rootGroup.getAllEntries().values.first
+        ..setString(KdbxKeyCommon.TITLE, PlainValue('Changed elsewhere'));
+      // KDBX times are to the second, so an edit in the same second as the save is not newer (and a merge keeps the
+      // target's version): this test failed now and then until the edit was made a minute later
+      changed.times.lastModificationTime.set(DateTime.now().toUtc().add(const Duration(minutes: 1)));
       final target = await format.read(bytes, credentials);
       kinds.clear();
       final context = await target.mergeInSlices(other);

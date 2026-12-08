@@ -57,6 +57,11 @@ class StorageService {
     return _cachedStorageItemLinks ?? [];
   }
 
+  /// Makes the next [list] fetch new links (presigned URLs, which expire) rather than reuse the cached ones
+  void forgetLinks() {
+    _cachedStorageItemLinks = null;
+  }
+
   Future<StorageItem> create(User user, LockedVaultFile vault, {String name = 'My Kee Vault'}) async {
     String? storageToken;
     if (user.tokens != null && user.tokens!.storage != null) storageToken = user.tokens!.storage;

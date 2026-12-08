@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' show Locale;
 
+import 'package:argon2_ffi_base/argon2_ffi_base.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kdbx/kdbx.dart';
@@ -13,10 +14,12 @@ import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/cubit/vault_sync_queue.dart';
 import 'package:keevault/current_strings.dart';
+import 'package:keevault/kdf/argon2_factory.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/remote_vault_repository.dart';
 import 'package:keevault/storage/vault_storage.dart';
+import 'package:keevault/sync_record.dart';
 import 'package:keevault/user_repository.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/vault_backend/user.dart';
@@ -70,6 +73,13 @@ class _Server implements RemoteVaultRepository {
   Uint8List bytes;
   int version = 1;
   String get etag => 'etag-$version';
+
+  /// How the version check (HEAD) writes the ETag: S3 quotes it, and HTTP stacks keep or drop the quotes
+  String Function(String etag) headEtag = (etag) => etag;
+
+  /// A new ETag for the same content, as when the server copies or re-encrypts the object, or a stale answer from a
+  /// cache: the content is still what this device uploaded, so it is not a change
+  void changeEtagOnly() => version++;
   final List<Uint8List> uploads = [];
   int etagChecks = 0;
   int downloads = 0;
@@ -82,13 +92,13 @@ class _Server implements RemoteVaultRepository {
     etagChecks++;
     final failure = failEtagChecksWith;
     if (failure != null) throw failure;
-    return etag;
+    return headEtag(etag);
   }
 
   @override
   Future<LockedVaultFile?> download(User user, Credentials? credentials, String? lastRemoteEtag) async {
     etagChecks++;
-    if (lastRemoteEtag == etag) return null;
+    if (SyncRecord.sameEtag(headEtag(etag), lastRemoteEtag)) return null;
     downloads++;
     return LockedVaultFile(bytes, DateTime.now(), credentials, etag, 'version-$version');
   }
@@ -107,6 +117,29 @@ class _Server implements RemoteVaultRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A fast stand-in for Argon2, which a merge needs (the app upgrades what it opens to KDBX 4) and the VM tests cannot
+/// load natively. The result depends on every argument, as the real one does.
+class _FakeArgon2 extends Argon2 {
+  const _FakeArgon2();
+
+  @override
+  bool get isFfi => false;
+  @override
+  bool get isImplemented => true;
+
+  @override
+  Uint8List argon2(Argon2Arguments args) {
+    final result = Uint8List(args.length);
+    for (var i = 0; i < result.length; i++) {
+      result[i] = (args.key[i % args.key.length] * 31 + args.salt[i % args.salt.length] + args.iterations + i) & 0xff;
+    }
+    return result;
+  }
+
+  @override
+  Future<Uint8List> argon2Async(Argon2Arguments args) async => argon2(args);
 }
 
 class _FakeUserRepo implements UserRepository {
@@ -130,7 +163,11 @@ class _TestVaultCubit extends VaultCubit {
 }
 
 Future<List<String>> _titles(Uint8List bytes) async {
-  final file = await KdbxFormat(null, null).read(bytes, Credentials(ProtectedValue.fromString(_password)));
+  // With the Argon2 stand-in that the app uses in these tests, for what it upgraded to KDBX 4
+  final file = await KdbxFormat(
+    null,
+    const _FakeArgon2(),
+  ).read(bytes, Credentials(ProtectedValue.fromString(_password)));
   return file.body.rootGroup.getAllEntries().values.map((e) => e.getString(KdbxKeyCommon.TITLE)!.getText()).toList()
     ..sort();
 }
@@ -164,6 +201,9 @@ void main() {
     null,
     null,
   );
+
+  setUpAll(() => argon2ForTesting = const _FakeArgon2());
+  tearDownAll(() => argon2ForTesting = null);
 
   setUp(() async {
     await CurrentStrings.load(const Locale('en'));
@@ -239,6 +279,78 @@ void main() {
     await saving;
     expect(storage.files, isNotEmpty);
     expect(cubit.state.runtimeType, VaultLoaded);
+  });
+
+  group('the server copy that this device last synchronised is never taken for a change', () {
+    // Before, an ETag that compared differently (quotes, a stale or re-issued ETag) made every save after the first,
+    // and every refresh, download the server copy and merge it, and with changes open show "Save needed" for changes
+    // that did not exist. Saving then went round in circles.
+
+    test('saving twice when the version check quotes the ETag and the upload does not', () async {
+      server.headEtag = (etag) => '"$etag"';
+      _addEntry(file, 'first');
+      await cubit.save(user);
+      _addEntry((cubit.state as VaultLoaded).vault.files.current, 'second');
+      await cubit.save(user);
+
+      expect(server.downloads, 0, reason: 'nothing changed on the server but our own uploads');
+      expect(server.uploads, hasLength(2));
+      expect(await _titles(server.uploads.last), ['existing', 'first', 'second']);
+      expect(cubit.state.runtimeType, VaultLoaded);
+      expect(uploadPending(), isFalse);
+    });
+
+    test('a refresh, with changes open, finds a new ETag on the copy this device uploaded', () async {
+      _addEntry(file, 'saved');
+      await cubit.save(user);
+      server.changeEtagOnly();
+      final current = (cubit.state as VaultLoaded).vault.files.current;
+      _addEntry(current, 'still open');
+
+      await cubit.refresh(user);
+      expect(server.downloads, 1, reason: 'the content is only known to be the same once downloaded');
+      final vault = (cubit.state as VaultLoaded).vault;
+      expect(vault.hasPendingChanges, isFalse, reason: 'no "Save needed" without a change from elsewhere');
+      expect(vault.files.current.isDirty, isTrue, reason: 'the open change is still to be saved');
+      expect(SyncRecord.sameEtag(prefs.getString('user.$_email.lastRemoteEtag'), server.etag), isTrue);
+
+      await cubit.refresh(user);
+      expect(server.downloads, 1, reason: 'the new ETag was recorded, so the next refresh does not download again');
+
+      await cubit.save(user);
+      expect(server.downloads, 1);
+      expect(await _titles(server.uploads.last), ['existing', 'saved', 'still open']);
+      expect(cubit.state.runtimeType, VaultLoaded);
+    });
+
+    test('a save finds a new ETag on the copy this device uploaded', () async {
+      _addEntry(file, 'first');
+      await cubit.save(user);
+      server.changeEtagOnly();
+      _addEntry((cubit.state as VaultLoaded).vault.files.current, 'second');
+      await cubit.save(user);
+
+      expect(server.downloads, 1);
+      expect(server.uploads, hasLength(2));
+      expect(await _titles(server.uploads.last), ['existing', 'first', 'second']);
+      final vault = (cubit.state as VaultLoaded).vault;
+      expect(vault.hasPendingChanges, isFalse);
+      expect(cubit.state.runtimeType, VaultLoaded);
+      expect(uploadPending(), isFalse);
+    });
+
+    test('a real change from elsewhere is still merged', () async {
+      // Another device's version of the vault, uploaded to the server
+      final other = await KdbxFormat(null, null).read(server.bytes, Credentials(ProtectedValue.fromString(_password)));
+      _addEntry(other, 'from elsewhere');
+      server.bytes = await KdbxFormat(null, null).save(other);
+      server.changeEtagOnly();
+      _addEntry(file, 'here');
+
+      await cubit.save(user);
+      expect(server.downloads, 1);
+      expect(await _titles(server.uploads.last), ['existing', 'from elsewhere', 'here']);
+    });
   });
 
   test('a save asked for during an upload waits for it and is not dropped', () async {
