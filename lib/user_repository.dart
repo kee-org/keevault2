@@ -18,7 +18,8 @@ class UserRepository {
   Future<QUStatus> setQuickUnlockUser(User user, {bool force = false}) async {
     if (user.id == null) return QUStatus.unknown;
     final quStatus = await qu.initialiseForUser(user.id!, force);
-    if (quStatus == QUStatus.mapAvailable || quStatus == QUStatus.credsAvailable) {
+    // credsLocked: the stored credentials need a user action to read, so there is nothing to read the pass key from yet.
+    if (quStatus == QUStatus.mapAvailable || quStatus == QUStatus.credsAvailable || quStatus == QUStatus.credsLocked) {
       if (user.passKey?.isNotEmpty ?? false) {
         await qu.saveQuickUnlockUserPassKey(user.passKey);
       } else if (quStatus == QUStatus.credsAvailable) {

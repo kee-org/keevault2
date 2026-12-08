@@ -23,7 +23,10 @@ void main() {
     expect(c.usesChargebee, isTrue);
     expect(c.usesIdleAutoLock, isTrue);
     expect(c.supportsLockOnHide, isTrue);
-    expect(c.supportsQuickUnlock, isFalse);
+    expect(c.supportsQuickUnlock, isTrue);
+    expect(c.usesOsQuickUnlockStore, isFalse);
     expect(c.hasPersistentStorageGuarantee, isFalse);
+    expect(c.supportsDeviceApprovalRequest, isTrue);
+    expect(c.supportsDeviceApprovalResponse, isFalse);
   });
 }

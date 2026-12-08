@@ -4051,4 +4051,153 @@ class SEn extends S {
   @override
   String get fieldNameReserved =>
       'Names that start with KPEX_PASSKEY are reserved for passkey data. Choose another name.';
+
+  @override
+  String get quickUnlockCredentialName => 'Kee Vault quick unlock (this device)';
+
+  @override
+  String get quickUnlockButtonDevice => 'Unlock with your device';
+
+  @override
+  String get quickUnlockButtonWindowsHello => 'Unlock with Windows Hello';
+
+  @override
+  String get quickUnlockButtonSystem => 'Unlock with system authentication';
+
+  @override
+  String quickUnlockExplainerWeb(Object host) {
+    return 'Unlock Kee Vault in this browser with your device\'s screen lock (fingerprint, face or PIN) instead of typing your password. Your browser or device may call this a passkey for $host. It is not one of the passkeys stored in your vault, and it works only in this browser on this device.';
+  }
+
+  @override
+  String get quickUnlockExplainerWindows =>
+      'Unlock Kee Vault with Windows Hello (face, fingerprint or PIN) instead of typing your password. Windows asks twice when you turn this on.';
+
+  @override
+  String get quickUnlockExplainerLinux =>
+      'Unlock Kee Vault by confirming it\'s you to your system (your login password, or your fingerprint where the system is set up for it) instead of typing your Kee Vault password. This checks that you are present. It is not extra encryption: other programs running as you could read the key it keeps in your keyring.';
+
+  @override
+  String get quickUnlockTurnOn => 'Turn on';
+
+  @override
+  String get quickUnlockTurnOff => 'Turn off';
+
+  @override
+  String get quickUnlockIsOn => 'Quick sign-in is on for this device.';
+
+  @override
+  String get quickUnlockIsOff => 'Quick sign-in is off for this device.';
+
+  @override
+  String get quickUnlockNeedsOpenVault => 'Unlock your vault first to turn on quick sign-in.';
+
+  @override
+  String get quickUnlockReasonNoAuthenticatorWeb => 'This browser or device has no screen lock that Kee Vault can use.';
+
+  @override
+  String get quickUnlockReasonNoAuthenticatorWindows =>
+      'Set up Windows Hello (Settings, Accounts, Sign-in options) to use quick sign-in.';
+
+  @override
+  String get quickUnlockReasonNoPrf =>
+      'This browser can\'t protect Kee Vault\'s key with your screen lock. Try another browser.';
+
+  @override
+  String quickUnlockReasonPrfFailed(Object name) {
+    return 'Your device created a credential but it can\'t protect Kee Vault\'s key. Try another browser. You can delete the credential named \"$name\" in your browser\'s or system\'s passkey settings.';
+  }
+
+  @override
+  String get quickUnlockReasonNoPolicy =>
+      'Your system needs a small polkit policy installed before Kee Vault can ask it to confirm it\'s you.';
+
+  @override
+  String get quickUnlockInstallPolicy => 'Install policy';
+
+  @override
+  String get quickUnlockPolicyInstallFailed => 'The policy was not installed.';
+
+  @override
+  String quickUnlockReasonFlatpak(Object path) {
+    return 'Kee Vault is running in a Flatpak sandbox, so the polkit policy must be installed on the host system. As an administrator, save the policy as $path, then come back here.';
+  }
+
+  @override
+  String get quickUnlockCopyPolicy => 'Copy policy';
+
+  @override
+  String get quickUnlockPolicyCopied => 'Policy copied';
+
+  @override
+  String get quickUnlockReasonNoSecretService => 'No keyring (Secret Service) is available to keep the key.';
+
+  @override
+  String get quickUnlockReasonNotActiveTab => 'Kee Vault is in use in another tab.';
+
+  @override
+  String get quickUnlockReasonError => 'Quick sign-in is not available right now.';
+
+  @override
+  String get quickUnlockEnrolCancelled => 'Quick sign-in was not turned on.';
+
+  @override
+  String get quickUnlockUnlockFailed =>
+      'Quick sign-in didn\'t work this time. Enter your password. If this keeps happening, turn quick sign-in off and on again in Settings.';
+
+  @override
+  String get deviceApprovalRequestButton => 'Approve from your phone';
+
+  @override
+  String get deviceApprovalOpenPhone =>
+      'On your phone, open Kee Vault and choose Settings, then \"Approve a sign-in\".';
+
+  @override
+  String get deviceApprovalTypeCode => 'Type this code into Kee Vault on your phone:';
+
+  @override
+  String get deviceApprovalDenied => 'The sign-in was denied on your phone.';
+
+  @override
+  String get deviceApprovalExpired => 'The request expired. Try again.';
+
+  @override
+  String get deviceApprovalFailed => 'The sign-in could not be approved. Enter your password instead.';
+
+  @override
+  String get deviceApprovalUnavailable =>
+      'Approving from your phone isn\'t available right now. Enter your password instead.';
+
+  @override
+  String get deviceApprovalApproveTitle => 'Approve a sign-in';
+
+  @override
+  String get deviceApprovalApproveSubtitle => 'Unlock Kee Vault on another device without typing your password';
+
+  @override
+  String get deviceApprovalNoRequests => 'No other device is asking to sign in.';
+
+  @override
+  String get deviceApprovalWaitingForCode => 'Waiting for the other device…';
+
+  @override
+  String get deviceApprovalEnterCode => 'Code shown on the other device';
+
+  @override
+  String get deviceApprovalApprove => 'Approve';
+
+  @override
+  String get deviceApprovalDeny => 'Deny';
+
+  @override
+  String get deviceApprovalWrongCode => 'That code doesn\'t match. Check the other device and try again.';
+
+  @override
+  String get deviceApprovalApproved => 'Approved. The other device is unlocking.';
+
+  @override
+  String get deviceApprovalNoVault => 'Unlock your vault on this phone first.';
+
+  @override
+  String get deviceApprovalRefresh => 'Refresh';
 }

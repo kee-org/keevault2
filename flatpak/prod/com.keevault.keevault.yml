@@ -15,6 +15,7 @@ finish-args:
   - --talk-name=org.gnome.ScreenSaver
   - --talk-name=org.kde.StatusNotifierWatcher
   - --system-talk-name=org.freedesktop.login1
+  - --system-talk-name=org.freedesktop.PolicyKit1
 modules:
   - name: keevault
     buildsystem: simple

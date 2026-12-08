@@ -15,6 +15,8 @@ import 'package:keevault/config/app.dart';
 import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/config/router.dart';
 import 'package:keevault/config/routes.dart';
+import 'package:keevault/credentials/quick_unlock/quick_unlock_backends.dart';
+import 'package:keevault/credentials/quick_unlock/unsupported_backend.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
 import 'package:keevault/cubit/account_cubit.dart';
 import 'package:keevault/cubit/app_settings_cubit.dart';
@@ -117,6 +119,8 @@ void main() {
   );
 
   setUp(() async {
+    // Quick unlock is not under test: the Linux backend would probe the real Secret Service
+    QuickUnlockBackends.instance = UnsupportedQuickUnlockBackend();
     await CurrentStrings.load(const Locale('en'));
     SharedPreferences.setMockInitialValues({
       'currentSortOrder': 'titleAsc',
@@ -150,7 +154,10 @@ void main() {
     filterCubit = FilterCubit();
   });
 
-  tearDown(() => PlatformCapabilities.current = original);
+  tearDown(() {
+    PlatformCapabilities.current = original;
+    QuickUnlockBackends.instance = null;
+  });
 
   /// The unlock screen (as after locking) with the vault screen one route away, as the app routes between them
   Future<void> pumpApp(WidgetTester tester, double width, {PasswordAttempt? passwordAttempt}) async {

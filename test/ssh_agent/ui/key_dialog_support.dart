@@ -63,7 +63,13 @@ class FakeClipboard implements ClipboardBackend {
   Future<void> writeText(String text) async => content = text;
 
   @override
-  Future<bool> writeSensitive(String text) async {
+  bool get expiresNatively => false;
+
+  @override
+  Future<bool?> clearIfUnchanged() async => null;
+
+  @override
+  Future<bool> writeSensitive(String text, {Duration? expireAfter}) async {
     content = text;
     return false;
   }

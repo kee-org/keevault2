@@ -3,8 +3,12 @@ import 'package:keevault/config/app.dart';
 import 'package:keevault/config/routes.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
 import 'package:keevault/cubit/autofill_cubit.dart';
+import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/cubit/filter_cubit.dart';
+import 'package:keevault/device_approval/device_approval_payload.dart';
+import 'package:keevault/device_approval/device_approval_relays.dart';
 import 'package:keevault/vault_backend/user.dart';
+import 'package:keevault/widgets/device_approval/device_approval_request_dialog.dart';
 import 'package:keevault/widgets/vault_imported.dart';
 
 import '../cubit/account_cubit.dart';
@@ -109,11 +113,36 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
   Future<bool> _localAuthenticateWithStoredCreds() async {
     final AccountState state = BlocProvider.of<AccountCubit>(context).state;
     if (state is AccountChosen) {
-      return await BlocProvider.of<VaultCubit>(context).openLocal(state.user, null);
+      return await BlocProvider.of<VaultCubit>(context).openLocalWithQuickUnlock(state.user);
     } else if (state is AccountLocalOnly) {
-      return await BlocProvider.of<VaultCubit>(context).openLocal(null, null);
+      return await BlocProvider.of<VaultCubit>(context).openLocalWithQuickUnlock(null);
     }
     return false;
+  }
+
+  /// "Approve from your phone" for the locked vault of the signed-in account, or null where it is not offered.
+  Future<void> Function()? _approveFromPhoneFor(AccountState state) {
+    if (!PlatformCapabilities.current.supportsDeviceApprovalRequest || !DeviceApprovalRelays.instance.isEnabled) {
+      return null;
+    }
+    if (state is! AccountChosen) return null;
+    final user = state.user;
+    final userId = user.id;
+    final emailHashed = user.emailHashed;
+    if (userId == null || userId.isEmpty || emailHashed == null || emailHashed.isEmpty) return null;
+    return () => _approveFromPhone(user, userId, emailHashed);
+  }
+
+  /// Asks the phone for the sign-in and, if it approves, opens the local vault with the credentials it sends.
+  Future<void> _approveFromPhone(User user, String userId, String emailHashed) async {
+    final vaultCubit = BlocProvider.of<VaultCubit>(context);
+    final payload = await showDialog<DeviceApprovalPayload>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => DeviceApprovalRequestDialog(emailHashed: emailHashed, expectedUserId: userId),
+    );
+    if (payload == null || !mounted) return;
+    await vaultCubit.openLocalWithApprovedCredentials(user, payload);
   }
 
   Future<void> _remoteAuthenticate(String password) async {
@@ -164,6 +193,7 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
             showError: state.causedByInteraction || state.quStatus == QUStatus.mapAvailable,
             quStatus: state.quStatus,
             failedPassword: _attempt.retryValue(failed: state.causedByInteraction),
+            onApproveFromPhone: _approveFromPhoneFor(BlocProvider.of<AccountCubit>(context).state),
           );
         } else if (state is VaultRemoteFileCredentialsRequired) {
           return VaultPasswordCredentialsWidget(

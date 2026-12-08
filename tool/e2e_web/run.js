@@ -1784,6 +1784,193 @@ check('large vault: import through the UI, a failed save that Try again recovers
   await page.context_.close();
 });
 
+// ---------------------------------------------------------------------------------------------------------------
+// Web quick unlock (lib/widgets/quick_unlock_settings.dart, lib/credentials/quick_unlock/webauthn_prf_releaser.dart) with a
+// virtual platform authenticator (Chrome DevTools Protocol). Turning it on creates a WebAuthn credential with the PRF
+// extension and stores the vault's credentials in the IndexedDB database keevault-<stage>-quickunlock (record_store_web.dart).
+
+const QU_PASSWORD = 'Quick unlock vault: correct horse battery staple 2026!';
+const QU_DATABASE = 'keevault-dev-quickunlock';
+
+/** A platform authenticator with the PRF extension (or without it), held by the browser for this page's context */
+async function addVirtualAuthenticator(page, { hasPrf = true } = {}) {
+  const cdp = await page.createCDPSession();
+  await cdp.send('WebAuthn.enable', { enableUI: false });
+  const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2', ctap2Version: 'ctap2_1', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
+      isUserVerified: true, automaticPresenceSimulation: true, hasPrf,
+    },
+  });
+  return { cdp, authenticatorId };
+}
+
+/** Creates a free vault through the UI (as the large vault check does) and leaves it open */
+async function createFreeVault(page, ui, origin, password) {
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.goto(origin + '/#dest=free');
+  await ui.waitFind(page, /^Create my Vault$/, { timeout: 120000, allowDisabled: true });
+  await ui.check(page, /I understand that this vault could be lost/);
+  await ui.fill(page, /^New password$/, password);
+  await ui.fill(page, /^New password \(please repeat\)$/, password);
+  await ui.check(page, /I understand and agree/);
+  await ui.tapUntil(page, /^Create my Vault$/, /^Lock$/, { wait: 20000 });
+}
+
+/** From the open vault, to Settings: the main menu, then Settings. Quick sign-in is further down that page. */
+async function openQuickSignInSettings(page, ui) {
+  await ui.tapUntil(page, /^Main menu$/, /^Settings$/);
+  // The settings page shows the Back button; Quick sign-in is further down, and Flutter only exposes what is on screen
+  await ui.tapUntil(page, /^Settings$/, /^Back$/);
+  await ui.scrollTo(page, /^Quick sign-in\b/);
+}
+
+/** The unlock screen's device button, after a locked vault: Lock is the app bar's button, Back leaves Settings first */
+async function lockVault(page, ui) {
+  await ui.tapUntil(page, /^Back$/, /^Lock$/, { wait: 10000 });
+  await ui.tapUntil(page, /^Lock$/, /^Unlock with your device$/, { wait: 20000 });
+}
+
+/** The IndexedDB quick unlock database: whether it exists and the stored record (a string), or null */
+async function quickUnlockRecord(page, name) {
+  return page.evaluate(async (name) => {
+    const names = (await indexedDB.databases()).map((d) => d.name);
+    if (!names.includes(name)) return { exists: false, record: null };
+    return new Promise((resolve) => {
+      const open = indexedDB.open(name);
+      open.onerror = () => resolve({ exists: true, record: null });
+      open.onsuccess = () => {
+        const db = open.result;
+        if (!db.objectStoreNames.contains('records')) {
+          db.close();
+          resolve({ exists: true, record: null });
+          return;
+        }
+        const get = db.transaction('records', 'readonly').objectStore('records').get('record');
+        get.onsuccess = () => {
+          db.close();
+          resolve({ exists: true, record: typeof get.result === 'string' ? get.result : null });
+        };
+        get.onerror = () => {
+          db.close();
+          resolve({ exists: true, record: null });
+        };
+      };
+    });
+  }, name);
+}
+
+/** Records every navigator.credentials.create and get call the page makes, from before its first script runs */
+async function recordCeremonies(page) {
+  await page.evaluateOnNewDocument(() => {
+    window.__ceremonies = [];
+    for (const name of ['create', 'get']) {
+      const original = navigator.credentials[name].bind(navigator.credentials);
+      navigator.credentials[name] = (options) => {
+        window.__ceremonies.push(name);
+        return original(options);
+      };
+    }
+  });
+}
+
+/** Waits until one of [patterns] (an object of name to match) is on the screen; returns its name */
+async function waitForOneOf(page, ui, patterns, timeout = 120000) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    for (const [name, match] of Object.entries(patterns)) if (await ui.find(page, match)) return name;
+    if (Date.now() > end) throw new Error(`None of ${Object.keys(patterns).join(', ')} appeared. It shows:\n${await ui.dump(page)}`);
+    await ui.sleep(300);
+  }
+}
+
+check('quick unlock: turn on with a PRF authenticator, lock, and unlock with the device', async ({ server }) => {
+  const ui = require('./flutter_ui');
+  const origin = server.origin;
+  const page = await newPage(server, { log: !!process.env.E2E_LOG });
+  const { cdp, authenticatorId } = await addVirtualAuthenticator(page, { hasPrf: true });
+  await createFreeVault(page, ui, origin, QU_PASSWORD);
+
+  await openQuickSignInSettings(page, ui);
+  await ui.tapScrolled(page, /^Turn on$/);
+  // The status line is part of the group's label, so the Turn off button is what shows that it is on
+  await ui.waitFind(page, /^Turn off$/, { timeout: 120000 });
+
+  // Exactly one credential, for this page's host (the relying party is the host, as the app's rpId)
+  const { credentials } = await cdp.send('WebAuthn.getCredentials', { authenticatorId });
+  const host = new URL(origin).hostname;
+  assert(credentials.length === 1, `expected one WebAuthn credential, found ${credentials.length}`);
+  assert(credentials[0].rpId === host, `credential rpId is ${credentials[0].rpId}, expected ${host}`);
+
+  // The stored record: present, and without the vault password in it
+  const record = await quickUnlockRecord(page, QU_DATABASE);
+  assert(record.exists, `IndexedDB database ${QU_DATABASE} does not exist`);
+  assert(typeof record.record === 'string' && record.record.length > 0, 'no quick unlock record is stored');
+  assert(!record.record.includes(QU_PASSWORD), 'the quick unlock record contains the vault password');
+
+  await lockVault(page, ui);
+  await ui.tapUntil(page, /^Unlock with your device$/, /^Lock$/, { wait: 20000 });
+  await ui.waitGone(page, /^Unlock with your device$/, { timeout: 60000 });
+  const after = await cdp.send('WebAuthn.getCredentials', { authenticatorId });
+  assert(after.credentials.length === 1, `unlocking changed the credentials: ${after.credentials.length}`);
+  assert(server.state.cspReports.length === 0, 'CSP reports: ' + JSON.stringify(describeReports(server)));
+  assert(page.errors.length === 0, 'page errors: ' + JSON.stringify(page.errors));
+});
+
+check('quick unlock: an authenticator without PRF is offered no quick sign-in', async ({ server }) => {
+  const ui = require('./flutter_ui');
+  const page = await newPage(server, { log: !!process.env.E2E_LOG });
+  await addVirtualAuthenticator(page, { hasPrf: false });
+  await createFreeVault(page, ui, server.origin, QU_PASSWORD);
+
+  await openQuickSignInSettings(page, ui);
+  // The browser may say so up front (getClientCapabilities gives extension:prf false), which shows the reason and no button
+  const shown = await waitForOneOf(page, ui, {
+    reason: /This browser can't protect Kee Vault's key with your screen lock\. Try another browser\./,
+    turnOn: /^Turn on$/,
+  });
+  if (shown === 'turnOn') {
+    await ui.tapScrolled(page, /^Turn on$/);
+    // Otherwise the ceremonies give no PRF output, and the group says why (the text may be part of the group's label)
+    await ui.waitFind(page, /Your device created a credential but it can't protect Kee Vault's key\./, { timeout: 120000 });
+    await ui.waitFind(page, /^Turn on$/, { timeout: 20000 });
+  }
+  notes.push(`quick unlock without PRF: ${shown === 'reason' ? 'the no-PRF reason was shown up front' : 'Turn on was offered'}`);
+  assert(!(await ui.find(page, /^Turn off$/)), 'quick sign-in is on without PRF');
+  const record = await quickUnlockRecord(page, QU_DATABASE);
+  assert(!record.record, 'a quick unlock record was stored without PRF');
+  // The console errors the browser logs for a refused credential are noted, not asserted
+  notes.push(`quick unlock without PRF: console errors ${JSON.stringify(page.errors)}`);
+});
+
+check('quick unlock: no prompt at startup', async ({ server }) => {
+  const ui = require('./flutter_ui');
+  const origin = server.origin;
+  const page = await newPage(server, { log: !!process.env.E2E_LOG });
+  await addVirtualAuthenticator(page, { hasPrf: true });
+  await createFreeVault(page, ui, origin, QU_PASSWORD);
+  await openQuickSignInSettings(page, ui);
+  await ui.tapScrolled(page, /^Turn on$/);
+  // The status line is part of the group's label, so the Turn off button is what shows that it is on
+  await ui.waitFind(page, /^Turn off$/, { timeout: 120000 });
+
+  // Reload and count: the unlock screen must show the button, with no WebAuthn ceremony before it is pressed
+  await recordCeremonies(page);
+  await page.reload();
+  await ui.waitFind(page, /^Unlock with your device$/, { timeout: 120000 });
+  await ui.sleep(1500);
+  const atStartup = await page.evaluate(() => window.__ceremonies.slice());
+  assert(atStartup.length === 0, `WebAuthn ceremonies ran before the button was pressed: ${atStartup.join(', ')}`);
+
+  await ui.tapUntil(page, /^Unlock with your device$/, /^Lock$/, { wait: 20000 });
+  const pressed = await page.evaluate(() => window.__ceremonies.slice());
+  assert(pressed.length === 1 && pressed[0] === 'get', `pressing the button ran: ${pressed.join(', ') || 'nothing'}`);
+  notes.push('quick unlock startup: no WebAuthn ceremony before the button was pressed; pressing it ran one get');
+  assert(server.state.cspReports.length === 0, 'CSP reports: ' + JSON.stringify(describeReports(server)));
+  assert(page.errors.length === 0, 'page errors: ' + JSON.stringify(page.errors));
+});
+
+
 (async () => {
   assert(fs.existsSync(path.join(BUILD_DIR, 'sw.js')), `${BUILD_DIR}/sw.js missing: run tool/build_web.sh first`);
   fs.mkdirSync(WORK, { recursive: true });

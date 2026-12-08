@@ -62,5 +62,23 @@ the longest time without one, and when the progress was first shown. All come fr
 failed save showed the unexpected error dialog, Save disappeared, and nothing of the import was ever stored. Chromium
 installed as a snap cannot read `/tmp`, so files that the page is given must be below the repository.
 
+Web quick unlock (`quick unlock: ...`, the Settings group "Quick sign-in" and the unlock screen's "Unlock with your device",
+`lib/widgets/quick_unlock_settings.dart`, `lib/credentials/quick_unlock/webauthn_prf_releaser.dart`) runs against a virtual
+platform authenticator added through the Chrome DevTools Protocol (`WebAuthn.addVirtualAuthenticator`, internal transport,
+resident keys, user verification, `hasPrf`), on `http://localhost` (a secure context the harness already serves). The
+checks create a free vault through the UI, turn quick sign-in on, and check that exactly one credential exists for the
+host and that the IndexedDB database `keevault-<stage>-quickunlock` holds a record without the vault password:
+- `quick unlock: turn on with a PRF authenticator, lock, and unlock with the device`: Settings, "Turn on", then Lock and
+  "Unlock with your device" opens the vault.
+- `quick unlock: an authenticator without PRF is offered no quick sign-in`: with `hasPrf: false` the browser reports no PRF
+  capability, so the reason is not shown up front. The check accepts the no-PRF reason (if shown) or the SnackBar after
+  "Turn on"; the notes say which happened. Quick sign-in must not be on and no record may be stored.
+- `quick unlock: no prompt at startup`: after enrolment and a reload the unlock screen shows the button with no
+  `navigator.credentials` create or get call before it is pressed (counted by wrapping both before the page's scripts run),
+  and pressing it makes one `get`.
+
+Not automated for quick unlock: a real platform authenticator (Touch ID, Windows Hello, Android), the browser's own
+passkey dialogs, quick sign-in surviving a browser restart, Firefox and Safari. Those are in `reports/quick_unlock_manual_checks.md`.
+
 Not covered (no such browsers here, or needs a human): Firefox and Safari (Firefox 160 was run once by hand through WebDriver BiDi, a real HTTPS origin, uploading to
 the Kee Vault service (signing in needs an account; the upload and sync logic are covered by the Dart tests), the iOS PWA.

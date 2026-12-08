@@ -26,6 +26,9 @@ const finishArgs = [
   // The tray icon (plan D11): a StatusNotifierItem is registered with this name's host (KDE, GNOME with AppIndicator)
   '--talk-name=org.kde.StatusNotifierWatcher',
   '--system-talk-name=org.freedesktop.login1',
+  // Quick unlock on Linux asks polkit to authenticate the user (polkit_platform_io.dart). The polkit action itself must be
+  // installed on the host by hand: a sandboxed app cannot install it.
+  '--system-talk-name=org.freedesktop.PolicyKit1',
 ];
 
 class Stage {

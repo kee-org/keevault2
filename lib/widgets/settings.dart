@@ -31,6 +31,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../logging/logger.dart';
 import 'coloured_safe_area_widget.dart';
 import 'kee/kee_settings.dart';
+import 'device_approval/device_approval_settings_tile.dart';
+import 'quick_unlock_settings.dart';
 import 'ssh_agent/ssh_agent_settings.dart';
 import 'web_storage_settings.dart';
 import 'dialog_utils.dart';
@@ -347,11 +349,17 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
                   if (PlatformCapabilities.current.supportsQuickUnlock)
                     SettingsGroup(
                       title: str.quickSignIn,
-                      children: [BiometricSettingWidget(isEnabledOnDevice: _isDeviceQuickUnlockEnabled)],
+                      children: [
+                        if (QuickUnlocker().needsEnrolment)
+                          const DeviceQuickUnlockSettings()
+                        else
+                          BiometricSettingWidget(isEnabledOnDevice: _isDeviceQuickUnlockEnabled),
+                      ],
                     ),
                   SettingsGroup(
                     title: str.menuSetGeneral,
                     children: [
+                      const DeviceApprovalSettingsTile(),
                       SimpleSettingsTile(
                         title: str.genPsTitle,
                         subtitle: str.managePasswordPresets,

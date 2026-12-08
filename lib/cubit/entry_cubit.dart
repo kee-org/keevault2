@@ -329,7 +329,7 @@ class EntryCubit extends Cubit<EntryState> {
       clearPasskey: true,
       passkeyRemoved: true,
     );
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   /// Restores a passkey the site said was unknown (the "Restore" action). Written on commit: the site-unknown marker string
@@ -340,7 +340,7 @@ class EntryCubit extends Cubit<EntryState> {
     if (passkey == null || !passkey.siteUnknown) return;
     final restored = PasskeySummary(rpId: passkey.rpId, userName: passkey.userName, created: passkey.created);
     final updated = entry.copyWith(isDirty: true, passkey: restored, passkeySiteMarkerRestored: true);
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   /// Sets the expiry instant (UTC) and turns expiry on, or turns expiry off when [expiryTime] is null.
