@@ -211,16 +211,15 @@ class AccountDrawerWidget extends StatelessWidget {
   }
 }
 
-/// The padding around the content of the bottom bar. Little above and below, so that the centre button can be tall
-/// (the bar is 80dp high), and none at the end because the floating action button's own margin from the screen edge is
+/// The padding around the content of the bottom bar. Little above and below, because the theme makes the bar only 48dp
+/// high, and none at the end because the floating action button's own margin from the screen edge is
 /// accounted for by [BottomBarContent].
 const bottomBarPadding = EdgeInsetsDirectional.fromSTEB(4, 8, 0, 8);
 
-/// The style of the main button in the bottom bar (save the vault, confirm the entry changes). It is taller than the
-/// floating action button beside it and at least as wide as its natural size, and the bar shrinks it to fit
-/// ([BottomBarContent]) only when the screen is too small for it and the floating action button together.
+/// The style of the main button in the bottom bar (save the vault, confirm the entry changes). The minimum height is more
+/// than the bar leaves, so the button fills the height there is.
 ButtonStyle bottomBarButtonStyle(BuildContext context, {bool withIcon = false}) => FilledButton.styleFrom(
-  minimumSize: const Size(140, 64),
+  minimumSize: const Size(140, 48),
   padding: withIcon
       ? const EdgeInsetsDirectional.only(start: 20, end: 24)
       : const EdgeInsetsDirectional.symmetric(horizontal: 24),
@@ -292,9 +291,10 @@ class BottomBarContent extends StatelessWidget {
           return Row(
             children: [
               ...leading,
-              // Shrinks the centre button to fit the room left between the leading buttons and the floating action button
+              // The centre button gets the room left between the leading buttons and the floating action button. Never
+              // scale it to fit (as a FittedBox would): the bar is short, so that shrinks its text to half size.
               Expanded(
-                child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: centre),
+                child: Align(alignment: AlignmentDirectional.centerStart, child: centre),
               ),
               SizedBox(width: fabReserve),
             ],
@@ -399,9 +399,12 @@ class BottomBarWidget extends StatelessWidget {
                 onPressed: _toggleBottomDrawerVisibility,
                 visualDensity: VisualDensity.compact,
               ),
-              VaultStatusIconWidget(),
+              // The empty room for the progress indicator is only kept while there is no status icon: on a narrow phone
+              // there is not room for both and the whole label of the centre button.
+              VaultStatusIconWidget(
+                placeholder: showsSaveInProgress(loadedVaultState) ? null : const SizedBox(width: 40, height: 40),
+              ),
               if (showsSaveInProgress(loadedVaultState)) sipi,
-              if (!showsSaveInProgress(loadedVaultState)) SizedBox(width: 40, height: 40),
             ],
             centre:
                 centreButton ??
@@ -417,7 +420,10 @@ class BottomBarWidget extends StatelessWidget {
 }
 
 class VaultStatusIconWidget extends StatelessWidget {
-  const VaultStatusIconWidget({super.key});
+  const VaultStatusIconWidget({super.key, this.placeholder});
+
+  /// Shown when there is no status to show
+  final Widget? placeholder;
 
   @override
   Widget build(BuildContext context) {
@@ -437,7 +443,7 @@ class VaultStatusIconWidget extends StatelessWidget {
                   );
                 },
               )
-            : SizedBox();
+            : placeholder ?? const SizedBox();
       },
     );
   }
@@ -526,7 +532,7 @@ class _SaveButtonWidgetState extends State<SaveButtonWidget> {
           await iam.showIfAppropriate(InAppMessageTrigger.vaultSaved);
           await vaultCubit.saveFromUser(accCubit.currentUserIfKnown);
         },
-        child: Text(widget.title),
+        child: Text(widget.title, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis),
       ),
     );
   }
