@@ -588,11 +588,11 @@ class SaveInProgressIndicatorWidget extends StatelessWidget {
 Widget vaultLogo(BuildContext context) => Image(
   image: const AssetImage('assets/vault.png'),
   excludeFromSemantics: true,
-  height: useWideChrome(context) ? 96 : 48,
+  height: useWideChrome(context) ? 120 : 48,
 );
 
 /// Height of the app bar that holds [vaultLogo]
-double vaultLogoToolbarHeight(BuildContext context) => useWideChrome(context) ? 144 : 80;
+double vaultLogoToolbarHeight(BuildContext context) => useWideChrome(context) ? 168 : 80;
 
 /// The bottom bar of full screen pages, which is where the phone layouts have the menu button. The wide layouts have it
 /// at the top instead ([wideMainMenuButton]).
