@@ -663,7 +663,12 @@ class EntryWidget extends StatelessWidget {
                             child: FilledButton.icon(
                               style: aboveKeyboardButtonStyle(withIcon: true),
                               icon: Icon(Icons.check_circle),
-                              label: Text((savingViaAutofill ? str.save : str.saveChanges).toUpperCase()),
+                              label: Text(
+                                (savingViaAutofill ? str.save : str.saveChanges).toUpperCase(),
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                               onPressed: () => endEditing(true),
                             ),
                           ),
@@ -741,7 +746,12 @@ class EntryWidget extends StatelessWidget {
                             child: FilledButton.icon(
                               style: bottomBarButtonStyle(context, withIcon: true),
                               icon: Icon(Icons.check_circle),
-                              label: Text((savingViaAutofill ? str.save : str.saveChanges).toUpperCase()),
+                              label: Text(
+                                (savingViaAutofill ? str.save : str.saveChanges).toUpperCase(),
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                               onPressed: () => endEditing(true),
                             ),
                           ),
