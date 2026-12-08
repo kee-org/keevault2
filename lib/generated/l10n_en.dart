@@ -897,6 +897,26 @@ class SEn extends S {
   String get detExpiresClear => 'Clear expiry date';
 
   @override
+  String get detUuid => 'UUID';
+
+  @override
+  String get copyXml => 'Copy XML';
+
+  @override
+  String developerModeTapsRemaining(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tap $count more times to enter developer mode',
+      one: 'Tap 1 more time to enter developer mode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get developerModeEnabled => 'Developer mode enabled';
+
+  @override
   String get detNetField => 'New Field';
 
   @override

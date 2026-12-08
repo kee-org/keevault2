@@ -35,6 +35,7 @@ import 'binaries.dart';
 import 'bottom.dart';
 import 'color_chooser.dart';
 import 'dialog_utils.dart';
+import 'entry_developer_info.dart';
 import 'entry_expiry.dart';
 import 'entry_field.dart';
 import 'entry_history.dart';
@@ -642,6 +643,13 @@ class EntryWidget extends StatelessWidget {
                                       expiryTime: entry.expiryTime,
                                       onChanged: (expiry) => changeExpiry(context, expiry),
                                     ),
+                                    // A new entry is not in the vault yet, so has nothing to show
+                                    if (entry.uuid != null)
+                                      EntryDeveloperInfo(
+                                        uuid: entry.uuid!,
+                                        findEntry: () =>
+                                            BlocProvider.of<VaultCubit>(context).findEntryByUuid(entry.uuid!.uuid),
+                                      ),
                                   ],
                                 ),
                               ),
