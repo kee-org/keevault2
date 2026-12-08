@@ -1,22 +1,26 @@
 import 'dart:convert';
 
-import 'package:biometric_storage/biometric_storage.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:kdbx/kdbx.dart';
 
 import '../config/platform.dart';
-import '../config/platform_capabilities.dart';
 import '../kdf_cache.dart';
 import 'expiring_cached_credential_hash.dart';
 import 'expiring_cached_credential_hash_map.dart';
-import '../config/environment_config.dart';
 import '../logging/logger.dart';
+import 'quick_unlock/quick_unlock_backend.dart';
+import 'quick_unlock/quick_unlock_backends.dart';
 
-import 'package:keevault/current_strings.dart';
-
+/// Keeps the vault credentials that quick unlock may use. The blob itself is kept by a [QuickUnlockBackend]: the OS
+/// gated store on mobile and macOS, nothing where quick unlock is not offered yet.
 class QuickUnlocker {
-  Future<BiometricStorageFile>? _storageFileCached;
+  final QuickUnlockBackend? _backendOverride;
+  QuickUnlocker({QuickUnlockBackend? backend}) : _backendOverride = backend;
+
+  /// Read lazily so that tests can replace [QuickUnlockBackends.instance].
+  QuickUnlockBackend get backend => _backendOverride ?? QuickUnlockBackends.instance;
+
   bool? _supported;
   String? _currentUser;
 
@@ -24,6 +28,8 @@ class QuickUnlocker {
   static String get deviceCredentialName {
     if (KeeVaultPlatform.isIOS) return 'Passcode';
     if (KeeVaultPlatform.isMacOS) return 'login password';
+    if (KeeVaultPlatform.isWeb) return 'screen lock';
+    if (KeeVaultPlatform.isLinux) return 'password';
     return 'PIN';
   }
 
@@ -42,32 +48,21 @@ class QuickUnlocker {
   // for every single interactive and non-interactive operation we undertake.
   ExpiringCachedCredentialHashMap? _currentCredsMap;
 
-  final storageFileName =
-      'KeeVaultQuickUnlock_v2_${EnvironmentConfig.stage}${KeeVaultPlatform.isAndroid ? '_${EnvironmentConfig.channel}' : ''}';
+  /// Whether reading the stored credentials needs the user to act (see [QuickUnlockBackend.readNeedsUserAction]).
+  bool get readNeedsUserAction => backend.readNeedsUserAction;
 
-  // iOS limits possible app version configurations, essentially forcing development builds to share a keychain
-  // regardless of which remote server platform channel is in use. In practice, therefore, we will map dev
-  // builds to the dev environment, beta to beta and release to release. And hope no bugs ever need a more complex
-  // environment to investigate.
-  final iosAccessGroupPlistKey = 'KeeVaultSharedDefaultAccessGroup';
+  bool get needsEnrolment => backend.needsEnrolment;
 
-  // changes to authenticationValidityDurationSeconds only take effect when creating
-  // a new storage file, not for every read or write to it.
-  int get authGracePeriod {
-    final val = int.tryParse(Settings.getValue<String>('authGracePeriod') ?? '60') ?? 60;
-    l.d('Will require reauthentication every $val seconds');
-    return val;
-  }
+  /// The backend's kind (see [QuickUnlockBackend.kind]), for choosing wording.
+  String get kind => backend.kind;
 
-  Future<BiometricStorageFile> _storageFile() => _storageFileCached ??= BiometricStorage().getStorage(
-    storageFileName,
-    forceInit: true,
-    options: StorageFileInitOptions(
-      authenticationValidityDurationSeconds: authGracePeriod,
-      androidBiometricOnly: false,
-      iosAccessGroupPlistKey: iosAccessGroupPlistKey,
-    ),
-  );
+  Future<bool> isEnrolled() => backend.isEnrolled();
+
+  Future<QuickUnlockProbe> probe() => backend.probe();
+
+  Future<void> enrol() => backend.enrol();
+
+  String? get lastReadFailure => backend.lastReadFailure;
 
   // In 2023 we changed the user string to be the user ID rather than emailHashed. Since we didn't change
   // any existing user's ID and they used to default to emailHashed anyway, this will keep working.
@@ -79,7 +74,6 @@ class QuickUnlocker {
     }
     _currentCreds = null;
     _currentUser = null;
-    if (KeeVaultPlatform.isWeb) return QUStatus.unavailable;
     if (!(Settings.getValue<bool>('biometrics-enabled') ?? true)) {
       l.d('Quick unlock disabled by user');
       return QUStatus.unavailable;
@@ -88,9 +82,46 @@ class QuickUnlocker {
       l.i('Biometric store not supported. no quickunlock.');
       return QUStatus.unavailable;
     }
+    if (backend.readNeedsUserAction) {
+      if (!(await backend.isEnrolled())) {
+        l.d('Quick unlock is not enrolled on this device.');
+        return QUStatus.unavailable;
+      }
+      _currentUser = user;
+      // Writing replaces the whole stored map with what this session knows, so other accounts on the same browser or
+      // desktop type their password once more. That is accepted: the blob is only read on a user action.
+      _currentCredsMap = ExpiringCachedCredentialHashMap({});
+      final expiry = await backend.storedExpiryFor(user);
+      if (expiry != null && expiry > DateTime.now().millisecondsSinceEpoch) {
+        l.d('Quick unlock credentials are stored but need a user action to read.');
+        return QUStatus.credsLocked;
+      }
+      return QUStatus.mapAvailable;
+    }
     _currentUser = user;
-    final storage = await _storageFile();
-    final jsonContent = await _read(storage);
+    final jsonContent = await backend.read();
+    return _adopt(user, jsonContent);
+  }
+
+  /// The "Unlock with ..." button, for backends whose [QuickUnlockBackend.readNeedsUserAction] is true. Reads the blob
+  /// (this is where the user is prompted) and returns the same statuses as [initialiseForUser].
+  Future<QUStatus> unlockWithUserAction(String user) async {
+    if (!(Settings.getValue<bool>('biometrics-enabled') ?? true)) {
+      l.d('Quick unlock disabled by user');
+      return QUStatus.unavailable;
+    }
+    _currentUser = user;
+    final content = await backend.read();
+    if (content == null && backend.lastReadFailure != null) {
+      _currentCreds = null;
+      _currentCredsMap ??= ExpiringCachedCredentialHashMap({});
+      return backend.lastReadFailure == QuickUnlockReason.cancelled ? QUStatus.credsLocked : QUStatus.mapAvailable;
+    }
+    return _adopt(user, content);
+  }
+
+  /// Turns the blob read from the backend (null when nothing is stored) into the credentials for [user].
+  QUStatus _adopt(String user, String? jsonContent) {
     if (jsonContent == null) {
       l.d('No quick unlock available yet. Missing stored data.');
       _currentCredsMap = ExpiringCachedCredentialHashMap({});
@@ -130,81 +161,36 @@ class QuickUnlocker {
     _currentCredsMap = null;
     _currentCreds = null;
     _currentUser = null;
+    backend.lock();
   }
 
   Future<bool> delete() async {
-    // Nothing is ever stored where quick unlock is unsupported, and on web the plugin would touch localStorage.
-    if (!PlatformCapabilities.current.supportsQuickUnlock) return true;
     try {
-      final storage = await _storageFile();
-      await storage.delete();
-      _storageFileCached = null;
-      return true;
+      return await backend.delete();
     } on Exception catch (e, stackTrace) {
       l.e('Failed to delete QU storage. $e : ${stackTrace.toString()}');
     }
     return false;
   }
 
-  Future<String?> _read(BiometricStorageFile storage) async {
-    l.t('QU _read');
-    try {
-      final contents = await storage.read(
-        promptInfo: PromptInfo(
-          iosPromptInfo: IosPromptInfo(accessTitle: CurrentStrings.current.unlock, saveTitle: CurrentStrings.current.rememberVaultPassword),
-          androidPromptInfo: AndroidPromptInfo(title: CurrentStrings.current.unlock, description: CurrentStrings.current.confirmItsYou),
-        ),
-      );
-      return contents;
-    } on AuthException catch (e, stackTrace) {
-      if (e.code == AuthExceptionCode.timeout) {
-        l.w('Authentication timeout. Try again. More quickly this time please.');
-      } else if (e.code == AuthExceptionCode.userCanceled) {
-        l.d('User cancelled authentication.');
-      } else {
-        l.e('''Authentication system error (read).
-Biometrics are unlikely to work until the user resolves the cause of the following message: ${e.message}
-(CODE: ${e.code})
-Stack trace:
-$stackTrace''');
-      }
-      return null;
+  /// Writes the whole map to the backend, with the expiry of each user as the backend's plain text hint.
+  Future<void> _store() async {
+    final credsMap = _currentCredsMap!;
+    final userExpiries = <String, int>{};
+    for (final entry in credsMap.toJson().entries) {
+      final expiry = (entry.value as Map)['expiry'];
+      if (expiry is int) userExpiries[entry.key] = expiry;
     }
-  }
-
-  // This is the only place we enable autofill for ios
-  // maybe do it in more places? one day?
-  Future<void> _write(BiometricStorageFile storage, String contents) async {
-    l.t('QU _write');
-    try {
-      await storage.write(
-        contents,
-        promptInfo: PromptInfo(
-          iosPromptInfo: IosPromptInfo(accessTitle: CurrentStrings.current.unlock, saveTitle: CurrentStrings.current.rememberVaultPassword),
-          androidPromptInfo: AndroidPromptInfo(
-            title: CurrentStrings.current.rememberVaultPassword,
-            description: CurrentStrings.current.biometricsStoreDescription(QuickUnlocker.deviceCredentialName),
-          ),
-        ),
-      );
-      if (KeeVaultPlatform.isIOS) {
+    final stored = await backend.write(json.encode(credsMap), userExpiries);
+    // This is the only place we enable autofill for ios
+    // maybe do it in more places? one day?
+    if (stored && KeeVaultPlatform.isIOS) {
+      try {
         l.t('setUserId = $_currentUser');
         await _autoFillMethodChannel.invokeMethod('setUserId', <String, dynamic>{'userId': _currentUser});
+      } catch (e) {
+        l.e('Unexpected error while setting the autofill user id.');
       }
-    } on AuthException catch (e, stackTrace) {
-      if (e.code == AuthExceptionCode.timeout) {
-        l.w('Authentication timeout. Try again. More quickly this time please.');
-      } else if (e.code == AuthExceptionCode.userCanceled) {
-        l.d('User cancelled authentication.');
-      } else {
-        l.e('''Authentication system error (write).
-Biometrics are unlikely to work until the user resolves the cause of the following message: ${e.message}
-(CODE: ${e.code})
-Stack trace:
-$stackTrace''');
-      }
-    } catch (e) {
-      l.e('Unexpected error while writing quick unlock credentials.');
     }
   }
 
@@ -256,7 +242,6 @@ $stackTrace''');
     if (userPassKey == _currentCreds!.userPassKey) {
       l.d('UserPassKey has not changed');
     } else {
-      final storage = await _storageFile();
       updatedCreds = ExpiringCachedCredentials(
         updatedCreds.kdbxBase64Hash,
         updatedCreds.kdbxKdfCacheKey,
@@ -266,7 +251,7 @@ $stackTrace''');
       );
       _currentCreds = updatedCreds;
       _currentCredsMap!.update(_currentUser!, updatedCreds);
-      await _write(storage, json.encode(_currentCredsMap));
+      await _store();
     }
   }
 
@@ -312,10 +297,9 @@ $stackTrace''');
       updatedCreds.expiry = expiryTime;
     }
 
-    final storage = await _storageFile();
     _currentCreds = updatedCreds;
     _currentCredsMap!.update(_currentUser!, updatedCreds);
-    await _write(storage, json.encode(_currentCredsMap));
+    await _store();
   }
 
   /// Replaces only the stored key derivation result (and its cache key) after the vault's key derivation parameters
@@ -351,10 +335,9 @@ $stackTrace''');
       current.userPassKey,
       current.expiry,
     );
-    final storage = await _storageFile();
     _currentCreds = updated;
     credsMap.update(user, updated);
-    await _write(storage, json.encode(credsMap));
+    await _store();
     return true;
   }
 
@@ -373,25 +356,26 @@ $stackTrace''');
     final kdfResult = base64.encode(kdfCache.getItemByKey(kdfCacheKey)!);
     final newCreds = ExpiringCachedCredentials(encodedCreds, kdfCacheKey, kdfResult, userPassKey, expiryTime);
 
-    final storage = await _storageFile();
     _currentCreds = newCreds;
     _currentCredsMap!.update(_currentUser!, newCreds);
-    await _write(storage, json.encode(_currentCredsMap));
+    await _store();
   }
 
   Future<bool> supportsBiometricKeyStore() async {
     if (_supported != null) {
       return _supported!;
     }
-    // The biometric_storage web implementation stores plaintext in localStorage so must never be called there. The
-    // plugin is also not used where we have chosen not to offer quick unlock (Windows and Linux).
-    if (KeeVaultPlatform.isWeb || !PlatformCapabilities.current.supportsQuickUnlock) {
-      return _supported = false;
-    }
-    final canAuthenticate = await BiometricStorage().canAuthenticate();
-    l.d('supportBiometricKeyStore: $canAuthenticate');
-    return _supported = (canAuthenticate == CanAuthenticateResponse.success);
+    return _supported = (await backend.probe()).isAvailable;
   }
 }
 
-enum QUStatus { unknown, unavailable, mapAvailable, credsAvailable }
+enum QUStatus {
+  unknown,
+  unavailable,
+  mapAvailable,
+  credsAvailable,
+
+  /// Stored credentials exist for this user but reading them needs the user to act (the 'Unlock with ...' button):
+  /// backends whose readNeedsUserAction is true never read at startup.
+  credsLocked,
+}

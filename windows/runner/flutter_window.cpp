@@ -29,6 +29,8 @@ bool FlutterWindow::OnCreate() {
       flutter_controller_->engine()->messenger(), GetHandle());
   os_lock_ = std::make_unique<OsLockChannel>(
       flutter_controller_->engine()->messenger(), GetHandle());
+  os_biometric_ = std::make_unique<OsBiometricChannel>(
+      flutter_controller_->engine()->messenger(), GetHandle());
   window_theme_ = std::make_unique<WindowThemeChannel>(
       flutter_controller_->engine()->messenger(), this);
   ssh_agent_pipes_ = std::make_unique<SshAgentPipes>(
@@ -49,6 +51,7 @@ bool FlutterWindow::OnCreate() {
 
 void FlutterWindow::OnDestroy() {
   ssh_agent_pipes_ = nullptr;
+  os_biometric_ = nullptr;
   window_theme_ = nullptr;
   os_lock_ = nullptr;
   secure_clipboard_ = nullptr;
@@ -68,6 +71,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
   if (ssh_agent_pipes_) {
     ssh_agent_pipes_->OnWindowMessage(message);
+  }
+  if (os_biometric_) {
+    os_biometric_->OnWindowMessage(message);
   }
 
   // Give Flutter, including plugins, an opportunity to handle window messages.

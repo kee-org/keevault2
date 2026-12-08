@@ -277,16 +277,6 @@ const Map<String, ({List<String> reply, List<String> state})> _undocumentedDiffe
   // writes none. The entry is never filled either way (behaviour NeverAutoFillNeverAutoSubmit).
   'passkey-05-create-new-entry.json': (reply: [], state: [r'$.state[5].customData.KPRPC JSON.fields']),
   'passkey-07-create-no-group.json': (reply: [], state: [r'$.state[5].customData.KPRPC JSON.fields']),
-  // An existing entry with no Kee configuration: its url matcher is written with an explicit urlMatchMethod (the
-  // database default) where KeePassRPC leaves it out (its meaning is the default), and it has no fields (as for the new
-  // entries above). Its authenticationMethods now match KeePassRPC (["password", "passkey"]).
-  'passkey-06-create-existing-entry.json': (
-    reply: [],
-    state: [
-      r'$.state[1].customData.KPRPC JSON.matcherConfigs[0].urlMatchMethod',
-      r'$.state[1].customData.KPRPC JSON.fields',
-    ],
-  ),
   // The text after the PASSKEY_ code of an invalid RP ID. KeePassRPC says "syntax"; the port adds the reason it found.
   'passkey-14-error-bad-rpid.json': (reply: [r'$.error.message', r'$.error.errors[0].message'], state: []),
 };

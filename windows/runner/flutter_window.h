@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "os_biometric.h"
 #include "os_lock.h"
 #include "ssh_agent_pipes.h"
 #include "secure_clipboard.h"
@@ -36,6 +37,7 @@ class FlutterWindow : public Win32Window {
   // Native implementations of the platform channels that the Dart code uses.
   std::unique_ptr<SecureClipboardChannel> secure_clipboard_;
   std::unique_ptr<OsLockChannel> os_lock_;
+  std::unique_ptr<OsBiometricChannel> os_biometric_;
   std::unique_ptr<WindowThemeChannel> window_theme_;
   std::unique_ptr<SshAgentPipes> ssh_agent_pipes_;
 };

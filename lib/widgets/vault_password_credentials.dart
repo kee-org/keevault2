@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
+import 'package:keevault/credentials/quick_unlock/quick_unlock_backend.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
 
 import '../config/platform.dart';
@@ -11,6 +12,7 @@ import 'centered_max_width.dart';
 
 typedef SubmitCallback = Future<void> Function(String string);
 typedef BiometricCallback = Future<bool> Function();
+typedef ApproveFromPhoneCallback = Future<void> Function();
 
 /// The password last submitted on a password screen, so that the screen can offer it again after it was wrong: a
 /// typo can then be fixed instead of the whole password typed again. The screen is replaced by a progress indicator
@@ -36,6 +38,7 @@ class VaultPasswordCredentialsWidget extends StatefulWidget {
     required this.showError,
     this.quStatus = QUStatus.unknown,
     this.failedPassword,
+    this.onApproveFromPhone,
   });
 
   final String reason;
@@ -48,6 +51,9 @@ class VaultPasswordCredentialsWidget extends StatefulWidget {
   /// replaces it and moving the cursor (or tapping in the field) keeps it for a correction.
   final String? failedPassword;
 
+  /// When set, a button under the others asks the user's phone to approve this sign-in instead of typing the password.
+  final ApproveFromPhoneCallback? onApproveFromPhone;
+
   @override
   State<VaultPasswordCredentialsWidget> createState() => _VaultPasswordCredentialsWidgetState();
 }
@@ -57,6 +63,7 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
   String? submittedValue;
   bool _showBiometricSigninButton = false;
   bool password1Obscured = true;
+  bool _quickUnlockFailed = false;
 
   /// A password is being checked. Further submits are ignored until it is done: a second Enter or tap can arrive
   /// before the progress indicator replaces this screen, for example while the check keeps a slow browser busy.
@@ -126,6 +133,28 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
     setState(() {
       _showBiometricSigninButton = !hide;
     });
+  }
+
+  /// The label of the quick unlock button, which names what the platform asks for.
+  String _biometricLabel(S str) {
+    switch (QuickUnlocker().kind) {
+      case 'webauthn-prf':
+        return str.quickUnlockButtonDevice;
+      case 'windows-hello':
+        return str.quickUnlockButtonWindowsHello;
+      case 'polkit':
+        return str.quickUnlockButtonSystem;
+    }
+    return str.unlock_with_biometrics;
+  }
+
+  /// After a failed quick unlock button press on a backend that reads only on a user action, says so (a cancelled
+  /// prompt is not a failure).
+  void _noteFailedQuickUnlock() {
+    final quickUnlocker = QuickUnlocker();
+    final reason = quickUnlocker.lastReadFailure;
+    if (!quickUnlocker.readNeedsUserAction || reason == null || reason == QuickUnlockReason.cancelled) return;
+    if (mounted) setState(() => _quickUnlockFailed = true);
   }
 
   @override
@@ -217,17 +246,41 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
             _showBiometricSigninButton
                 ? Padding(
                     padding: const EdgeInsets.all(16.0),
-                    child: OutlinedButton.icon(
-                      onPressed: () async {
-                        if (!await widget.forceBiometric!()) {
-                          l.w('Failed to force biometric signin');
-                        }
-                      },
-                      label: Text(str.unlock_with_biometrics),
-                      icon: Icon(Icons.fingerprint),
+                    child: Column(
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            setState(() => _quickUnlockFailed = false);
+                            if (!await widget.forceBiometric!()) {
+                              l.w('Failed to force biometric signin');
+                              _noteFailedQuickUnlock();
+                            }
+                          },
+                          label: Text(_biometricLabel(str)),
+                          icon: Icon(QuickUnlocker().kind == 'os' ? Icons.fingerprint : Icons.lock_open),
+                        ),
+                        if (_quickUnlockFailed)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              str.quickUnlockUnlockFailed,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: theme.colorScheme.error),
+                            ),
+                          ),
+                      ],
                     ),
                   )
                 : SizedBox.shrink(),
+            if (widget.onApproveFromPhone != null)
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: TextButton.icon(
+                  onPressed: () async => await widget.onApproveFromPhone!(),
+                  icon: Icon(Icons.phone_iphone),
+                  label: Text(str.deviceApprovalRequestButton),
+                ),
+              ),
           ],
         ),
       ),

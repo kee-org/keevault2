@@ -23,6 +23,9 @@ const Map<Stage, Map<String, String>> endpoints = {
     'reset': 'https://resetacc-dev.kee.pm/',
     'mailer': 'https://mailerapi-dev.kee.pm/',
     'subscriptions': 'https://subs-dev.kee.pm/',
+    // Approve from your phone. The relay is not deployed yet, so these hosts are provisional. When it ships,
+    // web_hosting/headers.js connect-src must gain the host for the stage (the web build cannot reach it otherwise).
+    'deviceApproval': 'https://approve-dev.kee.pm/',
   },
   Stage.beta: {
     'storage': 'https://s-beta.kee.pm/',
@@ -31,6 +34,9 @@ const Map<Stage, Map<String, String>> endpoints = {
     'reset': 'https://resetacc-beta.kee.pm/',
     'mailer': 'https://mailerapi-beta.kee.pm/',
     'subscriptions': 'https://subs-beta.kee.pm/',
+    // Approve from your phone. The relay is not deployed yet, so these hosts are provisional. When it ships,
+    // web_hosting/headers.js connect-src must gain the host for the stage (the web build cannot reach it otherwise).
+    'deviceApproval': 'https://approve-beta.kee.pm/',
   },
   Stage.prod: {
     'storage': 'https://s.kee.pm/',
@@ -39,6 +45,9 @@ const Map<Stage, Map<String, String>> endpoints = {
     'reset': 'https://resetacc.kee.pm/',
     'mailer': 'https://mailerapi.kee.pm/',
     'subscriptions': 'https://subs.kee.pm/',
+    // Approve from your phone. The relay is not deployed yet, so these hosts are provisional. When it ships,
+    // web_hosting/headers.js connect-src must gain the host for the stage (the web build cannot reach it otherwise).
+    'deviceApproval': 'https://approve.kee.pm/',
   },
 };
 
@@ -81,6 +90,23 @@ class RemoteService {
     var config = Options(method: 'PUT');
     obj = json.encode(obj);
     return _doRequest<T>(config, path, token: token, tokenRefresh: tokenRefresh, obj: obj);
+  }
+
+  /// Sends one request with [bearerToken] in the Authorization header, without retries, and returns the response
+  /// whatever its status, so the caller can map each status itself. Throws [DioException] only when no response
+  /// arrived (connection failure or timeout). For services whose protocol is not the one above (see
+  /// lib/device_approval/http_device_approval_relay.dart).
+  Future<Response<T>> sendSingleAttempt<T>(String method, String path, {Object? body, String? bearerToken}) {
+    return _dio.request<T>(
+      path,
+      data: body == null ? null : json.encode(body),
+      options: Options(
+        method: method,
+        contentType: 'text/plain',
+        validateStatus: (_) => true,
+        headers: {if (bearerToken != null && bearerToken.isNotEmpty) 'Authorization': 'Bearer $bearerToken'},
+      ),
+    );
   }
 
   String? _findRequestToken(Tokens tokens) {

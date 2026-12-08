@@ -71,7 +71,7 @@ class _TestVaultCubit extends VaultCubit {
       const VaultLocalFileCredentialsRequired('KDBX key incorrect', true, quStatus: QUStatus.unavailable);
 
   @override
-  Future<bool> openLocal(User? user, ProtectedValue? suppliedPassword) async {
+  Future<bool> openLocal(User? user, ProtectedValue? suppliedPassword, {Credentials? suppliedCredentials}) async {
     emit(const VaultOpening());
     await Future<void>.delayed(Duration.zero);
     emit(afterOpening());

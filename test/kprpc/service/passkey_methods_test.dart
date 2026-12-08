@@ -2800,6 +2800,71 @@ void main() {
       expect(auditLine('create'), isNot(contains('client=Kee')));
     });
   });
+
+  group('own Kee Vault RP IDs (quick unlock plan 2.1)', () {
+    /// [params] moved to [rpId]: the origin and clientDataJson follow, so only the RP ID decides the reply.
+    Map<String, Object?> movedTo(Map<String, Object?> params, String rpId, String type) {
+      final origin = 'https://$rpId';
+      final challenge = params['challenge'] as String;
+      return params
+        ..['rpId'] = rpId
+        ..['origin'] = origin
+        ..['clientDataJson'] = ClientDataCanonical.build(type, challenge, origin);
+    }
+
+    _bothSessions('FindPasskeys lists nothing for an own RP ID, though the vault holds a passkey for it', (kind) async {
+      final h = _Harness();
+      _storePasskey(h.vault, credentialId: _bytes(32, 1), rpId: 'app.kee.pm');
+      final params = _findParams()
+        ..['rpId'] = 'app.kee.pm'
+        ..['origin'] = 'https://app.kee.pm';
+      final found = _result(await h.call('FindPasskeys', params, kind: kind));
+      expect(found['passkeys'], isEmpty);
+      expect(found['databases'], hasLength(1), reason: 'the database is named as for any other find');
+    });
+
+    _bothSessions('CreatePasskey for an own RP ID is PASSKEY_NOT_FOUND and adds no entry', (kind) async {
+      final h = _Harness();
+      final entries = h.vault.body.rootGroup.getAllEntries(enterRecycleBin: true).length;
+      final applied = h.port.appliedEntryUuids.length;
+      final params = movedTo(_createParams(seed: 3), 'keevault.pm', ClientDataCanonical.typeCreate);
+      _expectCode(await h.call('CreatePasskey', params, kind: kind), PasskeyErrorCodes.notFound);
+      expect(h.vault.body.rootGroup.getAllEntries(enterRecycleBin: true), hasLength(entries));
+      expect(h.port.appliedEntryUuids, hasLength(applied), reason: 'nothing was written');
+    });
+
+    _bothSessions('GetPasskeyAssertion for an own RP ID is PASSKEY_NOT_FOUND, though the entry is otherwise valid', (
+      kind,
+    ) async {
+      final h = _Harness();
+      final entry = _storePasskey(h.vault, credentialId: _bytes(32, 1), rpId: 'app-dev.kee.pm');
+      final params = movedTo(
+        _getParams(entryUuid: kprpcUuidHex(entry.uuid), credentialId: _b64(_bytes(32, 1)), seed: 4),
+        'app-dev.kee.pm',
+        ClientDataCanonical.typeGet,
+      );
+      _expectCode(await h.call('GetPasskeyAssertion', params, kind: kind), PasskeyErrorCodes.notFound);
+    });
+
+    _bothSessions('SignalPasskeys for an own RP ID answers {} and changes no entry', (kind) async {
+      final h = _Harness();
+      final entry = _storePasskey(h.vault, credentialId: _bytes(32, 1), rpId: 'app-beta.kee.pm');
+      final before = _stringsOf(entry);
+      final applied = h.port.appliedEntryUuids.length;
+      final params = _signalParams(
+        kind: 'unknownCredential',
+        seed: 5,
+        rpId: 'app-beta.kee.pm',
+        origin: 'https://app-beta.kee.pm',
+        members: {'credentialId': _b64(_bytes(32, 1))},
+      );
+      expect(_result(await h.call('SignalPasskeys', params, kind: kind)), isEmpty);
+      expect(isPasskeySiteUnknown(entry), isFalse);
+      expect(_stringsOf(entry), before);
+      expect(entry.history, isEmpty);
+      expect(h.port.appliedEntryUuids, hasLength(applied), reason: 'nothing was saved');
+    });
+  });
 }
 
 /// A saved entry in the root group, with a user name, a password, a URL and a note, as a user has it before a passkey

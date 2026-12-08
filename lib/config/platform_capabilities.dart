@@ -7,6 +7,7 @@ class PlatformCapabilities {
   const PlatformCapabilities({
     required this.supportsOsAutofill,
     required this.supportsQuickUnlock,
+    required this.usesOsQuickUnlockStore,
     required this.supportsStoreIap,
     required this.usesChargebee,
     required this.registrationEnabled,
@@ -27,13 +28,24 @@ class PlatformCapabilities {
     required this.supportsPageant,
     required this.usesWindowsSystemOpenSsh,
     required this.supportsKv1DataRecovery,
+    required this.supportsDeviceApprovalRequest,
+    required this.supportsDeviceApprovalResponse,
   });
 
   /// Android autofill service or iOS credential provider extension.
   final bool supportsOsAutofill;
 
-  /// Biometric (or device credential) protected storage of the vault credentials.
+  /// Quick unlock may be offered here: biometric (or device credential) protected storage of the vault credentials.
+  /// Whether it really works on this device is only known from the backend's probe ([QuickUnlocker.probe]): a
+  /// browser without WebAuthn PRF, Windows without Hello or Linux without the polkit policy shows the setting with a
+  /// reason instead.
   final bool supportsQuickUnlock;
+
+  /// Quick unlock keeps the credentials in the OS's biometric-gated storage (the biometric_storage plugin: Android,
+  /// iOS and macOS), which needs no enrolment and may be read at startup. Elsewhere (web, Windows, Linux) the
+  /// credentials are wrapped under a key that a WebAuthn PRF, Windows Hello or polkit ceremony releases, the user
+  /// enrols explicitly, and reading needs a user action (lib/credentials/quick_unlock/wrapped_blob_backend.dart).
+  final bool usesOsQuickUnlockStore;
 
   /// Play Store / App Store in-app purchases are available in this build.
   final bool supportsStoreIap;
@@ -111,6 +123,14 @@ class PlatformCapabilities {
   /// The Kee browser extension can connect to this app (by either transport)
   bool get supportsKeeBrowserExtension => supportsKeeEventBridge || supportsKeeWebSocketServer;
 
+  /// A locked web or desktop app can ask the user's phone to approve the sign-in ("Approve from your phone"), so the
+  /// master password need not be typed. Phones have no lock screen of this kind, so they are not requesters.
+  final bool supportsDeviceApprovalRequest;
+
+  /// This app can approve another device's sign-in request from the signed-in account. Only the phone app does, since
+  /// it holds the vault unlocked and is the device the user carries.
+  final bool supportsDeviceApprovalResponse;
+
   /// Allows tests to substitute the capabilities for another platform. Restore the previous value afterwards.
   static PlatformCapabilities current = PlatformCapabilities.detect();
 
@@ -144,7 +164,8 @@ class PlatformCapabilities {
     final usesChargebee = isWeb || isWindows || isLinux || (isMacOS && channel != 'mas');
     return PlatformCapabilities(
       supportsOsAutofill: isMobile,
-      supportsQuickUnlock: isMobile || isMacOS,
+      supportsQuickUnlock: isMobile || isWeb || isDesktop,
+      usesOsQuickUnlockStore: isMobile || isMacOS,
       supportsStoreIap: supportsStoreIap,
       usesChargebee: usesChargebee,
       registrationEnabled: isMobile ? supportsStoreIap : usesChargebee,
@@ -165,6 +186,8 @@ class PlatformCapabilities {
       supportsPageant: isWindows,
       usesWindowsSystemOpenSsh: isWindows,
       supportsKv1DataRecovery: isWeb,
+      supportsDeviceApprovalRequest: isWeb || isDesktop,
+      supportsDeviceApprovalResponse: isMobile,
     );
   }
 }
