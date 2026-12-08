@@ -35,6 +35,7 @@ import '../kdf_cache.dart';
 import '../kee_clipboard.dart';
 import '../logging/logger.dart';
 import '../logging/perf_trace.dart';
+import '../sync_record.dart';
 import '../vault_work/vault_work.dart';
 import 'vault_sync_queue.dart';
 
@@ -578,14 +579,15 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         }
       }
       final prefs = await SharedPreferences.getInstance();
-      // These can be null if the auto-recovery from a missing primary vault file path was followed
+      // The etag and version can be null if the auto-recovery from a missing primary vault file path was followed
       // above but normally they will be set
-      if (downloadedFile.etag != null) {
-        await prefs.setString('user.${user.email}.lastRemoteEtag', downloadedFile.etag!);
-      }
-      if (downloadedFile.versionId != null) {
-        await prefs.setString('user.${user.email}.lastRemoteVersionId', downloadedFile.versionId!);
-      }
+      await SyncRecord.remember(
+        prefs,
+        user,
+        etag: downloadedFile.etag,
+        versionId: downloadedFile.versionId,
+        bytes: downloadedFile.kdbxBytes,
+      );
       l.d('creating new local file from downloaded file');
       final storageIoResult = await waitConcurrently<void, bool>(
         _localVaultRepo.create(user, downloadedFile),
@@ -763,10 +765,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       l.d('Refresh skipped because "${_sync.activeName ?? 'another operation'}" is running or waiting');
       return;
     }
-    await _runSync(
-      'refresh',
-      () => _refresh(user, overridePasswordRemote: overridePasswordRemote, recovery: recovery),
-    );
+    await _runSync('refresh', () => _refresh(user, overridePasswordRemote: overridePasswordRemote, recovery: recovery));
   }
 
   Future<void> _refresh(
@@ -861,7 +860,30 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         l.d('lastRemoteEtag: $lastRemoteEtag');
         final downloadTrace = PerfTrace('refresh check');
         final tempLockedFile = await _remoteVaultRepo.download(user, credsRemote, lastRemoteEtag);
-        downloadTrace.finish(tempLockedFile == null ? 'unchanged' : 'downloaded ${tempLockedFile.kdbxBytes.length} bytes');
+        downloadTrace.finish(
+          tempLockedFile == null ? 'unchanged' : 'downloaded ${tempLockedFile.kdbxBytes.length} bytes',
+        );
+        if (tempLockedFile != null &&
+            recovery == PasswordMismatchRecoverySituation.none &&
+            SyncRecord.isLastSynchronised(prefs, user, tempLockedFile.kdbxBytes)) {
+          // Not a change: the very copy that this device last uploaded or downloaded, whose ETag compared differently.
+          // Merging it would only waste time, and with changes open, show "Save needed" for changes that do not exist.
+          l.i(
+            '[sync] refresh found the copy this device last synchronised, under etag ${tempLockedFile.etag}; nothing to merge',
+          );
+          await SyncRecord.remember(
+            prefs,
+            user,
+            etag: tempLockedFile.etag,
+            versionId: tempLockedFile.versionId,
+            bytes: tempLockedFile.kdbxBytes,
+          );
+          safeEmitLoaded(s.vault);
+          if (KeeVaultPlatform.isIOS) {
+            await _autofillMerge(user, onlyIfAttemptAlreadyDue: true);
+          }
+          return;
+        }
         if (tempLockedFile != null) {
           _logRemoteVersionChange(
             prefs,
@@ -1020,8 +1042,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           );
         }
 
-        await prefs.setString('user.${user.email}.lastRemoteEtag', file.etag!);
-        await prefs.setString('user.${user.email}.lastRemoteVersionId', file.versionId!);
+        await SyncRecord.remember(prefs, user, etag: file.etag, versionId: file.versionId, bytes: lockedFile.kdbxBytes);
         if (state is! VaultLoaded) {
           l.w('Refresh stopped because the vault was locked while the update was being downloaded');
           return;
@@ -1828,12 +1849,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     PasswordMismatchRecoverySituation recovery = PasswordMismatchRecoverySituation.none,
   }) => _runSync(
     'upload',
-    () => _upload(
-      user,
-      currentVaultFile ?? vault,
-      overridePasswordRemote: overridePasswordRemote,
-      recovery: recovery,
-    ),
+    () => _upload(user, currentVaultFile ?? vault, overridePasswordRemote: overridePasswordRemote, recovery: recovery),
   );
 
   /// [_uploadUnguarded], with any unexpected error shown as a retryable error state rather than passed on: by the time
@@ -1847,13 +1863,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   }) async {
     final trace = PerfTrace('upload');
     try {
-      await _uploadUnguarded(
-        user,
-        vault,
-        trace,
-        overridePasswordRemote: overridePasswordRemote,
-        recovery: recovery,
-      );
+      await _uploadUnguarded(user, vault, trace, overridePasswordRemote: overridePasswordRemote, recovery: recovery);
       trace.finish();
     } on KeeLoginFailedMITMException {
       trace.finish('failed');
@@ -1922,12 +1932,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       // change to this local password file before signing in with the new password... probably
       // very rare though so will defer support for that for now.
 
-      String? lastRemoteEtag;
-      try {
-        lastRemoteEtag = prefs.getString('user.${user.email}.lastRemoteEtag');
-      } on Exception {
-        // no action required
-      }
+      final lastRemoteEtag = SyncRecord.lastEtag(prefs, user);
 
       String remoteEtag;
       try {
@@ -1969,7 +1974,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         );
         return;
       }
-      if (remoteEtag != lastRemoteEtag) {
+      if (!SyncRecord.sameEtag(remoteEtag, lastRemoteEtag)) {
         // files.current and files.remoteMergeTarget start the same when this function begins but user may modify current at any time (e.g. if we wait for remote HEAD for a long time).
         _logRemoteVersionChange(prefs, user, 'upload', remoteEtag: remoteEtag, remoteVersionId: null);
 
@@ -2020,71 +2025,77 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           );
           return;
         }
-        try {
-          latestRemoteFile = await RemoteVaultFile.unlock(latestLockedRemoteFile!);
-          trace.mark('open server copy');
-        } on KdbxInvalidKeyException {
-          //TODO:f: Maybe support trying with local creds in case we are in a mismatch situation?
+        if (latestLockedRemoteFile != null &&
+            SyncRecord.isLastSynchronised(prefs, user, latestLockedRemoteFile.kdbxBytes)) {
+          // Not a change: the very copy that this device last uploaded or downloaded, whose ETag compared differently
+          l.i('[sync] upload found the copy this device last synchronised, under etag $remoteEtag; nothing to merge');
+        } else {
+          try {
+            latestRemoteFile = await RemoteVaultFile.unlock(latestLockedRemoteFile!);
+            trace.mark('open server copy');
+          } on KdbxInvalidKeyException {
+            //TODO:f: Maybe support trying with local creds in case we are in a mismatch situation?
 
-          // Creds aren't able to unlock the remote file
-          // Could be because creds were changed on a different device since the most recent download happened on this one.
-          //Normally that won't happen because the user would have had to update their local creds to authenticate to the service
-          // but maybe if they have a token that is still valid for a number of minutes after the credential change.
-          // We decide to abort the upload process in this situation because the user is best able to resolve the issue by
-          //reauthenticating with the new credentials and relying on the next loadStagedUpdate operation to resolve the key mismatch.
+            // Creds aren't able to unlock the remote file
+            // Could be because creds were changed on a different device since the most recent download happened on this one.
+            //Normally that won't happen because the user would have had to update their local creds to authenticate to the service
+            // but maybe if they have a token that is still valid for a number of minutes after the credential change.
+            // We decide to abort the upload process in this situation because the user is best able to resolve the issue by
+            //reauthenticating with the new credentials and relying on the next loadStagedUpdate operation to resolve the key mismatch.
 
-          await _localVaultRepo.stageUpdate(user, latestLockedRemoteFile);
-          // We've staged the update so startup can handle trying to fix the problem later.
-          // etags and version ids are lost when staging an update. Thus, when comparing for latest
-          // etag during the next refresh or upload operation, we will re-download the update
-          // and perform a merge. This should be a NOOP but is inefficient.
+            await _localVaultRepo.stageUpdate(user, latestLockedRemoteFile);
+            // We've staged the update so startup can handle trying to fix the problem later.
+            // etags and version ids are lost when staging an update. Thus, when comparing for latest
+            // etag during the next refresh or upload operation, we will re-download the update
+            // and perform a merge. This should be a NOOP but is inefficient.
 
-          l.w(
-            'Remote file failed to unlock using latest password. User uploaded from other device using auth token created before recent password change?',
-          );
-          // The upload pending marker stays set, so nothing saved on this device is forgotten
-          emitError(
-            'Your vault on the server could not be opened with your current password. Close Kee Vault (or this browser tab) and open it again, and it will try to fix the problem automatically. If that does not work, please ask for help.',
-            toast: true,
-          );
-          return;
-        } on Exception catch (e) {
-          final message =
-              'Error while unlocking more recent changes from remote. There may be more information in this message: $e';
-          l.e(message);
-          emitError(message, toast: true);
-          return;
-        }
-        if (state is! VaultLoaded) {
-          l.w(
-            'Upload aborted because Vault is no longer loaded. User forcibly locked while waiting on unlock activity?',
-          );
-          return;
-        }
-        try {
-          final updatedVaultFile = await _updateLocalVaultFile(user, updatedLocalFile, latestRemoteFile);
-          trace.mark('merge');
-          if (updatedVaultFile == null) {
-            throw Exception('Unexpected error while updating local vault file.');
+            l.w(
+              'Remote file failed to unlock using latest password. User uploaded from other device using auth token created before recent password change?',
+            );
+            // The upload pending marker stays set, so nothing saved on this device is forgotten
+            emitError(
+              'Your vault on the server could not be opened with your current password. Close Kee Vault (or this browser tab) and open it again, and it will try to fix the problem automatically. If that does not work, please ask for help.',
+              toast: true,
+            );
+            return;
+          } on Exception catch (e) {
+            final message =
+                'Error while unlocking more recent changes from remote. There may be more information in this message: $e';
+            l.e(message);
+            emitError(message, toast: true);
+            return;
           }
-          updatedLocalFile = updatedVaultFile;
-        } on Exception catch (e) {
-          final message =
-              'Error while merging more recent changes from remote. There may be more information in this message: $e';
-          l.e(message);
-          emitError(message, toast: true);
-          return;
-        }
-        if (state is! VaultLoaded) {
-          l.w(
-            'Upload aborted because Vault is no longer loaded. User forcibly locked while waiting on merge activity?',
-          );
-          return;
-        }
-        // At this point we can refresh the visible vault to include the results of the merge from remote, although if the user was editing again by now, the current vault shown to them won't yet be changed.
-        emit(VaultSaving(updatedLocalFile, state is VaultSaving ? (state as VaultSaving).locally : false, true));
+          if (state is! VaultLoaded) {
+            l.w(
+              'Upload aborted because Vault is no longer loaded. User forcibly locked while waiting on unlock activity?',
+            );
+            return;
+          }
+          try {
+            final updatedVaultFile = await _updateLocalVaultFile(user, updatedLocalFile, latestRemoteFile);
+            trace.mark('merge');
+            if (updatedVaultFile == null) {
+              throw Exception('Unexpected error while updating local vault file.');
+            }
+            updatedLocalFile = updatedVaultFile;
+          } on Exception catch (e) {
+            final message =
+                'Error while merging more recent changes from remote. There may be more information in this message: $e';
+            l.e(message);
+            emitError(message, toast: true);
+            return;
+          }
+          if (state is! VaultLoaded) {
+            l.w(
+              'Upload aborted because Vault is no longer loaded. User forcibly locked while waiting on merge activity?',
+            );
+            return;
+          }
+          // At this point we can refresh the visible vault to include the results of the merge from remote, although if the user was editing again by now, the current vault shown to them won't yet be changed.
+          emit(VaultSaving(updatedLocalFile, state is VaultSaving ? (state as VaultSaving).locally : false, true));
 
-        l.d('finished merging in more recent remote contents');
+          l.d('finished merging in more recent remote contents');
+        }
       } else {
         l.d('no merge with remote contents required');
       }
@@ -2106,8 +2117,13 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         trace.note('bytes', updatedLocalFile.files.remoteMergeTargetLocked.kdbxBytes.length);
         final uploadedLockedFile = await _remoteVaultRepo.upload(user, updatedLocalFile.files.remoteMergeTargetLocked);
         trace.mark('upload');
-        await prefs.setString('user.${user.email}.lastRemoteEtag', uploadedLockedFile.etag!);
-        await prefs.setString('user.${user.email}.lastRemoteVersionId', uploadedLockedFile.versionId!);
+        await SyncRecord.remember(
+          prefs,
+          user,
+          etag: uploadedLockedFile.etag,
+          versionId: uploadedLockedFile.versionId,
+          bytes: updatedLocalFile.files.remoteMergeTargetLocked.kdbxBytes,
+        );
 
         // A pending upload doesn't stop us from beginning a new upload attempt so it's OK that
         // we remain in that state until the process has completed successfully.
