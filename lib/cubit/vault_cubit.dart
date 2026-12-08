@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:bloc/bloc.dart';
@@ -18,6 +19,7 @@ import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/password_mismatch_recovery_situation.dart';
 import 'package:keevault/password_strength.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
+import 'package:keevault/credentials/quick_unlock/quick_unlock_backend.dart';
 import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/vault_backend/user.dart';
 import 'package:keevault/model/password_generator_profile.dart';
@@ -31,6 +33,7 @@ import '../credentials/credential_lookup_result.dart';
 import '../remote_vault_repository.dart';
 import '../user_repository.dart';
 import '../vault_file.dart';
+import '../device_approval/device_approval_payload.dart';
 import '../kdf_cache.dart';
 import '../kee_clipboard.dart';
 import '../logging/logger.dart';
@@ -684,11 +687,73 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     }
   }
 
-  Future<bool> openLocal(User? user, ProtectedValue? suppliedPassword) async {
+  /// The "Unlock with ..." button. Where reading the stored credentials needs a user action (web, Windows, Linux) this
+  /// is that action; then opens the local vault as before. Returns false if the vault did not open.
+  Future<bool> openLocalWithQuickUnlock(User? user) async {
+    if (_qu.readNeedsUserAction) {
+      await _qu.unlockWithUserAction(user?.id ?? _qu.localUserMagicString);
+    }
+    return openLocal(user, null);
+  }
+
+  /// Approver side ("Approve from your phone"): the credentials of the open vault, packed for an approved sign-in on
+  /// another device. Null when no vault is open, the account is incomplete, or the open vault's key derivation result
+  /// is not in the cache (which only a successful open puts there).
+  Future<DeviceApprovalPayload?> deviceApprovalPayload(User user) async {
+    final userId = user.id;
+    final emailHashed = user.emailHashed;
+    final userPassKey = user.passKey;
+    if (userId == null || userId.isEmpty || emailHashed == null || emailHashed.isEmpty) return null;
+    if (userPassKey == null || userPassKey.isEmpty) return null;
+    final vault = currentVaultFile;
+    if (vault == null) return null;
+    final kdbx = vault.files.current;
+    final String kdfCacheKey;
+    try {
+      kdfCacheKey = await kdbx.kdfCacheKey;
+    } on Exception {
+      // A file whose key derivation is not Argon2 has no cache key (see KdbxFileKDF.kdfCacheKey).
+      return null;
+    }
+    final kdfResult = KeeVaultKdfCache().getItemByKey(kdfCacheKey);
+    if (kdfResult == null) return null;
+    return DeviceApprovalPayload(
+      userId: userId,
+      emailHashed: emailHashed,
+      kdbxBase64Hash: base64.encode(kdbx.credentials.getHash()),
+      kdbxKdfCacheKey: kdfCacheKey,
+      kdbxKdfResultBase64: base64.encode(kdfResult),
+      userPassKey: userPassKey,
+    );
+  }
+
+  /// Requester side ("Approve from your phone"): opens the local vault with the credentials an approver sent, whatever
+  /// the quick unlock setting. The key derivation result goes into the cache first, so the open does not run the KDF
+  /// again. Returns false if the vault did not open; a wrong credential ends in [VaultLocalFileCredentialsRequired].
+  Future<bool> openLocalWithApprovedCredentials(User user, DeviceApprovalPayload payload) async {
+    final Uint8List credentialHash;
+    final Uint8List kdfResult;
+    try {
+      credentialHash = Uint8List.fromList(base64.decode(payload.kdbxBase64Hash));
+      kdfResult = Uint8List.fromList(base64.decode(payload.kdbxKdfResultBase64));
+    } on FormatException {
+      l.w('Approved sign-in carried credentials that are not valid base64. Nothing was opened.');
+      return false;
+    }
+    KeeVaultKdfCache().putItemByKey(payload.kdbxKdfCacheKey, kdfResult);
+    if (user.passKey?.isNotEmpty != true) {
+      user.passKey = payload.userPassKey;
+    }
+    return openLocal(user, null, suppliedCredentials: HashCredentials(credentialHash));
+  }
+
+  /// Opens the local vault with a typed password ([suppliedPassword]) or with credentials already in hand
+  /// ([suppliedCredentials], from an approved sign-in on another device). Either is used the same way from here on.
+  Future<bool> openLocal(User? user, ProtectedValue? suppliedPassword, {Credentials? suppliedCredentials}) async {
+    final suppliedCreds = suppliedCredentials ?? (suppliedPassword != null ? Credentials(suppliedPassword) : null);
     try {
       l.d('opening local vault');
       emit(const VaultOpening());
-      final suppliedCreds = suppliedPassword != null ? Credentials(suppliedPassword) : null;
 
       Future<CredentialLookupResult> credentialProvider() async {
         if (user == null) {
@@ -739,6 +804,15 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
           await file.files.current.kdfCacheKey,
         );
+      } else if (user != null && suppliedCredentials != null) {
+        // The passKey came with the approved sign-in (see openLocalWithApprovedCredentials), so there is no password
+        // to attach it from.
+        await _qu.saveQuickUnlockUserPassKey(user.passKey);
+        await _qu.saveQuickUnlockFileCredentials(
+          suppliedCreds,
+          DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
+          await file.files.current.kdfCacheKey,
+        );
       } else if (suppliedPassword != null) {
         await _qu.saveQuickUnlockFileCredentials(
           suppliedCreds,
@@ -753,12 +827,12 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       emit(
         VaultLocalFileCredentialsRequired(
           'no message',
-          suppliedPassword != null,
+          suppliedCreds != null,
           quStatus: e.quStatus ?? QUStatus.unknown,
         ),
       );
     } on KdbxInvalidKeyException {
-      emit(VaultLocalFileCredentialsRequired('KDBX key incorrect', suppliedPassword != null));
+      emit(VaultLocalFileCredentialsRequired('KDBX key incorrect', suppliedCreds != null));
     } on Exception catch (e) {
       emitError('Failed to open local vault. There may be more information in this message: $e', forceNotLoaded: true);
     }
@@ -1578,7 +1652,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         int.tryParse(Settings.getValue<String>('requireFullPasswordPeriod') ?? '60') ?? 60;
     l.d('Will require a full password to be entered every $requireFullPasswordPeriod days');
     final quStatus = await _qu.initialiseForUser(user?.id ?? _qu.localUserMagicString, true);
-    if (quStatus != QUStatus.mapAvailable && quStatus != QUStatus.credsAvailable) {
+    if (quStatus != QUStatus.mapAvailable && quStatus != QUStatus.credsAvailable && quStatus != QUStatus.credsLocked) {
       l.w(
         "Quick unlock credential provider is unavailable or unknown. Can't proceed to save credentials in this state.",
       );
@@ -1591,6 +1665,22 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       await file!.kdfCacheKey,
     );
   }
+
+  /// Turns on quick unlock where it needs an enrolment (web, Windows, Linux): runs the platform ceremony (it prompts),
+  /// then stores the open vault's credentials (no prompt). Throws QuickUnlockException (reason cancelled when the user
+  /// cancelled). Needs an open vault.
+  Future<void> enrolQuickUnlock(User? user) async {
+    final file = currentVaultFile;
+    if (file == null) {
+      throw const QuickUnlockException(QuickUnlockReason.error, 'no open vault');
+    }
+    await _qu.enrol();
+    await Settings.setValue<bool>('biometrics-enabled', true);
+    await enableQuickUnlock(user, file.files.current);
+  }
+
+  /// The quick unlock facade, for the widgets (read-only use: probe, isEnrolled, kind, needsEnrolment).
+  QuickUnlocker get quickUnlocker => _qu;
 
   /// Saves the vault locally and then uploads it (unless [skipRemote]). A successful local save restarts the idle
   /// auto-lock timer ([onVaultSaved]) unless [countsAsActivity] is false, which only the auto-lock itself uses.

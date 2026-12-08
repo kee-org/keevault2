@@ -7047,6 +7047,276 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Names that start with KPEX_PASSKEY are reserved for passkey data. Choose another name.'**
   String get fieldNameReserved;
+
+  /// The user name of the WebAuthn credential that quick unlock creates in the browser. Windows and other systems show it in their own passkey dialogs, so it must make clear it is not a passkey for a website.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault quick unlock (this device)'**
+  String get quickUnlockCredentialName;
+
+  /// No description provided for @quickUnlockButtonDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with your device'**
+  String get quickUnlockButtonDevice;
+
+  /// No description provided for @quickUnlockButtonWindowsHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Windows Hello'**
+  String get quickUnlockButtonWindowsHello;
+
+  /// No description provided for @quickUnlockButtonSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with system authentication'**
+  String get quickUnlockButtonSystem;
+
+  /// No description provided for @quickUnlockExplainerWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Kee Vault in this browser with your device\'s screen lock (fingerprint, face or PIN) instead of typing your password. Your browser or device may call this a passkey for {host}. It is not one of the passkeys stored in your vault, and it works only in this browser on this device.'**
+  String quickUnlockExplainerWeb(Object host);
+
+  /// No description provided for @quickUnlockExplainerWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Kee Vault with Windows Hello (face, fingerprint or PIN) instead of typing your password. Windows asks twice when you turn this on.'**
+  String get quickUnlockExplainerWindows;
+
+  /// No description provided for @quickUnlockExplainerLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Kee Vault by confirming it\'s you to your system (your login password, or your fingerprint where the system is set up for it) instead of typing your Kee Vault password. This checks that you are present. It is not extra encryption: other programs running as you could read the key it keeps in your keyring.'**
+  String get quickUnlockExplainerLinux;
+
+  /// No description provided for @quickUnlockTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get quickUnlockTurnOn;
+
+  /// No description provided for @quickUnlockTurnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get quickUnlockTurnOff;
+
+  /// No description provided for @quickUnlockIsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sign-in is on for this device.'**
+  String get quickUnlockIsOn;
+
+  /// No description provided for @quickUnlockIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sign-in is off for this device.'**
+  String get quickUnlockIsOff;
+
+  /// No description provided for @quickUnlockNeedsOpenVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your vault first to turn on quick sign-in.'**
+  String get quickUnlockNeedsOpenVault;
+
+  /// No description provided for @quickUnlockReasonNoAuthenticatorWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser or device has no screen lock that Kee Vault can use.'**
+  String get quickUnlockReasonNoAuthenticatorWeb;
+
+  /// No description provided for @quickUnlockReasonNoAuthenticatorWindows.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Windows Hello (Settings, Accounts, Sign-in options) to use quick sign-in.'**
+  String get quickUnlockReasonNoAuthenticatorWindows;
+
+  /// No description provided for @quickUnlockReasonNoPrf.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser can\'t protect Kee Vault\'s key with your screen lock. Try another browser.'**
+  String get quickUnlockReasonNoPrf;
+
+  /// No description provided for @quickUnlockReasonPrfFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device created a credential but it can\'t protect Kee Vault\'s key. Try another browser. You can delete the credential named \"{name}\" in your browser\'s or system\'s passkey settings.'**
+  String quickUnlockReasonPrfFailed(Object name);
+
+  /// No description provided for @quickUnlockReasonNoPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your system needs a small polkit policy installed before Kee Vault can ask it to confirm it\'s you.'**
+  String get quickUnlockReasonNoPolicy;
+
+  /// No description provided for @quickUnlockInstallPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Install policy'**
+  String get quickUnlockInstallPolicy;
+
+  /// No description provided for @quickUnlockPolicyInstallFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The policy was not installed.'**
+  String get quickUnlockPolicyInstallFailed;
+
+  /// No description provided for @quickUnlockReasonFlatpak.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault is running in a Flatpak sandbox, so the polkit policy must be installed on the host system. As an administrator, save the policy as {path}, then come back here.'**
+  String quickUnlockReasonFlatpak(Object path);
+
+  /// No description provided for @quickUnlockCopyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy policy'**
+  String get quickUnlockCopyPolicy;
+
+  /// No description provided for @quickUnlockPolicyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy copied'**
+  String get quickUnlockPolicyCopied;
+
+  /// No description provided for @quickUnlockReasonNoSecretService.
+  ///
+  /// In en, this message translates to:
+  /// **'No keyring (Secret Service) is available to keep the key.'**
+  String get quickUnlockReasonNoSecretService;
+
+  /// No description provided for @quickUnlockReasonNotActiveTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Kee Vault is in use in another tab.'**
+  String get quickUnlockReasonNotActiveTab;
+
+  /// No description provided for @quickUnlockReasonError.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sign-in is not available right now.'**
+  String get quickUnlockReasonError;
+
+  /// No description provided for @quickUnlockEnrolCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sign-in was not turned on.'**
+  String get quickUnlockEnrolCancelled;
+
+  /// No description provided for @quickUnlockUnlockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sign-in didn\'t work this time. Enter your password. If this keeps happening, turn quick sign-in off and on again in Settings.'**
+  String get quickUnlockUnlockFailed;
+
+  /// No description provided for @deviceApprovalRequestButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve from your phone'**
+  String get deviceApprovalRequestButton;
+
+  /// No description provided for @deviceApprovalOpenPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On your phone, open Kee Vault and choose Settings, then \"Approve a sign-in\".'**
+  String get deviceApprovalOpenPhone;
+
+  /// No description provided for @deviceApprovalTypeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Type this code into Kee Vault on your phone:'**
+  String get deviceApprovalTypeCode;
+
+  /// No description provided for @deviceApprovalDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in was denied on your phone.'**
+  String get deviceApprovalDenied;
+
+  /// No description provided for @deviceApprovalExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The request expired. Try again.'**
+  String get deviceApprovalExpired;
+
+  /// No description provided for @deviceApprovalFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in could not be approved. Enter your password instead.'**
+  String get deviceApprovalFailed;
+
+  /// No description provided for @deviceApprovalUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Approving from your phone isn\'t available right now. Enter your password instead.'**
+  String get deviceApprovalUnavailable;
+
+  /// No description provided for @deviceApprovalApproveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve a sign-in'**
+  String get deviceApprovalApproveTitle;
+
+  /// No description provided for @deviceApprovalApproveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Kee Vault on another device without typing your password'**
+  String get deviceApprovalApproveSubtitle;
+
+  /// No description provided for @deviceApprovalNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No other device is asking to sign in.'**
+  String get deviceApprovalNoRequests;
+
+  /// No description provided for @deviceApprovalWaitingForCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the other device…'**
+  String get deviceApprovalWaitingForCode;
+
+  /// No description provided for @deviceApprovalEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code shown on the other device'**
+  String get deviceApprovalEnterCode;
+
+  /// No description provided for @deviceApprovalApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get deviceApprovalApprove;
+
+  /// No description provided for @deviceApprovalDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get deviceApprovalDeny;
+
+  /// No description provided for @deviceApprovalWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code doesn\'t match. Check the other device and try again.'**
+  String get deviceApprovalWrongCode;
+
+  /// No description provided for @deviceApprovalApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved. The other device is unlocking.'**
+  String get deviceApprovalApproved;
+
+  /// No description provided for @deviceApprovalNoVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your vault on this phone first.'**
+  String get deviceApprovalNoVault;
+
+  /// No description provided for @deviceApprovalRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get deviceApprovalRefresh;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

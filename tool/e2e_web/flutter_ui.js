@@ -199,4 +199,26 @@ async function measure(page, action, done, { timeout = 300000, interval = 100 } 
   };
 }
 
-module.exports = { sleep, enableSemantics, dump, find, waitFind, waitGone, tap, tapUntil, check, fill, observeLongTasks, measure };
+/**
+ * Scrolls the page with the mouse wheel until [match] is inside the window, and returns it. A node that is laid out below
+ * the window is scrolled to with the wheel down, one above with the wheel up. Taps need the node on screen.
+ */
+async function scrollTo(page, match, { role, attempts = 60 } = {}) {
+  for (let i = 0; i < attempts; i++) {
+    const found = await find(page, match, { role });
+    const height = await page.evaluate(() => window.innerHeight);
+    if (found && found.y > 0 && found.y < height) return found;
+    await page.mouse.move(640, height / 2);
+    await page.mouse.wheel({ deltaY: found && found.y <= 0 ? -300 : 300 });
+    await sleep(400);
+  }
+  throw new Error(`Could not scroll to ${match}. It shows:\n${await dump(page)}`);
+}
+
+/** Taps [match] after scrolling it into view (see scrollTo) */
+async function tapScrolled(page, match, options) {
+  const found = await scrollTo(page, match, options);
+  await page.mouse.click(found.x, found.y);
+}
+
+module.exports = { sleep, enableSemantics, dump, find, waitFind, waitGone, tap, tapUntil, tapScrolled, scrollTo, check, fill, observeLongTasks, measure };

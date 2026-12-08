@@ -23,6 +23,7 @@ class Routes {
   static String createAccount = '/create_account';
   static String accountReset = '/account_reset';
   static String accountResetConfirm = '/account_reset_confirm';
+  static String deviceApproval = '/device_approval';
 
   /// The import screen for [id]. Use this rather than building the path by hand.
   static String importFormatPath(ImportFormatId id) => '/import/${id.key}';
@@ -51,5 +52,6 @@ class Routes {
     router.define(createAccount, handler: createAccountHandler);
     router.define(accountReset, handler: accountResetHandler);
     router.define(accountResetConfirm, handler: accountResetConfirmHandler);
+    router.define(deviceApproval, handler: deviceApprovalHandler);
   }
 }

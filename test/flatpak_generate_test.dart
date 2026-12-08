@@ -29,6 +29,8 @@ void main() {
       '--talk-name=org.gnome.ScreenSaver',
       '--talk-name=org.kde.StatusNotifierWatcher',
       '--system-talk-name=org.freedesktop.login1',
+      // Quick unlock on Linux asks polkit to confirm it's the user (lib/credentials/quick_unlock/polkit_platform_io.dart)
+      '--system-talk-name=org.freedesktop.PolicyKit1',
     ]);
     for (final stage in stages) {
       final manifest = filesFor(stage, appIdBase: base, version: '1.0.0', releaseDate: '2026-01-01').first.content;

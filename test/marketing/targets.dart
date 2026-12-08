@@ -108,6 +108,12 @@ PlatformCapabilities _withoutBrowserContextMenu(PlatformCapabilities c) => Platf
   supportsKeeEventBridge: c.supportsKeeEventBridge,
   supportsKeeWebSocketServer: c.supportsKeeWebSocketServer,
   supportsKv1DataRecovery: c.supportsKv1DataRecovery,
+  usesOsQuickUnlockStore: c.usesOsQuickUnlockStore,
+  supportsSshAgent: c.supportsSshAgent,
+  supportsPageant: c.supportsPageant,
+  usesWindowsSystemOpenSsh: c.usesWindowsSystemOpenSsh,
+  supportsDeviceApprovalRequest: c.supportsDeviceApprovalRequest,
+  supportsDeviceApprovalResponse: c.supportsDeviceApprovalResponse,
 );
 
 /// The family name the iOS font is registered under in the tests.

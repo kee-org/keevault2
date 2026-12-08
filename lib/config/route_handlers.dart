@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:keevault/widgets/account_create.dart';
 import 'package:keevault/widgets/account_reset.dart';
 import 'package:keevault/widgets/account_reset_confirm.dart';
+import 'package:keevault/widgets/device_approval/device_approval_approve_screen.dart';
 
 import 'startup_link_handler.dart';
 import 'deferred_pages.dart';
@@ -119,6 +120,12 @@ var loggerHandler = Handler(
 var changePasswordHandler = Handler(
   handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
     return _page(const VaultGate.unlocked(child: ChangePasswordWidget()));
+  },
+);
+
+var deviceApprovalHandler = Handler(
+  handlerFunc: (BuildContext? context, Map<String, List<String>> params) {
+    return _page(const VaultGate.unlocked(child: DeviceApprovalApproveScreen()));
   },
 );
 

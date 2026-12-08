@@ -20,6 +20,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:kdbx/kdbx.dart' as k;
+import 'package:keevault/config/kee_vault_hosts.dart';
 import 'package:keevault/kprpc/dto/passkey_dtos.dart';
 import 'package:keevault/kprpc/jsonrpc/dispatcher.dart';
 import 'package:keevault/kprpc/kprpc_features.dart';
@@ -224,7 +225,11 @@ class KprpcPasskeyMethods {
       return const PasskeyFindResponse(passkeys: [], databases: []);
     }
 
-    final candidates = findPasskeys(file, rpId, credentialIds: credentialIds, now: _clock());
+    // Kee Vault never answers a passkey for its own hosts (quick unlock plan section 2.1): the list is empty, as if no
+    // entry matched.
+    final candidates = isKeeVaultOwnRpId(rpId)
+        ? const <PasskeyCandidate>[]
+        : findPasskeys(file, rpId, credentialIds: credentialIds, now: _clock());
     return PasskeyFindResponse(
       passkeys: [for (final candidate in candidates) _infoFor(candidate)],
       databases: [
@@ -272,6 +277,9 @@ class KprpcPasskeyMethods {
     // Plan 14.3 items 4 to 6.
     _requireOriginAndRpId(r.origin, r.rpId);
     final rpId = r.rpId!;
+    // Kee Vault never creates a passkey for its own hosts (quick unlock plan section 2.1). Refused before anything is
+    // written.
+    if (isKeeVaultOwnRpId(rpId)) throw _noMatch();
     _requireClientData(r.clientDataJson, ClientDataCanonical.typeCreate, r.challenge!, r.origin!);
 
     // Plan 14.5: user verification is never available.
@@ -369,6 +377,8 @@ class KprpcPasskeyMethods {
     _strictBytes(r.challenge, _challengeMin, _challengeMax, 'challenge');
     _requireOriginAndRpId(r.origin, r.rpId);
     final rpId = r.rpId!;
+    // Kee Vault never answers a passkey for its own hosts (quick unlock plan section 2.1).
+    if (isKeeVaultOwnRpId(rpId)) throw _noMatch();
     _requireClientData(r.clientDataJson, ClientDataCanonical.typeGet, r.challenge!, r.origin!);
     _checkUv(r.uv);
     if (r.uv == _uvRequired) {
@@ -511,6 +521,13 @@ class KprpcPasskeyMethods {
     _requireOriginAndRpId(r.origin, r.rpId);
     final signal = _signalFrom(r);
     audit.rpId = signal.rpId;
+
+    // Kee Vault never marks a passkey for its own hosts (quick unlock plan section 2.1): nothing changes, and the reply
+    // is still {}.
+    if (isKeeVaultOwnRpId(signal.rpId)) {
+      audit.record('unchanged');
+      return;
+    }
 
     // A locked vault, or one that does not accept passkey changes, is skipped without an error and without an audit line
     // (it was not processed).

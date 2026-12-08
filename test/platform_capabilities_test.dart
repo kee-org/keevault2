@@ -29,6 +29,7 @@ void main() {
       final c = caps(isAndroid: true, play: true);
       expect(c.supportsOsAutofill, isTrue);
       expect(c.supportsQuickUnlock, isTrue);
+      expect(c.usesOsQuickUnlockStore, isTrue);
       expect(c.supportsStoreIap, isTrue);
       expect(c.usesChargebee, isFalse);
       expect(c.registrationEnabled, isTrue);
@@ -83,7 +84,8 @@ void main() {
   test('web', () {
     final c = caps(isWeb: true, play: true, apple: true);
     expect(c.supportsOsAutofill, isFalse);
-    expect(c.supportsQuickUnlock, isFalse);
+    expect(c.supportsQuickUnlock, isTrue);
+    expect(c.usesOsQuickUnlockStore, isFalse);
     expect(c.supportsStoreIap, isFalse);
     expect(c.usesChargebee, isTrue);
     expect(c.registrationEnabled, isTrue);
@@ -101,7 +103,8 @@ void main() {
     test(os, () {
       final c = caps(isWindows: os == 'windows', isLinux: os == 'linux', play: true, apple: true);
       expect(c.supportsOsAutofill, isFalse);
-      expect(c.supportsQuickUnlock, isFalse);
+      expect(c.supportsQuickUnlock, isTrue);
+      expect(c.usesOsQuickUnlockStore, isFalse);
       expect(c.supportsStoreIap, isFalse);
       expect(c.usesChargebee, isTrue);
       expect(c.registrationEnabled, isTrue);
@@ -163,11 +166,28 @@ void main() {
     expect(caps(isIOS: true).supportsKv1DataRecovery, isFalse);
   });
 
+  test('a locked web or desktop app can ask a phone, and only a phone approves', () {
+    expect(caps(isWeb: true).supportsDeviceApprovalRequest, isTrue);
+    expect(caps(isWindows: true).supportsDeviceApprovalRequest, isTrue);
+    expect(caps(isMacOS: true).supportsDeviceApprovalRequest, isTrue);
+    expect(caps(isLinux: true).supportsDeviceApprovalRequest, isTrue);
+    expect(caps(isAndroid: true).supportsDeviceApprovalRequest, isFalse);
+    expect(caps(isIOS: true).supportsDeviceApprovalRequest, isFalse);
+
+    expect(caps(isAndroid: true).supportsDeviceApprovalResponse, isTrue);
+    expect(caps(isIOS: true).supportsDeviceApprovalResponse, isTrue);
+    expect(caps(isWeb: true).supportsDeviceApprovalResponse, isFalse);
+    expect(caps(isWindows: true).supportsDeviceApprovalResponse, isFalse);
+    expect(caps(isMacOS: true).supportsDeviceApprovalResponse, isFalse);
+    expect(caps(isLinux: true).supportsDeviceApprovalResponse, isFalse);
+  });
+
   group('macos', () {
     test('direct channel', () {
       final c = caps(isMacOS: true, channel: 'direct');
       expect(c.supportsOsAutofill, isFalse);
       expect(c.supportsQuickUnlock, isTrue);
+      expect(c.usesOsQuickUnlockStore, isTrue);
       expect(c.usesChargebee, isTrue);
       expect(c.registrationEnabled, isTrue);
       expect(c.supportsNativeShareSheet, isTrue);

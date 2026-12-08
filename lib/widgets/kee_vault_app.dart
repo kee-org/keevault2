@@ -14,6 +14,7 @@ import 'package:keevault/cubit/sort_cubit.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/logging/logger.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
+import 'package:keevault/credentials/quick_unlock/quick_unlock_backends.dart';
 import 'package:keevault/config/environment_config.dart';
 import 'package:keevault/theme.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
@@ -249,6 +250,8 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
     unawaited(updates.start());
 
     final tabs = _tabCoordinator = TabCoordinator(TabLockPlatform(), yieldToOtherTab: _autoLock);
+    // Only the active tab may run a quick unlock ceremony
+    QuickUnlockBackends.isActiveTab = () => tabs.role.value == TabRole.active;
     _tabCoordinatorStart = tabs.start();
     unawaited(_tabCoordinatorStart);
 

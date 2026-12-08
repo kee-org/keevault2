@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -245,9 +246,14 @@ void main() {
       removePasskeyFromEntry(viaService);
 
       // The editor always writes a Notes string, even an empty one, so empty strings are left out of the comparison.
+      // The editor also gives an entry with no Kee browser fields the default UserName and Password ones (as KeePassRPC
+      // does, see defaultBrowserField) on any edit, so the field list of the browser settings is left out too.
+      String withoutFormFields(String json) =>
+          jsonEncode((jsonDecode(json) as Map<String, dynamic>)..remove('formFieldList'));
       Map<String, String> strings(KdbxEntry e) => {
         for (final kv in e.stringEntries)
-          if ((kv.value?.getText() ?? '').isNotEmpty) kv.key.key: kv.value!.getText(),
+          if ((kv.value?.getText() ?? '').isNotEmpty)
+            kv.key.key: kv.key.key == 'KPRPC JSON' ? withoutFormFields(kv.value!.getText()) : kv.value!.getText(),
       };
       expect(strings(viaApp), strings(viaService));
       expect(viaApp.getCustomData(kPasskeyRemovedMarkerKey), viaService.getCustomData(kPasskeyRemovedMarkerKey));
