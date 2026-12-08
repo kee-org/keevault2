@@ -14,6 +14,28 @@ import '../otpauth.dart';
 import '../predefined_icons.dart';
 import 'field.dart';
 
+/// The Kee browser field that KeePassRPC gives an entry with no config for [valuePath] ('UserName' or 'Password'),
+/// with a new uuid. Without these fields the Kee browser addon cannot fill the entry.
+Field defaultBrowserField(String valuePath) {
+  final field = BrowserEntrySettings.defaultFor(MatchAccuracy.Domain).fields
+      ?.firstWhereOrNull((f) => f.valuePath == valuePath);
+  if (field == null) {
+    throw StateError('No default browser field for $valuePath');
+  }
+  return field;
+}
+
+/// The UserName and Password browser fields to edit. A config with at least one of them is used as stored, so a
+/// missing one stays missing (KeePassRPC stores only the fields the Kee addon sent, so a password-only form has no
+/// UserName). A config with neither (none at all, or broken data) gets both defaults.
+({Field? userName, Field? password}) _browserFieldsFor(BrowserEntrySettings settings) {
+  Field? stored(String valuePath) => settings.fields?.firstWhereOrNull((field) => field.valuePath == valuePath);
+  final userName = stored('UserName');
+  final password = stored('Password');
+  if (userName != null || password != null) return (userName: userName, password: password);
+  return (userName: defaultBrowserField('UserName'), password: defaultBrowserField('Password'));
+}
+
 class EntryListItemViewModel {
   EntryListItemViewModel(this.entry)
     : label = entry.label,
@@ -107,8 +129,9 @@ class EntryViewModel {
     final expires = entry.times.expires.get() ?? false;
     final expiryTime = entry.times.expiryTime.get()?.toUtc();
 
-    final userBrowserField = settings.fields?.firstWhereOrNull((field) => field.valuePath == 'UserName');
-    final passBrowserField = settings.fields?.firstWhereOrNull((field) => field.valuePath == 'Password');
+    final browserFields = _browserFieldsFor(settings);
+    final userBrowserField = browserFields.userName;
+    final passBrowserField = browserFields.password;
 
     final fields = entry.stringEntries
         .where((me) => !['KPRPC JSON', 'TOTP Seed', 'TOTP Settings', 'OTPAuth'].contains(me.key.key))
@@ -138,7 +161,15 @@ class EntryViewModel {
       KdbxKeyCommon.NOTES,
     ]) {
       if (fields.none((f) => f.key == key)) {
-        fields.add(FieldViewModel.fromCustomAndBrowser(key, PlainValue(''), null));
+        final browserField = key == KdbxKeyCommon.USER_NAME
+            ? userBrowserField
+            : key == KdbxKeyCommon.PASSWORD
+            ? passBrowserField
+            : null;
+        // A password starts protected, as the ones read from the vault are: the field keeps the type of its value, so a
+        // plain empty value would make the password typed into it unprotected when the entry is saved.
+        final empty = key == KdbxKeyCommon.PASSWORD ? ProtectedValue.fromString('') : PlainValue('');
+        fields.add(FieldViewModel.fromCustomAndBrowser(key, empty, browserField));
       }
     }
 
@@ -422,10 +453,10 @@ class EditEntryViewModel extends EntryViewModel {
     const customIcon = null;
     const color = null;
     const uuid = null;
-    BrowserEntrySettings settings = BrowserEntrySettings.fromMap(
-      null,
-      minimumMatchAccuracy: group.file!.body.meta.browserSettings.defaultMatchAccuracy,
+    final BrowserEntrySettings settings = BrowserEntrySettings.defaultFor(
+      group.file!.body.meta.browserSettings.defaultMatchAccuracy,
     );
+    final browserFields = _browserFieldsFor(settings);
     final tags = <Tag>[];
     final created = DateTime.now();
     final modified = created;
@@ -434,8 +465,8 @@ class EditEntryViewModel extends EntryViewModel {
 
     final fields = [
       FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.TITLE, PlainValue(''), null),
-      FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.USER_NAME, PlainValue(defaultUserName), null),
-      FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.PASSWORD, ProtectedValue(''), null),
+      FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.USER_NAME, PlainValue(defaultUserName), browserFields.userName),
+      FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.PASSWORD, ProtectedValue(''), browserFields.password),
       FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.URL, PlainValue(''), null),
       FieldViewModel.fromCustomAndBrowser(KdbxKeyCommon.NOTES, PlainValue(''), null),
     ];
