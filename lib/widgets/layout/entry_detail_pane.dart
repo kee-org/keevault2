@@ -72,7 +72,7 @@ class _EmptyDetail extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image(image: const AssetImage('assets/vault_v.png'), excludeFromSemantics: true, height: 96),
+            Image(image: const AssetImage('assets/vault_v.png'), excludeFromSemantics: true, height: 72),
             const SizedBox(height: 16),
             Text(str.selectAnEntry, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
