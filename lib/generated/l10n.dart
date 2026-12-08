@@ -1711,6 +1711,30 @@ abstract class S {
   /// **'Clear expiry date'**
   String get detExpiresClear;
 
+  /// No description provided for @detUuid.
+  ///
+  /// In en, this message translates to:
+  /// **'UUID'**
+  String get detUuid;
+
+  /// No description provided for @copyXml.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy XML'**
+  String get copyXml;
+
+  /// No description provided for @developerModeTapsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Tap 1 more time to enter developer mode} other{Tap {count} more times to enter developer mode}}'**
+  String developerModeTapsRemaining(num count);
+
+  /// No description provided for @developerModeEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer mode enabled'**
+  String get developerModeEnabled;
+
   /// No description provided for @detNetField.
   ///
   /// In en, this message translates to:

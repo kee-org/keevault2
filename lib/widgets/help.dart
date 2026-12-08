@@ -12,6 +12,7 @@ import '../config/environment_config.dart';
 import '../config/routes.dart';
 import '../cubit/account_cubit.dart';
 import '../cubit/vault_cubit.dart';
+import '../developer_mode.dart';
 import '../generated/l10n.dart';
 
 import 'coloured_safe_area_widget.dart';
@@ -107,7 +108,7 @@ class _HelpWidgetState extends State<HelpWidget> with TraceableClientMixin {
                   ),
                   Text('Application name: ${EnvironmentConfig.diagnosticsAppName}'),
                   Text('Application version: ${_packageInfo.version}'),
-                  Text('Build number: ${_packageInfo.buildNumber}'),
+                  BuildNumberText(buildNumber: _packageInfo.buildNumber),
                   Text('Package ID: ${_packageInfo.packageName}'),
                   if (EnvironmentConfig.webCompiler != null) Text('Web app mode: ${EnvironmentConfig.webCompiler}'),
                   Padding(
@@ -128,6 +129,47 @@ class _HelpWidgetState extends State<HelpWidget> with TraceableClientMixin {
         bottomNavigationBar: mainBottomBar(context),
       ),
     );
+  }
+}
+
+/// The build number in the diagnostics. Tapping it repeatedly turns on [DeveloperMode].
+class BuildNumberText extends StatefulWidget {
+  const BuildNumberText({super.key, required this.buildNumber});
+
+  final String buildNumber;
+
+  @override
+  State<BuildNumberText> createState() => _BuildNumberTextState();
+}
+
+class _BuildNumberTextState extends State<BuildNumberText> {
+  // Leaving the Help screen starts the count again
+  int _taps = 0;
+
+  void _onTap() {
+    if (DeveloperMode.enabled.value) return;
+    _taps++;
+    if (_taps <= DeveloperMode.silentTaps) return;
+    final str = S.of(context);
+    final remaining = DeveloperMode.tapsToEnable - _taps;
+    if (remaining == 0) {
+      l.i('Developer mode enabled');
+      DeveloperMode.enabled.value = true;
+    }
+    // Replaces the previous count at once, rather than queueing a message for every tap
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(remaining == 0 ? str.developerModeEnabled : str.developerModeTapsRemaining(remaining)),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(onTap: _onTap, child: Text('Build number: ${widget.buildNumber}'));
   }
 }
 
