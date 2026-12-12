@@ -142,7 +142,7 @@ dev_dependencies:
   dependency_validator: ^5.1.0
   flutter_native_splash: ^2.4.8
   msix: ^3.18.0
-  #patrol: ^2.2.3
+  #patrol: ^4.12.0
 
 dependency_overrides:
   # kdbx:
@@ -211,6 +211,9 @@ flutter_launcher_icons:
 
 patrol:
   app_name: Kee Vault
+  # Patrol 4 defaults to patrol_test/. Keep the tests where they are.
+  test_directory: integration_test
+  screenshot_on_failure: true
   android:
     package_name: com.keevault.keevault
   ios:

@@ -80,3 +80,6 @@ android/build/
 
 # Per-machine local web dev server settings (written by tool/dev_web.sh; may name private key paths)
 /web_dev_config.yaml
+
+# Marketing demo data, embedded by tool/marketing/patrol.sh (private to kee-marketing)
+integration_test/marketing_demo_data.g.dart
