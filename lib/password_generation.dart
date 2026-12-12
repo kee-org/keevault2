@@ -42,7 +42,7 @@ String generatePasswordForProfile(PasswordGeneratorProfile profile) {
   }
 
   final selectedCharacters = <String>[];
-  final randomness = Random.secure();
+  final randomness = passwordRandomness();
 
   for (var i = 0; i < profile.length; i++) {
     selectedCharacters.add(candidateCharacters[randomness.nextInt(candidateCharacters.length)]);
@@ -51,8 +51,13 @@ String generatePasswordForProfile(PasswordGeneratorProfile profile) {
   return selectedCharacters.join('');
 }
 
+/// Where generated passwords get their randomness. Only tests replace it (the marketing renderer uses a fixed seed, so
+/// its screenshots show the same password every time).
+@visibleForTesting
+Random Function() passwordRandomness = Random.secure;
+
 String _generateMac() {
-  final randomness = Random.secure();
+  final randomness = passwordRandomness();
   final output = <String>[];
   for (var i = 0; i < 6; i++) {
     output.add(randomness.nextInt(255).toRadixString(16).padLeft(2, '0'));
@@ -68,5 +73,7 @@ String _generatePronounceable(int length) {
   //   final nextLength = 6 + Random().nextInt(5);
 
   // } while (assignedLength < length - 6);
-  return generate(Options(length: length, compoundSimplicity: 3, phoneticSimplicity: 3));
+  return generate(
+    Options(length: length, compoundSimplicity: 3, phoneticSimplicity: 3, randomSource: passwordRandomness()),
+  );
 }

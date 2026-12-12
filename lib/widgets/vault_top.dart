@@ -148,7 +148,7 @@ AppBar vaultTopBarWidget(BuildContext context) {
                   height: 48.0,
                   width: double.infinity,
                   alignment: AlignmentDirectional.centerStart,
-                  child: DefaultTextStyle(
+                  child: DefaultTextStyle.merge(
                     style: TextStyle(color: theme.hintColor),
                     child: Text(_generateTitle(context, state)),
                   ),

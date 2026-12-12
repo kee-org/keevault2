@@ -162,5 +162,5 @@ dependencies {
     implementation 'org.tinylog:tinylog-impl:2.6.2'
     implementation 'org.tinylog:slf4j-tinylog:2.6.2'
  //   implementation 'io.github.hyochan.openiap:openiap-google:4.0.5'
-    androidTestUtil "androidx.test:orchestrator:1.5.0"
+    androidTestUtil "androidx.test:orchestrator:1.5.1"
 }

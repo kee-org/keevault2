@@ -29,68 +29,105 @@ bundle exec fastlane beta
 
 ## Updating screenshots
 
-We use Patrol integration testing framework to orchestrate navigation through the app to the various places we need to take a screenshot for use in app stores.
+The plan is `MARKETING_SCREENSHOTS_PLAN.md`. Store images are made in three steps, all run locally (no CI needed):
 
-0. Build:
+1. **Raw captures** of the real UI, from the marketing demo vault (`kee-marketing/demo_data.json`, next to this repository,
+   or `MARKETING_DEMO_DATA`):
+   - Most scenes are rendered in-process for every target:
+     `fvm flutter test --tags marketing --run-skipped test/marketing` writes `build/marketing/raw/kee-vault/<target>/<scene>.png`
+     (`--dart-define MARKETING_TARGETS=a,b` / `MARKETING_SCENES=x,y` filter). iOS targets render only on the Mac (SF Pro).
+   - Scenes that show the system's own UI (the phone `search` scene with the real keyboard) are native captures, from Patrol, below.
+2. **Compositing** (frames, Comfortaa captions, multi-device images) in the private `kee-marketing` repository:
+   `npm run fetch-raw && npm run build -- --route google-play` (see its README).
+3. **Upload**: copy the approved images to `android/fastlane/metadata/android/en-GB/images/` and run
+   `bundle exec fastlane screenshots_only`; the App Store via `deliver` (Route B of the plan).
 
-BOTH:
+### Patrol scenes (Android emulator)
 
-Uncomment patrol dependency in pubspec.yaml and run `flutter pub get`
-
-Above is needed until we can leave the dependency in permanently:
-https://github.com/leancodepl/patrol/issues/681#issuecomment-1362021165
-
-ios:
-
-```
-# seems to be necessary to clean and rebuild in order to swap between integration test support and general development/debugging support
-# run project clean from xcode
-# CLOSE XCODE
-flutter clean
-flutter build ios --config-only integration_test/manual_screenshots_test.dart
-#cd ios
-#pod install --repo-update # not necessary cos flutter build does this already, I think.
-#cd ..
-```
-
-android:
+One-time setup: `dart pub global activate patrol_cli 4.10.0`, and a dedicated emulator (never a development one: Patrol
+uninstalls the app and its data):
 
 ```
-flutter clean
-flutter build android --config-only integration_test/manual_screenshots_test.dart
+~/Android/Sdk/cmdline-tools/latest/bin/avdmanager create avd -n kv_marketing_phone \
+  -k "system-images;android-34;google_apis_playstore;x86_64" -d pixel_7
 ```
 
-1. Check that only one device is present (manually stop and start simulators and unplug physical devices as necessary)
+Patrol stays commented out in `pubspec.yaml` (`#patrol: ^4.12.0`) because https://github.com/leancodepl/patrol/issues/681 is
+still open, and so does its Android host test (`MainActivityTest.java`). `tool/marketing/patrol.sh run` switches both on for one
+run and restores them and `pubspec.lock` afterwards, even if the run fails. It also uses FVM's Flutter
+(`PATROL_FLUTTER_COMMAND`) and passes `--no-label`. `tool/marketing/check_patrol_disabled.sh` fails if Patrol was left on.
+
+The emulator and the build use a lot of memory, so run each in a capped scope, one at a time:
 
 ```
-patrol devices
+systemd-run --user --scope -p MemoryMax=9G -p MemorySwapMax=0 --quiet \
+  ~/Android/Sdk/emulator/emulator -avd kv_marketing_phone -no-window -no-audio -no-boot-anim -no-snapshot-save \
+  -memory 2048 -gpu swiftshader_indirect &
+adb wait-for-device
+# Status bar as in the rendered images: 9:41, full battery and signal, no notifications
+adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
+adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e fully true
+adb shell am broadcast -a com.android.systemui.demo -e command network -e mobile show -e level 4 -e datatype none -e fully true
+adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+
+systemd-run --user --scope -p MemoryMax=16G -p MemorySwapMax=0 --quiet --setenv=PATH="$PATH" --working-directory="$PWD" \
+  tool/marketing/patrol.sh run integration_test/marketing_test.dart -d emulator-5554
 ```
 
-2. Start the test
+Screenshots go to `integration_test/screenshots` (named after the scene ids), and Patrol empties that folder at the start of
+every run, so copy them out straight away. Add `--record-video` for one video per scene (`integration_test/videos`). 
+Afterwards: `(cd android && ./gradlew --stop)`, `adb emu kill`. If a run was killed while building, delete the stale
+`kernel_blob.bin` copies under `build/app` before the next one.
+
+Patrol 4 takes native screenshots on Android (and web) only. On iOS `takeNativeScreenshot` does nothing until Patrol 5 is
+released, so the iOS native scenes use the simulator script below instead.
+
+### iOS (on the Mac)
+
+The iOS targets need the Mac: they are drawn with the system's San Francisco font, which is never copied elsewhere.
 
 ```
-patrol test --target integration_test/manual_screenshots_test.dart --verbose --no-label
+# Rendered scenes, iPhone 6.9" and iPad 13"
+fvm flutter test --tags marketing --run-skipped test/marketing --dart-define MARKETING_TARGETS=iphone_6_9,ipad_13
+# Native scenes on the simulator (the iPhone search scene with iOS's keyboard)
+tool/marketing/ios_native.sh
 ```
 
-3. Clear the system clipboard and check that "enable clipboard sharing" in android extended controls is disabled (it seems to cache the contents of host clipboard even after we wipe it).
+`tool/marketing/ios_native.sh` uses a dedicated simulator, `kv_marketing_iphone` (iPhone 17 Pro Max, 1320x2868), which it
+creates on the first run with the newest installed iOS runtime that supports it. It boots it headless (so iOS shows its
+own keyboard), sets the status bar to 9:41 and the appearance to dark, reinstalls the app, and runs
+`integration_test/marketing_ios_test.dart` with plain `integration_test` (no Patrol). The test asks for each screenshot
+through a file, and the script takes it with `xcrun simctl io <device> screenshot`, into
+`build/marketing/raw/kee-vault/iphone_6_9/`. `integration_test` is added to `dev_dependencies` for the run only:
+`pubspec.yaml`, `pubspec.lock` and `ios/Podfile.lock` are restored afterwards, even if the run fails.
+`tool/marketing/ios_native.sh shutdown` stops the simulator.
 
-```
-pbcopy < /dev/null
-```
+**App Store upload** (Route B): after the images are approved in kee-marketing (`out/app-store/`),
+`tool/marketing/publish.sh app-store` copies them to `ios/fastlane/screenshots/en-GB/` (removing the old ones), and
+`cd ios && bundle exec fastlane ios screenshots_only` uploads them with `deliver`: screenshots only, replacing every
+screenshot in the en-GB listing (the old 5.5", 6.5" and 12.9" sets too). It needs the App Store Connect API key in the
+environment (`APP_STORE_CONNECT_API_KEY_KEY_ID`, `_ISSUER_ID`, `_KEY` as base64), and an App Store version that can still be edited.
 
-4. Click the screenshot button each time we pause for that operation to happen
+## Devices for native captures
 
-5. Go to where the simulators store the screenshots and upload them to whatever we use to convert them into something prettier
+Almost every raw capture is **rendered**: `flutter test` draws the app's own widgets at each store's size, with no device
+involved. The sizes are in `test/marketing/targets.dart`, so no emulator or simulator is needed for them.
 
-6. Export from that online tool and manually upload them to Apple App Store (later run `fastlane deliver init` and then automate this) and put them into the correct fastlane metadata location for Google Play screenshots (and later the automated Apple app store)
+A **native** capture is a screenshot of the whole screen of a running emulator or simulator. It is only needed where an image
+shows something that the operating system draws and the app does not: the on-screen keyboard, or iOS's own AutoFill screens.
 
-## Target screenshot devices / types
+| Capture | Device | Needed because |
+|---|---|---|
+| `android_phone/search` | AVD `kv_marketing_phone`: Pixel 7, 1080x2400, API 34 (Patrol) | Keyboard |
+| `iphone_6_9/search` | Simulator `kv_marketing_iphone`: iPhone 17 Pro Max, 1320x2868 (`tool/marketing/ios_native.sh`) | Keyboard |
 
-* iPhone 5.5" = iPhone SE (3rd gen) 16.4
-* iPhone 6.5" = iPhone 14 Plus 16.4
-* iPad = iPad Pro 12.9" 16.4
-* Android phone = Nexus 6 (16:9) API 33
-* Android tablet = Nexus 10 API 31 (do not go higher than this API until Google has enabled a way for us to hide the huge bottom taskbar introduced in API 32)
+No Android tablet or iPad is needed: the tablet sets are all rendered, and their `search` has no keyboard. iOS has no
+`autofill` capture: the App Store's fifth image shows Settings alone (iOS's AutoFill list is the system's and the
+extension's native UI, and needs AutoFill switched on by hand in the simulator's Settings). The App Store scales the 6.9" and 13" images
+down for smaller devices, so there are no 5.5", 6.5" or 12.9" sets any more.
 
 
 # Renewing Apple certificates

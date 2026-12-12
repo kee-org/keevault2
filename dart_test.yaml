@@ -1,0 +1,8 @@
+# Test runner configuration shared by `flutter test` and `dart test`.
+
+tags:
+  # The in-process marketing renderer (test/marketing) writes screenshots, so it does not run by default. Run it with
+  #   flutter test --tags marketing --run-skipped test/marketing
+  # (--run-skipped is what lets the tag filter reach these tests; see the header of test/marketing/render_test.dart).
+  marketing:
+    skip: "marketing renderer: flutter test --tags marketing --run-skipped test/marketing"

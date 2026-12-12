@@ -95,6 +95,32 @@ platform :ios do
     )
   end
 
+  # The App Store screenshots in fastlane/screenshots/en-GB/ (6 at 6.9" iPhone, 1320x2868, and 6 at 13" iPad,
+  # 2064x2752; deliver tells the devices apart by size and orders them by file name). They are copied there from
+  # kee-marketing by tool/marketing/publish.sh app-store. Uploads screenshots only: no binary, no metadata, no
+  # submission. overwrite_screenshots removes every screenshot already in the en-GB listing first, for every device
+  # size, so the old 5.5", 6.5" and 12.9" sets go too; App Store Connect scales the 6.9" and 13" images down for smaller
+  # devices. The version being edited in App Store Connect must be one that can still be changed. Uses the App Store
+  # Connect API key, as prod_stage_testflight does (APP_STORE_CONNECT_API_KEY_* in the environment).
+  desc "Upload the App Store screenshots (iPhone 6.9\" and iPad 13\") and nothing else"
+  lane :screenshots_only do
+    app_store_connect_api_key(
+      is_key_content_base64: true,
+      in_house: false,
+    )
+    deliver(
+      app_identifier: "com.keevault.keevault",
+      platform: "ios",
+      screenshots_path: "./fastlane/screenshots",
+      overwrite_screenshots: true,
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_app_version_update: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+    )
+  end
+
   ### Warning!! Only thing that determines whether this points at beta or prod servers is 
   # the command most recently executed!
   desc "Push a new beta build to test service"
