@@ -202,7 +202,6 @@ void main() {
     'uploading after a save': (v) => VaultReconcilingUpload(v, true, true),
     'refreshing': (v) => VaultRefreshing(v),
     'merging from the remote vault': (v) => VaultUpdatingLocalFromRemote(v),
-    'refresh waiting for the password': (v) => VaultRefreshCredentialsRequired(v, 'why', false, _recovery),
     'changing the password': (v) => VaultChangingPassword(v, null),
   }.entries) {
     test('a busy vault (${busy.key}) refuses without changing or saving anything', () async {
@@ -218,6 +217,12 @@ void main() {
       expect(storage.files, isEmpty);
     });
   }
+
+  test('a vault whose sync waits for the password takes the change and saves it here', () async {
+    cubit.setState(VaultRefreshCredentialsRequired(vaultFor(file), 'why', false, _recovery));
+    await cubit.applyVaultSettings(VaultSettings.read(file).copyWith(recycleBinEnabled: false));
+    expect((await savedFile()).body.meta.recycleBinEnabled.get(), isFalse);
+  });
 
   test('unsaved entry edits do not block it (the editor keeps its own draft)', () async {
     final entry = KdbxEntry.create(file, file.body.rootGroup)..setString(KdbxKeyCommon.TITLE, PlainValue('e'));

@@ -9,16 +9,12 @@ import 'package:keevault/cubit/account_cubit.dart';
 import 'package:keevault/cubit/app_settings_cubit.dart';
 import 'package:keevault/cubit/autofill_cubit.dart';
 import 'package:keevault/cubit/filter_cubit.dart';
-import 'package:keevault/password_mismatch_recovery_situation.dart';
-import 'package:keevault/vault_backend/exceptions.dart';
-import 'package:keevault/widgets/vault_password_credentials.dart';
 
 import '../config/platform.dart';
 import '../cubit/kv1_welcome_cubit.dart';
 import '../cubit/vault_cubit.dart';
 import '../generated/l10n.dart';
 import '../logging/logger.dart';
-import 'coloured_safe_area_widget.dart';
 import 'autofill_help_overlay.dart';
 import 'autofill_save.dart';
 import 'bottom.dart';
@@ -30,6 +26,7 @@ import 'kv1_welcome.dart';
 import 'intro_vault_summary.dart';
 import 'layout/adaptive_vault_layout.dart';
 import 'new_entry_button.dart';
+import 'sync_credentials_banner.dart';
 import 'vault_top.dart';
 
 class VaultWidget extends StatefulWidget {
@@ -53,25 +50,6 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
       return;
     }
     await BlocProvider.of<VaultCubit>(context).refresh(user);
-  }
-
-  Future<void> _refreshAuthenticate(String password) async {
-    final user = BlocProvider.of<AccountCubit>(context).currentUser;
-    final VaultState vaultState = BlocProvider.of<VaultCubit>(context).state;
-    PasswordMismatchRecoverySituation recovery = PasswordMismatchRecoverySituation.none;
-    if (vaultState is VaultRefreshCredentialsRequired) {
-      recovery = vaultState.recovery;
-    }
-    await BlocProvider.of<VaultCubit>(context).refresh(user, overridePasswordRemote: password, recovery: recovery);
-  }
-
-  Future<void> _uploadAuthenticate(String password) async {
-    final user = BlocProvider.of<AccountCubit>(context).currentUser;
-    final VaultState vaultState = BlocProvider.of<VaultCubit>(context).state;
-    if (vaultState is VaultUploadCredentialsRequired) {
-      await BlocProvider.of<VaultCubit>(context)
-          .upload(user, vaultState.vault, overridePasswordRemote: password, recovery: vaultState.recovery);
-    }
   }
 
   @override
@@ -116,52 +94,17 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  Widget buildAuthRequest(VaultState state, S str) {
-    if (state is VaultUploadCredentialsRequired) {
-      return VaultPasswordCredentialsWidget(
-        reason: str.reenterYourPassword,
-        onSubmit: _uploadAuthenticate,
-        showError: state.causedByInteraction,
-      );
-    } else if (state is VaultRefreshCredentialsRequired) {
-      return VaultPasswordCredentialsWidget(
-        reason: str.reenterYourPassword,
-        onSubmit: _refreshAuthenticate,
-        showError: state.causedByInteraction,
-      );
-    }
-    throw KeeException('Invalid buildAuthRequest state: ${state.runtimeType}');
-  }
-
   @override
   Widget build(BuildContext context) => Kv1WelcomeListener(child: Kv1RecoveryListener(child: _buildVault(context)));
 
   Widget _buildVault(BuildContext context) {
     final str = S.of(context);
-    final theme = Theme.of(context);
     return BlocConsumer<AutofillCubit, AutofillState>(
       builder: (context, autofillState) {
         return BlocConsumer<VaultCubit, VaultState>(
           buildWhen: (previous, current) => current is VaultLoaded,
           builder: (context, state) {
-            if (state is VaultRefreshCredentialsRequired || state is VaultUploadCredentialsRequired) {
-              return ColouredSafeArea(
-                child: Scaffold(
-                  appBar: AppBar(
-                    backgroundColor: theme.scaffoldBackgroundColor,
-                    title: vaultLogo(context),
-                    centerTitle: true,
-                    toolbarHeight: vaultLogoToolbarHeight(context),
-                  ),
-                  body: Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[buildAuthRequest(state, str)],
-                    ),
-                  ),
-                ),
-              );
-            } else if (state is VaultLoaded) {
+            if (state is VaultLoaded) {
               if (autofillState is AutofillSaving) {
                 // A new request always gets a new screen (and so new values) even if the previous one is still showing
                 return AutofillSaveWidget(key: ValueKey(autofillState.requestId));
@@ -260,6 +203,8 @@ class _MainLayer extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Synchronising waits for the password: asked for here, without taking the vault away
+            const SyncCredentialsBanner(),
             if (KeeVaultPlatform.isWeb) const FreeVaultBackupReminder(),
             const Kv1RecoveryBanner(),
             if (showIntro && !(appSettingsState as AppSettingsBasic).introShownVaultSummary)

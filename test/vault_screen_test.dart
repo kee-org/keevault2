@@ -34,6 +34,7 @@ import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/remote_vault_repository.dart';
 import 'package:keevault/storage/vault_storage.dart';
 import 'package:keevault/user_repository.dart';
+import 'package:keevault/widgets/sync_credentials_banner.dart';
 import 'package:keevault/vault_file.dart';
 import 'package:keevault/password_mismatch_recovery_situation.dart';
 import 'package:keevault/web/kv1_cleanup.dart';
@@ -252,14 +253,16 @@ void main() {
   });
 
   for (final width in [400.0, 1400.0]) {
-    testWidgets('a sync that asks for the password again keeps the search ($width)', (tester) async {
+    testWidgets('a sync that asks for the password again keeps the vault and the search ($width)', (tester) async {
       await pumpApp(tester, width);
       final v = await openAndSearch(tester);
       vaultCubit.setState(
         VaultRefreshCredentialsRequired(v, 'no message', false, PasswordMismatchRecoverySituation.none),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(TextField), findsOneWidget); // the password field
+      expect(find.byType(SyncCredentialsBanner), findsWidgets);
+      expect(find.text(CurrentStrings.current.syncPasswordBannerAction), findsOneWidget);
+      expectSearch(tester, 'alp', reason: 'the vault is still shown while sync waits for the password');
       vaultCubit.setState(VaultUpdatingLocalFromRemote(v));
       await tester.pump();
       vaultCubit.setState(VaultLoaded(loaded()));

@@ -345,7 +345,7 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
       final context = widget.navigatorKey.currentState?.overlay?.context;
       if (context == null || !context.mounted) return QuitVaultState.noUi;
       final state = BlocProvider.of<VaultCubit>(context).state;
-      final busy = state is VaultSaving || state is VaultRefreshing || state is VaultRefreshCredentialsRequired;
+      final busy = state is VaultSaving || state is VaultRefreshing;
       return busy ? QuitVaultState.busy : QuitVaultState.idle;
     },
   );

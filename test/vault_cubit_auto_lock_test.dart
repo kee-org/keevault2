@@ -235,7 +235,7 @@ void main() {
   test('a vault waiting for the password to upload saves new changes locally and locks', () async {
     existing.setString(KdbxKeyCommon.TITLE, PlainValue('after'));
     cubit.setState(
-      VaultUploadCredentialsRequired(vaultFor(file), true, false, false, PasswordMismatchRecoverySituation.none),
+      VaultUploadCredentialsRequired(vaultFor(file), false, PasswordMismatchRecoverySituation.none),
     );
     expect(await cubit.autoLock(), isTrue);
     expect(cubit.state, isA<VaultLocalFileCredentialsRequired>());

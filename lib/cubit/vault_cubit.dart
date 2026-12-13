@@ -116,10 +116,9 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   bool get isSyncing => _sync.isBusy;
 
   /// States that only exist while an operation is running. One of these left behind after the operation has finished
-  /// would refuse every later save (see [_leaveTransientState]). The states that wait for the user's password are not
-  /// transient: they stay until the password is entered.
-  static bool _isTransientState(VaultState s) =>
-      (s is VaultSaving && s is! VaultUploadCredentialsRequired) || s is VaultRefreshing;
+  /// would refuse every later save (see [_leaveTransientState]). The states that wait for the user's password
+  /// ([VaultSyncCredentialsRequired]) are not transient: they stay until the password is entered.
+  static bool _isTransientState(VaultState s) => s is VaultSaving || s is VaultRefreshing;
 
   /// Runs [task] in turn (see [VaultSyncQueue]). Whatever happens, the vault is not left in a transient state
   /// afterwards: an unexpected error is shown as a [VaultBackgroundError] that offers to retry, and is passed on only
@@ -811,7 +810,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
 
     if (s is VaultLoaded) {
       // Sync operations run one at a time, so these states are not normally seen here
-      if (s is VaultSaving && s is! VaultUploadCredentialsRequired) {
+      if (s is VaultSaving) {
         l.i('refresh called during an ongoing save or upload. Will not refresh now.');
         return;
       }
@@ -1132,27 +1131,21 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     }
   }
 
-  /// Whether the user has work that a password prompt, which replaces the vault screen, must not interrupt: unsaved
-  /// changes in the vault or in the entry being edited. An entry that is open but unchanged (the wide layout always
-  /// shows one) does not count, and is closed so that the prompt can be shown.
+  /// Whether the user has work that signing out (for an unverified email address) must not interrupt: unsaved changes
+  /// in the vault or in the entry being edited. An entry that is open but unchanged (the wide layout always shows one)
+  /// does not count, and is closed.
   bool _hasWorkThatBlocksPasswordPrompt() {
     if (hasUnsavedChanges) return true;
     if (_entryCubit.state is EntryLoaded) _entryCubit.endEditing(null);
     return false;
   }
 
+  /// The vault stays open and usable: only synchronising waits for the password, which the user is asked for by a
+  /// banner rather than a screen in place of the vault, so nothing they are doing is interrupted.
   void handleRefreshAuthError(LocalVaultFile v, {required PasswordMismatchRecoverySituation recovery}) {
     if (state is! VaultLoaded) return;
-    if (!_hasWorkThatBlocksPasswordPrompt()) {
-      // Only emit if we aren't already showing the password field to the user
-      if (state is! VaultRefreshCredentialsRequired) {
-        emit(VaultRefreshCredentialsRequired(v, 'no message', false, recovery));
-      }
-    } else {
-      l.w('Authorisation failed while refreshing; the password prompt waits until the open changes are saved');
-      // Retrying saves the changes, after which the prompt can be shown
-      _emitRetryableError(CurrentStrings.current.vaultSyncNeedsPasswordSaveFirst);
-    }
+    l.w('Synchronising needs the password again (refresh, $recovery)');
+    emit(VaultRefreshCredentialsRequired(v, 'no message', false, recovery));
   }
 
   void handleRefreshEmailVerificationError() {
@@ -1168,16 +1161,12 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     }
   }
 
-  void handleUploadAuthError(LocalVaultFile v, bool local, PasswordMismatchRecoverySituation recovery) {
+  /// What was to be uploaded has been saved on this device and is marked for upload. As for
+  /// [handleRefreshAuthError], the vault stays open and usable.
+  void handleUploadAuthError(LocalVaultFile v, PasswordMismatchRecoverySituation recovery) {
     if (state is! VaultLoaded) return;
-    if (!_hasWorkThatBlocksPasswordPrompt()) {
-      // Not saving locally any more: what is being uploaded has been saved on this device already
-      emit(VaultUploadCredentialsRequired(v, false, false, false, recovery));
-    } else {
-      l.w('Authorisation failed while uploading; the password prompt waits until the open changes are saved');
-      // Retrying saves the changes, after which the prompt can be shown
-      _emitRetryableError(CurrentStrings.current.vaultSyncNeedsPasswordSaveFirst);
-    }
+    l.w('Synchronising needs the password again (upload, $recovery)');
+    emit(VaultUploadCredentialsRequired(v, false, recovery));
   }
 
   /// Makes changes that were merged from another device while this one had unsaved changes (shown as "Save needed")
@@ -1453,9 +1442,9 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   Future<bool> autoLock() async {
     final s = state;
     if (s is VaultLoaded) {
-      // A prompt for the account or remote file password is not busy: the vault waits for the user like any other open
-      // vault, and is locked like one, or it would stay open for as long as nobody answered the prompt. Anything not
-      // yet uploaded is saved here and marked for upload, so the next refresh after unlocking sends it.
+      // Waiting for the password to synchronise (VaultSyncCredentialsRequired) is not busy: that vault is locked like
+      // any other, or it would stay open for as long as nobody entered the password. Anything not yet uploaded is saved
+      // here and marked for upload, so the next refresh after unlocking sends it.
       if (_isTransientState(s) || _sync.isBusy) {
         l.d('Auto-lock deferred because the vault is busy');
         return false;
@@ -1653,11 +1642,26 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       if (user != null) await _markUploadPending(user);
       return;
     }
-    if (s is VaultUploadCredentialsRequired && user != null) {
+    if (s is VaultSyncCredentialsRequired && user != null) {
       // Still waiting for the password: keep asking for it, now with the vault that has just been saved, which is
-      // uploaded once the password has been entered.
+      // uploaded once the password has been entered. No upload is tried meanwhile. Without the password it can only
+      // fail, and when the server copy has a new password (remoteFileDiffers) the attempt would replace the request
+      // for it with an error. Entering the password for a refresh then uploads, because the upload is pending
+      // ([refresh] hands over to the upload, with the password).
       await _markUploadPending(user);
-      emit(VaultUploadCredentialsRequired(mergedOrCurrentVaultFile, false, false, s.causedByInteraction, s.recovery));
+      emit(switch (s) {
+        VaultRefreshCredentialsRequired() => VaultRefreshCredentialsRequired(
+          mergedOrCurrentVaultFile,
+          s.reason,
+          s.causedByInteraction,
+          s.recovery,
+        ),
+        VaultUploadCredentialsRequired() => VaultUploadCredentialsRequired(
+          mergedOrCurrentVaultFile,
+          s.causedByInteraction,
+          s.recovery,
+        ),
+      });
       return;
     }
     await _uploadIfNeeded(user, mergedOrCurrentVaultFile, skipRemote);
@@ -1699,21 +1703,18 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   /// Whether a change from outside the app (the browser extension's AddEntry, UpdateEntry and UpdateAddonSettings) has to
   /// wait in [state]. These states are busy:
   ///
-  /// * [VaultSaving], which includes [VaultReconcilingUpload] and [VaultUploadCredentialsRequired]: a save is writing the
-  ///   vault or uploading it, and a change now would be lost or uploaded half done.
+  /// * [VaultSaving], which includes [VaultReconcilingUpload]: a save is writing the vault or uploading it, and a change
+  ///   now would be lost or uploaded half done.
   /// * [VaultRefreshing], which includes the merges from remote and from autofill: the vault is being merged.
-  /// * [VaultRefreshCredentialsRequired]: a refresh is waiting for the password. The remote state is not known yet, so a
-  ///   local change could not be merged safely.
   /// * [VaultChangingPassword]: the vault is being re-encrypted.
   ///
-  /// The other loaded states are idle, including [VaultBackgroundError] (an error shown as a message). Not loaded
+  /// The other loaded states are idle, including [VaultBackgroundError] (an error shown as a message) and
+  /// [VaultSyncCredentialsRequired]: while synchronising waits for the password the vault is used and changed as usual,
+  /// and the changes are merged with the server's when it is uploaded. Not loaded
   /// states (locked, opening, creating, downloading) are not busy: they are not open at all, which the write queue
   /// reports separately. A pure function of [state], so the write queue can listen to the stream and call it.
   static bool isBusyState(VaultState state) {
-    return state is VaultSaving ||
-        state is VaultRefreshing ||
-        state is VaultRefreshCredentialsRequired ||
-        state is VaultChangingPassword;
+    return state is VaultSaving || state is VaultRefreshing || state is VaultChangingPassword;
   }
 
   /// [isBusyState] for the current state.
@@ -1922,6 +1923,24 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     }
   }
 
+  /// After the server copy has opened with a password the user has just entered (remoteFileDiffers recovery during an
+  /// upload), quick unlock keeps that password, as a refresh does. Not being able to does not stop the upload: quick
+  /// unlock then asks for the full password next time.
+  Future<void> _rememberRemoteFilePasswordForQuickUnlock(Credentials? credentials, RemoteVaultFile opened) async {
+    try {
+      l.d('Updating QU with newly successful KDBX password');
+      final requireFullPasswordPeriod =
+          int.tryParse(Settings.getValue<String>('requireFullPasswordPeriod') ?? '60') ?? 60;
+      await _qu.saveQuickUnlockFileCredentials(
+        credentials,
+        DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
+        await opened.kdbx.kdfCacheKey,
+      );
+    } catch (e) {
+      l.w('Quick unlock could not keep the new password: ${e.runtimeType}');
+    }
+  }
+
   //TODO:f: check history after upload and warn user or attempt reconciliation in case that they uploaded a newer version from a different device in between our check for the latest version and the network upload completing.
   Future<void> _uploadUnguarded(
     User user,
@@ -1989,11 +2008,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         l.w(
           'Unable to determine latest remote file etag due to authentication error. User recently changed password elsewhere?',
         );
-        handleUploadAuthError(
-          updatedLocalFile,
-          state is VaultSaving ? (state as VaultSaving).locally : false,
-          PasswordMismatchRecoverySituation.remoteUserDiffers,
-        );
+        handleUploadAuthError(updatedLocalFile, PasswordMismatchRecoverySituation.remoteUserDiffers);
         return;
       } on KeeServiceTransportException catch (e) {
         final message = e.handle('Error establishing current remote file version');
@@ -2040,11 +2055,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           l.w(
             'Unable to download latest remote file for local merging due to authentication error. User recently changed password elsewhere?',
           );
-          handleUploadAuthError(
-            updatedLocalFile,
-            state is VaultSaving ? (state as VaultSaving).locally : false,
-            PasswordMismatchRecoverySituation.remoteUserDiffers,
-          );
+          handleUploadAuthError(updatedLocalFile, PasswordMismatchRecoverySituation.remoteUserDiffers);
           return;
         } on KeeServiceTransportException catch (e) {
           final message = e.handle('Error while downloading more recent changes from remote');
@@ -2080,30 +2091,22 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           try {
             latestRemoteFile = await RemoteVaultFile.unlock(latestLockedRemoteFile!);
             trace.mark('open server copy');
+            if (recovery == PasswordMismatchRecoverySituation.remoteFileDiffers) {
+              await _rememberRemoteFilePasswordForQuickUnlock(credsRemote, latestRemoteFile);
+            }
           } on KdbxInvalidKeyException {
-            //TODO:f: Maybe support trying with local creds in case we are in a mismatch situation?
-
-            // Creds aren't able to unlock the remote file
-            // Could be because creds were changed on a different device since the most recent download happened on this one.
-            //Normally that won't happen because the user would have had to update their local creds to authenticate to the service
-            // but maybe if they have a token that is still valid for a number of minutes after the credential change.
-            // We decide to abort the upload process in this situation because the user is best able to resolve the issue by
-            //reauthenticating with the new credentials and relying on the next loadStagedUpdate operation to resolve the key mismatch.
-
+            // The server copy does not open with this password: it was changed on another device while this one's
+            // session still worked (or, with recovery, the password just entered is wrong). The user is asked for the
+            // server copy's password, as a refresh does. Entering it retries this upload with that password, and the
+            // merge then adopts it, being the newer master key.
+            //
+            // The update is also staged, so that opening the vault again can resolve it if the password is never
+            // entered here. etags and version ids are lost when staging an update, so the next refresh or upload
+            // downloads it again and merges it, which changes nothing but is inefficient.
             await _localVaultRepo.stageUpdate(user, latestLockedRemoteFile);
-            // We've staged the update so startup can handle trying to fix the problem later.
-            // etags and version ids are lost when staging an update. Thus, when comparing for latest
-            // etag during the next refresh or upload operation, we will re-download the update
-            // and perform a merge. This should be a NOOP but is inefficient.
-
-            l.w(
-              'Remote file failed to unlock using latest password. User uploaded from other device using auth token created before recent password change?',
-            );
+            l.w('The server copy did not open with the password being used for this upload (recovery: $recovery)');
             // The upload pending marker stays set, so nothing saved on this device is forgotten
-            emitError(
-              'Your vault on the server could not be opened with your current password. Close Kee Vault (or this browser tab) and open it again, and it will try to fix the problem automatically. If that does not work, please ask for help.',
-              toast: true,
-            );
+            handleUploadAuthError(updatedLocalFile, PasswordMismatchRecoverySituation.remoteFileDiffers);
             return;
           } on Exception catch (e) {
             final message =
@@ -2185,11 +2188,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         // will defer this until a definitive real world benefit is confirmed.
         await _adoptGeneratorPresets(updatedLocalFile.files.current, mayWrite: false);
       } on KeeLoginRequiredException {
-        handleUploadAuthError(
-          updatedLocalFile,
-          state is VaultSaving ? (state as VaultSaving).locally : false,
-          PasswordMismatchRecoverySituation.remoteUserDiffers,
-        );
+        handleUploadAuthError(updatedLocalFile, PasswordMismatchRecoverySituation.remoteUserDiffers);
         return;
       } on KeeMissingPrimaryDBException {
         emitKeeMissingPrimaryDBExceptionError();
@@ -2274,15 +2273,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       emit(VaultBackgroundError(castState.vault, castState.message, castState.toast, retryable: castState.retryable));
     } else if (state is VaultUploadCredentialsRequired) {
       final castState = state as VaultUploadCredentialsRequired;
-      emit(
-        VaultUploadCredentialsRequired(
-          castState.vault,
-          castState.locally,
-          castState.remotely,
-          castState.causedByInteraction,
-          castState.recovery,
-        ),
-      );
+      emit(VaultUploadCredentialsRequired(castState.vault, castState.causedByInteraction, castState.recovery));
     } else if (state is VaultChangingPassword) {
       final castState = state as VaultChangingPassword;
       emit(VaultChangingPassword(castState.vault, castState.error));
@@ -2513,7 +2504,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     final s = state;
     if (s is! VaultLoaded ||
         s is VaultRefreshing ||
-        s is VaultRefreshCredentialsRequired ||
+        s is VaultSyncCredentialsRequired ||
         s is VaultBackgroundError ||
         s is VaultSaving) {
       return CurrentStrings.current.accountChangeWaitForSync;
