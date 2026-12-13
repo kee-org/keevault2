@@ -37,6 +37,7 @@ dependencies:
 
   package_info_plus: ^10.2.2
   shared_preferences: ^2.5.3
+  shared_preferences_platform_interface: ^2.4.1
   flutter_settings_screens:
     git:
       url: https://github.com/Juggler98/flutter_settings_screens.git

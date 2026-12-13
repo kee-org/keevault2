@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:kdbx/kdbx.dart' show KdbxFormat;
+import 'package:keevault/analytics/analytics_queue_storage.dart';
 import 'package:keevault/config/platform.dart';
 import 'package:keevault/kdf/argon2_factory.dart';
 import 'package:keevault/kdf/argon2_self_test.dart';
@@ -10,6 +11,7 @@ import 'package:keevault/config/startup_link.dart';
 import 'package:keevault/files/attachment_opener.dart';
 import 'package:keevault/logging/logger.dart';
 import 'package:keevault/payment_service.dart';
+import 'package:keevault/storage/quota_recovering_prefs_store.dart';
 import 'package:keevault/widgets/dialog_utils.dart';
 import 'package:logger/logger.dart';
 import 'package:matomo_tracker/matomo_tracker.dart' hide Level;
@@ -31,7 +33,12 @@ Future<void> _initAnalytics() async {
     await MatomoTracker.instance.initialize(
       siteId: '7',
       url: 'https://matomo.kee.pm/js/',
+      // Actions tracked while offline are kept to be sent later, within limits (AnalyticsQueueLimits): actions that
+      // cannot be sent are otherwise kept for ever, and on the web they fill the origin's localStorage
       dispatchSettings: DispatchSettings.persistent(onLoad: DispatchSettings.whereNotOlderThan(Duration(days: 14))),
+      // matomo_tracker offers no other way to limit the queue it keeps in memory
+      // ignore: invalid_use_of_visible_for_testing_member
+      localStorage: AnalyticsQueueStorage(inMemoryQueue: () => MatomoTracker.instance.queue),
     );
     // A visit scoped custom dimension (dimension 1 in the Matomo site settings) so that usage can be split by platform
     MatomoTracker.instance.trackDimensions(dimensions: {'dimension1': KeeVaultPlatform.operatingSystem});
@@ -69,6 +76,8 @@ void main() async {
       // kdbx has to avoid isolates and 64 bit integer operations that the browser does not offer
       KdbxFormat.dartWebWorkaround = KeeVaultPlatform.isWeb;
       Settings.platform = TargetPlatform.android;
+      // Before anything uses SharedPreferences. localStorage is small and shared by the whole origin.
+      if (KeeVaultPlatform.isWeb) QuotaRecoveringPrefsStore.install();
       await Settings.init(cacheProvider: SharePreferenceCache());
       await _initAnalytics();
       // Responsibility to check initialisation completed is deferred to any
@@ -105,6 +114,12 @@ void main() async {
         l.w(
           "Known Flutter bug ignored: 'Scaffold.geometryOf() must only be accessed during the paint phase.' This is known to be caused by tap interactions while the animations package is actively animating from an entrylistitem to an entry for editing. Other potential causes should be investigated if this is unlikely to have been the cause in this specific situation.",
         );
+      } else if (isQuotaExceeded(error)) {
+        // Browser storage is full and something other than SharedPreferences, which makes room itself, ran into it.
+        // Analytics data is the only thing there that can go. No dialog, and no analytics event, which would add to it:
+        // the same write is likely to be retried and fail again before there is room.
+        l.e('Browser storage is full', error: error, stackTrace: stackTrace);
+        unawaited(QuotaRecoveringPrefsStore.freeAnalyticsData());
       } else {
         l.f('Unhandled error in app.', error: error, stackTrace: stackTrace);
         navigatorKey.currentState?.overlay?.context.let((context) {

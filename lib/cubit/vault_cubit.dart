@@ -1453,7 +1453,10 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   Future<bool> autoLock() async {
     final s = state;
     if (s is VaultLoaded) {
-      if (s is VaultSaving || s is VaultRefreshing || s is VaultRefreshCredentialsRequired || _sync.isBusy) {
+      // A prompt for the account or remote file password is not busy: the vault waits for the user like any other open
+      // vault, and is locked like one, or it would stay open for as long as nobody answered the prompt. Anything not
+      // yet uploaded is saved here and marked for upload, so the next refresh after unlocking sends it.
+      if (_isTransientState(s) || _sync.isBusy) {
         l.d('Auto-lock deferred because the vault is busy');
         return false;
       }
@@ -1472,7 +1475,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           return false;
         }
         final after = state;
-        if (after is! VaultLoaded || after is VaultSaving || currentVaultFile!.files.current.isDirty) {
+        if (after is! VaultLoaded || _isTransientState(after) || currentVaultFile!.files.current.isDirty) {
           l.e('Auto-lock save did not complete so the vault stays open');
           return false;
         }

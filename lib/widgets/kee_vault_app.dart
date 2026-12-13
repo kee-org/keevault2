@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show HardwareKeyboard, KeyEvent;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:jiffy/jiffy.dart';
+import 'package:keevault/analytics/analytics_pings.dart';
 import 'package:keevault/cubit/app_settings_cubit.dart';
 import 'package:keevault/cubit/autofill_cubit.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
@@ -414,6 +415,7 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
     _idleLock?.dispose();
     _updateController?.dispose();
     unawaited(_returningVisitorSubscription?.cancel());
+    unawaited(_analyticsPingsSubscription?.cancel());
     _tabCoordinator?.dispose();
     _kprpc?.dispose();
     _keeController.dispose();
@@ -428,6 +430,7 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
     super.didChangeAppLifecycleState(state);
     l.t('App State: $state');
     _idleLock?.onLifecycleChange(state);
+    _analyticsPings.onLifecycleChange(state);
     // The user may have just changed their subscription in the Chargebee portal. On the web, returning to the tab is
     // reported as a resume too.
     if (state == AppLifecycleState.resumed && accountManagementLauncher.portalRecentlyOpened) {
@@ -437,6 +440,8 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
 
   StreamSubscription? _receiveIntentSubscription;
   StreamSubscription<AccountState>? _returningVisitorSubscription;
+  final AnalyticsPingGate _analyticsPings = AnalyticsPingGate();
+  StreamSubscription<VaultState>? _analyticsPingsSubscription;
 
   void _initReceiveIntentSubscription() async {
     _receiveIntentSubscription = ri.ReceiveIntent.receivedIntentStream.listen(
@@ -534,6 +539,11 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
                   generatorProfilesCubit.vaultWriter = vaultCubit.storeGeneratorPresets;
                   // Locking leaves the account signed in, so the portal checks the vault itself
                   accountManagementLauncher.isVaultLocked = () => vaultCubit.isLocked;
+                  _analyticsPings.vaultOpen = vaultCubit.state is VaultLoaded;
+                  unawaited(_analyticsPingsSubscription?.cancel());
+                  _analyticsPingsSubscription = vaultCubit.stream.listen(
+                    (s) => _analyticsPings.vaultOpen = s is VaultLoaded,
+                  );
                   return vaultCubit;
                 },
               ),
