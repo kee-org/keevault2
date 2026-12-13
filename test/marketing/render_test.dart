@@ -1,4 +1,4 @@
-/// Marketing screenshots, rendered in-process (plan 3.4): one test per (scene, target). The app's own widgets are
+/// Marketing screenshots, rendered in-process (kee-marketing/MARKETING_SCREENSHOTS_PLAN.md, 3.4): one test per (scene, target). The app's own widgets are
 /// pumped with the marketing demo vault, the fonts and a fixed clock, and each capture is written as a PNG of the app
 /// to build/marketing/raw/kee-vault/`<target>`/`<scene>`.png. Framing and captions come later (the compositor).
 ///

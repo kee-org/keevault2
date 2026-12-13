@@ -29,7 +29,7 @@ bundle exec fastlane beta
 
 ## Updating screenshots
 
-The plan is `MARKETING_SCREENSHOTS_PLAN.md`. Store images are made in three steps, all run locally (no CI needed):
+The plan is `MARKETING_SCREENSHOTS_PLAN.md` in the private `kee-marketing` repository (next to this one). Store images are made in three steps, all run locally (no CI needed):
 
 1. **Raw captures** of the real UI, from the marketing demo vault (`kee-marketing/demo_data.json`, next to this repository,
    or `MARKETING_DEMO_DATA`):
@@ -64,6 +64,8 @@ systemd-run --user --scope -p MemoryMax=9G -p MemorySwapMax=0 --quiet \
   ~/Android/Sdk/emulator/emulator -avd kv_marketing_phone -no-window -no-audio -no-boot-anim -no-snapshot-save \
   -memory 2048 -gpu swiftshader_indirect &
 adb wait-for-device
+until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 3; done
+sleep 20  # System UI ignores the demo commands below if they come too soon after boot
 # Status bar as in the rendered images: 9:41, full battery and signal, no notifications
 adb shell settings put global sysui_demo_allowed 1
 adb shell am broadcast -a com.android.systemui.demo -e command enter

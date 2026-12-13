@@ -112,7 +112,7 @@ PlatformCapabilities _withoutBrowserContextMenu(PlatformCapabilities c) => Platf
 /// The family name the iOS font is registered under in the tests.
 const iosFontFamily = 'SanFrancisco';
 
-/// Every target, in the order they are rendered. The sizes are the store or window sizes listed in the plan (3.4).
+/// Every target, in the order they are rendered. The sizes are the store or window sizes listed in kee-marketing/MARKETING_SCREENSHOTS_PLAN.md (3.4).
 const marketingTargets = <MarketingTarget>[
   MarketingTarget(
     id: 'android_phone',
