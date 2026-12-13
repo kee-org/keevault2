@@ -5,38 +5,74 @@ import 'package:keevault/cubit/sort_cubit.dart';
 
 import '../generated/l10n.dart';
 
-class VaultSearchField extends StatelessWidget {
+/// The search field above the entry list. Its text is always the [FilterCubit]'s: the field is created again whenever
+/// the screen around it changes shape (the wide layout's filters pane shown or hidden, a resize across a layout
+/// breakpoint, a sync that asks for the password again), and an empty new field would leave the list filtered by text
+/// that is no longer shown. A reset of the filter (locking the vault) empties the field in the same way.
+class VaultSearchField extends StatefulWidget {
   const VaultSearchField({super.key, this.focusNode});
 
   /// Lets the wider layouts focus the field from a keyboard shortcut
   final FocusNode? focusNode;
 
   @override
+  State<VaultSearchField> createState() => _VaultSearchFieldState();
+}
+
+class _VaultSearchFieldState extends State<VaultSearchField> {
+  late final TextEditingController _controller;
+
+  static String _textOf(FilterState state) => state is FilterActive ? state.text : '';
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: _textOf(BlocProvider.of<FilterCubit>(context).state));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final str = S.of(context);
-    return TextField(
-      focusNode: focusNode,
-      maxLength: null,
-      minLines: 1,
-      maxLines: 1,
-      autocorrect: false,
-      autofillHints: null,
-      enableSuggestions: false,
-      expands: false,
-      textInputAction: TextInputAction.search,
-      decoration: InputDecoration(
-        suffixIcon: Icon(Icons.search, semanticLabel: 'search'),
-        isDense: true,
-        errorMaxLines: 0,
-        helperMaxLines: 0,
-        floatingLabelBehavior: FloatingLabelBehavior.never,
-        filled: true,
-        hintText: str.search,
-        hintMaxLines: 1,
-      ),
-      onChanged: (String value) {
-        BlocProvider.of<FilterCubit>(context).changeText(value);
+    return BlocListener<FilterCubit, FilterState>(
+      listenWhen: (previous, current) => _textOf(current) != _controller.text,
+      listener: (context, state) {
+        final text = _textOf(state);
+        _controller.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
       },
+      child: TextField(
+        controller: _controller,
+        focusNode: widget.focusNode,
+        maxLength: null,
+        minLines: 1,
+        maxLines: 1,
+        autocorrect: false,
+        autofillHints: null,
+        enableSuggestions: false,
+        expands: false,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          suffixIcon: Icon(Icons.search, semanticLabel: 'search'),
+          isDense: true,
+          errorMaxLines: 0,
+          helperMaxLines: 0,
+          floatingLabelBehavior: FloatingLabelBehavior.never,
+          filled: true,
+          hintText: str.search,
+          hintMaxLines: 1,
+        ),
+        onChanged: (String value) {
+          BlocProvider.of<FilterCubit>(context).changeText(value);
+        },
+      ),
     );
   }
 }
