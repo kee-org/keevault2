@@ -87,16 +87,31 @@ class _Server implements RemoteVaultRepository {
   Object? failUploadsWith;
   Object? failEtagChecksWith;
 
+  Completer<void>? holdEtagChecks;
+
+  /// Set once an upload has got as far as checking the server's version
+  bool etagCheckStarted = false;
+
   @override
   Future<String> latestEtag(User user) async {
+    etagCheckStarted = true;
+    final hold = holdEtagChecks;
+    if (hold != null) await hold.future;
     etagChecks++;
     final failure = failEtagChecksWith;
     if (failure != null) throw failure;
     return headEtag(etag);
   }
 
+  Completer<void>? holdDownloads;
+  Object? failDownloadsWith;
+
   @override
   Future<LockedVaultFile?> download(User user, Credentials? credentials, String? lastRemoteEtag) async {
+    final hold = holdDownloads;
+    if (hold != null) await hold.future;
+    final downloadFailure = failDownloadsWith;
+    if (downloadFailure != null) throw downloadFailure;
     etagChecks++;
     if (SyncRecord.sameEtag(headEtag(etag), lastRemoteEtag)) return null;
     downloads++;
@@ -517,6 +532,78 @@ void main() {
           .timeout(const Duration(seconds: 5));
       expect(result, 'inner ran');
       expect(queue.isBusy, isFalse);
+    });
+  });
+
+  group('an operation still running when the vault is locked does not change what is shown afterwards', () {
+    // A sync error after the lock used to replace the unlock screen with an error message (VaultError), and a refresh
+    // that finished after the vault had been locked and opened again replaced the newly opened vault with the one from
+    // before the lock, merged.
+    final lockedState = isA<VaultLocalFileCredentialsRequired>();
+
+    for (final failure in <String, Object>{
+      'network': KeeServiceTransportException(),
+      'unexpected': Exception('test'),
+      'subscription expired': KeeSubscriptionExpiredException(),
+    }.entries) {
+      test('a refresh whose download fails (${failure.key}) after the lock', () async {
+        server.failDownloadsWith = failure.value;
+        server.holdDownloads = Completer<void>();
+        final refreshing = cubit.refresh(user);
+        await pumpEventQueue();
+        expect(cubit.state, isA<VaultRefreshing>());
+
+        cubit.lock();
+        server.holdDownloads!.complete();
+        await refreshing;
+        expect(cubit.state, lockedState);
+      });
+
+      test('an upload whose version check fails (${failure.key}) after the lock', () async {
+        server.failEtagChecksWith = failure.value;
+        server.holdEtagChecks = Completer<void>();
+        _addEntry(file, 'added');
+        final saving = cubit.save(user);
+        while (!server.etagCheckStarted) {
+          await pumpEventQueue();
+        }
+
+        cubit.lock();
+        server.holdEtagChecks!.complete();
+        await saving;
+        expect(cubit.state, lockedState);
+        expect(uploadPending(), isTrue, reason: 'the saved change is uploaded after the vault is next opened');
+      });
+    }
+
+    test('a refresh that finishes after the vault has been locked and opened again', () async {
+      final other = await KdbxFormat(
+        null,
+        const _FakeArgon2(),
+      ).read(server.bytes, Credentials(ProtectedValue.fromString(_password)));
+      _addEntry(other, 'from another device');
+      server.bytes = await KdbxFormat(null, const _FakeArgon2()).save(other);
+      server.version++;
+      server.holdDownloads = Completer<void>();
+      final refreshing = cubit.refresh(user);
+      await pumpEventQueue();
+
+      cubit.lock();
+      final reopened = vaultFor(file, initialBytes);
+      cubit.setState(VaultLoaded(reopened));
+      server.holdDownloads!.complete();
+      await refreshing;
+      expect(cubit.state.runtimeType, VaultLoaded);
+      expect((cubit.state as VaultLoaded).vault, same(reopened));
+
+      // The next refresh, in the new session, brings in the change
+      await cubit.refresh(user);
+      expect(
+        await _titles(
+          await KdbxFormat(null, const _FakeArgon2()).save((cubit.state as VaultLoaded).vault.files.current),
+        ),
+        ['existing', 'from another device'],
+      );
     });
   });
 }
