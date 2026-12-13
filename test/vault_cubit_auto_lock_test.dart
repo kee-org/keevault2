@@ -14,6 +14,7 @@ import 'package:keevault/current_strings.dart';
 import 'package:keevault/kdf_cache.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/locked_vault_file.dart';
+import 'package:keevault/password_mismatch_recovery_situation.dart';
 import 'package:keevault/remote_vault_repository.dart';
 import 'package:keevault/storage/vault_storage.dart';
 import 'package:keevault/user_repository.dart';
@@ -221,6 +222,27 @@ void main() {
     cubit.setState(VaultSaving(vaultFor(file), true, false));
     expect(await cubit.autoLock(), isFalse);
     expect(cubit.state, isA<VaultSaving>());
+  });
+
+  test('a vault waiting for the password to refresh is locked rather than deferred', () async {
+    cubit.setState(
+      VaultRefreshCredentialsRequired(vaultFor(file), 'no message', false, PasswordMismatchRecoverySituation.none),
+    );
+    expect(await cubit.autoLock(), isTrue);
+    expect(cubit.state, isA<VaultLocalFileCredentialsRequired>());
+  });
+
+  test('a vault waiting for the password to upload saves new changes locally and locks', () async {
+    existing.setString(KdbxKeyCommon.TITLE, PlainValue('after'));
+    cubit.setState(
+      VaultUploadCredentialsRequired(vaultFor(file), true, false, false, PasswordMismatchRecoverySituation.none),
+    );
+    expect(await cubit.autoLock(), isTrue);
+    expect(cubit.state, isA<VaultLocalFileCredentialsRequired>());
+    final titles = (await savedFile()).body.rootGroup.entries.values.map(
+      (e) => e.getString(KdbxKeyCommon.TITLE)!.getText(),
+    );
+    expect(titles, ['after']);
   });
 
   test('when nothing is unlocked there is nothing to do', () async {

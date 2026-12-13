@@ -128,6 +128,64 @@ void main() {
     });
   });
 
+  group('time asleep', () {
+    // Platform timers stop while the computer sleeps, the wall clock does not. [sleep] moves only the wall clock.
+    late Duration slept;
+    late FakeAsync fake;
+    DateTime wallClock() => fake.getClock(DateTime(2026, 12, 12, 19)).now().add(slept);
+    void sleep(Duration d) => slept += d;
+
+    IdleLockController createWithWallClock() => controller = IdleLockController(
+      lock: () async {
+        lockCalls++;
+        return true;
+      },
+      settings: () => settings,
+      now: wallClock,
+    );
+
+    setUp(() => slept = Duration.zero);
+
+    test('time asleep counts as idle time and the lock follows soon after waking', () {
+      settings = const IdleLockSettings(idleTimeout: Duration(hours: 4), lockOnOsLock: true, lockOnHide: false);
+      fakeAsync((async) {
+        fake = async;
+        createWithWallClock().recordActivity();
+        async.elapse(const Duration(minutes: 20));
+        sleep(const Duration(hours: 13));
+        expect(lockCalls, 0);
+        async.elapse(const Duration(minutes: 1));
+        expect(lockCalls, 1);
+        async.elapse(const Duration(hours: 5));
+        expect(lockCalls, 1, reason: 'nothing more to lock until the user is active again');
+      });
+    });
+
+    test('resuming after the timeout has passed locks at once', () {
+      fakeAsync((async) {
+        fake = async;
+        createWithWallClock().recordActivity();
+        sleep(const Duration(hours: 1));
+        controller.onLifecycleChange(AppLifecycleState.resumed);
+        async.flushMicrotasks();
+        expect(lockCalls, 1);
+      });
+    });
+
+    test('resuming before the timeout does not restart the countdown', () {
+      fakeAsync((async) {
+        fake = async;
+        createWithWallClock().recordActivity();
+        sleep(const Duration(minutes: 10));
+        controller.onLifecycleChange(AppLifecycleState.resumed);
+        async.elapse(const Duration(minutes: 4, seconds: 59));
+        expect(lockCalls, 0);
+        async.elapse(const Duration(seconds: 2));
+        expect(lockCalls, 1);
+      });
+    });
+  });
+
   test('the OS locking triggers a lock immediately when enabled', () {
     fakeAsync((async) {
       create();

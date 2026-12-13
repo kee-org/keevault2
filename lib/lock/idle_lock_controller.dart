@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 
@@ -21,13 +23,20 @@ class IdleLockSettings {
 /// Locks the vault after a period without user input, and when the OS locks or the window is hidden, if the user wants
 /// that. It never decides how to lock: [lock] returns false when the vault could not be locked yet (for example
 /// because a save was in progress or failed) and the attempt is repeated.
+///
+/// Idle time is measured on the wall clock ([now]), not by how long a timer has run: platform timers do not advance
+/// while the computer is asleep, and a browser throttles them in a hidden tab, so a timer alone would keep a vault open
+/// for as long again after the computer wakes. The timer only wakes this up; [wallClockCheckInterval] checks again
+/// regularly so that time spent asleep is noticed soon after waking, even when no lifecycle change is reported.
 class IdleLockController {
   IdleLockController({
     required this.lock,
     required this.settings,
     Stream<void>? osLockSignal,
     this.retryDelay = const Duration(seconds: 10),
-  }) {
+    this.wallClockCheckInterval = const Duration(minutes: 1),
+    DateTime Function()? now,
+  }) : now = now ?? clock.now {
     _osLockSubscription = osLockSignal?.listen((_) {
       if (settings().lockOnOsLock) _lockNow('OS lock');
     });
@@ -36,8 +45,13 @@ class IdleLockController {
   final Future<bool> Function() lock;
   final IdleLockSettings Function() settings;
   final Duration retryDelay;
+  final Duration wallClockCheckInterval;
+  final DateTime Function() now;
 
+  /// When the user last did something. Null once the vault has been locked for being idle, until the next activity.
+  DateTime? _lastActivity;
   Timer? _timer;
+  Timer? _wallClockCheck;
   StreamSubscription<void>? _osLockSubscription;
   bool _locking = false;
   bool _disposed = false;
@@ -45,7 +59,8 @@ class IdleLockController {
   /// Call for every pointer or key event. Cheap enough to call very often.
   void recordActivity() {
     if (_disposed) return;
-    _arm(settings().idleTimeout);
+    _lastActivity = now();
+    _arm();
   }
 
   /// Call when the idle timeout setting changes
@@ -56,16 +71,39 @@ class IdleLockController {
     if ((state == AppLifecycleState.hidden || state == AppLifecycleState.paused) && settings().lockOnHide) {
       _lockNow('window hidden');
     } else if (state == AppLifecycleState.resumed) {
-      // Time spent hidden or asleep counts as idle time, which the platform timers may not have counted
-      recordActivity();
+      // Coming back is not activity in itself: time spent hidden or asleep counts as idle time, which the platform
+      // timers may not have counted
+      _check();
     }
   }
 
-  void _arm(Duration? timeout) {
+  void _arm() {
     _timer?.cancel();
     _timer = null;
-    if (timeout == null) return;
-    _timer = Timer(timeout, () => _lockNow('idle timeout'));
+    final timeout = settings().idleTimeout;
+    final last = _lastActivity;
+    if (timeout == null || last == null) {
+      _stopWallClockCheck();
+      return;
+    }
+    final remaining = timeout - now().difference(last);
+    if (remaining <= Duration.zero) {
+      _lockNow('idle timeout');
+      return;
+    }
+    _timer = Timer(remaining, _check);
+    _wallClockCheck ??= Timer.periodic(wallClockCheckInterval, (_) => _check());
+  }
+
+  /// Locks if the idle timeout has passed on the wall clock, otherwise waits for the rest of it
+  void _check() {
+    if (_disposed || _locking) return;
+    _arm();
+  }
+
+  void _stopWallClockCheck() {
+    _wallClockCheck?.cancel();
+    _wallClockCheck = null;
   }
 
   void _lockNow(String reason) {
@@ -73,6 +111,7 @@ class IdleLockController {
     _locking = true;
     _timer?.cancel();
     _timer = null;
+    _stopWallClockCheck();
     unawaited(_attemptLock(reason));
   }
 
@@ -80,7 +119,10 @@ class IdleLockController {
     try {
       l.d('Auto-lock triggered by $reason');
       final locked = await lock();
-      if (!locked && !_disposed) {
+      if (locked) {
+        // Nothing more to count until the user is active again
+        _lastActivity = null;
+      } else if (!_disposed) {
         l.i('Auto-lock deferred. Will try again in ${retryDelay.inSeconds} seconds.');
         _timer = Timer(retryDelay, () => _lockNow('retry'));
       }
@@ -95,6 +137,7 @@ class IdleLockController {
   void dispose() {
     _disposed = true;
     _timer?.cancel();
+    _stopWallClockCheck();
     unawaited(_osLockSubscription?.cancel());
   }
 }
