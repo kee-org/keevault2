@@ -10,7 +10,7 @@ import 'marketing_harness.dart';
 // Each patrolTest is one scene so that --record-video gives one clip per scene. Each one takes its screenshot with
 // $.takeNativeScreenshot(<scene id>), with no pauses. See RELEASE.md "Updating screenshots".
 //
-// Scene ids match the plan (MARKETING_SCREENSHOTS_PLAN.md, 3.1.3).
+// Scene ids match the plan (kee-marketing/MARKETING_SCREENSHOTS_PLAN.md, 3.1.3).
 
 void main() {
   patrolTest(
