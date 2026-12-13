@@ -379,6 +379,54 @@ abstract class S {
   /// **'Offer this entry for autofill in the Kee browser extension on desktop, and in apps and browsers on mobile'**
   String get showEntryInBrowsersAndApps;
 
+  /// No description provided for @browserExtensionBehaviour.
+  ///
+  /// In en, this message translates to:
+  /// **'Browser extension autofill and autosubmit'**
+  String get browserExtensionBehaviour;
+
+  /// No description provided for @overrideBehaviour.
+  ///
+  /// In en, this message translates to:
+  /// **'Override behaviour'**
+  String get overrideBehaviour;
+
+  /// No description provided for @behaviourDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get behaviourDefault;
+
+  /// No description provided for @behaviourAutofillAndAutosubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill and autosubmit'**
+  String get behaviourAutofillAndAutosubmit;
+
+  /// No description provided for @behaviourAutofillNeverAutosubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill but never autosubmit'**
+  String get behaviourAutofillNeverAutosubmit;
+
+  /// No description provided for @behaviourNeverAutosubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Never autosubmit'**
+  String get behaviourNeverAutosubmit;
+
+  /// No description provided for @behaviourNeverAutofill.
+  ///
+  /// In en, this message translates to:
+  /// **'Never autofill'**
+  String get behaviourNeverAutofill;
+
+  /// No description provided for @behaviourAlwaysAutofill.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill, with the usual autosubmit'**
+  String get behaviourAlwaysAutofill;
+
   /// No description provided for @minURLMatchAccuracyExactWarning.
   ///
   /// In en, this message translates to:
