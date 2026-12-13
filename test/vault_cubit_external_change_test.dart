@@ -194,7 +194,6 @@ void main() {
     'uploading after a save': (v) => VaultReconcilingUpload(v, true, true),
     'refreshing': (v) => VaultRefreshing(v),
     'merging from the remote vault': (v) => VaultUpdatingLocalFromRemote(v),
-    'refresh waiting for the password': (v) => VaultRefreshCredentialsRequired(v, 'why', false, _recovery),
     'changing the password': (v) => VaultChangingPassword(v, null),
   }.entries) {
     test('a busy vault (${busy.key}) refuses the change without running it', () async {
@@ -207,6 +206,21 @@ void main() {
       );
       expect(ran, isFalse);
       expect(cubit.isBusyForExternalChange, isTrue);
+    });
+  }
+
+  for (final waiting in <String, VaultState Function(LocalVaultFile v)>{
+    'refresh': (v) => VaultRefreshCredentialsRequired(v, 'why', false, _recovery),
+    'upload': (v) => VaultUploadCredentialsRequired(v, false, _recovery),
+  }.entries) {
+    test('a vault whose ${waiting.key} waits for the password takes the change and saves it here', () async {
+      cubit.setState(waiting.value(vaultFor(file)));
+      expect(cubit.isBusyForExternalChange, isFalse);
+      await cubit.applyExternalChange<void>(
+        (f) => f.body.rootGroup.entries.values.single.setString(KdbxKeyCommon.TITLE, PlainValue('while waiting')),
+      );
+      expect(file.isDirty, isFalse);
+      expect(storage.files, isNotEmpty);
     });
   }
 
@@ -226,15 +240,19 @@ void main() {
   });
 
   group('isBusyState', () {
-    test('the busy states are saving, refreshing, a password refresh and a password change', () {
+    test('the busy states are saving, refreshing and a password change', () {
       final v = vaultFor(file);
       expect(VaultCubit.isBusyState(VaultSaving(v, true, false)), isTrue);
       expect(VaultCubit.isBusyState(VaultReconcilingUpload(v, true, true)), isTrue);
-      expect(VaultCubit.isBusyState(VaultUploadCredentialsRequired(v, true, true, false, _recovery)), isTrue);
       expect(VaultCubit.isBusyState(VaultRefreshing(v)), isTrue);
       expect(VaultCubit.isBusyState(VaultUpdatingLocalFromAutofill(v)), isTrue);
-      expect(VaultCubit.isBusyState(VaultRefreshCredentialsRequired(v, 'x', false, _recovery)), isTrue);
       expect(VaultCubit.isBusyState(VaultChangingPassword(v, null)), isTrue);
+    });
+
+    test('waiting for the password to synchronise is not busy: the vault is used as usual meanwhile', () {
+      final v = vaultFor(file);
+      expect(VaultCubit.isBusyState(VaultUploadCredentialsRequired(v, false, _recovery)), isFalse);
+      expect(VaultCubit.isBusyState(VaultRefreshCredentialsRequired(v, 'x', false, _recovery)), isFalse);
     });
 
     test('the idle states are a loaded vault, one with an error message, and the states where nothing is open', () {

@@ -368,7 +368,8 @@ class SEn extends S {
   String get vaultStatusUnknownState => 'Unknown state';
 
   @override
-  String get vaultStatusDescPasswordChanged => 'Your password has changed';
+  String get vaultStatusDescSyncPasswordNeeded =>
+      'Kee Vault needs your password again before it can synchronise with your other devices. Changes are kept on this device until then.';
 
   @override
   String get vaultStatusDescMerging => 'Merging your changes from your other devices';
@@ -399,8 +400,24 @@ class SEn extends S {
       'Your changes are saved on this device but could not be uploaded. Kee Vault will try again automatically, or you can try now.';
 
   @override
-  String get vaultSyncNeedsPasswordSaveFirst =>
-      'Kee Vault needs your password again before it can synchronise, perhaps because it was changed on another device. Save your changes and you will then be asked for it.';
+  String get syncPasswordBanner =>
+      'Kee Vault needs your password again to synchronise with your other devices. You can keep using your vault: changes are kept on this device until then.';
+
+  @override
+  String get syncPasswordBannerAction => 'Enter password';
+
+  @override
+  String get syncPasswordDialogExplanation =>
+      'Your session has expired or your password was changed on another device. Enter your current Kee Vault password to synchronise.';
+
+  @override
+  String get syncPasswordNotAccepted => 'That password was not accepted. Check it and try again.';
+
+  @override
+  String get syncPasswordSubmit => 'Synchronise';
+
+  @override
+  String get reenterYourPassword => 'Please re-enter your password';
 
   @override
   String get vaultStatusDescLoaded => 'Your Vault is loaded and ready for use.';
@@ -422,9 +439,6 @@ class SEn extends S {
 
   @override
   String get notSignedIn => 'Not signed in';
-
-  @override
-  String get reenterYourPassword => 'Please re-enter your password';
 
   @override
   String get filterTooltipClosed => 'Reveal search options and other filters';

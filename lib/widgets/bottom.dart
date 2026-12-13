@@ -449,7 +449,7 @@ class VaultStatusIconWidget extends StatelessWidget {
   }
 
   Icon? _buildIcon(VaultState state, S str) {
-    if (state is VaultUploadCredentialsRequired) {
+    if (state is VaultSyncCredentialsRequired) {
       return Icon(Icons.error);
     } else if (state is VaultSaving) {
       return null;
@@ -468,7 +468,7 @@ class VaultStatusIconWidget extends StatelessWidget {
   }
 
   Text _buildTitle(VaultState state, S str) {
-    if (state is VaultUploadCredentialsRequired) {
+    if (state is VaultSyncCredentialsRequired) {
       return Text(str.vaultStatusActionNeeded);
     } else if (state is VaultSaving && state.remotely) {
       return Text(str.vaultStatusUploading);
@@ -488,8 +488,8 @@ class VaultStatusIconWidget extends StatelessWidget {
   }
 
   String _buildDescription(VaultState state, S str) {
-    if (state is VaultUploadCredentialsRequired) {
-      return str.vaultStatusDescPasswordChanged;
+    if (state is VaultSyncCredentialsRequired) {
+      return str.vaultStatusDescSyncPasswordNeeded;
     } else if (state is VaultBackgroundError) {
       return state.message;
     } else if (state is VaultLoaded) {

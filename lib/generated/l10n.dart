@@ -745,11 +745,11 @@ abstract class S {
   /// **'Unknown state'**
   String get vaultStatusUnknownState;
 
-  /// No description provided for @vaultStatusDescPasswordChanged.
+  /// No description provided for @vaultStatusDescSyncPasswordNeeded.
   ///
   /// In en, this message translates to:
-  /// **'Your password has changed'**
-  String get vaultStatusDescPasswordChanged;
+  /// **'Kee Vault needs your password again before it can synchronise with your other devices. Changes are kept on this device until then.'**
+  String get vaultStatusDescSyncPasswordNeeded;
 
   /// No description provided for @vaultStatusDescMerging.
   ///
@@ -799,11 +799,41 @@ abstract class S {
   /// **'Your changes are saved on this device but could not be uploaded. Kee Vault will try again automatically, or you can try now.'**
   String get vaultUploadFailed;
 
-  /// No description provided for @vaultSyncNeedsPasswordSaveFirst.
+  /// No description provided for @syncPasswordBanner.
   ///
   /// In en, this message translates to:
-  /// **'Kee Vault needs your password again before it can synchronise, perhaps because it was changed on another device. Save your changes and you will then be asked for it.'**
-  String get vaultSyncNeedsPasswordSaveFirst;
+  /// **'Kee Vault needs your password again to synchronise with your other devices. You can keep using your vault: changes are kept on this device until then.'**
+  String get syncPasswordBanner;
+
+  /// No description provided for @syncPasswordBannerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter password'**
+  String get syncPasswordBannerAction;
+
+  /// No description provided for @syncPasswordDialogExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired or your password was changed on another device. Enter your current Kee Vault password to synchronise.'**
+  String get syncPasswordDialogExplanation;
+
+  /// No description provided for @syncPasswordNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'That password was not accepted. Check it and try again.'**
+  String get syncPasswordNotAccepted;
+
+  /// No description provided for @syncPasswordSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronise'**
+  String get syncPasswordSubmit;
+
+  /// No description provided for @reenterYourPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please re-enter your password'**
+  String get reenterYourPassword;
 
   /// No description provided for @vaultStatusDescLoaded.
   ///
@@ -840,12 +870,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Not signed in'**
   String get notSignedIn;
-
-  /// No description provided for @reenterYourPassword.
-  ///
-  /// In en, this message translates to:
-  /// **'Please re-enter your password'**
-  String get reenterYourPassword;
 
   /// No description provided for @filterTooltipClosed.
   ///

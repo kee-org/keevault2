@@ -32,11 +32,21 @@ class VaultUpdatingLocalFromAutofill extends VaultRefreshing {
   const VaultUpdatingLocalFromAutofill(super.vault);
 }
 
-class VaultRefreshCredentialsRequired extends VaultLoaded {
-  final String reason;
+/// Synchronising with the Kee Vault service needs the user's password again: the session expired, or the password was
+/// changed on another device. The vault stays open and can be used and changed as usual: changes are saved on this
+/// device and marked for upload. A banner offers to enter the password (SyncCredentialsBanner), and the vault locks
+/// when it is idle as at any other time.
+sealed class VaultSyncCredentialsRequired extends VaultLoaded {
   final bool causedByInteraction;
   final PasswordMismatchRecoverySituation recovery;
-  const VaultRefreshCredentialsRequired(super.vault, this.reason, this.causedByInteraction, this.recovery);
+  const VaultSyncCredentialsRequired(super.vault, this.causedByInteraction, this.recovery);
+}
+
+/// A refresh (fetching changes from the server) needs the password
+class VaultRefreshCredentialsRequired extends VaultSyncCredentialsRequired {
+  final String reason;
+  const VaultRefreshCredentialsRequired(LocalVaultFile vault, this.reason, bool causedByInteraction, PasswordMismatchRecoverySituation recovery)
+    : super(vault, causedByInteraction, recovery);
 }
 
 class VaultCreating extends VaultState {
@@ -112,16 +122,9 @@ class VaultReconcilingUpload extends VaultSaving {
   const VaultReconcilingUpload(super.vault, super.locally, super.remotely);
 }
 
-class VaultUploadCredentialsRequired extends VaultReconcilingUpload {
-  final bool causedByInteraction;
-  final PasswordMismatchRecoverySituation recovery;
-  const VaultUploadCredentialsRequired(
-    super.vault,
-    super.locally,
-    super.remotely,
-    this.causedByInteraction,
-    this.recovery,
-  );
+/// An upload needs the password. What is to be uploaded has been saved on this device and marked for upload.
+class VaultUploadCredentialsRequired extends VaultSyncCredentialsRequired {
+  const VaultUploadCredentialsRequired(super.vault, super.causedByInteraction, super.recovery);
 }
 
 class VaultChangingPassword extends VaultLoaded {

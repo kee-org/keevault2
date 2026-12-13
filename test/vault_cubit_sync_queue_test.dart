@@ -14,9 +14,11 @@ import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/cubit/vault_sync_queue.dart';
 import 'package:keevault/current_strings.dart';
+import 'package:keevault/extension_methods.dart';
 import 'package:keevault/kdf/argon2_factory.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/locked_vault_file.dart';
+import 'package:keevault/password_mismatch_recovery_situation.dart';
 import 'package:keevault/remote_vault_repository.dart';
 import 'package:keevault/storage/vault_storage.dart';
 import 'package:keevault/sync_record.dart';
@@ -25,6 +27,7 @@ import 'package:keevault/vault_backend/exceptions.dart';
 import 'package:keevault/vault_backend/user.dart';
 import 'package:keevault/vault_file.dart';
 import 'package:keevault/vault_work/vault_work.dart';
+import 'package:keevault/widgets/sync_credentials_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Save, upload, refresh and the merges run one at a time (VaultSyncQueue). Before that, the one-minute refresh could
@@ -458,7 +461,7 @@ void main() {
     expect(await _titles(server.uploads.single), ['existing', 'from another device']);
   });
 
-  test('an upload that needs the password asks for it even when an unchanged entry is open (wide layout)', () async {
+  test('an upload that needs the password asks for it without closing the open entry', () async {
     entryCubit.startEditing(file.body.rootGroup.entries.values.single);
     _addEntry(file, 'added');
     server.failEtagChecksWith = KeeLoginRequiredException();
@@ -466,7 +469,7 @@ void main() {
     await cubit.save(user);
 
     expect(cubit.state, isA<VaultUploadCredentialsRequired>());
-    expect(entryCubit.state, isA<EntryInitial>(), reason: 'the unchanged entry is closed for the prompt');
+    expect(entryCubit.state, isA<EntryLoaded>(), reason: 'the vault stays usable while it waits for the password');
     expect(uploadPending(), isTrue);
 
     // A save while the prompt waits (the browser extension, say) is stored here and the prompt stays
@@ -604,6 +607,128 @@ void main() {
         ),
         ['existing', 'from another device'],
       );
+    });
+  });
+
+  group('saving while synchronising waits for the password', () {
+    const newPassword = 'changed elsewhere';
+
+    Future<List<String>> titlesWith(Uint8List bytes, String password) async {
+      final file = await KdbxFormat(
+        null,
+        const _FakeArgon2(),
+      ).read(bytes, Credentials(ProtectedValue.fromString(password)));
+      return file.body.rootGroup.getAllEntries().values.map((e) => e.getString(KdbxKeyCommon.TITLE)!.getText()).toList()
+        ..sort();
+    }
+
+    /// Another device adds an entry and changes the vault's password, and uploads it
+    Future<void> changePasswordOnServer() async {
+      final format = KdbxFormat(null, const _FakeArgon2());
+      final other = await format.read(server.bytes, Credentials(ProtectedValue.fromString(_password)));
+      // As the app does with what it opens: a new password needs KDBX 4's key derivation parameters
+      other.ensureLatestVersion();
+      _addEntry(other, 'from another device');
+      other.changeCredentials(Credentials(ProtectedValue.fromString(newPassword)));
+      // Later than anything here, whichever second the test runs in (KDBX keeps whole seconds)
+      other.body.meta.masterKeyChanged.set(DateTime.now().toUtc().add(const Duration(minutes: 1)));
+      server.bytes = await format.save(other);
+      server.version++;
+    }
+
+    VaultRefreshCredentialsRequired waitingForRefresh(PasswordMismatchRecoverySituation recovery) =>
+        VaultRefreshCredentialsRequired((cubit.state as VaultLoaded).vault, 'no message', false, recovery);
+
+    test(
+      'a refresh waiting for the new password of the server copy: saves here, tries no upload, keeps asking',
+      () async {
+        await changePasswordOnServer();
+        cubit.setState(waitingForRefresh(PasswordMismatchRecoverySituation.remoteFileDiffers));
+        _addEntry(file, 'while waiting');
+        final checksBefore = server.etagChecks;
+
+        await cubit.save(user);
+
+        expect(cubit.state, isA<VaultRefreshCredentialsRequired>());
+        expect(
+          (cubit.state as VaultRefreshCredentialsRequired).recovery,
+          PasswordMismatchRecoverySituation.remoteFileDiffers,
+        );
+        expect(server.etagChecks, checksBefore, reason: 'nothing is asked of the server');
+        expect(server.uploads, isEmpty);
+        expect(uploadPending(), isTrue);
+        expect(await _titles(storage.files['user-1/current.kdbx']!.bytes), ['existing', 'while waiting']);
+      },
+    );
+
+    test('then the new password merges, adopts that password and uploads everything', () async {
+      await changePasswordOnServer();
+      cubit.setState(waitingForRefresh(PasswordMismatchRecoverySituation.remoteFileDiffers));
+      _addEntry(file, 'while waiting');
+      await cubit.save(user);
+
+      expect(await submitSyncPassword(cubit, user, newPassword), isTrue);
+
+      expect(cubit.state.runtimeType, VaultLoaded);
+      expect(uploadPending(), isFalse);
+      expect(await titlesWith(server.uploads.single, newPassword), [
+        'existing',
+        'from another device',
+        'while waiting',
+      ], reason: 'uploaded with the new password, not the old one');
+    });
+
+    test('a wrong password asks again rather than showing an error, and the right one still works', () async {
+      await changePasswordOnServer();
+      cubit.setState(waitingForRefresh(PasswordMismatchRecoverySituation.remoteFileDiffers));
+      _addEntry(file, 'while waiting');
+      await cubit.save(user);
+
+      expect(await submitSyncPassword(cubit, user, 'wrong'), isFalse);
+      expect(cubit.state, isA<VaultUploadCredentialsRequired>());
+      expect(
+        (cubit.state as VaultUploadCredentialsRequired).recovery,
+        PasswordMismatchRecoverySituation.remoteFileDiffers,
+      );
+      expect(server.uploads, isEmpty);
+      expect(uploadPending(), isTrue);
+
+      expect(await submitSyncPassword(cubit, user, newPassword), isTrue);
+      expect(await titlesWith(server.uploads.single, newPassword), [
+        'existing',
+        'from another device',
+        'while waiting',
+      ]);
+    });
+
+    test('an ordinary upload that meets a server copy with a new password asks for it', () async {
+      await changePasswordOnServer();
+      _addEntry(file, 'added');
+
+      await cubit.save(user);
+
+      expect(cubit.state, isA<VaultUploadCredentialsRequired>(), reason: 'not an error that says to restart');
+      expect(
+        (cubit.state as VaultUploadCredentialsRequired).recovery,
+        PasswordMismatchRecoverySituation.remoteFileDiffers,
+      );
+      expect(uploadPending(), isTrue);
+
+      expect(await submitSyncPassword(cubit, user, newPassword), isTrue);
+      expect(await titlesWith(server.uploads.single, newPassword), ['added', 'existing', 'from another device']);
+    });
+
+    test('a refresh waiting for the account password: saves here and tries no upload', () async {
+      server.failEtagChecksWith = KeeLoginRequiredException();
+      cubit.setState(waitingForRefresh(PasswordMismatchRecoverySituation.remoteUserDiffers));
+      _addEntry(file, 'while waiting');
+
+      await cubit.save(user);
+
+      expect(cubit.state, isA<VaultRefreshCredentialsRequired>());
+      expect(server.etagChecks, 0);
+      expect(uploadPending(), isTrue);
+      expect(await _titles(storage.files['user-1/current.kdbx']!.bytes), ['existing', 'while waiting']);
     });
   });
 }
