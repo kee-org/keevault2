@@ -83,6 +83,9 @@ class PlatformCapabilities {
   /// the vault and its settings), including changes that it never uploaded (web only).
   final bool supportsKv1DataRecovery;
 
+  /// The Kee browser extension can connect to this app (by either transport)
+  bool get supportsKeeBrowserExtension => supportsKeeEventBridge || supportsKeeWebSocketServer;
+
   /// Allows tests to substitute the capabilities for another platform. Restore the previous value afterwards.
   static PlatformCapabilities current = PlatformCapabilities.detect();
 

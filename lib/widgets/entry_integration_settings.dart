@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kdbx/kdbx.dart';
+import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/widgets/editable_list.dart';
 
@@ -72,6 +73,18 @@ class _IntegrationSettingsWidgetState extends State<IntegrationSettingsWidget> {
                           ),
                         ],
                       ),
+                      if (PlatformCapabilities.current.supportsKeeBrowserExtension) ...[
+                        Divider(indent: 16, endIndent: 16),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: BrowserBehaviourWidget(
+                                behaviour: entry.browserSettings.behaviour ?? BrowserAutoFillBehaviour.Default,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                       Divider(indent: 16, endIndent: 16),
                       Row(
                         children: <Widget>[
@@ -152,6 +165,50 @@ class _IntegrationSettingsWidgetState extends State<IntegrationSettingsWidget> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Labels for the Kee browser extension's autofill and autosubmit behaviours of an entry, in display order.
+List<(BrowserAutoFillBehaviour, String)> browserBehaviourLabels(S str) => [
+  (BrowserAutoFillBehaviour.Default, str.behaviourDefault),
+  (BrowserAutoFillBehaviour.AlwaysAutoFillAlwaysAutoSubmit, str.behaviourAutofillAndAutosubmit),
+  (BrowserAutoFillBehaviour.AlwaysAutoFill, str.behaviourAlwaysAutofill),
+  (BrowserAutoFillBehaviour.AlwaysAutoFillNeverAutoSubmit, str.behaviourAutofillNeverAutosubmit),
+  (BrowserAutoFillBehaviour.NeverAutoSubmit, str.behaviourNeverAutosubmit),
+  (BrowserAutoFillBehaviour.NeverAutoFillNeverAutoSubmit, str.behaviourNeverAutofill),
+];
+
+class BrowserBehaviourWidget extends StatelessWidget {
+  final BrowserAutoFillBehaviour behaviour;
+  const BrowserBehaviourWidget({super.key, required this.behaviour});
+
+  @override
+  Widget build(BuildContext context) {
+    final str = S.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(str.browserExtensionBehaviour, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 12),
+        DropdownMenu<BrowserAutoFillBehaviour>(
+          // Keyed by the value so that an outside change (such as discarding edits) shows up.
+          key: ValueKey(behaviour),
+          label: Text(str.overrideBehaviour),
+          initialSelection: behaviour,
+          requestFocusOnTap: false,
+          dropdownMenuEntries: [
+            for (final (value, label) in browserBehaviourLabels(str)) DropdownMenuEntry(value: value, label: label),
+          ],
+          onSelected: (value) {
+            if (value == null || value == behaviour) return;
+            final cubit = BlocProvider.of<EntryCubit>(context);
+            final entry = (cubit.state as EntryLoaded).entry;
+            cubit.update(browserSettings: entry.browserSettings.copyWith(behaviour: value));
+          },
+        ),
+      ],
     );
   }
 }

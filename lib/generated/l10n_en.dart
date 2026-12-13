@@ -167,6 +167,30 @@ class SEn extends S {
       'Offer this entry for autofill in the Kee browser extension on desktop, and in apps and browsers on mobile';
 
   @override
+  String get browserExtensionBehaviour => 'Browser extension autofill and autosubmit';
+
+  @override
+  String get overrideBehaviour => 'Override behaviour';
+
+  @override
+  String get behaviourDefault => 'No';
+
+  @override
+  String get behaviourAutofillAndAutosubmit => 'Autofill and autosubmit';
+
+  @override
+  String get behaviourAutofillNeverAutosubmit => 'Autofill but never autosubmit';
+
+  @override
+  String get behaviourNeverAutosubmit => 'Never autosubmit';
+
+  @override
+  String get behaviourNeverAutofill => 'Never autofill';
+
+  @override
+  String get behaviourAlwaysAutofill => 'Autofill, with the usual autosubmit';
+
+  @override
   String get minURLMatchAccuracyExactWarning =>
       'If you select Exact (for use on desktop web browsers) we\'ll use Hostname matching on mobile instead because Android and iOS do not permit Exact matching.';
 

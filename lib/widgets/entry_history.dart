@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:jiffy/jiffy.dart';
 import 'package:kdbx/kdbx.dart' hide FieldType;
+import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/extension_methods.dart';
 import 'package:keevault/model/entry.dart';
@@ -17,6 +18,7 @@ import '../generated/l10n.dart';
 import 'coloured_safe_area_widget.dart';
 import 'dialog_utils.dart';
 import 'entry.dart';
+import 'entry_integration_settings.dart';
 import 'field_actions_menu.dart';
 
 class EntryHistoryWidget extends StatelessWidget {
@@ -475,6 +477,15 @@ class _IntegrationSettingsHistoryWidgetState extends State<IntegrationSettingsHi
                       ),
                     ],
                   ),
+                  if (PlatformCapabilities.current.supportsKeeBrowserExtension) ...[
+                    Divider(indent: 16, endIndent: 16),
+                    Row(
+                      children: <Widget>[
+                        Expanded(child: Text(str.browserExtensionBehaviour)),
+                        Text(_behaviourLabel(str, widget.entry.browserSettings.behaviour)),
+                      ],
+                    ),
+                  ],
                   Divider(indent: 16, endIndent: 16),
                   Column(
                     children: widget.entry.androidPackageNames
@@ -489,4 +500,9 @@ class _IntegrationSettingsHistoryWidgetState extends State<IntegrationSettingsHi
       ),
     );
   }
+}
+
+String _behaviourLabel(S str, BrowserAutoFillBehaviour? behaviour) {
+  final current = behaviour ?? BrowserAutoFillBehaviour.Default;
+  return browserBehaviourLabels(str).firstWhere((l) => l.$1 == current).$2;
 }
