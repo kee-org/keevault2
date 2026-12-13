@@ -224,7 +224,7 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
         return BlocBuilder<AutofillCubit, AutofillState>(
           builder: (context, autofillState) {
             return ColouredSafeArea(
-              child: SettingsScreen(
+              child: _SettingsScreen(
                 title: str.settings,
                 children: [
                   // Not an app setting: these are stored inside the vault itself, so only offered while one is open
@@ -753,6 +753,46 @@ class _DropdownSettingTile<T> extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The same as the settings package's `SettingsScreen` (with `Settings.platform` set) except that its [Scaffold] is not
+/// [Scaffold.primary]. That only stops it handling iOS status bar taps: the package builds it under a theme whose
+/// platform is Android, where a primary Scaffold registers for status bar taps but does not build the widget that
+/// handling needs, so every tap failed an assertion in debug builds (and did nothing in release builds). Its app bar
+/// is a sliver in the body, so the other effect of [Scaffold.primary] (the top padding of [Scaffold.appBar]) has
+/// nothing to apply to.
+class _SettingsScreen extends StatelessWidget {
+  const _SettingsScreen({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final platform = Settings.platform;
+    return Theme(
+      data: platform == null ? theme : theme.copyWith(platform: platform),
+      child: Builder(
+        builder: (context) => Scaffold(
+          primary: false,
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar.large(title: Text(title)),
+              SliverSafeArea(
+                top: false,
+                sliver: SliverPadding(
+                  padding: const EdgeInsets.only(top: 8, bottom: 24),
+                  sliver: SliverList.list(children: children),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
