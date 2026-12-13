@@ -78,6 +78,40 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   /// Save, upload, refresh and the merges run one at a time (see [VaultSyncQueue])
   final VaultSyncQueue _sync = VaultSyncQueue();
 
+  /// Counts the times the open vault has been closed (locked, signed out or removed). Each operation run in turn
+  /// remembers the session it started in (see [_runInSession]), so that one that is still running when the vault is
+  /// closed cannot change what the user sees afterwards: a sync error would otherwise replace the unlock screen.
+  int _session = 0;
+  static final Object _sessionZoneKey = Object();
+
+  void _endSession() => _session++;
+
+  /// Whether the caller runs inside an operation that started before the vault was last closed
+  bool get _inEndedSession {
+    final started = Zone.current[_sessionZoneKey];
+    return started != null && started != _session;
+  }
+
+  /// Whether the vault has been closed since the operation that calls this started, even if it has been opened again
+  bool get _closedSinceStarted => state is! VaultLoaded || _inEndedSession;
+
+  /// [VaultSyncQueue.run], in the session that is current when [task] starts. One run from inside another operation is
+  /// part of that one, so it stays in the session that operation started in.
+  Future<T> _runInSession<T>(String name, Future<T> Function() task) {
+    if (_sync.isInsideActiveTask) return _sync.run(name, task);
+    return _sync.run(name, () => runZoned(task, zoneValues: {_sessionZoneKey: _session}));
+  }
+
+  /// Ignores the states that an operation reports after the vault it worked on was closed (see [_session])
+  @override
+  void emit(VaultState state) {
+    if (_inEndedSession) {
+      l.w('Ignored ${state.runtimeType} from an operation that started before the vault was closed');
+      return;
+    }
+    super.emit(state);
+  }
+
   /// Whether a save, upload, refresh or merge is running or waiting to run
   bool get isSyncing => _sync.isBusy;
 
@@ -91,7 +125,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   /// afterwards: an unexpected error is shown as a [VaultBackgroundError] that offers to retry, and is passed on only
   /// when [rethrowErrors] is true (a save, whose callers need to know that it failed).
   Future<void> _runSync(String name, Future<void> Function() task, {bool rethrowErrors = false}) {
-    return _sync.run(name, () async {
+    return _runInSession(name, () async {
       try {
         await task();
       } on KeeLoginFailedMITMException {
@@ -1042,13 +1076,20 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           );
         }
 
-        await SyncRecord.remember(prefs, user, etag: file.etag, versionId: file.versionId, bytes: lockedFile.kdbxBytes);
-        if (state is! VaultLoaded) {
+        // The server's version is only recorded as synchronised once it has been merged into the vault that is open.
+        // Recorded and then dropped because the vault was closed meanwhile, the next refresh would take it for the
+        // version already here and the change would be missing until the server copy changed again.
+        if (_closedSinceStarted) {
           l.w('Refresh stopped because the vault was locked while the update was being downloaded');
           return;
         }
         emit(VaultUpdatingLocalFromRemote(updatedLocalFile ?? s.vault));
         final newFile = await update(user, updatedLocalFile ?? s.vault, file);
+        if (_closedSinceStarted) {
+          l.w('Refresh stopped because the vault was locked while the update was being merged');
+          return;
+        }
+        await SyncRecord.remember(prefs, user, etag: file.etag, versionId: file.versionId, bytes: lockedFile.kdbxBytes);
         if (newFile != null) {
           await emitVaultLoaded(newFile, user, immediateRemoteRefresh: false, safe: true);
         }
@@ -1365,7 +1406,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       return Kv1MergeResult.incompatible;
     }
 
-    return _sync.run('Kee Vault 1 merge', () async {
+    return _runInSession('Kee Vault 1 merge', () async {
       // Something else may have run between the checks above and our turn
       if (!identical(currentVaultFile, vault) || isBusyState(state)) return Kv1MergeResult.busy;
       try {
@@ -1489,6 +1530,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   bool get isLocked => isLockedState(state);
 
   void lock() async {
+    _endSession();
     unawaited(KeeClipboard.clearIfOurs());
     _qu.lock();
     _persistentQueueAfAssociations = null;
@@ -1497,6 +1539,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   }
 
   void signout() async {
+    _endSession();
     unawaited(KeeClipboard.clearIfOurs());
     _qu.lock();
     _persistentQueueAfAssociations = null;
@@ -1507,6 +1550,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   Future<void> removeVault(User user) async {
     l.d("removing user's local vault");
     await _localVaultRepo.remove(user);
+    _endSession();
     _qu.lock();
     _persistentQueueAfAssociations = null;
     autoFillMergeAttemptDue = true;
@@ -1600,7 +1644,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     //   });
     // }
 
-    if (state is! VaultLoaded) {
+    if (_closedSinceStarted) {
       // Locked or signed out while saving. What was saved is uploaded by the next refresh after the vault is opened.
       l.i('The vault was closed while it was being saved, so it will be uploaded next time');
       if (user != null) await _markUploadPending(user);
@@ -1968,7 +2012,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         emitError(message, toast: true);
         return;
       }
-      if (state is! VaultLoaded) {
+      if (_closedSinceStarted) {
         l.w(
           'Upload aborted because Vault is no longer loaded. User forcibly locked while waiting on network activity?',
         );
@@ -2019,7 +2063,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           emitError(message, toast: true);
           return;
         }
-        if (state is! VaultLoaded) {
+        if (_closedSinceStarted) {
           l.w(
             'Upload aborted because Vault is no longer loaded. User forcibly locked while waiting on network activity?',
           );
@@ -2065,7 +2109,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
             emitError(message, toast: true);
             return;
           }
-          if (state is! VaultLoaded) {
+          if (_closedSinceStarted) {
             l.w(
               'Upload aborted because Vault is no longer loaded. User forcibly locked while waiting on unlock activity?',
             );
@@ -2085,7 +2129,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
             emitError(message, toast: true);
             return;
           }
-          if (state is! VaultLoaded) {
+          if (_closedSinceStarted) {
             l.w(
               'Upload aborted because Vault is no longer loaded. User forcibly locked while waiting on merge activity?',
             );
@@ -2323,7 +2367,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   /// Waits for any sync operation (which would otherwise be cut short by the import's states) and imports into the
   /// vault that is open by then, which is [destination] unless an operation has replaced it meanwhile.
   Future<void> importExternal(LocalVaultFile destination, KdbxFile built, {required String groupName}) {
-    return _sync.run('import', () async {
+    return _runInSession('import', () async {
       final target = currentVaultFile ?? destination;
       emit(VaultImporting());
       try {

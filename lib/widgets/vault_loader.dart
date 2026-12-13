@@ -194,8 +194,11 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
           );
           await interactionContext.databaseOpened();
           // context my have become detached from widget tree by this point
-          // but router requires we have it so have to use this hack
-          await AppConfig.router.navigateTo(AppConfig.navigatorKey.currentContext!, Routes.vault, replace: true);
+          // but router requires we have it so have to use this hack.
+          // The vault replaces every page, not only the top one: a page opened over this one while the vault was
+          // opening (from the menu, or the create account page) would otherwise be replaced instead, leaving this
+          // screen under the vault, where going back finds it showing a spinner for good.
+          await AppConfig.router.navigateTo(AppConfig.navigatorKey.currentContext!, Routes.vault, clearStack: true);
         }
       },
     );

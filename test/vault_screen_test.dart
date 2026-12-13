@@ -1,5 +1,10 @@
-// The vault search field always shows the text that filters the entry list. The field is created again whenever the
-// screen around it changes shape, and the filter text lives in FilterCubit, above every page.
+// The vault screen as the app routes to it from the unlock screen:
+// - its search field always shows the text that filters the entry list. The field is created again whenever the
+//   screen around it changes shape, and the filter text lives in FilterCubit, above every page.
+// - opening the vault replaces every page, so that the unlock screen is never left under it (going back to it would
+//   show a spinner for good, with the vault open).
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
@@ -36,6 +41,7 @@ import 'package:keevault/web/kv1_data.dart';
 import 'package:keevault/web/kv1_recovery.dart';
 import 'package:keevault/web/kv1_welcome.dart';
 import 'package:keevault/widgets/in_app_messenger.dart';
+import 'package:keevault/widgets/loading_spinner.dart';
 import 'package:keevault/widgets/vault_loader.dart';
 import 'package:fluro/fluro.dart';
 import 'package:keevault/config/route_handlers.dart';
@@ -284,4 +290,35 @@ void main() {
     await tester.pumpAndSettle();
     expectSearch(tester, '');
   });
+
+  for (final width in [400.0, 1400.0]) {
+    testWidgets('a page open over the unlock screen while the vault opens is not left under the vault ($width)', (
+      tester,
+    ) async {
+      await pumpApp(tester, width);
+      // A page opened from the unlock screen's menu, or the create account page
+      unawaited(
+        AppConfig.navigatorKey.currentState!.push(
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: '/help'),
+            builder: (_) => const Scaffold(body: Text('a page over the unlock screen')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      vaultCubit.setState(const VaultOpening());
+      await tester.pump();
+      vaultCubit.setState(VaultLoaded(loaded()));
+      await tester.pumpAndSettle();
+      expect(find.text('Alpha'), findsOneWidget);
+      expect(find.byType(VaultLoaderWidget, skipOffstage: false), findsNothing);
+      expect(AppConfig.navigatorKey.currentState!.canPop(), isFalse);
+
+      // The system or browser back button
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Alpha'), findsOneWidget);
+      expect(find.byType(LoadingSpinner), findsNothing);
+    });
+  }
 }
