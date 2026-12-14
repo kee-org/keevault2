@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
+import 'layout/toast_width.dart';
+
 import '../generated/l10n.dart';
 import '../web/connectivity_monitor.dart';
 import '../web/tab_coordinator.dart';
@@ -163,7 +165,7 @@ class _AppUpdateBarState extends State<AppUpdateBar> {
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1000),
+            constraints: const BoxConstraints(maxWidth: maxToastWidth),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
               child: Row(
