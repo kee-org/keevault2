@@ -3,6 +3,7 @@
 //   screen around it changes shape, and the filter text lives in FilterCubit, above every page.
 // - opening the vault replaces every page, so that the unlock screen is never left under it (going back to it would
 //   show a spinner for good, with the vault open).
+// - a password kept so that the unlock screen can offer it again after a typo is forgotten once the vault opens.
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -44,6 +45,7 @@ import 'package:keevault/web/kv1_welcome.dart';
 import 'package:keevault/widgets/in_app_messenger.dart';
 import 'package:keevault/widgets/loading_spinner.dart';
 import 'package:keevault/widgets/vault_loader.dart';
+import 'package:keevault/widgets/vault_password_credentials.dart';
 import 'package:fluro/fluro.dart';
 import 'package:keevault/config/route_handlers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -151,7 +153,7 @@ void main() {
   tearDown(() => PlatformCapabilities.current = original);
 
   /// The unlock screen (as after locking) with the vault screen one route away, as the app routes between them
-  Future<void> pumpApp(WidgetTester tester, double width) async {
+  Future<void> pumpApp(WidgetTester tester, double width, {PasswordAttempt? passwordAttempt}) async {
     PlatformCapabilities.current = PlatformCapabilities.forPlatform(isLinux: true);
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -159,7 +161,9 @@ void main() {
     final router = KeeVaultRouter();
     router.define(
       Routes.root,
-      handler: Handler(handlerFunc: (_, _) => const Scaffold(body: VaultLoaderWidget())),
+      handler: Handler(
+        handlerFunc: (_, _) => Scaffold(body: VaultLoaderWidget(passwordAttempt: passwordAttempt)),
+      ),
     );
     router.define(Routes.vault, handler: vaultHandler);
     AppConfig.router = router;
@@ -285,6 +289,21 @@ void main() {
       expectSearch(tester, '');
     });
   }
+
+  testWidgets('a password kept for another try is forgotten once the vault opens', (tester) async {
+    final attempt = PasswordAttempt();
+    await pumpApp(tester, 400, passwordAttempt: attempt);
+    // As if 'pasword' had just been submitted and not accepted
+    attempt.remember('pasword');
+    vaultCubit.setState(const VaultLocalFileCredentialsRequired('KDBX key incorrect', true));
+    await tester.pumpAndSettle();
+    expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, 'pasword');
+
+    vaultCubit.setState(VaultLoaded(loaded()));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha'), findsOneWidget, reason: 'the vault screen is showing');
+    expect(attempt.retryValue(failed: true), isNull);
+  });
 
   testWidgets('a filter reset while the vault is open empties the field', (tester) async {
     await pumpApp(tester, 400);

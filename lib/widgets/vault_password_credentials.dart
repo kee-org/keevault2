@@ -12,6 +12,21 @@ import 'centered_max_width.dart';
 typedef SubmitCallback = Future<void> Function(String string);
 typedef BiometricCallback = Future<bool> Function();
 
+/// The password last submitted on a password screen, so that the screen can offer it again after it was wrong: a
+/// typo can then be fixed instead of the whole password typed again. The screen is replaced by a progress indicator
+/// while the password is checked, so its own field cannot keep it. Held in memory only, by the page that shows the
+/// screen, and forgotten once the vault opens or that page goes away.
+class PasswordAttempt {
+  String? _value;
+
+  void remember(String value) => _value = value;
+
+  void forget() => _value = null;
+
+  /// The password to offer again: only when the screen is showing because that password was not accepted.
+  String? retryValue({required bool failed}) => failed ? _value : null;
+}
+
 class VaultPasswordCredentialsWidget extends StatefulWidget {
   const VaultPasswordCredentialsWidget({
     super.key,
@@ -20,6 +35,7 @@ class VaultPasswordCredentialsWidget extends StatefulWidget {
     this.forceBiometric,
     required this.showError,
     this.quStatus = QUStatus.unknown,
+    this.failedPassword,
   });
 
   final String reason;
@@ -27,6 +43,10 @@ class VaultPasswordCredentialsWidget extends StatefulWidget {
   final SubmitCallback onSubmit;
   final BiometricCallback? forceBiometric;
   final QUStatus quStatus;
+
+  /// The password that was just tried and not accepted. The field starts with it, hidden and all selected, so typing
+  /// replaces it and moving the cursor (or tapping in the field) keeps it for a correction.
+  final String? failedPassword;
 
   @override
   State<VaultPasswordCredentialsWidget> createState() => _VaultPasswordCredentialsWidgetState();
@@ -37,11 +57,36 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
   String? submittedValue;
   bool _showBiometricSigninButton = false;
   bool password1Obscured = true;
+  late final TextEditingController _controller;
+
+  static TextEditingValue _offer(String failed) => TextEditingValue(
+    text: failed,
+    selection: TextSelection(baseOffset: 0, extentOffset: failed.length),
+  );
 
   @override
   void initState() {
     super.initState();
+    _controller = TextEditingController.fromValue(_offer(widget.failedPassword ?? ''));
     unawaited(_detectBiometrics());
+  }
+
+  @override
+  void didUpdateWidget(VaultPasswordCredentialsWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Usually a progress indicator replaces this screen while a password is checked, and a failure builds a new one.
+    // If it is kept instead, a password that has just failed is offered here too. Otherwise the text is left alone:
+    // it may be what the user is typing.
+    final failed = widget.failedPassword;
+    if (failed != null && failed != oldWidget.failedPassword) {
+      _controller.value = _offer(failed);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   Future<void> _detectBiometrics() async {
@@ -78,6 +123,7 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   TextFormField(
+                    controller: _controller,
                     obscureText: password1Obscured,
                     autofillHints: KeeVaultPlatform.isIOS ? [AutofillHints.oneTimeCode] : null,
                     enableSuggestions: false,
