@@ -667,10 +667,10 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       emitError(CurrentStrings.current.expiredWhileSignedIn, forceNotLoaded: true);
       return;
     } on KeeAccountUnverifiedException {
-      _accountCubit.emailUnverified();
+      handleEmailVerificationError();
       return;
     } on Exception catch (e) {
-      final message = 'Download error. There may be more information in this message: $e';
+      final message = 'Download error.There may be more information in this message: $e';
       l.e(message);
       emitError(message, forceNotLoaded: true);
     }
@@ -1009,7 +1009,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         );
         return;
       } on KeeAccountUnverifiedException {
-        handleRefreshEmailVerificationError();
+        handleEmailVerificationError();
         return;
       } on KeeLoginFailedMITMException {
         rethrow;
@@ -1148,17 +1148,19 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     emit(VaultRefreshCredentialsRequired(v, 'no message', false, recovery));
   }
 
-  void handleRefreshEmailVerificationError() {
-    if (state is! VaultLoaded) return;
-    if (!_hasWorkThatBlocksPasswordPrompt()) {
-      _accountCubit.emailUnverified();
-      signout();
-    } else {
+  /// The server no longer lets this account synchronise because its email address has not been verified in time. The
+  /// vault is closed and the account shows the email verification page, unless that would lose unsaved changes: then
+  /// the user is asked to save, and the upload that follows the save brings them here again.
+  void handleEmailVerificationError() {
+    if (state is VaultLoaded && _hasWorkThatBlocksPasswordPrompt()) {
       emitError(
-        'Your email address has not yet been verified. Please check your emails and do that now. If you want us to resend the email, save your vault then sign out and back in again.',
+        'Your email address has not yet been verified. Please save your changes now; you will then be asked to verify your email address.',
         toast: true,
       );
+      return;
     }
+    _accountCubit.emailUnverified();
+    signout();
   }
 
   /// What was to be uploaded has been saved on this device and is marked for upload. As for
@@ -1521,22 +1523,20 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   /// See [isLockedState]
   bool get isLocked => isLockedState(state);
 
-  void lock() async {
-    _endSession();
-    unawaited(KeeClipboard.clearIfOurs());
-    _qu.lock();
-    _persistentQueueAfAssociations = null;
-    autoFillMergeAttemptDue = true;
-    emit(const VaultLocalFileCredentialsRequired('locked', false));
-  }
+  void lock() => _close(const VaultLocalFileCredentialsRequired('locked', false));
 
-  void signout() async {
+  void signout() => _close(const VaultInitial());
+
+  /// Closes the open vault and shows [closed]. That state is shown even when an operation that is running asks for it
+  /// (a refresh that finds the account's email address unverified signs out): [emit] would drop it, as it drops every
+  /// state from an operation that started before the vault was closed, and the vault would stay open and busy.
+  void _close(VaultState closed) {
     _endSession();
     unawaited(KeeClipboard.clearIfOurs());
     _qu.lock();
     _persistentQueueAfAssociations = null;
     autoFillMergeAttemptDue = true;
-    emit(const VaultInitial());
+    super.emit(closed);
   }
 
   Future<void> removeVault(User user) async {
@@ -2021,7 +2021,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         emitError(CurrentStrings.current.expiredWhileSignedIn, forceNotLoaded: true);
         return;
       } on KeeAccountUnverifiedException {
-        _accountCubit.emailUnverified();
+        handleEmailVerificationError();
         return;
       } on Exception catch (e) {
         final message =
@@ -2068,7 +2068,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           emitError(CurrentStrings.current.expiredWhileSignedIn, forceNotLoaded: true);
           return;
         } on KeeAccountUnverifiedException {
-          _accountCubit.emailUnverified();
+          handleEmailVerificationError();
           return;
         } on Exception catch (e) {
           final message =
@@ -2201,7 +2201,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         emitError(CurrentStrings.current.expiredWhileSignedIn, forceNotLoaded: true);
         return;
       } on KeeAccountUnverifiedException {
-        _accountCubit.emailUnverified();
+        handleEmailVerificationError();
         return;
       } on Exception catch (e) {
         final message = 'Error uploading. There may be more information in this message: $e';

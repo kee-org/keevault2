@@ -165,6 +165,11 @@ class _FakeUserRepo implements UserRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _TestAccountCubit extends AccountCubit {
+  _TestAccountCubit() : super(_FakeUserRepo());
+  void setState(AccountState s) => emit(s);
+}
+
 class _TestVaultCubit extends VaultCubit {
   _TestVaultCubit(
     super.userRepo,
@@ -199,6 +204,7 @@ void main() {
   late _Storage storage;
   late _Server server;
   late EntryCubit entryCubit;
+  late _TestAccountCubit accountCubit;
   late _TestVaultCubit cubit;
   late KdbxFile file;
   late Uint8List initialBytes;
@@ -239,6 +245,7 @@ void main() {
     server = _Server(initialBytes);
     // This device last synchronised with the server's current version
     await prefs.setString('user.$_email.lastRemoteEtag', server.etag);
+    accountCubit = _TestAccountCubit()..setState(AccountAuthenticated(user));
     cubit = _TestVaultCubit(
       _FakeUserRepo(),
       QuickUnlocker(),
@@ -247,7 +254,7 @@ void main() {
       entryCubit,
       () => false,
       GeneratorProfilesCubit(),
-      AccountCubit(_FakeUserRepo()),
+      accountCubit,
       AutocompleteCubit(),
     );
     cubit.setState(VaultLoaded(vaultFor(file, initialBytes)));
@@ -729,6 +736,40 @@ void main() {
       expect(server.etagChecks, 0);
       expect(uploadPending(), isTrue);
       expect(await _titles(storage.files['user-1/current.kdbx']!.bytes), ['existing', 'while waiting']);
+    });
+  });
+
+  group('the email address was not verified within the grace period', () {
+    // The server stops issuing storage tokens. The refresh's sign out used to be dropped, as a state from an operation
+    // that started before the vault was closed (closing it is what ends that session), so the vault stayed open and
+    // showed that it was refreshing for good, while the email verification page waited unseen behind it.
+    test('a refresh signs out to the email verification page', () async {
+      server.failDownloadsWith = KeeAccountUnverifiedException();
+
+      await cubit.refresh(user);
+
+      expect(cubit.state, isA<VaultInitial>());
+      expect(accountCubit.state, isA<AccountEmailNotVerified>());
+      expect(cubit.isSyncing, isFalse);
+    });
+
+    test('with unsaved changes, a refresh keeps the vault open and the save that follows signs out', () async {
+      _addEntry(file, 'added');
+      server.failDownloadsWith = KeeAccountUnverifiedException();
+      server.failEtagChecksWith = KeeAccountUnverifiedException();
+
+      await cubit.refresh(user);
+      expect(cubit.state, isA<VaultBackgroundError>());
+      expect(
+        accountCubit.state,
+        isA<AccountAuthenticated>().having((s) => s, 'state', isNot(isA<AccountEmailNotVerified>())),
+      );
+
+      await cubit.save(user);
+      expect(await _titles(storage.files['user-1/current.kdbx']!.bytes), ['added', 'existing']);
+      expect(uploadPending(), isTrue, reason: 'uploaded once the email address has been verified');
+      expect(cubit.state, isA<VaultInitial>());
+      expect(accountCubit.state, isA<AccountEmailNotVerified>());
     });
   });
 }
