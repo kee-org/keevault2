@@ -198,6 +198,18 @@ class UserService {
     }
   }
 
+  /// The server stops issuing a storage token once an account's email address has gone unverified for longer than its
+  /// grace period. That is the case both when the tokens are refreshed and when, the identity token having expired
+  /// too, the refresh signs in again: without this check the latter would hand back tokens that cannot reach the
+  /// vault, and the storage request would fail as if the subscription had expired or the password had changed.
+  void _throwIfUnverifiedBeyondGracePeriod(User user) {
+    if (user.verificationStatus != AccountVerificationStatus.success && user.tokens?.storage == null) {
+      // May well be expired too but we will expect the user to fix the validation
+      // of their email address before resubscribing if required.
+      throw KeeAccountUnverifiedException();
+    }
+  }
+
   Future<Tokens> refresh(User user, bool notifyListeners) async {
     try {
       if (user.tokens != null && user.tokens!.identity != null && user.tokens!.identity!.isNotEmpty) {
@@ -209,11 +221,7 @@ class UserService {
         final verificationStatus = refreshResult['verificationStatus'];
         if (verificationStatus != null) {
           user.verificationStatus = AccountVerificationStatus.values[verificationStatus];
-          if (user.verificationStatus != AccountVerificationStatus.success && user.tokens?.storage == null) {
-            // May well be expired too but we will expect the user to fix the validation
-            // of their email address before resubscribing if required.
-            throw KeeAccountUnverifiedException();
-          }
+          _throwIfUnverifiedBeyondGracePeriod(user);
         }
         return user.tokens!;
       } else {
@@ -233,6 +241,7 @@ class UserService {
           await loginFinish(user, notifyListeners: notifyListeners);
           // Unlike with the refresh operation above, user.verificationStatus is updated as part of the loginFinish function
           if (user.tokens != null) {
+            _throwIfUnverifiedBeyondGracePeriod(user);
             return user.tokens!;
           } else {
             throw KeeLoginRequiredException();
@@ -241,6 +250,8 @@ class UserService {
           throw KeeLoginRequiredException();
         }
       } on KeeServiceTransportException {
+        rethrow;
+      } on KeeAccountUnverifiedException {
         rethrow;
       } catch (error) {
         throw KeeLoginRequiredException();
