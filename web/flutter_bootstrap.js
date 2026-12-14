@@ -8,6 +8,36 @@
 
   var body = document.body;
 
+  // ---- Installing the web app (analytics only) ----
+  // The browser's install events can happen before the app runs (on the first-visit page, or while the app downloads), so
+  // they wait in window.kvPwaEvents until lib/web/pwa_analytics_web.dart takes them and sets window.kvPwaEventListener for
+  // later ones. The app sends them to Matomo (category "PWA"), so nothing here goes anywhere unless the app runs. The
+  // events are only listened to: the browser's own install offer is left as it is.
+  //  - installable: the browser could install this page as an app (beforeinstallprompt), once a page load
+  //  - accepted / dismissed: the answer to an install offer the browser showed itself, where it tells the page
+  //  - installed: the app was installed (appinstalled), however that was done
+  window.kvPwaEvents = [];
+  function pwaEvent(name) {
+    var listener = window.kvPwaEventListener;
+    if (typeof listener === 'function') {
+      try { listener(name); } catch (e) { /* analytics must never get in the way */ }
+    } else {
+      window.kvPwaEvents.push(name);
+    }
+  }
+  var installableSeen = false;
+  window.addEventListener('beforeinstallprompt', function (event) {
+    if (installableSeen) return;
+    installableSeen = true;
+    pwaEvent('installable');
+    if (event.userChoice && event.userChoice.then) {
+      event.userChoice.then(function (choice) {
+        if (choice && (choice.outcome === 'accepted' || choice.outcome === 'dismissed')) pwaEvent(choice.outcome);
+      }, function () {});
+    }
+  });
+  window.addEventListener('appinstalled', function () { pwaEvent('installed'); });
+
   // ---- First-visit page (#kv-landing in index.html) ----
   // On a first visit the page shows what Kee Vault is, as plain HTML that people, search engines and AI agents can read
   // straight away. The app downloads and its engine starts meanwhile, but the app itself (which takes over the whole page)
