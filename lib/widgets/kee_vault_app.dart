@@ -40,6 +40,7 @@ import '../web/connectivity_monitor.dart';
 import '../web/tab_coordinator.dart';
 import '../web/tab_lock_platform.dart';
 import 'web_status_overlay.dart';
+import 'layout/toast_width.dart';
 import '../lock/os_lock_signal.dart';
 import '../web/unload_guard.dart';
 import '../cubit/app_rating_cubit.dart';
@@ -604,17 +605,8 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
                       // Toasts are at most 1000 wide. Narrower windows keep the default snack bar layout.
                       // The Theme is there at every width: the tree above the navigator must keep its shape when the
                       // window is resized, or what is below it (the navigator, with every open page) is rebuilt.
-                      final width = MediaQuery.sizeOf(context).width;
-                      final theme = Theme.of(context);
                       final capped = Theme(
-                        data: width <= 1032
-                            ? theme
-                            : theme.copyWith(
-                                snackBarTheme: theme.snackBarTheme.copyWith(
-                                  behavior: SnackBarBehavior.floating,
-                                  insetPadding: EdgeInsets.symmetric(horizontal: (width - 1000) / 2, vertical: 16),
-                                ),
-                              ),
+                        data: withCappedToastWidth(Theme.of(context), MediaQuery.sizeOf(context).width),
                         child: bridged,
                       );
                       final tabs = _tabCoordinator;

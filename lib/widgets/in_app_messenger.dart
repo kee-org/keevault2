@@ -14,6 +14,7 @@ import '../cubit/app_settings_cubit.dart';
 import '../cubit/vault_cubit.dart';
 import '../generated/l10n.dart';
 import '../logging/logger.dart';
+import 'layout/toast_width.dart';
 
 enum InAppMessageTrigger { entryChanged, entryUnchanged, vaultSaved }
 
@@ -142,22 +143,71 @@ class InAppMessengerWidget extends InheritedWidget {
     );
   }
 
-  MaterialBanner _buildBanner(BuildContext context, content, actions, leading) {
+  MaterialBanner _buildBanner(BuildContext context, Widget content, List<Widget> actions, Widget? leading) =>
+      buildInAppBanner(context, content: content, actions: actions, leading: leading);
+
+  /// The message card is at most [maxToastWidth] wide, like the toasts. A MaterialBanner's margin is fixed when it is
+  /// shown, so it could not follow the window when that is resized: the banner itself is transparent and the card is
+  /// centred inside it instead.
+  @visibleForTesting
+  static MaterialBanner buildInAppBanner(
+    BuildContext context, {
+    required Widget content,
+    required List<Widget> actions,
+    Widget? leading,
+  }) {
     final theme = Theme.of(context);
-    final shadowColor = theme.brightness == Brightness.dark ? Colors.white : Colors.black;
-    final dividerColor = theme.brightness == Brightness.dark ? Colors.white : Colors.black;
-    final backgroundColor = theme.brightness == Brightness.dark ? Colors.grey.shade900 : Colors.grey.shade300;
-    return MaterialBanner(
-      padding: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-      margin: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+    final dark = theme.brightness == Brightness.dark;
+    final card = Material(
       elevation: 3,
-      leading: leading,
+      shadowColor: dark ? Colors.white : Colors.black,
+      color: dark ? Colors.grey.shade900 : Colors.grey.shade300,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+            child: Row(
+              children: [
+                if (leading != null) Padding(padding: const EdgeInsetsDirectional.only(end: 16), child: leading),
+                Expanded(child: content),
+              ],
+            ),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: OverflowBar(spacing: 8, children: actions),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return MaterialBanner(
+      padding: EdgeInsets.zero,
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      dividerColor: Colors.transparent,
       forceActionsBelow: true,
-      content: content,
-      actions: actions,
-      shadowColor: shadowColor,
-      dividerColor: dividerColor,
-      backgroundColor: backgroundColor,
+      minActionBarHeight: 0,
+      content: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: maxToastWidth),
+            child: card,
+          ),
+        ),
+      ),
+      // The actions are on the card. MaterialBanner needs at least one of its own.
+      actions: const [SizedBox.shrink()],
     );
   }
 
