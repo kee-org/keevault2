@@ -1,0 +1,95 @@
+// A password that was not accepted is offered again, hidden and selected, so a typo can be fixed.
+import 'package:flutter_settings_screens/flutter_settings_screens.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:keevault/credentials/quick_unlocker.dart';
+import 'package:keevault/current_strings.dart';
+import 'package:keevault/generated/l10n.dart';
+import 'package:keevault/widgets/vault_password_credentials.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  setUp(() async {
+    await CurrentStrings.load(const Locale('en'));
+    SharedPreferences.setMockInitialValues({});
+    await Settings.init(cacheProvider: SharePreferenceCache());
+  });
+
+  Future<List<String>> pump(WidgetTester tester, {String? failedPassword}) async {
+    final submitted = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
+        supportedLocales: S.supportedLocales,
+        home: Scaffold(
+          body: VaultPasswordCredentialsWidget(
+            reason: 'Unlock',
+            onSubmit: (p) async => submitted.add(p),
+            showError: failedPassword != null,
+            quStatus: QUStatus.unavailable,
+            failedPassword: failedPassword,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    return submitted;
+  }
+
+  EditableText field(WidgetTester tester) => tester.widget<EditableText>(find.byType(EditableText));
+
+  testWidgets('starts empty when no attempt failed', (tester) async {
+    await pump(tester);
+    expect(field(tester).controller.text, isEmpty);
+  });
+
+  testWidgets('offers the failed password again, hidden and all selected', (tester) async {
+    await pump(tester, failedPassword: 'correct horse batery');
+    final editable = field(tester);
+    expect(editable.controller.text, 'correct horse batery');
+    expect(editable.obscureText, isTrue);
+    expect(editable.controller.selection, const TextSelection(baseOffset: 0, extentOffset: 20));
+    expect(editable.focusNode.hasFocus, isTrue);
+  });
+
+  testWidgets('the failed password can be corrected and submitted', (tester) async {
+    final submitted = await pump(tester, failedPassword: 'pasword');
+    final controller = field(tester).controller;
+    controller.value = const TextEditingValue(text: 'password', selection: TextSelection.collapsed(offset: 8));
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    expect(submitted, ['password']);
+  });
+
+  testWidgets('typing replaces the failed password', (tester) async {
+    final submitted = await pump(tester, failedPassword: 'pasword');
+    await tester.enterText(find.byType(TextFormField), 'something else');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    expect(submitted, ['something else']);
+  });
+
+  testWidgets('a field kept between attempts offers a newly failed password but leaves typing alone', (tester) async {
+    // Usually a progress indicator replaces the screen between attempts; here the same field is kept
+    await pump(tester);
+    await pump(tester, failedPassword: 'pasword');
+    expect(field(tester).controller.text, 'pasword');
+    expect(field(tester).controller.selection, const TextSelection(baseOffset: 0, extentOffset: 7));
+    await tester.enterText(find.byType(TextFormField), 'passw');
+    // The same failed password again, or one that is now forgotten: what is being typed stays
+    await pump(tester, failedPassword: 'pasword');
+    expect(field(tester).controller.text, 'passw');
+    await pump(tester);
+    expect(field(tester).controller.text, 'passw');
+  });
+
+  test('PasswordAttempt offers its value only after a failure, until forgotten', () {
+    final attempt = PasswordAttempt();
+    expect(attempt.retryValue(failed: true), isNull);
+    attempt.remember('pasword');
+    expect(attempt.retryValue(failed: false), isNull);
+    expect(attempt.retryValue(failed: true), 'pasword');
+    attempt.forget();
+    expect(attempt.retryValue(failed: true), isNull);
+  });
+}

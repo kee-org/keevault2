@@ -20,6 +20,8 @@ import 'package:keevault/storage/vault_storage.dart';
 import 'package:keevault/user_repository.dart';
 import 'package:keevault/vault_backend/user.dart';
 import 'package:keevault/widgets/vault_loader.dart';
+import 'package:keevault/widgets/vault_password_credentials.dart';
+import 'package:kdbx/kdbx.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -41,6 +43,13 @@ class _NoStorage implements VaultStorage {
 class _TestAccountCubit extends AccountCubit {
   _TestAccountCubit() : super(_FakeUserRepo());
   void setState(AccountState s) => emit(s);
+
+  /// The server does not accept the password: back to the account's password screen
+  @override
+  Future<User> fullSignin(String password) async {
+    emit(AccountIdentified(currentUser, true));
+    return currentUser;
+  }
 }
 
 class _TestVaultCubit extends VaultCubit {
@@ -56,6 +65,18 @@ class _TestVaultCubit extends VaultCubit {
     super.autocomplete,
   );
   void setState(VaultState s) => emit(s);
+
+  /// What [openLocal] makes of the next password: a vault opening, then this
+  VaultState Function() afterOpening = () =>
+      const VaultLocalFileCredentialsRequired('KDBX key incorrect', true, quStatus: QUStatus.unavailable);
+
+  @override
+  Future<bool> openLocal(User? user, ProtectedValue? suppliedPassword) async {
+    emit(const VaultOpening());
+    await Future<void>.delayed(Duration.zero);
+    emit(afterOpening());
+    return false;
+  }
 }
 
 void main() {
@@ -87,7 +108,12 @@ void main() {
     await account.close();
   });
 
-  Future<void> pump(WidgetTester tester, PlatformCapabilities caps, double width) async {
+  Future<void> pump(
+    WidgetTester tester,
+    PlatformCapabilities caps,
+    double width, {
+    PasswordAttempt? passwordAttempt,
+  }) async {
     PlatformCapabilities.current = caps;
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -104,7 +130,7 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
           supportedLocales: S.supportedLocales,
-          home: const Scaffold(body: VaultLoaderWidget()),
+          home: Scaffold(body: VaultLoaderWidget(passwordAttempt: passwordAttempt)),
         ),
       ),
     );
@@ -168,4 +194,54 @@ void main() {
       });
     });
   }
+
+  group('a password that is not accepted', () {
+    String fieldText(WidgetTester tester) => tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+
+    Future<void> submit(WidgetTester tester, String password, {bool replacedWhileChecking = true}) async {
+      await tester.enterText(find.byType(TextFormField), password);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      // The password screen goes away while the password is checked
+      if (replacedWhileChecking) expect(find.byType(VaultPasswordCredentialsWidget), findsNothing);
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump();
+    }
+
+    testWidgets('is offered again after the vault fails to open with it', (tester) async {
+      account.setState(AccountLocalOnly());
+      vault.setState(const VaultLocalFileCredentialsRequired('', false, quStatus: QUStatus.unavailable));
+      await pump(tester, PlatformCapabilities.forPlatform(isAndroid: true), 400);
+      await submit(tester, 'pasword');
+      expect(vault.state, isA<VaultLocalFileCredentialsRequired>());
+      expect(fieldText(tester), 'pasword');
+      expect(tester.widget<EditableText>(find.byType(EditableText)).obscureText, isTrue);
+    });
+
+    testWidgets('is not offered when the screen is not showing because of it', (tester) async {
+      final attempt = PasswordAttempt();
+      account.setState(AccountLocalOnly());
+      vault.setState(const VaultLocalFileCredentialsRequired('', false, quStatus: QUStatus.unavailable));
+      await pump(tester, PlatformCapabilities.forPlatform(isAndroid: true), 400, passwordAttempt: attempt);
+      // e.g. the vault was locked again after an error
+      vault.afterOpening = () => const VaultError('failed');
+      await submit(tester, 'pasword');
+      expect(attempt.retryValue(failed: true), isNull);
+      vault.setState(const VaultLocalFileCredentialsRequired('locked', false, quStatus: QUStatus.unavailable));
+      await tester.pump();
+      await tester.pump();
+      expect(fieldText(tester), isEmpty);
+    });
+
+    testWidgets('is kept for the account page when the server does not accept it', (tester) async {
+      final attempt = PasswordAttempt();
+      account.setState(AccountChosen(User()..email = 'someone@example.com'));
+      vault.setState(const VaultDownloadCredentialsRequired('', false));
+      await pump(tester, PlatformCapabilities.forPlatform(isAndroid: true), 400, passwordAttempt: attempt);
+      // Here the account page, which is not in this test, would replace the loader
+      await submit(tester, 'pasword', replacedWhileChecking: false);
+      expect(account.state, isA<AccountIdentified>());
+      expect(attempt.retryValue(failed: true), 'pasword');
+    });
+  });
 }

@@ -7,10 +7,18 @@ import 'vault_password_credentials.dart';
 import '../generated/l10n.dart';
 
 class ImportCredentialsWidget extends StatelessWidget {
-  const ImportCredentialsWidget({super.key, required this.submitPassword, required this.vaultState});
+  const ImportCredentialsWidget({
+    super.key,
+    required this.submitPassword,
+    required this.vaultState,
+    this.failedPassword,
+  });
 
   final Future<void> Function(String) submitPassword;
   final VaultImportingCredentialsRequired vaultState;
+
+  /// The password just tried, if it was not accepted (see [VaultPasswordCredentialsWidget.failedPassword])
+  final String? failedPassword;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +30,7 @@ class ImportCredentialsWidget extends StatelessWidget {
           reason: str.importUnlockRequired,
           onSubmit: submitPassword,
           showError: vaultState.causedByInteraction,
+          failedPassword: failedPassword,
         ),
         vaultState.manual
             ? FilledButton(

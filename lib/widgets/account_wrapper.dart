@@ -41,7 +41,17 @@ class AccountWrapperWidget extends StatefulWidget {
 }
 
 class AccountWrapperState extends State<AccountWrapperWidget> {
+  /// The password last submitted on this page's password screen or on the vault loader's, which shares it
+  final _passwordAttempt = PasswordAttempt();
+
+  @override
+  void dispose() {
+    _passwordAttempt.forget();
+    super.dispose();
+  }
+
   Future<void> _initVault(String password) async {
+    _passwordAttempt.remember(password);
     final accountCubit = BlocProvider.of<AccountCubit>(context);
     final vaultCubit = BlocProvider.of<VaultCubit>(context);
     if (accountCubit.state is AccountIdentified) {
@@ -144,6 +154,7 @@ class AccountWrapperState extends State<AccountWrapperWidget> {
                     reason: str.welcome_message(state.user.email ?? ''),
                     onSubmit: _initVault,
                     showError: state.causedByInteraction,
+                    failedPassword: _passwordAttempt.retryValue(failed: state.causedByInteraction),
                   ),
                   Visibility(
                     visible: state.user.email?.isNotEmpty ?? false,
@@ -167,7 +178,7 @@ class AccountWrapperState extends State<AccountWrapperWidget> {
             } else if (state is AccountEmailNotVerified) {
               return AccountEmailNotVerifiedWidget();
             } else if (state is AccountChosen || state is AccountLocalOnly) {
-              return VaultLoaderWidget();
+              return VaultLoaderWidget(passwordAttempt: _passwordAttempt);
             }
             return Text(str.vaultStatusUnknownState);
           },
@@ -178,6 +189,12 @@ class AccountWrapperState extends State<AccountWrapperWidget> {
             return true;
           },
           listener: (context, state) async {
+            // A different account, or a fresh sign in: an earlier attempt is not this one's
+            if (state is AccountUnknown ||
+                state is AccountLocalOnlyRequested ||
+                (state is AccountIdentified && !state.causedByInteraction)) {
+              _passwordAttempt.forget();
+            }
             if (state is AccountError) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('account error')));
             } else if (state is AccountCreateRequested) {

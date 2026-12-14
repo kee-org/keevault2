@@ -38,14 +38,29 @@ String unlockReason(BuildContext context) {
 }
 
 class VaultLoaderWidget extends StatefulWidget {
-  const VaultLoaderWidget({super.key});
+  const VaultLoaderWidget({super.key, this.passwordAttempt});
+
+  /// Where the password last submitted here is kept, so that it is offered again if it is not accepted. The account
+  /// page passes its own: a wrong password on the download screen goes back to that page's password screen, which
+  /// offers it there. Without one, this widget keeps its own until it goes away.
+  final PasswordAttempt? passwordAttempt;
 
   @override
   VaultLoaderState createState() => VaultLoaderState();
 }
 
 class VaultLoaderState extends State<VaultLoaderWidget> {
+  late final PasswordAttempt _attempt = widget.passwordAttempt ?? PasswordAttempt();
+
+  @override
+  void dispose() {
+    // A shared attempt stays with its owner, who may need it next
+    if (widget.passwordAttempt == null) _attempt.forget();
+    super.dispose();
+  }
+
   Future<void> _downloadAuthenticate(String password) async {
+    _attempt.remember(password);
     final accountCubit = BlocProvider.of<AccountCubit>(context);
     final vaultCubit = BlocProvider.of<VaultCubit>(context);
     final AccountState state = accountCubit.state;
@@ -77,6 +92,7 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
   }
 
   Future<void> _localAuthenticate(String password) async {
+    _attempt.remember(password);
     final AccountState state = BlocProvider.of<AccountCubit>(context).state;
     if (state is AccountChosen) {
       final protectedValue = ProtectedValue.fromString(password);
@@ -98,6 +114,7 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
   }
 
   Future<void> _remoteAuthenticate(String password) async {
+    _attempt.remember(password);
     final AccountState accountState = BlocProvider.of<AccountCubit>(context).state;
     final VaultState vaultState = BlocProvider.of<VaultCubit>(context).state;
     if (accountState is AccountAuthenticated && vaultState is VaultRemoteFileCredentialsRequired) {
@@ -106,6 +123,7 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
   }
 
   Future<void> _importAuthenticate(String password) async {
+    _attempt.remember(password);
     final VaultState vaultState = BlocProvider.of<VaultCubit>(context).state;
     if (vaultState is VaultImportingCredentialsRequired) {
       await BlocProvider.of<VaultCubit>(context).importKdbx(
@@ -133,6 +151,7 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
             reason: unlockReason(context),
             onSubmit: _downloadAuthenticate,
             showError: state.causedByInteraction,
+            failedPassword: _attempt.retryValue(failed: state.causedByInteraction),
           );
         } else if (state is VaultLocalFileCredentialsRequired) {
           return VaultPasswordCredentialsWidget(
@@ -141,15 +160,21 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
             forceBiometric: _localAuthenticateWithStoredCreds,
             showError: state.causedByInteraction || state.quStatus == QUStatus.mapAvailable,
             quStatus: state.quStatus,
+            failedPassword: _attempt.retryValue(failed: state.causedByInteraction),
           );
         } else if (state is VaultRemoteFileCredentialsRequired) {
           return VaultPasswordCredentialsWidget(
             reason: unlockReason(context),
             onSubmit: _remoteAuthenticate,
             showError: state.causedByInteraction,
+            failedPassword: _attempt.retryValue(failed: state.causedByInteraction),
           );
         } else if (state is VaultImportingCredentialsRequired) {
-          return ImportCredentialsWidget(vaultState: state, submitPassword: _importAuthenticate);
+          return ImportCredentialsWidget(
+            vaultState: state,
+            submitPassword: _importAuthenticate,
+            failedPassword: _attempt.retryValue(failed: state.causedByInteraction),
+          );
         } else if (state is VaultError) {
           return Padding(
             padding: const EdgeInsets.all(16.0),
@@ -168,6 +193,10 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
         return LoadingSpinner(tooltip: 'Unknown app state: ${state.toString()}');
       },
       listener: (context, state) async {
+        // Once a password has been accepted (or the attempt has ended), there is nothing to try again
+        if (state is VaultLoaded || state is VaultImported || state is VaultError) {
+          _attempt.forget();
+        }
         // Once the state becomes VaultLoaded we want to redirect to the main vault widget
         // (and thus clear the loading spinner that is rendering in this widget). This
         // can take a moment to complete and in the mean time we will typically have
