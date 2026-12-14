@@ -177,7 +177,7 @@ class _WideVaultLayoutState extends State<_WideVaultLayout> {
                       container: true,
                       label: str.entryListPane,
                       sortKey: const OrdinalSortKey(1),
-                      child: _listColumn(context),
+                      child: _listColumn(context, expanded: expanded, filtersPane: filtersPane),
                     ),
                   ),
                   const VerticalDivider(width: 1),
@@ -202,8 +202,10 @@ class _WideVaultLayoutState extends State<_WideVaultLayout> {
     );
   }
 
-  /// The search field and sort button above the entries, with the new entry button floating over their bottom right
-  Widget _listColumn(BuildContext context) {
+  /// The search field and sort button above the entries, with the new entry button floating over their bottom right.
+  /// Below the search field is what the list is filtered by: always while the filters are out of sight (hidden, or in a
+  /// side sheet), and with the filters pane on screen only while it narrows the list.
+  Widget _listColumn(BuildContext context, {required bool expanded, required bool filtersPane}) {
     final str = S.of(context);
     return Stack(
       children: [
@@ -211,7 +213,7 @@ class _WideVaultLayoutState extends State<_WideVaultLayout> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
+              padding: const EdgeInsets.fromLTRB(8, 8, 4, 4),
               child: Row(
                 children: [
                   Expanded(child: VaultSearchField(focusNode: _controller.searchFocus)),
@@ -220,6 +222,17 @@ class _WideVaultLayoutState extends State<_WideVaultLayout> {
                 ],
               ),
             ),
+            VaultFilterDescription(
+              height: 32,
+              horizontalPadding: 20,
+              hideWhenUnfiltered: filtersPane,
+              onTap: filtersPane
+                  ? null
+                  : expanded
+                  ? _controller.toggleFilters
+                  : () => _showFiltersSheet(context),
+            ),
+            const SizedBox(height: 4),
             const Divider(height: 1),
             Expanded(child: widget.listPane),
           ],

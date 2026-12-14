@@ -171,31 +171,73 @@ AppBar vaultTopBarWidget(BuildContext context) {
     title: VaultSearchField(),
     bottom: PreferredSize(
       preferredSize: Size.fromHeight(48.0),
-      child: BlocBuilder<FilterCubit, FilterState>(
-        builder: (context, state) {
-          final theme = Theme.of(context);
-          return Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => Scaffold.of(context).openDrawer(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Container(
-                  height: 48.0,
-                  width: double.infinity,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: DefaultTextStyle.merge(
-                    style: TextStyle(color: theme.hintColor),
-                    child: Text(_generateTitle(context, state)),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
+      child: Builder(
+        builder: (context) => VaultFilterDescription(
+          onTap: () => Scaffold.of(context).openDrawer(),
+          height: 48.0,
+          horizontalPadding: 24.0,
+        ),
       ),
     ),
   );
+}
+
+/// Says how the entry list is filtered ("Showing all entries", "Filtered by text and colour" ...). Tapping it shows the
+/// filters.
+class VaultFilterDescription extends StatelessWidget {
+  const VaultFilterDescription({
+    super.key,
+    this.onTap,
+    required this.height,
+    required this.horizontalPadding,
+    this.hideWhenUnfiltered = false,
+  });
+
+  /// Shows the filters, or null where they are already on screen
+  final VoidCallback? onTap;
+  final double height;
+  final double horizontalPadding;
+
+  /// Where the filters are already on screen, there is nothing to say while they show every entry
+  final bool hideWhenUnfiltered;
+
+  /// Whether [state] shows every entry
+  static bool isUnfiltered(FilterState state) =>
+      state is FilterActive &&
+      state.text.isEmpty &&
+      state.groupUuid == state.rootGroupUuid &&
+      state.tags.isEmpty &&
+      state.colors.isEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<FilterCubit, FilterState>(
+      builder: (context, state) {
+        if (hideWhenUnfiltered && isUnfiltered(state)) return const SizedBox.shrink();
+        final theme = Theme.of(context);
+        return Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+              child: Container(
+                height: height,
+                width: double.infinity,
+                alignment: AlignmentDirectional.centerStart,
+                child: DefaultTextStyle.merge(
+                  style: TextStyle(color: theme.hintColor),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  child: Text(_generateTitle(context, state)),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 String _generateTitle(BuildContext context, FilterState state) {

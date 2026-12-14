@@ -373,6 +373,42 @@ void main() {
     });
   });
 
+  group('filter description', () {
+    testWidgets('with the filters pane on screen it only appears while the list is filtered', (tester) async {
+      await pump(tester, 1400);
+      expect(find.text('Showing all entries'), findsNothing);
+      filterCubit.changeText('alp');
+      await tester.pumpAndSettle();
+      expect(find.text('Filtered by text'), findsOneWidget);
+      final search = tester.getRect(find.byType(TextField));
+      final description = tester.getRect(find.text('Filtered by text'));
+      expect(description.top, greaterThanOrEqualTo(search.bottom));
+      expect(description.bottom, lessThanOrEqualTo(tester.getRect(find.text('Alpha')).top));
+    });
+
+    testWidgets('with the filters pane hidden it is always shown, and tapping it shows the pane', (tester) async {
+      await pump(tester, 1400);
+      await tester.tap(find.byTooltip('Hide filters'));
+      await tester.pumpAndSettle();
+      expect(find.text('Showing all entries'), findsOneWidget);
+      await tester.tap(find.text('Showing all entries'));
+      await tester.pumpAndSettle();
+      expect(find.text('GROUP'), findsOneWidget);
+      expect(find.text('Showing all entries'), findsNothing);
+    });
+
+    testWidgets('at medium widths it is always shown, and tapping it opens the filters from the side', (tester) async {
+      await pump(tester, 800);
+      expect(find.text('Showing all entries'), findsOneWidget);
+      filterCubit.changeText('alp');
+      await tester.pumpAndSettle();
+      expect(find.text('Filtered by text'), findsOneWidget);
+      await tester.tap(find.text('Filtered by text'));
+      await tester.pumpAndSettle();
+      expect(find.text('GROUP'), findsOneWidget);
+    });
+  });
+
   group('introduction', () {
     Kv1WelcomeCubit kv1User() => Kv1WelcomeCubit(
       data: Kv1Data(
