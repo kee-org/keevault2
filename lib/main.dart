@@ -24,6 +24,7 @@ import './extension_methods.dart';
 import 'config/platform_capabilities.dart';
 import 'web/kv1_data.dart';
 import 'web/kv1_welcome.dart';
+import 'web/pwa_analytics.dart';
 
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 
@@ -42,6 +43,8 @@ Future<void> _initAnalytics() async {
     );
     // A visit scoped custom dimension (dimension 1 in the Matomo site settings) so that usage can be split by platform
     MatomoTracker.instance.trackDimensions(dimensions: {'dimension1': KeeVaultPlatform.operatingSystem});
+    // Whether the web app runs installed, and the browser's install events (web only)
+    if (KeeVaultPlatform.isWeb) startPwaAnalytics();
   } catch (e) {
     l.i('Analytics are unavailable: $e');
   }
