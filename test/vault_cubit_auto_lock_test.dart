@@ -18,6 +18,7 @@ import 'package:keevault/password_mismatch_recovery_situation.dart';
 import 'package:keevault/remote_vault_repository.dart';
 import 'package:keevault/storage/vault_storage.dart';
 import 'package:keevault/user_repository.dart';
+import 'package:keevault/vault_backend/user.dart';
 import 'package:keevault/vault_file.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -234,9 +235,7 @@ void main() {
 
   test('a vault waiting for the password to upload saves new changes locally and locks', () async {
     existing.setString(KdbxKeyCommon.TITLE, PlainValue('after'));
-    cubit.setState(
-      VaultUploadCredentialsRequired(vaultFor(file), false, PasswordMismatchRecoverySituation.none),
-    );
+    cubit.setState(VaultUploadCredentialsRequired(vaultFor(file), false, PasswordMismatchRecoverySituation.none));
     expect(await cubit.autoLock(), isTrue);
     expect(cubit.state, isA<VaultLocalFileCredentialsRequired>());
     final titles = (await savedFile()).body.rootGroup.entries.values.map(
@@ -248,5 +247,65 @@ void main() {
   test('when nothing is unlocked there is nothing to do', () async {
     cubit.setState(const VaultLocalFileCredentialsRequired('locked', false));
     expect(await cubit.autoLock(), isTrue);
+  });
+
+  group('closing the vault forgets the entry open in the editor', () {
+    KdbxFile otherVault() {
+      final other = KdbxFormat(
+        null,
+        null,
+      ).create(Credentials(ProtectedValue.fromString('other')), 'another account', header: KdbxHeader.createV3());
+      other.onSaved();
+      return other;
+    }
+
+    final closes = <String, Future<void> Function(VaultCubit)>{
+      'lock': (c) async => c.lock(),
+      'sign out': (c) async => c.signout(),
+      'remove': (c) => c.removeVault(User()),
+    };
+    for (final MapEntry(key: name, value: close) in closes.entries) {
+      test('$name: an edited entry is discarded and not carried into the next vault', () async {
+        cubit.setState(VaultLoaded(vaultFor(file)));
+        entryCubit.startEditing(existing);
+        entryCubit.updateField(KdbxKeyCommon.TITLE, null, value: PlainValue('edited then discarded'));
+        expect(cubit.hasUnsavedChanges, isTrue);
+        await close(cubit);
+        expect(entryCubit.state, isA<EntryInitial>());
+        // Another account's vault is opened next
+        cubit.setState(VaultLoaded(vaultFor(otherVault())));
+        expect(entryCubit.state, isA<EntryInitial>());
+        expect(cubit.hasUnsavedChanges, isFalse);
+        expect(existing.getString(KdbxKeyCommon.TITLE)!.getText(), 'before');
+      });
+
+      test('$name: a new entry being created is discarded', () async {
+        cubit.setState(VaultLoaded(vaultFor(file)));
+        entryCubit.startCreating(file);
+        entryCubit.updateField(KdbxKeyCommon.TITLE, null, value: PlainValue('never added'));
+        await close(cubit);
+        expect(entryCubit.state, isA<EntryInitial>());
+        expect(file.body.rootGroup.getAllEntries().length, 1);
+      });
+    }
+
+    test('unlocking the same vault again does not bring back edits that locking discarded', () async {
+      cubit.setState(VaultLoaded(vaultFor(file)));
+      entryCubit.startEditing(existing);
+      entryCubit.updateField(KdbxKeyCommon.TITLE, null, value: PlainValue('edited then discarded'));
+      cubit.lock();
+      cubit.setState(VaultLoaded(vaultFor(file)));
+      expect(entryCubit.state, isA<EntryInitial>());
+      expect(cubit.hasUnsavedChanges, isFalse);
+    });
+
+    test('the auto-lock still keeps the changes, as it commits them before it closes the vault', () async {
+      cubit.setState(VaultLoaded(vaultFor(file)));
+      entryCubit.startEditing(existing);
+      entryCubit.updateField(KdbxKeyCommon.TITLE, null, value: PlainValue('kept'));
+      expect(await cubit.autoLock(), isTrue);
+      expect(entryCubit.state, isA<EntryInitial>());
+      expect(existing.getString(KdbxKeyCommon.TITLE)!.getText(), 'kept');
+    });
   });
 }

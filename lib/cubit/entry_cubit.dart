@@ -15,10 +15,55 @@ part 'entry_state.dart';
 class EntryCubit extends Cubit<EntryState> {
   EntryCubit() : super(EntryInitial());
 
+  /// See [EntryLoaded.generation]
+  int _generation = 0;
+
+  void _emitLoaded(EditEntryViewModel entry) => emit(EntryLoaded(entry, _generation));
+
+  /// Shows [entry] as it now is in the vault, with new editor widgets (see [EntryLoaded.generation])
+  void _reload(KdbxEntry entry) {
+    _generation++;
+    _emitLoaded(EditEntryViewModel.fromKdbxEntry(entry));
+  }
+
+  /// Keeps the entry being edited attached to [file], the vault that is open now. A save that merged in changes from
+  /// another device continues with the merged copy of the vault, and the editor still refers to objects (its group,
+  /// attachments, custom icon) in the copy before: committed there, the entry would be moved out of the vault.
+  ///
+  /// An entry without changes is loaded again, so it shows what the merge brought (committing what it showed before
+  /// would undo that). One with changes keeps them, now attached to [file]. An entry in a different vault, or one with
+  /// no changes that the merge deleted, is closed.
+  void followVault(KdbxFile file) {
+    final s = state;
+    if (s is! EntryLoaded) return;
+    final editing = s.entry;
+    final before = editing.group.file;
+    if (identical(before, file)) return;
+    if (before == null || before.body.rootGroup.uuid != file.body.rootGroup.uuid) {
+      l.w('The open entry belongs to another vault, so it is closed');
+      clear();
+      return;
+    }
+    final uuid = editing.uuid;
+    final existing = uuid == null ? null : file.body.rootGroup.getAllEntries()[uuid.uuid];
+    if (uuid != null && existing == null) {
+      // Deleted on another device. Its changes would be lost when it is closed anyway, as they are when the editor
+      // of an entry that is no longer in the vault closes.
+      l.w('The open entry is no longer in the vault, so it is closed');
+      clear();
+      return;
+    }
+    if (existing != null && !editing.isDirty) {
+      _reload(existing);
+      return;
+    }
+    _emitLoaded(editing.rebasedOnto(file, existing));
+  }
+
   void startEditing(KdbxEntry entry, {bool startDirty = false}) {
     l.t('EntryCubit.startEditing');
     final newEntry = EditEntryViewModel.fromKdbxEntry(entry).let((it) => startDirty ? it.copyWith(isDirty: true) : it);
-    emit(EntryLoaded(newEntry));
+    _emitLoaded(newEntry);
   }
 
   void endEditing(KdbxEntry? entry) {
@@ -29,8 +74,16 @@ class EntryCubit extends Cubit<EntryState> {
     emit(EntryInitial());
   }
 
+  /// Forgets the entry being edited, and any changes to it, whatever state it is in. For when the vault it belongs to
+  /// is closed: nothing from one unlocked vault may be shown in, or committed to, the next.
+  void clear() {
+    if (state is EntryInitial) return;
+    l.t('EntryCubit.clear');
+    emit(EntryInitial());
+  }
+
   void startCreating(KdbxFile file) {
-    emit(EntryLoaded(EditEntryViewModel.create(file.body.rootGroup)));
+    _emitLoaded(EditEntryViewModel.create(file.body.rootGroup));
   }
 
   /// Like [startCreating] but with the values that Android supplied when asking us to save a password. Nothing is added
@@ -44,14 +97,12 @@ class EntryCubit extends Cubit<EntryState> {
       KdbxKeyCommon.PASSWORD: draft.password,
       if (draft.url != null) KdbxKeyCommon.URL: PlainValue(draft.url!),
     };
-    emit(
-      EntryLoaded(
-        vm.copyWith(
-          fields: vm.fields.map((f) => values.containsKey(f.key) ? f.copyWith(value: values[f.key]) : f).toList(),
-          androidPackageNames: [if (draft.androidPackageName != null) draft.androidPackageName!],
-          // The user has not agreed to anything yet so there is always something to confirm
-          isDirty: true,
-        ),
+    _emitLoaded(
+      vm.copyWith(
+        fields: vm.fields.map((f) => values.containsKey(f.key) ? f.copyWith(value: values[f.key]) : f).toList(),
+        androidPackageNames: [if (draft.androidPackageName != null) draft.androidPackageName!],
+        // The user has not agreed to anything yet so there is always something to confirm
+        isDirty: true,
       ),
     );
   }
@@ -61,8 +112,9 @@ class EntryCubit extends Cubit<EntryState> {
     KdbxEntry? entry;
     if (file != null) {
       final vmEntry = (state as EntryLoaded).entry;
-      entry = KdbxEntry.create(file, vmEntry.group);
-      vmEntry.group.addEntry(entry);
+      final group = vmEntry.groupIn(file);
+      entry = KdbxEntry.create(file, group);
+      group.addEntry(entry);
       vmEntry.commit(entry);
     }
     emit(EntryInitial());
@@ -72,7 +124,7 @@ class EntryCubit extends Cubit<EntryState> {
   void revertToHistoryEntry(KdbxEntry entry, int historyIndex) {
     entry.revertToHistoryEntry(historyIndex);
     entry.file!.clearTagsCache();
-    emit(EntryLoaded(EditEntryViewModel.fromKdbxEntry(entry)));
+    _reload(entry);
   }
 
   void removeHistoryEntry(KdbxEntry entry, int historyIndex) {
@@ -102,14 +154,14 @@ class EntryCubit extends Cubit<EntryState> {
       tags: tags,
       androidPackageNames: androidPackageNames,
     );
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   void updateGroupByUUID({required String uuid}) {
     final entry = (state as EntryLoaded).entry;
     try {
       final newGroup = entry.group.file!.findGroupByUuid(KdbxUuid(uuid));
-      emit(EntryLoaded(entry.copyWith(group: newGroup, isDirty: true)));
+      _emitLoaded(entry.copyWith(group: newGroup, isDirty: true));
     } on StateError {
       l.w('Selected group was deleted before user selected it');
     }
@@ -120,7 +172,7 @@ class EntryCubit extends Cubit<EntryState> {
     final updated = entry.copyWith(isDirty: true);
     if (standard != null) updated.icon = standard;
     updated.customIcon = custom;
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   void addField(FieldViewModel field) {
@@ -135,7 +187,7 @@ class EntryCubit extends Cubit<EntryState> {
         : field.copyWith(browserModel: field.browserModel!.copyWith(name: uniqueName));
     newList.add(field);
     final updated = entry.copyWith(fields: newList, isDirty: true);
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   String findUniqueFieldName(List<FieldViewModel> currentFields, String proposedName) {
@@ -156,7 +208,7 @@ class EntryCubit extends Cubit<EntryState> {
     final newList = entry.fields.toList();
     newList.remove(field);
     final updated = entry.copyWith(fields: newList, isDirty: true);
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   void renameField(KdbxKey? key, String? oldBrowserDisplayName, String newName) {
@@ -188,7 +240,7 @@ class EntryCubit extends Cubit<EntryState> {
 
     newList.replaceRange(fieldIndex, fieldIndex + 1, [updatedField]);
     final updated = entry.copyWith(fields: newList, isDirty: true);
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   void updateField(
@@ -244,7 +296,7 @@ class EntryCubit extends Cubit<EntryState> {
     );
     newList.replaceRange(fieldIndex, fieldIndex + 1, [updatedField]);
     final updated = entry.copyWith(fields: newList, isDirty: true);
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   void changeColor(EntryColor color) {
@@ -255,21 +307,21 @@ class EntryCubit extends Cubit<EntryState> {
     } else {
       updated.color = color;
     }
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   /// Sets the expiry instant (UTC) and turns expiry on, or turns expiry off when [expiryTime] is null.
   void changeExpiry(DateTime? expiryTime) {
     final entry = (state as EntryLoaded).entry;
     final updated = entry.copyWith(isDirty: true, expires: expiryTime != null, expiryTime: expiryTime?.toUtc());
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   void attachFile({required String fileName, required Uint8List bytes}) {
     final entry = (state as EntryLoaded).entry;
     final binary = entry.createBinaryForCopy(name: fileName, bytes: bytes);
     final updated = entry.copyWith(isDirty: true, binaryMapEntries: [...entry.binaryMapEntries, binary]);
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 
   void removeFile({required KdbxKey key}) {
@@ -278,6 +330,6 @@ class EntryCubit extends Cubit<EntryState> {
       isDirty: true,
       binaryMapEntries: entry.binaryMapEntries.where((b) => b.key != key).toList(),
     );
-    emit(EntryLoaded(updated));
+    _emitLoaded(updated);
   }
 }

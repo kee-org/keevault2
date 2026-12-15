@@ -84,7 +84,13 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   int _session = 0;
   static final Object _sessionZoneKey = Object();
 
-  void _endSession() => _session++;
+  /// Called whenever the open vault is closed. The entry open in the editor belongs to that vault and holds its
+  /// secrets, so it is forgotten too, with any changes to it (callers that must keep them, like [autoLock], commit them
+  /// first). Otherwise the wide layout would show it over the next vault that is opened, even another account's.
+  void _endSession() {
+    _session++;
+    _entryCubit.clear();
+  }
 
   /// Whether the caller runs inside an operation that started before the vault was last closed
   bool get _inEndedSession {
@@ -110,6 +116,8 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       return;
     }
     super.emit(state);
+    // A save can continue with a new copy of the vault, which the entry being edited must then belong to
+    if (state is VaultLoaded) _entryCubit.followVault(state.vault.files.current);
   }
 
   /// Whether a save, upload, refresh or merge is running or waiting to run

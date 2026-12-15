@@ -57,9 +57,14 @@ class NewEntryButton extends StatelessWidget {
               onClosed: (bool? keepChanges) async {
                 final entryCubit = BlocProvider.of<EntryCubit>(context);
                 final iam = InAppMessengerWidget.of(context);
-                final entry = (entryCubit.state as EntryLoaded).entry;
+                final entryState = entryCubit.state;
+                // The vault was closed (locked or signed out) while the editor was open, which discarded the entry
+                if (entryState is! EntryLoaded) return;
+                final entry = entryState.entry;
+                // Not [currentFile]: a save while the editor was open can have replaced the vault with a merged copy
+                final file = BlocProvider.of<VaultCubit>(context).currentVaultFile?.files.current ?? currentFile;
                 if ((keepChanges == null || keepChanges) && entry.isDirty) {
-                  entryCubit.endCreating(currentFile);
+                  entryCubit.endCreating(file);
                   final filterCubit = BlocProvider.of<FilterCubit>(context);
                   final autocompleteCubit = BlocProvider.of<AutocompleteCubit>(context);
                   await BlocProvider.of<InteractionCubit>(context).entrySaved();
@@ -67,7 +72,7 @@ class NewEntryButton extends StatelessWidget {
                   autocompleteCubit.addUsername(
                     entry.fields.firstWhereOrNull((e) => e.key == KdbxKeyCommon.USER_NAME)?.textValue.trim() ?? '',
                   );
-                  filterCubit.reFilter(currentFile.trimmedTags, currentFile.body.rootGroup);
+                  filterCubit.reFilter(file.trimmedTags, file.body.rootGroup);
                 } else {
                   entryCubit.endCreating(null);
                   final vaultCubit = BlocProvider.of<VaultCubit>(context);

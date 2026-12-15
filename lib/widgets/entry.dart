@@ -338,8 +338,18 @@ class EntryWidget extends StatelessWidget {
     }
   }
 
+  /// When the entry is loaded again from the vault the editor starts again, so its fields show the new values (see
+  /// [EntryLoaded.generation])
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BlocSelector<EntryCubit, EntryState, int>(
+    selector: (state) => state is EntryLoaded ? state.generation : -1,
+    builder: (context, generation) => KeyedSubtree(
+      key: ValueKey(generation),
+      child: Builder(builder: _buildEditor),
+    ),
+  );
+
+  Widget _buildEditor(BuildContext context) {
     final str = S.of(context);
     final theme = Theme.of(context);
     return BlocBuilder<EntryCubit, EntryState>(

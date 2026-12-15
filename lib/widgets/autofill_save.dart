@@ -64,6 +64,12 @@ class _AutofillSaveWidgetState extends State<AutofillSaveWidget> with TraceableC
 
     final entryCubit = BlocProvider.of<EntryCubit>(context);
     final autofillCubit = BlocProvider.of<AutofillCubit>(context);
+    final entryState = entryCubit.state;
+    if (entryState is! EntryLoaded) {
+      // The vault was closed (locked or signed out) while the entry was being created, which discarded it
+      await autofillCubit.abandonSaving();
+      return;
+    }
     if (!keepChanges) {
       // Nothing has been added to the vault, queued or saved so there is nothing to undo.
       entryCubit.endCreating(null);
@@ -81,11 +87,7 @@ class _AutofillSaveWidgetState extends State<AutofillSaveWidget> with TraceableC
     }
 
     final username =
-        (entryCubit.state as EntryLoaded).entry.fields
-            .firstWhereOrNull((f) => f.key == KdbxKeyCommon.USER_NAME)
-            ?.textValue
-            .trim() ??
-        '';
+        entryState.entry.fields.firstWhereOrNull((f) => f.key == KdbxKeyCommon.USER_NAME)?.textValue.trim() ?? '';
     entryCubit.endCreating(file);
     autocompleteCubit.addUsername(username);
 
