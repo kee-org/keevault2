@@ -22,6 +22,7 @@ void main() {
     final c = PlatformCapabilities.detect();
     expect(c.usesChargebee, isTrue);
     expect(c.usesIdleAutoLock, isTrue);
+    expect(c.supportsLockOnHide, isTrue);
     expect(c.supportsQuickUnlock, isFalse);
     expect(c.hasPersistentStorageGuarantee, isFalse);
   });

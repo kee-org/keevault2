@@ -25,6 +25,7 @@ import 'package:keevault/widgets/password_generator.dart';
 import '../colors.dart';
 import '../generated/l10n.dart';
 import '../config/platform_capabilities.dart';
+import '../lock/idle_lock_controller.dart';
 import '../otpauth.dart';
 import '../permissions.dart';
 import '../qr/camera_scanner.dart';
@@ -827,7 +828,10 @@ class StringEntryFieldEditor extends StatelessWidget {
           enableSuggestions: field.enableSuggestions,
           textCapitalization: field.textCapitalization,
           controller: controller,
-          onChanged: onChange,
+          onChanged: (value) {
+            IdleActivity.record();
+            onChange(value);
+          },
         ),
         ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,

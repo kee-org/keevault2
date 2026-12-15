@@ -4,6 +4,8 @@ import Flutter
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+    private let secureClipboard = SecureClipboardChannel()
+
     override func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -13,6 +15,7 @@ import Flutter
 
     func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
         GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+        secureClipboard.register(messenger: engineBridge.applicationRegistrar.messenger())
 
         let autofillChannel = FlutterMethodChannel(name: "com.keevault.keevault/autofill",
                                                    binaryMessenger: engineBridge.applicationRegistrar.messenger())

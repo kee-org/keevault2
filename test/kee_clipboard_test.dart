@@ -10,21 +10,54 @@ class _FakeBackend implements ClipboardBackend {
   int sensitiveWrites = 0;
   bool readFails = false;
 
+  /// Whether the fake behaves like iOS: the OS expires sensitive copies and clears only if unchanged.
+  bool nativeExpiry = false;
+  Duration? lastExpireAfter;
+  int readCount = 0;
+
+  // Every write (including our own clear) changes the count, as the pasteboard's changeCount does.
+  int changeCount = 0;
+  int? _sensitiveChangeCount;
+
   @override
-  Future<void> clear() async => content = '';
+  bool get expiresNatively => nativeExpiry;
+
+  @override
+  Future<void> clear() async {
+    content = '';
+    changeCount++;
+  }
+
+  @override
+  Future<bool?> clearIfUnchanged() async {
+    if (!nativeExpiry) return null;
+    if (_sensitiveChangeCount == null || changeCount != _sensitiveChangeCount) return false;
+    content = '';
+    changeCount++;
+    _sensitiveChangeCount = null;
+    return true;
+  }
+
   @override
   Future<String?> readText() async {
+    readCount++;
     if (readFails) throw Exception('no focus');
     return content;
   }
 
   @override
-  Future<void> writeText(String text) async => content = text;
+  Future<void> writeText(String text) async {
+    content = text;
+    changeCount++;
+  }
 
   @override
-  Future<bool> writeSensitive(String text) async {
+  Future<bool> writeSensitive(String text, {Duration? expireAfter}) async {
     sensitiveWrites++;
+    lastExpireAfter = expireAfter;
     content = text;
+    changeCount++;
+    _sensitiveChangeCount = changeCount;
     return false;
   }
 }
@@ -114,8 +147,9 @@ void main() {
     expect(backend.content, 'hunter2');
   });
 
-  test('iOS never schedules a clear or reads the pasteboard', () async {
+  test('iOS, where the OS expires copies, schedules no Dart clear and never reads the pasteboard', () async {
     PlatformCapabilities.current = PlatformCapabilities.forPlatform(isIOS: true);
+    backend.nativeExpiry = true;
     fakeAsync((async) {
       unawaited(KeeClipboard.set('hunter2', true));
       async.flushMicrotasks();
@@ -124,7 +158,8 @@ void main() {
       expect(backend.content, 'hunter2');
     });
     await KeeClipboard.clearIfOurs();
-    expect(backend.content, 'hunter2');
+    expect(backend.content, '');
+    expect(backend.readCount, 0);
   });
 
   test('Android clears after the delay on a best effort basis', () {
@@ -191,5 +226,55 @@ void main() {
   test('the return value tells whether the OS notified the user', () async {
     expect(await KeeClipboard.set('x', true), isFalse);
     expect(await KeeClipboard.set('x', false), isFalse);
+  });
+
+  group('where the OS expires copies itself (iOS)', () {
+    setUp(() => backend.nativeExpiry = true);
+
+    test('the delay is passed to the OS and no Dart timer is scheduled', () async {
+      await KeeClipboard.set('hunter2', true);
+      expect(backend.lastExpireAfter, const Duration(seconds: 60));
+      expect(KeeClipboard.hasPendingClear, isFalse);
+      expect(KeeClipboard.hasPendingNativeClear, isTrue);
+    });
+
+    test('a delay of never passes Duration.zero', () async {
+      KeeClipboard.clearDelaySeconds = () => 0;
+      await KeeClipboard.set('hunter2', true);
+      expect(backend.lastExpireAfter, Duration.zero);
+      expect(KeeClipboard.hasPendingClear, isFalse);
+      expect(KeeClipboard.hasPendingNativeClear, isTrue);
+    });
+
+    test('a plain copy passes no expiry', () async {
+      await KeeClipboard.set('username', false);
+      expect(backend.lastExpireAfter, isNull);
+      expect(KeeClipboard.hasPendingNativeClear, isFalse);
+    });
+
+    test('clearIfOurs clears through clearIfUnchanged and never reads the clipboard', () async {
+      await KeeClipboard.set('hunter2', true);
+      backend.readCount = 0;
+      await KeeClipboard.clearIfOurs();
+      expect(backend.content, '');
+      expect(backend.readCount, 0);
+      expect(KeeClipboard.hasPendingNativeClear, isFalse);
+    });
+
+    test('after a plain copy, clearIfOurs leaves the clipboard alone', () async {
+      await KeeClipboard.set('hunter2', true);
+      await KeeClipboard.set('username', false);
+      await KeeClipboard.clearIfOurs();
+      expect(backend.content, 'username');
+      expect(backend.readCount, 0);
+    });
+
+    test('something else copied after our secret is left alone', () async {
+      await KeeClipboard.set('hunter2', true);
+      await backend.writeText('a shopping list');
+      await KeeClipboard.clearIfOurs();
+      expect(backend.content, 'a shopping list');
+      expect(backend.readCount, 0);
+    });
   });
 }

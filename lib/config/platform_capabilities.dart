@@ -15,6 +15,7 @@ class PlatformCapabilities {
     required this.supportsNativeShareSheet,
     required this.supportsOsLockSignal,
     required this.usesIdleAutoLock,
+    required this.supportsLockOnHide,
     required this.supportsClipboardAutoClear,
     required this.hasPersistentStorageGuarantee,
     required this.usesWideLayouts,
@@ -47,12 +48,18 @@ class PlatformCapabilities {
   /// The OS can tell us when the session or screen is locked.
   final bool supportsOsLockSignal;
 
-  /// The app locks itself after a period of inactivity.
+  /// The app locks itself after a period of inactivity. Every platform does this.
   final bool usesIdleAutoLock;
 
-  /// The app can clear a copied secret from the clipboard after a delay (or when the vault locks) while it is running.
-  /// Off on iOS: the app is suspended in the background so a timer cannot be relied on, and reading the pasteboard
-  /// to check what it holds shows the "pasted from" banner for content the user copied from another app.
+  /// The app can lock when its window or tab is hidden. Not offered on Android and iOS, where only the idle timeout is
+  /// used.
+  final bool supportsLockOnHide;
+
+  /// The app clears a copied secret from the clipboard after a delay, and when the vault locks. On iOS the OS expires
+  /// the copied item itself (the pasteboard expiration date is set when copying), and clearing on lock checks the
+  /// pasteboard's change count rather than reading it, so no "pasted from" banner is shown. On Android 10+ only a
+  /// focused app may touch the clipboard, so a clear that is due while the app is in the background fails quietly and
+  /// the secret is left as it is.
   final bool supportsClipboardAutoClear;
 
   /// The OS will not silently delete our local vault files.
@@ -127,10 +134,9 @@ class PlatformCapabilities {
       supportsInAppRating: isMobile,
       supportsNativeShareSheet: isMobile || isWindows || isMacOS,
       supportsOsLockSignal: isDesktop,
-      usesIdleAutoLock: isWeb || isDesktop,
-      // Android 10+ only lets a focused app read or write the clipboard, so the timer is best effort there: a clear
-      // that runs while the app is in the background fails quietly and the secret is left as it is.
-      supportsClipboardAutoClear: !isIOS,
+      usesIdleAutoLock: true,
+      supportsLockOnHide: isWeb || isDesktop,
+      supportsClipboardAutoClear: true,
       hasPersistentStorageGuarantee: !isWeb,
       usesWideLayouts: isWeb || isDesktop,
       supportsSecondaryClick: isWeb || isDesktop,
