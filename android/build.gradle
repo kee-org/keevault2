@@ -1,6 +1,7 @@
 allprojects {
     repositories {
         google()
+        maven { url "https://maven-central.storage-download.googleapis.com/maven2/" } // Google's Maven Central mirror: Maven Central rate-limits CI (429)
         mavenCentral()
     }
 }

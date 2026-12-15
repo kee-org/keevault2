@@ -22,8 +22,14 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-          cache: 'gradle'
           check-latest: false
+
+      # Caches Gradle User Home (instead of setup-java's cache: 'gradle'): a change to the Gradle files restores the
+      # nearest earlier cache rather than downloading everything again, which got the build rate-limited by Maven Central
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false # every branch builds here, not only master
 
       - name: Load Flutter config
         uses: kuhnroyal/flutter-fvm-config-action@v3
