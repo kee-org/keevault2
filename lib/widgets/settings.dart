@@ -311,11 +311,12 @@ class _SettingsWidgetState extends State<SettingsWidget> with TraceableClientMix
                             title: str.autoLockOnOsLock,
                             defaultValue: true,
                           ),
-                        SwitchSettingsTile(
-                          settingKey: 'autoLockOnHide',
-                          title: str.autoLockOnHide,
-                          defaultValue: false,
-                        ),
+                        if (PlatformCapabilities.current.supportsLockOnHide)
+                          SwitchSettingsTile(
+                            settingKey: 'autoLockOnHide',
+                            title: str.autoLockOnHide,
+                            defaultValue: false,
+                          ),
                       ],
                     ),
                   if (PlatformCapabilities.current.supportsClipboardAutoClear)

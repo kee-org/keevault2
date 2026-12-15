@@ -5,10 +5,18 @@ import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 
+import '../config/platform_capabilities.dart';
 import '../logging/logger.dart';
 
 /// The idle timeouts offered in the settings, in minutes. 0 means never.
 const autoLockIdleMinuteOptions = [1, 2, 5, 10, 15, 30, 60, 240, 0];
+
+/// Lets widgets that take text input count typing as activity: the on-screen keyboards of Android and iOS send no
+/// key events. Set by the app while the idle auto-lock is active.
+abstract final class IdleActivity {
+  static void Function()? onActivity;
+  static void record() => onActivity?.call();
+}
 
 /// What the user has chosen. Read each time because the settings screen can change them at any moment.
 class IdleLockSettings {
@@ -70,9 +78,12 @@ class IdleLockController {
     if (_disposed) return;
     if ((state == AppLifecycleState.hidden || state == AppLifecycleState.paused) && settings().lockOnHide) {
       _lockNow('window hidden');
-    } else if (state == AppLifecycleState.resumed) {
+    } else if (state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
       // Coming back is not activity in itself: time spent hidden or asleep counts as idle time, which the platform
-      // timers may not have counted
+      // timers may not have counted. On iOS the app returns through hidden and inactive before resumed, so checking
+      // there as well means the lock starts sooner and the vault is not left visible for longer than needed.
       _check();
     }
   }
@@ -148,6 +159,7 @@ IdleLockSettings idleLockSettingsFromAppSettings() {
   return IdleLockSettings(
     idleTimeout: minutes <= 0 ? null : Duration(minutes: minutes),
     lockOnOsLock: Settings.getValue<bool>('autoLockOnOsLock') ?? true,
-    lockOnHide: Settings.getValue<bool>('autoLockOnHide') ?? false,
+    // Only offered where the window or tab can be hidden: a stored value must never turn it on elsewhere
+    lockOnHide: PlatformCapabilities.current.supportsLockOnHide && (Settings.getValue<bool>('autoLockOnHide') ?? false),
   );
 }

@@ -36,7 +36,8 @@ void main() {
       expect(c.supportsInAppRating, isTrue);
       expect(c.supportsNativeShareSheet, isTrue);
       expect(c.supportsOsLockSignal, isFalse);
-      expect(c.usesIdleAutoLock, isFalse);
+      expect(c.usesIdleAutoLock, isTrue);
+      expect(c.supportsLockOnHide, isFalse);
       expect(c.hasPersistentStorageGuarantee, isTrue);
       expect(c.usesWideLayouts, isFalse);
     });
@@ -49,9 +50,9 @@ void main() {
     });
   });
 
-  test('clipboard auto clear is on everywhere except iOS', () {
+  test('clipboard auto clear is on everywhere', () {
     expect(caps(isAndroid: true).supportsClipboardAutoClear, isTrue);
-    expect(caps(isIOS: true).supportsClipboardAutoClear, isFalse);
+    expect(caps(isIOS: true).supportsClipboardAutoClear, isTrue);
     expect(caps(isWeb: true).supportsClipboardAutoClear, isTrue);
     expect(caps(isWindows: true).supportsClipboardAutoClear, isTrue);
     expect(caps(isMacOS: true).supportsClipboardAutoClear, isTrue);
@@ -66,7 +67,9 @@ void main() {
       expect(c.supportsStoreIap, isTrue);
       expect(c.registrationEnabled, isTrue);
       expect(c.usesChargebee, isFalse);
-      expect(c.usesIdleAutoLock, isFalse);
+      expect(c.usesIdleAutoLock, isTrue);
+      expect(c.supportsLockOnHide, isFalse);
+      expect(c.supportsClipboardAutoClear, isTrue);
       expect(c.usesWideLayouts, isFalse);
     });
 
@@ -89,6 +92,7 @@ void main() {
     expect(c.supportsNativeShareSheet, isFalse);
     expect(c.supportsOsLockSignal, isFalse);
     expect(c.usesIdleAutoLock, isTrue);
+    expect(c.supportsLockOnHide, isTrue);
     expect(c.hasPersistentStorageGuarantee, isFalse);
     expect(c.usesWideLayouts, isTrue);
   });
@@ -106,6 +110,7 @@ void main() {
       expect(c.supportsNativeShareSheet, os == 'windows');
       expect(c.supportsOsLockSignal, isTrue);
       expect(c.usesIdleAutoLock, isTrue);
+      expect(c.supportsLockOnHide, isTrue);
       expect(c.hasPersistentStorageGuarantee, isTrue);
       expect(c.usesWideLayouts, isTrue);
     });

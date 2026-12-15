@@ -25,7 +25,18 @@ abstract class ClipboardBackend {
 
   /// Copies text in a way that asks the OS not to record it in clipboard history, sync it to other devices or show it
   /// in previews. Returns true if the OS itself told the user about the copy (so the app should not).
-  Future<bool> writeSensitive(String text);
+  ///
+  /// [expireAfter] asks the OS to remove the item after that time, where the OS supports it (iOS). Null or zero means
+  /// never. Other platforms ignore it.
+  Future<bool> writeSensitive(String text, {Duration? expireAfter});
+
+  /// True when the OS removes the item itself after the `expireAfter` given to [writeSensitive], so the app needs no
+  /// timer of its own for it.
+  bool get expiresNatively;
+
+  /// Clears the clipboard only if nothing has been copied since our last [writeSensitive], without reading it. Returns
+  /// null where the platform cannot tell that without reading the clipboard.
+  Future<bool?> clearIfUnchanged();
 
   /// Empties the clipboard without it looking to the user like something was copied (Android 13 and later show a
   /// "Copied" overlay whenever an app writes to the clipboard, including when it writes nothing).
@@ -42,17 +53,35 @@ class PlatformClipboardBackend implements ClipboardBackend {
   Future<void> writeText(String text) => Clipboard.setData(ClipboardData(text: text));
 
   @override
-  Future<bool> writeSensitive(String text) async {
+  Future<bool> writeSensitive(String text, {Duration? expireAfter}) async {
     // Plain web pages have no way to mark clipboard data as sensitive
     if (KeeVaultPlatform.isWeb) {
       await writeText(text);
       return false;
     }
     try {
-      return await _channel.invokeMethod('copySensitive', {'text': text}) ?? false;
+      return await _channel.invokeMethod('copySensitive', {
+            'text': text,
+            'expireAfterSeconds': expireAfter?.inSeconds ?? 0,
+          }) ??
+          false;
     } catch (e) {
       // Fallback to standard clipboard if platform call fails
       await writeText(text);
+      return false;
+    }
+  }
+
+  @override
+  bool get expiresNatively => KeeVaultPlatform.isIOS;
+
+  @override
+  Future<bool?> clearIfUnchanged() async {
+    if (!KeeVaultPlatform.isIOS) return null;
+    try {
+      return await _channel.invokeMethod<bool>('clearIfUnchanged') ?? false;
+    } catch (e) {
+      l.i('Could not clear the clipboard if unchanged: $e');
       return false;
     }
   }
@@ -82,6 +111,9 @@ class KeeClipboard {
   static Timer? _clearTimer;
   // Only a hash is kept so the secret is not held in memory any longer than it already would be.
   static List<int>? _copiedHash;
+  // Set instead of a hash and timer when the OS expires the copy itself (iOS). Clearing then asks the OS to clear only
+  // if nothing else was copied, so the app never reads the clipboard.
+  static bool _nativeClearPending = false;
 
   static List<int> _hash(String text) => sha256.convert(text.codeUnits).bytes;
 
@@ -98,8 +130,12 @@ class KeeClipboard {
 
   static Future<bool> set(String text, bool hideContent) async {
     if (hideContent) {
-      final notified = await backend.writeSensitive(text);
-      _scheduleClear(text);
+      final seconds = clearDelaySeconds();
+      final expireAfter = _clearsAutomatically && backend.expiresNatively
+          ? (seconds <= 0 ? Duration.zero : Duration(seconds: seconds))
+          : null;
+      final notified = await backend.writeSensitive(text, expireAfter: expireAfter);
+      _scheduleClear(text, seconds);
       return notified;
     } else {
       await backend.writeText(text);
@@ -109,12 +145,17 @@ class KeeClipboard {
     }
   }
 
-  static void _scheduleClear(String text) {
+  static void _scheduleClear(String text, int seconds) {
     _forget();
     if (!_clearsAutomatically) return;
+    if (backend.expiresNatively) {
+      // The OS removes the copy itself after the delay, so no timer runs here. Still remembered, so that locking or
+      // quitting asks the OS to clear it.
+      _nativeClearPending = true;
+      return;
+    }
     // Remembered even when the timer is off, so that locking or quitting still clears the secret
     _copiedHash = _hash(text);
-    final seconds = clearDelaySeconds();
     if (seconds <= 0) return;
     _clearTimer = Timer(Duration(seconds: seconds), () => unawaited(clearIfOurs()));
   }
@@ -123,11 +164,23 @@ class KeeClipboard {
     _clearTimer?.cancel();
     _clearTimer = null;
     _copiedHash = null;
+    _nativeClearPending = false;
   }
 
   /// Empties the clipboard if it still holds the last secret that we copied. Called when the timer expires, when the
-  /// vault locks and when the app quits. Never clears something the user copied from elsewhere.
+  /// vault locks and when the app quits. Never clears something the user copied from elsewhere. Where the OS expires
+  /// copies itself, the clipboard is never read.
   static Future<void> clearIfOurs() async {
+    if (_nativeClearPending) {
+      _forget();
+      try {
+        final cleared = await backend.clearIfUnchanged();
+        if (cleared == true) l.d('Cleared copied secret from the clipboard');
+      } catch (e) {
+        l.i('Could not clear the clipboard: $e');
+      }
+      return;
+    }
     final expected = _copiedHash;
     _forget();
     if (expected == null) return;
@@ -153,4 +206,7 @@ class KeeClipboard {
 
   @visibleForTesting
   static bool get hasPendingClear => _clearTimer != null;
+
+  @visibleForTesting
+  static bool get hasPendingNativeClear => _nativeClearPending;
 }

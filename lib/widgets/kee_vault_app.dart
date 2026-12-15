@@ -383,6 +383,7 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
       settings: idleLockSettingsFromAppSettings,
       osLockSignal: PlatformCapabilities.current.supportsOsLockSignal ? osLockSignal() : null,
     )..recordActivity();
+    IdleActivity.onActivity = _idleLock!.recordActivity;
     HardwareKeyboard.instance.addHandler(_onKeyActivity);
     installUnloadGuard(() {
       final context = widget.navigatorKey.currentState?.overlay?.context;
@@ -413,6 +414,7 @@ class KeeVaultAppState extends State<KeeVaultApp> with WidgetsBindingObserver, T
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     HardwareKeyboard.instance.removeHandler(_onKeyActivity);
+    IdleActivity.onActivity = null;
     _idleLock?.dispose();
     _updateController?.dispose();
     unawaited(_returningVisitorSubscription?.cancel());

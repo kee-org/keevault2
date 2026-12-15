@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState;
+import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/lock/idle_lock_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   IdleLockSettings settings = const IdleLockSettings(
@@ -172,6 +175,35 @@ void main() {
       });
     });
 
+    test('coming back to inactive or hidden after the timeout has passed locks at once', () {
+      for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
+        lockCalls = 0;
+        fakeAsync((async) {
+          fake = async;
+          createWithWallClock().recordActivity();
+          sleep(const Duration(hours: 1));
+          controller.onLifecycleChange(state);
+          async.flushMicrotasks();
+          expect(lockCalls, 1, reason: '$state');
+          controller.dispose();
+        });
+        slept = Duration.zero;
+      }
+    });
+
+    test('inactive before the timeout does not lock', () {
+      fakeAsync((async) {
+        fake = async;
+        createWithWallClock().recordActivity();
+        sleep(const Duration(minutes: 10));
+        controller.onLifecycleChange(AppLifecycleState.inactive);
+        async.flushMicrotasks();
+        expect(lockCalls, 0);
+        async.elapse(const Duration(minutes: 5, seconds: 1));
+        expect(lockCalls, 1);
+      });
+    });
+
     test('resuming before the timeout does not restart the countdown', () {
       fakeAsync((async) {
         fake = async;
@@ -219,6 +251,29 @@ void main() {
       controller.onLifecycleChange(AppLifecycleState.hidden);
       async.flushMicrotasks();
       expect(lockCalls, 1);
+    });
+  });
+
+  group('settings', () {
+    final original = PlatformCapabilities.current;
+    tearDown(() => PlatformCapabilities.current = original);
+
+    Future<void> storeLockOnHide() async {
+      SharedPreferences.setMockInitialValues({});
+      await Settings.init(cacheProvider: SharePreferenceCache());
+      await Settings.setValue<bool>('autoLockOnHide', true);
+    }
+
+    test('a stored lock-on-hide is ignored where the window cannot be hidden (Android)', () async {
+      await storeLockOnHide();
+      PlatformCapabilities.current = PlatformCapabilities.forPlatform(isAndroid: true);
+      expect(idleLockSettingsFromAppSettings().lockOnHide, isFalse);
+    });
+
+    test('a stored lock-on-hide is used where the window can be hidden (web)', () async {
+      await storeLockOnHide();
+      PlatformCapabilities.current = PlatformCapabilities.forPlatform(isWeb: true);
+      expect(idleLockSettingsFromAppSettings().lockOnHide, isTrue);
     });
   });
 

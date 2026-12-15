@@ -99,6 +99,7 @@ PlatformCapabilities _withoutBrowserContextMenu(PlatformCapabilities c) => Platf
   supportsNativeShareSheet: c.supportsNativeShareSheet,
   supportsOsLockSignal: c.supportsOsLockSignal,
   usesIdleAutoLock: c.usesIdleAutoLock,
+  supportsLockOnHide: c.supportsLockOnHide,
   supportsClipboardAutoClear: c.supportsClipboardAutoClear,
   hasPersistentStorageGuarantee: c.hasPersistentStorageGuarantee,
   usesWideLayouts: c.usesWideLayouts,
