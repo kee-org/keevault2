@@ -2406,7 +2406,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     final importedLocalFreeFileCanBeDeleted =
         localFileExists &&
         importAlreadyPerformed &&
-        (importedAt * 1000) > DateTime.now().add(Duration(days: 90)).millisecondsSinceEpoch;
+        DateTime.fromMillisecondsSinceEpoch(importedAt * 1000).add(const Duration(days: 90)).isBefore(DateTime.now());
     if (importedLocalFreeFileCanBeDeleted) {
       final deleted = await _localVaultRepo.removeFreeUser();
       if (deleted) {
