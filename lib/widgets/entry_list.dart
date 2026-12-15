@@ -484,8 +484,10 @@ class _WideEntryTile extends StatelessWidget {
 
 /// The full screen entry editor. The compact vault list opens it on a tap (through an `OpenContainer`), and Kee's
 /// `openEntry` opens it the same way, so the editor and its closing behaviour are defined once here.
-Widget entryEditorPage(BuildContext context, KdbxEntry entry, {required CloseContainerActionCallback<bool> close}) {
+Widget entryEditorPage(BuildContext context, KdbxEntry opened, {required CloseContainerActionCallback<bool> close}) {
   final vaultCubit = BlocProvider.of<VaultCubit>(context);
+  // The entry as it is in the open vault now: a save while the editor is open can replace the vault with a merged copy
+  KdbxEntry? current() => vaultCubit.currentVaultFile == null ? null : vaultCubit.findEntryByUuid(opened.uuid.uuid);
   return EntryWidget(
     savingViaAutofill: false,
     key: ValueKey('details'),
@@ -493,6 +495,11 @@ Widget entryEditorPage(BuildContext context, KdbxEntry entry, {required CloseCon
       close(returnValue: keepChanges);
     },
     onDelete: () async {
+      final entry = current();
+      if (entry == null) {
+        close(returnValue: false);
+        return;
+      }
       final permanent = entry.isDeletedPermanently;
       if (permanent) {
         // Moving to the bin can be reversed but this cannot, so make sure it was intended
@@ -511,10 +518,15 @@ Widget entryEditorPage(BuildContext context, KdbxEntry entry, {required CloseCon
       entry.file!.deleteEntry(entry, permanent);
       vaultCubit.reemitLoadedState();
     },
-    allCustomIcons: entry.file!.body.meta.customIcons.map(
+    allCustomIcons: opened.file!.body.meta.customIcons.map(
       (key, value) => MapEntry(value, Image.memory(value.data, fit: BoxFit.contain, filterQuality: FilterQuality.low)),
     ),
     revertTo: (int index) {
+      final entry = current();
+      if (entry == null) {
+        close(returnValue: false);
+        return;
+      }
       final entryCubit = BlocProvider.of<EntryCubit>(context);
       entryCubit.revertToHistoryEntry(entry, index);
       final filterCubit = BlocProvider.of<FilterCubit>(context);
@@ -525,6 +537,7 @@ Widget entryEditorPage(BuildContext context, KdbxEntry entry, {required CloseCon
       // open();
     },
     deleteAt: (int index) {
+      final entry = current() ?? opened;
       final entryCubit = BlocProvider.of<EntryCubit>(context);
       entryCubit.removeHistoryEntry(entry, index);
       final filterCubit = BlocProvider.of<FilterCubit>(context);
@@ -536,7 +549,7 @@ Widget entryEditorPage(BuildContext context, KdbxEntry entry, {required CloseCon
 
 /// What happens when the full screen entry editor closes. [keepChanges] is null when it was dismissed some other way
 /// (the system back button), which keeps the changes like a save does.
-Future<void> finishEntryEditing(BuildContext context, KdbxEntry entry, bool? keepChanges) async {
+Future<void> finishEntryEditing(BuildContext context, KdbxEntry opened, bool? keepChanges) async {
   if (!context.mounted) {
     l.e(
       "context not mounted so we can't tidy up or save the entry. Presumably something happened to make the underlying Vault go away, such as autofill save entry screen replacing the main vault.",
@@ -546,7 +559,16 @@ Future<void> finishEntryEditing(BuildContext context, KdbxEntry entry, bool? kee
   final vaultCubit = BlocProvider.of<VaultCubit>(context);
   final entryCubit = BlocProvider.of<EntryCubit>(context);
   final iam = InAppMessengerWidget.of(context);
-  if ((keepChanges == null || keepChanges) && (entryCubit.state as EntryLoaded).entry.isDirty) {
+  final entryState = entryCubit.state;
+  if (entryState is! EntryLoaded) {
+    // The vault was closed (locked or signed out) while the editor was open, which discarded the entry
+    l.d('Entry editor closed after its vault was closed');
+    return;
+  }
+  // [opened] is the entry the editor was opened with. A save since then can have replaced the vault with a merged copy,
+  // and if that deleted the entry its changes have nowhere to go.
+  final entry = vaultCubit.currentVaultFile == null ? null : vaultCubit.findEntryByUuid(opened.uuid.uuid);
+  if ((keepChanges == null || keepChanges) && entryState.entry.isDirty && entry != null) {
     entryCubit.endEditing(entry);
     final filterCubit = BlocProvider.of<FilterCubit>(context);
     final autocompleteCubit = BlocProvider.of<AutocompleteCubit>(context);

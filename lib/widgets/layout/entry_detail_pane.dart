@@ -33,6 +33,10 @@ class EntryDetailPane extends StatelessWidget {
             if (file == null) return const _EmptyDetail();
             final uuid = state.entry.uuid?.uuid;
             final existing = uuid == null ? null : vaultCubit.findEntryByUuid(uuid);
+            // Never show an entry from another vault (closing a vault clears the entry, so this is a second guard). The
+            // file can be a newer copy of the same vault after a save, so vaults are compared by their root group.
+            if (uuid != null && existing == null) return const _EmptyDetail();
+            if (state.entry.group.file?.body.rootGroup.uuid != file.body.rootGroup.uuid) return const _EmptyDetail();
             return EntryWidget(
               embedded: true,
               // A different entry gets fresh widget state (scroll position, focus, controllers)

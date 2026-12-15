@@ -500,6 +500,30 @@ class EditEntryViewModel extends EntryViewModel {
   static List<String> _createGroupNames(KdbxGroup group) =>
       group.breadcrumbs.map((g) => g.name.get()).nonNulls.toList();
 
+  /// [group] as it is in [file], which can be a newer copy of the vault that [group] came from. Falls back to
+  /// [fallback], or the root group, when [file] no longer has it.
+  KdbxGroup groupIn(KdbxFile file, {KdbxGroup? fallback}) {
+    if (identical(group.file, file)) return group;
+    return file.body.rootGroup.getAllGroups()[group.uuid.uuid] ?? fallback ?? file.body.rootGroup;
+  }
+
+  /// This entry, with its edits, attached to [file]: a newer copy of the vault that it was opened in (a save that
+  /// merges in changes from another device continues with the merged copy). Its group, custom icon and attachments are
+  /// replaced by the same ones in [file], and its history by that of [existing], the entry as it is in [file] (null for
+  /// an entry that is not in the vault yet).
+  EditEntryViewModel rebasedOnto(KdbxFile file, KdbxEntry? existing) {
+    final icon = customIcon;
+    return copyWith(
+      group: groupIn(file, fallback: existing?.parent),
+      binaryMapEntries: binaryMapEntries
+          .map(
+            (b) => existing?.binaryEntries.firstWhereOrNull((e) => e.key == b.key && e.value.valueEqual(b.value)) ?? b,
+          )
+          .toList(),
+      history: existing == null ? history : EditEntryViewModel.fromKdbxEntry(existing).history,
+    )..customIcon = icon == null ? null : file.body.meta.customIcons[icon.uuid] ?? icon;
+  }
+
   void commit(KdbxEntry entry) {
     final Map<KdbxKey, StringValue> newFields = {};
     final List<Field> jsonFields = [];
@@ -527,7 +551,8 @@ class EditEntryViewModel extends EntryViewModel {
         .toList() // create a copy to avoid concurrent modifications
         .forEach((e) => entry.setString(e.key, null));
 
-    entry.file!.move(entry, group);
+    // Never [group] itself if it belongs to another copy of the vault: the entry would be moved out of this one
+    entry.file!.move(entry, groupIn(entry.file!, fallback: entry.parent));
     entry.icon.set(icon);
     entry.customIcon = customIcon;
     entry.color = color;

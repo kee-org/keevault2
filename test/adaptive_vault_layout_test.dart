@@ -36,6 +36,7 @@ import 'package:keevault/vault_file.dart';
 import 'package:keevault/widgets/entry_list.dart';
 import 'package:keevault/widgets/in_app_messenger.dart';
 import 'package:keevault/widgets/layout/adaptive_vault_layout.dart';
+import 'package:keevault/widgets/layout/entry_detail_pane.dart';
 import 'package:keevault/widgets/layout/entry_selection.dart';
 import 'package:keevault/widgets/layout/layout_class.dart';
 import 'package:material_ui/material_ui.dart';
@@ -502,6 +503,125 @@ void main() {
     await tester.pumpAndSettle();
     expect(alpha.getString(KdbxKeyCommon.TITLE)!.getText(), 'Alpha edited');
     expect((entryCubit.state as EntryLoaded).entry.uuid, beta.uuid);
+  });
+
+  group('another vault', () {
+    late KdbxFile other;
+    late KdbxEntry gamma;
+
+    setUp(() {
+      other = KdbxFormat(
+        null,
+        null,
+      ).create(Credentials(ProtectedValue.fromString('other')), 'another account', header: KdbxHeader.createV3());
+      gamma = KdbxEntry.create(other, other.body.rootGroup)
+        ..setString(KdbxKeyCommon.TITLE, PlainValue('Gamma'))
+        ..setString(KdbxKeyCommon.USER_NAME, PlainValue('gemma'));
+      other.body.rootGroup.addEntry(gamma);
+      other.onSaved();
+    });
+
+    Finder inPane(Finder f) => find.descendant(of: find.byType(EntryDetailPane), matching: f);
+
+    void openOther() => vaultCubit.setState(
+      VaultLoaded(
+        LocalVaultFile(
+          VaultFileVersions(
+            current: other,
+            remoteMergeTargetLocked: LockedVaultFile(Uint8List(0), DateTime.now(), other.credentials, null, null),
+          ),
+          DateTime.now(),
+          DateTime.now(),
+          other.body.rootGroup.uuid.uuid,
+          null,
+          null,
+        ),
+      ),
+    );
+
+    testWidgets('after locking and signing out, the next account\'s vault does not show the entry that was open', (
+      tester,
+    ) async {
+      await pump(tester, 1400);
+      await tester.tap(find.text('Alpha'));
+      await tester.pumpAndSettle();
+      expect(inPane(find.text('alice')), findsOneWidget);
+      entryCubit.updateField(KdbxKeyCommon.USER_NAME, null, value: PlainValue('alice edited'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Lock'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard changes'));
+      await tester.pumpAndSettle();
+      expect(vaultCubit.state, isA<VaultLocalFileCredentialsRequired>());
+      expect(entryCubit.state, isA<EntryInitial>());
+
+      openOther();
+      filterCubit.start(other.body.rootGroup.uuid.uuid, true);
+      await tester.pumpAndSettle();
+      expect(find.text('Gamma'), findsOneWidget);
+      expect(find.text('Select an entry'), findsOneWidget);
+      expect(find.text('Alpha'), findsNothing);
+      expect(find.text('alice'), findsNothing);
+      expect(inPane(find.byType(EditableText)), findsNothing);
+      expect(alpha.getString(KdbxKeyCommon.USER_NAME)!.getText(), 'alice');
+    });
+
+    testWidgets('the detail pane never shows an entry that belongs to a vault other than the open one', (tester) async {
+      await pump(tester, 1400);
+      entryCubit.startEditing(gamma);
+      await tester.pumpAndSettle();
+      expect(find.text('Select an entry'), findsOneWidget);
+      expect(find.text('gemma'), findsNothing);
+      expect(inPane(find.byType(EditableText)), findsNothing);
+    });
+
+    testWidgets('nor a new entry that was started in another vault', (tester) async {
+      await pump(tester, 1400);
+      entryCubit.startCreating(other);
+      await tester.pumpAndSettle();
+      expect(find.text('Select an entry'), findsOneWidget);
+      expect(inPane(find.byType(EditableText)), findsNothing);
+    });
+  });
+
+  testWidgets('an open entry shows what a save merged into it from another device', (tester) async {
+    await pump(tester, 1400);
+    await tester.tap(find.text('Alpha'));
+    await tester.pumpAndSettle();
+    final pane = find.byType(EntryDetailPane);
+    expect(find.descendant(of: pane, matching: find.text('alice')), findsOneWidget);
+
+    // The copy of the vault with changes from another device ("Save needed"), which the save continues with
+    final pending = (await tester.runAsync(
+      () async => KdbxFormat(null, null).read(await file.save(), Credentials(ProtectedValue.fromString('pw'))),
+    ))!;
+    pending.body.rootGroup.getAllEntries()[alpha.uuid.uuid]!
+      ..setString(KdbxKeyCommon.USER_NAME, PlainValue('alice-remote'))
+      ..times.lastModificationTime.set(DateTime.now().toUtc().add(const Duration(minutes: 1)));
+    vaultCubit.setState(
+      VaultLoaded(
+        LocalVaultFile(
+          VaultFileVersions(
+            current: file,
+            pending: pending,
+            remoteMergeTargetLocked: LockedVaultFile(Uint8List(0), DateTime.now(), file.credentials, null, null),
+          ),
+          DateTime.now(),
+          DateTime.now(),
+          file.body.rootGroup.uuid.uuid,
+          null,
+          null,
+        ),
+      ),
+    );
+    file.body.rootGroup.addEntry(KdbxEntry.create(file, file.body.rootGroup));
+    await tester.runAsync(() => vaultCubit.save(null, skipRemote: true));
+    await tester.pumpAndSettle();
+
+    expect(vaultCubit.currentVaultFile!.files.current, same(pending));
+    expect(find.descendant(of: pane, matching: find.text('alice-remote')), findsOneWidget);
+    expect(find.descendant(of: pane, matching: find.text('alice')), findsNothing);
+    expect((entryCubit.state as EntryLoaded).entry.group.file, same(pending));
   });
 
   testWidgets('a selection that no longer matches the filter stays shown until another is chosen', (tester) async {
