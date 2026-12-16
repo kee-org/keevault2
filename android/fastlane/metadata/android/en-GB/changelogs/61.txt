@@ -1,0 +1,8 @@
+* Faster loading and saving of your vault
+* Android autofill UI refinements
+* Auto-lock after a period of inactivity
+* We can try to clear passwords from the clipboard automatically after a short time
+* View and edit an entry's expiration time
+* Your Vault settings (such as name, default username and various advanced settings) can be viewed and edited from a new section in the app's main "Settings" screen.
+* Import from many other password managers
+* Updated flutter and other dependencies
