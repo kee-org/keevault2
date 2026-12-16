@@ -57,6 +57,9 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
   String? submittedValue;
   bool _showBiometricSigninButton = false;
   bool password1Obscured = true;
+
+  /// The user has edited the password since it was rejected, so the error no longer describes what is in the field.
+  bool _errorDismissed = false;
   late final TextEditingController _controller;
 
   static TextEditingValue _offer(String failed) => TextEditingValue(
@@ -80,7 +83,17 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
     final failed = widget.failedPassword;
     if (failed != null && failed != oldWidget.failedPassword) {
       _controller.value = _offer(failed);
+      _errorDismissed = false;
     }
+    if (widget.showError && !oldWidget.showError) {
+      _errorDismissed = false;
+    }
+  }
+
+  Future<void> _submit(String password) async {
+    // If this attempt fails and this field is kept, the error must show again
+    setState(() => _errorDismissed = false);
+    await widget.onSubmit(password);
   }
 
   @override
@@ -133,7 +146,7 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                       border: OutlineInputBorder(),
                       hintText: str.enter_your_account_password,
                       labelText: str.password,
-                      errorText: widget.showError
+                      errorText: widget.showError && !_errorDismissed
                           ? (widget.quStatus == QUStatus.mapAvailable ? str.biometricsMaybeExpired : str.tryAgain)
                           : null,
                       suffixIcon: IconButton(
@@ -145,6 +158,10 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                         },
                       ),
                     ),
+                    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+                    onChanged: (_) {
+                      if (widget.showError && !_errorDismissed) setState(() => _errorDismissed = true);
+                    },
                     validator: (value) {
                       if (value?.isEmpty ?? false) {
                         return str.this_field_required;
@@ -156,7 +173,7 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                     },
                     onFieldSubmitted: (value) async {
                       if (_formKey.currentState!.validate()) {
-                        await widget.onSubmit(value);
+                        await _submit(value);
                       }
                     },
                     autofocus: true,
@@ -168,7 +185,7 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                       onPressed: () async {
                         if (_formKey.currentState!.validate()) {
                           _formKey.currentState!.save();
-                          await widget.onSubmit(submittedValue!);
+                          await _submit(submittedValue!);
                         }
                       },
                       child: Text(str.unlock),

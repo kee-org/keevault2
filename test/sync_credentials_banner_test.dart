@@ -58,9 +58,25 @@ void main() {
     expect(attempts, ['wrong']);
     expect(find.byType(SyncPasswordDialog), findsOneWidget);
     expect(find.text(CurrentStrings.current.syncPasswordNotAccepted), findsOneWidget);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, 'wrong');
+    expect(field.controller.selection, const TextSelection(baseOffset: 0, extentOffset: 5));
+    expect(field.focusNode.hasFocus, isTrue);
     await submit(tester, 'right');
     expect(attempts, ['wrong', 'right']);
     expect(find.byType(SyncPasswordDialog), findsNothing);
+  });
+
+  testWidgets('the error clears once the password is edited', (tester) async {
+    await pumpOpener(tester);
+    await submit(tester, 'wrong');
+    final error = find.text(CurrentStrings.current.syncPasswordNotAccepted);
+    expect(error, findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'r');
+    await tester.pumpAndSettle();
+    expect(error, findsNothing);
+    await submit(tester, 'wrong again');
+    expect(error, findsOneWidget);
   });
 
   testWidgets('cancel closes without trying anything', (tester) async {

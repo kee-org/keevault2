@@ -83,6 +83,33 @@ void main() {
     expect(field(tester).controller.text, 'passw');
   });
 
+  testWidgets('the error clears once the password is edited, but not when only the cursor moves', (tester) async {
+    await pump(tester, failedPassword: 'pasword');
+    final error = find.text(CurrentStrings.current.tryAgain);
+    expect(error, findsOneWidget);
+    field(tester).controller.selection = const TextSelection.collapsed(offset: 3);
+    await tester.pumpAndSettle();
+    expect(error, findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'password');
+    await tester.pumpAndSettle();
+    expect(error, findsNothing);
+    // Another failure in the same field shows it again
+    await pump(tester, failedPassword: 'password');
+    await tester.pumpAndSettle();
+    expect(error, findsOneWidget);
+  });
+
+  testWidgets('the required error clears once something is typed', (tester) async {
+    await pump(tester);
+    final error = find.text(CurrentStrings.current.this_field_required);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(error, findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'p');
+    await tester.pumpAndSettle();
+    expect(error, findsNothing);
+  });
+
   test('PasswordAttempt offers its value only after a failure, until forgotten', () {
     final attempt = PasswordAttempt();
     expect(attempt.retryValue(failed: true), isNull);

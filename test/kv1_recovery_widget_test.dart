@@ -229,6 +229,20 @@ void main() {
     await tester.tap(find.text(CurrentStrings.current.kv1RecoveryEnterOldPassword));
     await tester.pumpAndSettle();
     expect(find.text(CurrentStrings.current.kv1RecoveryWrongPassword), findsOneWidget);
+    TextEditingValue value() => tester.widget<EditableText>(find.byType(EditableText)).controller.value;
+    expect(value().text, 'nope');
+    expect(value().selection, const TextSelection(baseOffset: 0, extentOffset: 4));
+    await tester.enterText(find.byType(TextField), 'n');
+    await tester.pump();
+    expect(find.text(CurrentStrings.current.kv1RecoveryWrongPassword), findsNothing);
+
+    // Cancelling forgets it
+    await tester.tap(find.text(CurrentStrings.current.alertCancel));
+    await tester.pumpAndSettle();
+    expect(recovery.failedPassword, isNull);
+    await tester.tap(find.text(CurrentStrings.current.kv1RecoveryEnterOldPassword));
+    await tester.pumpAndSettle();
+    expect(value().text, isEmpty);
   });
 
   testWidgets('a file that cannot be merged can be downloaded as the last resort', (tester) async {

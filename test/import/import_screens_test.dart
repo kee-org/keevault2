@@ -366,6 +366,12 @@ void main() {
     await _tap(tester, find.text(s.unlock));
     await _waitFor(tester, find.text(s.importWrongPassword));
     expect(find.text(s.importWrongPassword), findsOneWidget);
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, 'wrong-password');
+    expect(field.controller.selection, const TextSelection(baseOffset: 0, extentOffset: 14));
+    await tester.enterText(find.byType(TextField), 'f');
+    await tester.pumpAndSettle();
+    expect(find.text(s.importWrongPassword), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'fixture-password');
     await _tap(tester, find.text(s.unlock));
