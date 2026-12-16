@@ -60,12 +60,21 @@ class Kv1RecoveryCubit extends Cubit<Kv1RecoveryState> {
   Uint8List? _currentBytes;
   int _recovered = 0;
 
+  /// The old password that was just tried and did not open the file, so that it can be offered again for a correction.
+  /// Kept in memory only, until it is no longer needed.
+  String? get failedPassword => _failedPassword;
+  String? _failedPassword;
+
+  /// The user cancelled instead of correcting the password.
+  void forgetFailedPassword() => _failedPassword = null;
+
   /// The vault has been locked or the user has signed out: start again at the next unlock.
   void reset() {
     _finishedForUser = null;
     _user = null;
     _queue.clear();
     _currentBytes = null;
+    _failedPassword = null;
     _recovered = 0;
     if (state is! Kv1RecoveryIdle) emit(const Kv1RecoveryIdle());
   }
@@ -163,6 +172,7 @@ class Kv1RecoveryCubit extends Cubit<Kv1RecoveryState> {
   void _next() {
     if (_queue.isNotEmpty) _queue.removeFirst();
     _currentBytes = null;
+    _failedPassword = null;
   }
 
   Future<void> _finish(String userKey) async {
@@ -182,12 +192,15 @@ class Kv1RecoveryCubit extends Cubit<Kv1RecoveryState> {
   Future<void> submitOldPassword(String password) async {
     if (_running || state is! Kv1RecoveryPasswordRequired || _queue.isEmpty || _currentBytes == null) return;
     _running = true;
+    _failedPassword = null;
     try {
       final file = _queue.first;
       final userKey = _user?.id ?? _user?.emailHashed ?? '';
       final creds = Credentials(ProtectedValue.fromString(password));
       emit(const Kv1RecoveryInProgress());
       final result = await _vault.mergeRecoveredFile(_user!, _currentBytes!, creds, credentialsDiffer: true);
+      // Set before the state that offers it is emitted, and not if the vault was locked during the attempt
+      if (result == Kv1MergeResult.wrongPassword && _queue.isNotEmpty) _failedPassword = password;
       if (await _handle(file, result, passwordWasSupplied: true)) await _processQueue(userKey);
     } catch (e, st) {
       l.e('Recovering Kee Vault 1 changes with the old password failed', error: e, stackTrace: st);

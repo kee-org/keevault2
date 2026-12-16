@@ -115,24 +115,32 @@ class Kv1RecoveryBanner extends StatelessWidget {
     final password = await showDialog<String>(
       context: context,
       routeSettings: const RouteSettings(name: '/dialog/kv1RecoveryPassword'),
-      builder: (context) => _OldPasswordDialog(showError: lastAttemptFailed),
+      builder: (context) => _OldPasswordDialog(showError: lastAttemptFailed, failedPassword: cubit.failedPassword),
     );
+    if (password == null) cubit.forgetFailedPassword();
     if (password != null && password.isNotEmpty) await cubit.submitOldPassword(password);
   }
 }
 
 class _OldPasswordDialog extends StatefulWidget {
-  const _OldPasswordDialog({required this.showError});
+  const _OldPasswordDialog({required this.showError, this.failedPassword});
 
   final bool showError;
+  final String? failedPassword;
 
   @override
   State<_OldPasswordDialog> createState() => _OldPasswordDialogState();
 }
 
 class _OldPasswordDialogState extends State<_OldPasswordDialog> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController.fromValue(
+    TextEditingValue(
+      text: widget.failedPassword ?? '',
+      selection: TextSelection(baseOffset: 0, extentOffset: widget.failedPassword?.length ?? 0),
+    ),
+  );
   bool _obscured = true;
+  late bool _showError = widget.showError;
 
   @override
   void dispose() {
@@ -149,7 +157,7 @@ class _OldPasswordDialogState extends State<_OldPasswordDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.showError)
+          if (_showError)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(str.kv1RecoveryWrongPassword, style: TextStyle(color: Theme.of(context).colorScheme.error)),
@@ -167,6 +175,9 @@ class _OldPasswordDialogState extends State<_OldPasswordDialog> {
                 onPressed: () => setState(() => _obscured = !_obscured),
               ),
             ),
+            onChanged: (_) {
+              if (_showError) setState(() => _showError = false);
+            },
             onSubmitted: (value) => Navigator.of(context).pop(value),
           ),
         ],

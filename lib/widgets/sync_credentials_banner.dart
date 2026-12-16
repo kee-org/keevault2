@@ -80,6 +80,7 @@ class SyncPasswordDialog extends StatefulWidget {
 
 class _SyncPasswordDialogState extends State<SyncPasswordDialog> {
   final _controller = TextEditingController();
+  final _focusNode = FocusNode();
   bool _obscured = true;
   bool _busy = false;
   bool _failed = false;
@@ -87,6 +88,7 @@ class _SyncPasswordDialogState extends State<SyncPasswordDialog> {
   @override
   void dispose() {
     _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -109,7 +111,12 @@ class _SyncPasswordDialogState extends State<SyncPasswordDialog> {
     if (accepted) {
       Navigator.of(context).pop();
     } else {
-      _controller.clear();
+      // Kept for fixing a typo, and selected so that typing replaces it
+      _controller.selection = TextSelection(baseOffset: 0, extentOffset: _controller.text.length);
+      // The field lost focus by being disabled during the attempt, and can take it back once it has been rebuilt
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusNode.requestFocus();
+      });
     }
   }
 
@@ -126,12 +133,16 @@ class _SyncPasswordDialogState extends State<SyncPasswordDialog> {
           Padding(padding: const EdgeInsets.only(bottom: 16), child: Text(str.syncPasswordDialogExplanation)),
           TextField(
             controller: _controller,
+            focusNode: _focusNode,
             autofocus: true,
             enabled: !_busy,
             obscureText: _obscured,
             enableSuggestions: false,
             autocorrect: false,
             keyboardType: TextInputType.visiblePassword,
+            onChanged: (_) {
+              if (_failed) setState(() => _failed = false);
+            },
             decoration: InputDecoration(
               border: const OutlineInputBorder(),
               labelText: str.password,

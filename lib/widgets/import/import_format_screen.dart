@@ -12,6 +12,7 @@ import 'package:keevault/widgets/coloured_safe_area_widget.dart';
 import 'package:keevault/widgets/import/import_instructions.dart';
 import 'package:keevault/widgets/import/import_preview.dart';
 import 'package:keevault/widgets/import/import_sources.dart';
+import 'package:keevault/widgets/vault_password_credentials.dart';
 import 'package:keevault/widgets/vault_work_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,12 +35,25 @@ class ImportFormatScreen extends StatelessWidget {
   }
 }
 
-class _ImportFormatView extends StatelessWidget {
+class _ImportFormatView extends StatefulWidget {
   const _ImportFormatView();
 
   @override
+  State<_ImportFormatView> createState() => _ImportFormatViewState();
+}
+
+class _ImportFormatViewState extends State<_ImportFormatView> {
+  /// Held here because the password prompt is replaced by a progress indicator while a password is tried
+  final _attempt = PasswordAttempt();
+
+  @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ImportCubit, ImportState>(
+    return BlocConsumer<ImportCubit, ImportState>(
+      listener: (context, state) {
+        // Success, another file, another format or a different failure: the password is no longer wanted
+        final retrying = state is ImportReading || (state is ImportNeedsPassword && state.wrongPassword);
+        if (!retrying) _attempt.forget();
+      },
       builder: (context, state) {
         final cubit = context.read<ImportCubit>();
         final str = S.of(context);
@@ -66,6 +80,7 @@ class _ImportFormatView extends StatelessWidget {
                     child: BlocBuilder<VaultCubit, VaultState>(
                       builder: (context, vaultState) => _ImportBody(
                         cubit: cubit,
+                        attempt: _attempt,
                         state: state,
                         destination: vaultState is VaultLoaded ? vaultState.vault : null,
                       ),
@@ -84,12 +99,13 @@ class _ImportFormatView extends StatelessWidget {
 
 class _ImportBody extends StatelessWidget {
   final ImportCubit cubit;
+  final PasswordAttempt attempt;
   final ImportState state;
 
   /// The vault files are added to, or null when the vault cannot take an import right now.
   final LocalVaultFile? destination;
 
-  const _ImportBody({required this.cubit, required this.state, required this.destination});
+  const _ImportBody({required this.cubit, required this.attempt, required this.state, required this.destination});
 
   @override
   Widget build(BuildContext context) {
@@ -121,8 +137,14 @@ class _ImportBody extends StatelessWidget {
     if (state is ImportNeedsPassword) {
       return [
         _PasswordPrompt(
+          // A new field for each answer, even if no frame showed the progress indicator in between
+          key: ObjectKey(state),
           wrongPassword: state.wrongPassword,
-          onSubmit: (password) => unawaited(cubit.submitPassword(password)),
+          failedPassword: attempt.retryValue(failed: state.wrongPassword),
+          onSubmit: (password) {
+            attempt.remember(password);
+            unawaited(cubit.submitPassword(password));
+          },
         ),
       ];
     }
@@ -269,19 +291,28 @@ class _LookalikeBanner extends StatelessWidget {
   }
 }
 
-/// Asks for the password of an encrypted file. The password is passed on and not kept by the screen.
+/// Asks for the password of an encrypted file.
 class _PasswordPrompt extends StatefulWidget {
   final bool wrongPassword;
+
+  /// The password that was just tried and not accepted. The field starts with it, all selected.
+  final String? failedPassword;
   final void Function(String password) onSubmit;
 
-  const _PasswordPrompt({required this.wrongPassword, required this.onSubmit});
+  const _PasswordPrompt({super.key, required this.wrongPassword, this.failedPassword, required this.onSubmit});
 
   @override
   State<_PasswordPrompt> createState() => _PasswordPromptState();
 }
 
 class _PasswordPromptState extends State<_PasswordPrompt> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController.fromValue(
+    TextEditingValue(
+      text: widget.failedPassword ?? '',
+      selection: TextSelection(baseOffset: 0, extentOffset: widget.failedPassword?.length ?? 0),
+    ),
+  );
+  bool _errorDismissed = false;
 
   @override
   void dispose() {
@@ -292,7 +323,6 @@ class _PasswordPromptState extends State<_PasswordPrompt> {
   void _submit() {
     final password = _controller.text;
     if (password.isEmpty) return;
-    _controller.clear();
     widget.onSubmit(password);
   }
 
@@ -307,12 +337,16 @@ class _PasswordPromptState extends State<_PasswordPrompt> {
         TextField(
           controller: _controller,
           obscureText: true,
+          autofocus: widget.wrongPassword,
           autocorrect: false,
           enableSuggestions: false,
+          onChanged: (_) {
+            if (widget.wrongPassword && !_errorDismissed) setState(() => _errorDismissed = true);
+          },
           onSubmitted: (_) => _submit(),
           decoration: InputDecoration(
             labelText: str.importPasswordLabel,
-            errorText: widget.wrongPassword ? str.importWrongPassword : null,
+            errorText: widget.wrongPassword && !_errorDismissed ? str.importWrongPassword : null,
           ),
         ),
         const SizedBox(height: 12),
