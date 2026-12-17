@@ -665,10 +665,10 @@ packages:
     description:
       path: "."
       ref: master
-      resolved-ref: "46d3ade33c628ee347d83ce057b15ab5310172fd"
+      resolved-ref: ff21b1753ce808f1eb4d4ed2601d168c7a4b1c2a
       url: "https://github.com/kee-org/kdbx.dart.git"
     source: git
-    version: "0.7.2"
+    version: "0.7.3"
   leak_tracker:
     dependency: transitive
     description:
