@@ -8,6 +8,7 @@ import 'package:keevault/logging/logger.dart';
 
 import 'config/platform.dart';
 import 'config/platform_capabilities.dart';
+import 'web/page_focus.dart';
 
 /// The settings key for how long a copied secret stays on the clipboard, in seconds.
 const clipboardClearSecondsSettingKey = 'clipboardClearSeconds';
@@ -108,7 +109,12 @@ class KeeClipboard {
   /// change in the settings applies to the next copy. Replaced in tests.
   static int Function() clearDelaySeconds = _savedClearDelaySeconds;
 
+  /// Null if the clipboard can be used now, otherwise completes when it is worth trying again. Replaced in tests.
+  static Future<void>? Function() whenFocused = whenPageFocused;
+
   static Timer? _clearTimer;
+  // Changes whenever a pending clear is replaced or dropped, so that one which was waiting for focus knows not to run
+  static int _generation = 0;
   // Only a hash is kept so the secret is not held in memory any longer than it already would be.
   static List<int>? _copiedHash;
   // Set instead of a hash and timer when the OS expires the copy itself (iOS). Clearing then asks the OS to clear only
@@ -161,6 +167,7 @@ class KeeClipboard {
   }
 
   static void _forget() {
+    _generation++;
     _clearTimer?.cancel();
     _clearTimer = null;
     _copiedHash = null;
@@ -184,15 +191,34 @@ class KeeClipboard {
     final expected = _copiedHash;
     _forget();
     if (expected == null) return;
+    if (_clearWhenFocused(expected)) return;
+    final generation = _generation;
     try {
       final current = await backend.readText();
       if (current == null || !_sameHash(_hash(current), expected)) return;
       await backend.clear();
       l.d('Cleared copied secret from the clipboard');
     } catch (e) {
-      // On the web the browser only allows this while the page has focus
+      // Focus may have been lost since we checked
+      if (generation == _generation && _clearWhenFocused(expected)) return;
       l.i('Could not clear the clipboard: $e');
     }
+  }
+
+  /// In the browser the clipboard can only be read or written while the page has focus, and a clear is often due while
+  /// the user is in another tab or app, pasting. Returns false if the clear can be tried now, otherwise arranges for it
+  /// to happen when the page is next focused and returns true.
+  static bool _clearWhenFocused(List<int> expected) {
+    final focused = whenFocused();
+    if (focused == null) return false;
+    _copiedHash = expected;
+    final generation = _generation;
+    unawaited(
+      focused.then((_) async {
+        if (generation == _generation) await clearIfOurs();
+      }),
+    );
+    return true;
   }
 
   static bool _sameHash(List<int> a, List<int> b) {

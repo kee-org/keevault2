@@ -228,6 +228,104 @@ void main() {
     expect(await KeeClipboard.set('x', false), isFalse);
   });
 
+  group('when the page is not focused (browsers refuse all clipboard access)', () {
+    late Future<void>? Function() originalWhenFocused;
+    Completer<void>? focus;
+
+    void regainFocus() {
+      final waiting = focus!;
+      focus = null;
+      waiting.complete();
+    }
+
+    setUp(() {
+      originalWhenFocused = KeeClipboard.whenFocused;
+      focus = null;
+      KeeClipboard.whenFocused = () => focus?.future;
+    });
+    tearDown(() => KeeClipboard.whenFocused = originalWhenFocused);
+
+    test('a clear that is due waits until the page is focused again', () {
+      fakeAsync((async) {
+        unawaited(KeeClipboard.set('hunter2', true));
+        async.flushMicrotasks();
+        focus = Completer<void>();
+        async.elapse(const Duration(minutes: 10));
+        expect(backend.content, 'hunter2');
+        expect(backend.readCount, 0);
+        regainFocus();
+        async.flushMicrotasks();
+        expect(backend.content, '');
+      });
+    });
+
+    test('something copied elsewhere in the meantime is left alone', () {
+      fakeAsync((async) {
+        unawaited(KeeClipboard.set('hunter2', true));
+        async.flushMicrotasks();
+        focus = Completer<void>();
+        async.elapse(const Duration(seconds: 61));
+        backend.content = 'a shopping list';
+        regainFocus();
+        async.flushMicrotasks();
+        expect(backend.content, 'a shopping list');
+      });
+    });
+
+    test('a newer secret is not cleared early by the clear that was waiting', () {
+      fakeAsync((async) {
+        unawaited(KeeClipboard.set('hunter2', true));
+        async.flushMicrotasks();
+        focus = Completer<void>();
+        async.elapse(const Duration(seconds: 61));
+        final stale = focus!;
+        focus = null;
+        unawaited(KeeClipboard.set('hunter2', true));
+        async.flushMicrotasks();
+        stale.complete();
+        async.flushMicrotasks();
+        expect(backend.content, 'hunter2');
+        async.elapse(const Duration(seconds: 61));
+        expect(backend.content, '');
+      });
+    });
+
+    test('a lock while unfocused clears once the page is focused again', () {
+      fakeAsync((async) {
+        KeeClipboard.clearDelaySeconds = () => 0;
+        unawaited(KeeClipboard.set('hunter2', true));
+        async.flushMicrotasks();
+        focus = Completer<void>();
+        unawaited(KeeClipboard.clearIfOurs());
+        async.flushMicrotasks();
+        expect(backend.content, 'hunter2');
+        regainFocus();
+        async.flushMicrotasks();
+        expect(backend.content, '');
+      });
+    });
+
+    test('focus lost while reading is retried on the next focus', () {
+      fakeAsync((async) {
+        unawaited(KeeClipboard.set('hunter2', true));
+        async.flushMicrotasks();
+        backend.readFails = true;
+        var checks = 0;
+        KeeClipboard.whenFocused = () {
+          // Focused when the clear starts, gone by the time the read fails
+          if (checks++ == 1) focus = Completer<void>();
+          return focus?.future;
+        };
+        async.elapse(const Duration(seconds: 61));
+        expect(backend.content, 'hunter2');
+        backend.readFails = false;
+        regainFocus();
+        async.flushMicrotasks();
+        expect(backend.content, '');
+      });
+    });
+  });
+
   group('where the OS expires copies itself (iOS)', () {
     setUp(() => backend.nativeExpiry = true);
 
