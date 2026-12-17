@@ -342,11 +342,15 @@ class KprpcVaultMapper {
 
   // ---- Icons ----------------------------------------------------------------------------------------------------------
 
-  /// `IconConverter.iconToDto`: a reference with ICON_REFERENCES, else the base64 of the icon.
+  /// `IconConverter.iconToDto`: a reference with ICON_REFERENCES, else the base64 of the icon. A custom icon that is
+  /// not in the database (including an empty or nil `CustomIconUUID`) falls back to the standard icon, as the client
+  /// could not resolve a reference to it.
   Icon _iconOf(k.KdbxUuid? customIcon, k.KdbxIcon? icon, KprpcDtoOptions options) {
     final standard = icon ?? k.KdbxIcon.Key;
     if (options.iconReferences) {
-      if (customIcon != null) return Icon(refId: kprpcUuidHex(customIcon));
+      if (customIcon != null && file.body.meta.customIcons.containsKey(customIcon)) {
+        return Icon(refId: kprpcUuidHex(customIcon));
+      }
       return Icon(index: '${standard.index}');
     }
     return Icon(base64: _iconBase64(customIcon, standard));
