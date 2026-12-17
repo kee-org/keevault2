@@ -11,6 +11,8 @@ import 'package:keevault/cubit/entry_cubit.dart';
 import 'package:keevault/cubit/generator_profiles_cubit.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/current_strings.dart';
+import 'package:keevault/import/import_batch.dart';
+import 'package:keevault/import/kdbx_builder.dart';
 import 'package:keevault/local_vault_repository.dart';
 import 'package:keevault/locked_vault_file.dart';
 import 'package:keevault/remote_vault_repository.dart';
@@ -148,6 +150,41 @@ void main() {
     expect(imported, hasLength(1));
     expect(imported.single.entries.values.map((e) => e.getString(KdbxKeyCommon.TITLE)!.getText()), ['from csv']);
     expect(file.isDirty, isTrue);
+  });
+
+  // KeePass and Kee Vault 1 give an entry the UUID of the history item it is restored from, so each history item must
+  // have the UUID that the entry has in the vault, not the one it had in the file that was imported.
+  test('the password history of an imported entry has the entry\'s UUID in the vault', () async {
+    final built = ImportBatchToKdbx.build(
+      ImportBatch(
+        ImportFormatId.csv,
+        items: [
+          ImportedItem(
+            title: 'with history',
+            password: 'now',
+            passwordHistory: [
+              ImportedPasswordHistory('old2', time: DateTime.utc(2019)),
+              ImportedPasswordHistory('old1', time: DateTime.utc(2018)),
+            ],
+          ),
+        ],
+      ),
+      destinationMeta: file.body.meta,
+      sourceName: 'Test source',
+      sourceTag: 'Imported from Test',
+    ).file;
+    final source = built.body.rootGroup.getAllEntries().values.single;
+
+    await cubit.importExternal(vaultFor(file), built, groupName: 'Imported from CSV');
+
+    final entry = file.body.rootGroup.groups.values
+        .singleWhere((g) => g.name.get() == 'Imported from CSV')
+        .getAllEntries()
+        .values
+        .single;
+    expect(entry.uuid, isNot(source.uuid));
+    expect(entry.history.map((h) => h.getString(KdbxKeyCommon.PASSWORD)?.getText()), ['old1', 'old2']);
+    expect(entry.history.map((h) => h.uuid), everyElement(entry.uuid));
   });
 
   test('an exception re-emits loaded and rethrows', () async {
