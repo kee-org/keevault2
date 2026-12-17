@@ -67,8 +67,10 @@ class DialogUtils {
           actions: <Widget>[
             TextButton(
               child: Text(S.of(context).openLogConsole),
-              onPressed: () async =>
-                  await AppConfig.router.navigateTo(AppConfig.navigatorKey.currentContext!, Routes.logger),
+              onPressed: () async {
+                Navigator.of(context).pop();
+                await AppConfig.router.navigateTo(AppConfig.navigatorKey.currentContext!, Routes.logger);
+              },
             ),
             TextButton(
               child: Text(materialLoc.okButtonLabel),

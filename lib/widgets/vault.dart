@@ -40,6 +40,12 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
   late Timer _timer;
 
   Future<void> _refresh() async {
+    // Locking leaves this screen, but its route is disposed only once frames are drawn, and an app in the background
+    // draws none: until it is shown again, this screen stays. An import also passes through states that are not
+    // loaded, after which the vault is loaded again, so this skips rather than stopping the timer.
+    if (!mounted) return;
+    final vaultCubit = BlocProvider.of<VaultCubit>(context);
+    if (vaultCubit.state is! VaultLoaded) return;
     final user = BlocProvider.of<AccountCubit>(context).currentUserIfKnown;
     if (user == null) {
       return;
@@ -49,7 +55,7 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
       l.t('Skip refresh due to state: ${autofillState.runtimeType}');
       return;
     }
-    await BlocProvider.of<VaultCubit>(context).refresh(user);
+    await vaultCubit.refresh(user);
   }
 
   @override
@@ -152,6 +158,8 @@ class _VaultWidgetState extends State<VaultWidget> with WidgetsBindingObserver {
           },
           listener: (context, state) async {
             if (state is! VaultLoaded && state is! VaultImporting) {
+              // This screen is going: nothing more to refresh, even before the route is disposed (see _refresh)
+              _timer.cancel();
               BlocProvider.of<FilterCubit>(context).reset();
               await AppConfig.router.navigateTo(context, Routes.root, clearStack: true);
             } else if (state is VaultBackgroundError) {
