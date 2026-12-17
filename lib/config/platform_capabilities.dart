@@ -59,7 +59,8 @@ class PlatformCapabilities {
   /// the copied item itself (the pasteboard expiration date is set when copying), and clearing on lock checks the
   /// pasteboard's change count rather than reading it, so no "pasted from" banner is shown. On Android 10+ only a
   /// focused app may touch the clipboard, so a clear that is due while the app is in the background fails quietly and
-  /// the secret is left as it is.
+  /// the secret is left as it is. On the web only a focused page can, so a clear that is due while the user is in
+  /// another tab or app waits until the page is focused again.
   final bool supportsClipboardAutoClear;
 
   /// The OS will not silently delete our local vault files.
