@@ -52,6 +52,9 @@ class VaultLoaderWidget extends StatefulWidget {
 class VaultLoaderState extends State<VaultLoaderWidget> {
   late final PasswordAttempt _attempt = widget.passwordAttempt ?? PasswordAttempt();
 
+  /// Whether this screen has already sent the user to the vault for the vault now loaded
+  bool _navigatedToVault = false;
+
   @override
   void dispose() {
     // A shared attempt stays with its owner, who may need it next
@@ -204,7 +207,14 @@ class VaultLoaderState extends State<VaultLoaderWidget> {
         // second time. To prevent wasted effort and duplicated metrics being recorded,
         // we take no action when in VaultRefreshing state. Perhaps we should have
         // exceptions for other states too but I'm yet to find any real-world need.
-        if (state is VaultLoaded && state is! VaultRefreshing) {
+        // Opening a vault starts a refresh straight away, which ends with VaultLoaded again: when the server answers
+        // before this screen's route has finished leaving (a few hundred ms), this listener would otherwise open the
+        // vault screen a second time (the main screen slides up twice). Only a state that is not loaded at all (a
+        // lock, an error, a password prompt) allows another navigation from this screen.
+        if (state is! VaultLoaded) {
+          _navigatedToVault = false;
+        } else if (state is! VaultRefreshing && !_navigatedToVault) {
+          _navigatedToVault = true;
           final AutofillState autofillState = BlocProvider.of<AutofillCubit>(context).state;
           final filterContext = BlocProvider.of<FilterCubit>(context);
           final interactionContext = BlocProvider.of<InteractionCubit>(context);

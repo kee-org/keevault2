@@ -322,7 +322,7 @@ class LogConsoleState extends State<LogConsole> {
         subject: 'Kee Vault logs',
         origin: box!.localToGlobal(Offset.zero) & box.size,
       );
-      if (shared) {
+      if (shared && mounted) {
         await showDialog<dynamic>(
           barrierDismissible: false,
           context: AppConfig.navigatorKey.currentContext!,
@@ -348,9 +348,13 @@ class LogConsoleState extends State<LogConsole> {
     } on Exception catch (e, st) {
       l.e('Error preparing or sharing log files... oh the irony!', error: e, stackTrace: st);
     } finally {
-      setState(() {
-        sharing = false;
-      });
+      // Sharing can take a long time (the share sheet, then the dialog above, which waits for the user), and this
+      // console may have gone meanwhile: locking the vault replaces every page, the console and that dialog included
+      if (mounted) {
+        setState(() {
+          sharing = false;
+        });
+      }
     }
   }
 
