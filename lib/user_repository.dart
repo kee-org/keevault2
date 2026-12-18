@@ -43,9 +43,8 @@ class UserRepository {
   Future<User> finishSignin(ProtectedValue key, User user) async {
     if (user.emailHashed == null) throw KeeInvalidStateException();
     if (user.email?.isEmpty ?? true) throw KeeInvalidStateException();
-    if (user.passKey?.isEmpty ?? true) {
-      await user.attachKey(key.hash);
-    }
+    // Always from the password just entered: a key kept from an earlier attempt may be from a password that was wrong
+    await user.attachKey(key.hash);
 
     await userService.loginFinish(user, notifyListeners: false);
     if (user.id?.isEmpty ?? true) throw KeeInvalidStateException();

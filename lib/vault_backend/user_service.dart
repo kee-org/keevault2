@@ -75,6 +75,7 @@ class UserService {
       privateKey,
     );
 
+    user.loginParameters!.used = true;
     final response2 = await _service.postRequest('loginFinish', {
       'emailHashed': user.emailHashed,
       'clientSessionEphemeral': hex2base64(user.loginParameters!.clientEphemeral.public),
