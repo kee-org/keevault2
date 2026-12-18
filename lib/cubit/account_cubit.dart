@@ -252,6 +252,11 @@ class AccountCubit extends Cubit<AccountState> {
     User user = currentUser;
     emit(AccountAuthenticating(user));
     try {
+      if (user.loginParameters?.used ?? false) {
+        // An earlier attempt (a wrong password) used up these parameters: the server would refuse them again
+        l.d('restarting the sign in procedure for another attempt');
+        user = await _userRepo.startSignin(user);
+      }
       user = await _finaliseSignin(user, password);
     } on KeeLoginFailedMITMException {
       rethrow;
