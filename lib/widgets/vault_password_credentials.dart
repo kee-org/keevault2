@@ -58,6 +58,10 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
   bool _showBiometricSigninButton = false;
   bool password1Obscured = true;
 
+  /// A password is being checked. Further submits are ignored until it is done: a second Enter or tap can arrive
+  /// before the progress indicator replaces this screen, for example while the check keeps a slow browser busy.
+  bool _submitting = false;
+
   /// The user has edited the password since it was rejected, so the error no longer describes what is in the field.
   bool _errorDismissed = false;
   late final TextEditingController _controller;
@@ -91,9 +95,17 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
   }
 
   Future<void> _submit(String password) async {
+    if (_submitting) return;
     // If this attempt fails and this field is kept, the error must show again
-    setState(() => _errorDismissed = false);
-    await widget.onSubmit(password);
+    setState(() {
+      _submitting = true;
+      _errorDismissed = false;
+    });
+    try {
+      await widget.onSubmit(password);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
   }
 
   @override
@@ -172,7 +184,7 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                       submittedValue = value;
                     },
                     onFieldSubmitted: (value) async {
-                      if (_formKey.currentState!.validate()) {
+                      if (!_submitting && _formKey.currentState!.validate()) {
                         await _submit(value);
                       }
                     },
@@ -182,12 +194,14 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
                     child: FilledButton(
-                      onPressed: () async {
-                        if (_formKey.currentState!.validate()) {
-                          _formKey.currentState!.save();
-                          await _submit(submittedValue!);
-                        }
-                      },
+                      onPressed: _submitting
+                          ? null
+                          : () async {
+                              if (_formKey.currentState!.validate()) {
+                                _formKey.currentState!.save();
+                                await _submit(submittedValue!);
+                              }
+                            },
                       child: Text(str.unlock),
                     ),
                   ),

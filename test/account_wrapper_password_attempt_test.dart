@@ -48,6 +48,7 @@ class _NoStorage implements VaultStorage {
 class _TestAccountCubit extends AccountCubit {
   _TestAccountCubit() : super(_FakeUserRepo());
   void setState(AccountState s) => emit(s);
+  int finishSignins = 0;
 
   Future<User> _reject() async {
     emit(AccountAuthenticating(currentUser));
@@ -57,7 +58,10 @@ class _TestAccountCubit extends AccountCubit {
   }
 
   @override
-  Future<User> finishSignin(String password) => _reject();
+  Future<User> finishSignin(String password) {
+    finishSignins++;
+    return _reject();
+  }
 
   @override
   Future<User> fullSignin(String password) => _reject();
@@ -168,6 +172,26 @@ void main() {
     vault.setState(const VaultDownloadCredentialsRequired('', false));
     await pump(tester);
     await submit(tester, 'pasword');
+    expect(fieldText(tester), 'pasword');
+  });
+
+  testWidgets('a password submitted while one is being checked is ignored, not an error', (tester) async {
+    account.setState(AccountIdentified(someone, false));
+    await pump(tester);
+    // The screen's own submit, kept to submit again once the screen has gone, as a late event on a busy browser can
+    final staleSubmit = tester
+        .widget<VaultPasswordCredentialsWidget>(find.byType(VaultPasswordCredentialsWidget))
+        .onSubmit;
+    await tester.enterText(find.byType(TextFormField), 'pasword');
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    expect(account.state, isA<AccountAuthenticating>());
+    await staleSubmit('password');
+    expect(account.finishSignins, 1);
+    await tester.pump(const Duration(milliseconds: 1));
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+    // The password offered again is the one that was checked
     expect(fieldText(tester), 'pasword');
   });
 

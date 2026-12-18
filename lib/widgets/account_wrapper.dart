@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app.dart';
 import '../config/routes.dart';
 import '../cubit/account_cubit.dart';
+import '../logging/logger.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -51,9 +52,15 @@ class AccountWrapperState extends State<AccountWrapperWidget> {
   }
 
   Future<void> _initVault(String password) async {
-    _passwordAttempt.remember(password);
     final accountCubit = BlocProvider.of<AccountCubit>(context);
     final vaultCubit = BlocProvider.of<VaultCubit>(context);
+    if (accountCubit.state is AccountAuthenticating) {
+      // A submit from a password screen that is about to be replaced by the progress indicator: the password
+      // submitted first is already being checked.
+      l.d('ignoring a password submitted while one is already being checked');
+      return;
+    }
+    _passwordAttempt.remember(password);
     if (accountCubit.state is AccountIdentified) {
       final user = await accountCubit.finishSignin(password);
 
