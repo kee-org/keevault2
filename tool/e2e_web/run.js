@@ -57,7 +57,7 @@ const storedPath = (entry) => (entry.url === 'index.html' ? '/' : '/' + entry.ur
 const inBuild = (file, dir = BUILD_DIR) => `/b/${buildIdOf(dir)}/${file}`;
 
 /** The root files that say which build is current. They are the only files whose URL is the same in every build. */
-const ENTRY_FILES = ['index.html', 'manifest.json', 'sw.js', 'version.json'];
+const ENTRY_FILES = ['index.html', 'manifest.json', 'sw.js'];
 
 /** Root files for search engines, AI agents and link previews (tool/generate_sw.dart crawlerFiles); sitemap.xml is prod only */
 const CRAWLER_FILES = ['robots.txt', 'llms.txt', 'social.png'];
@@ -1145,9 +1145,11 @@ check('layout: only the entry points are at the root; the page and manifest poin
     assert(response.headers.get('cache-control') === 'public, max-age=31536000, immutable', `${p}: ${response.headers.get('cache-control')}`);
     assert(response.headers.get('cross-origin-embedder-policy') === 'credentialless', `${p} lacks COEP`);
   }
-  for (const p of ['/', '/index.html', '/sw.js', '/manifest.json', '/version.json']) {
+  for (const p of ['/', '/index.html', '/sw.js', '/manifest.json']) {
     assert((await head(p)).headers.get('cache-control') === 'no-cache', `${p} must not be cached`);
   }
+  // Flutter's version.json is not shipped: the app knows its version at build time
+  assert(!fs.existsSync(path.join(BUILD_DIR, 'version.json')) && !fs.existsSync(path.join(BUILD_DIR, 'b', id, 'version.json')), 'version.json must not be shipped');
   // Nothing of the build is reachable under its old plain name
   for (const p of ['/main.dart.wasm', '/flutter_bootstrap.js', '/argon2/argon2_worker.js']) {
     assert((await head(p)).status === 404, `${p} should not exist at the root`);

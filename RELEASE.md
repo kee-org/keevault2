@@ -153,7 +153,7 @@ tool/build_web.sh dev|beta|prod
 ```
 
 This runs `flutter build web --wasm --release --no-web-resources-cdn` for the stage and then `tool/generate_sw.dart`, which
-moves everything except `index.html`, `manifest.json`, `version.json` and `sw.js` into `build/web/b/<build id>/` (so no file name is ever reused
+moves everything except `index.html`, `manifest.json` and `sw.js` into `build/web/b/<build id>/` (so no file name is ever reused
 between builds: see `web_hosting/README.md`), writes `build/web/sw.js` (hash-verified precache list), applies the stage suffix to the manifest and fails if what one browser
 stores (the shared files plus the largest compiled program and renderer) is over `PRECACHE_BUDGET_BYTES` (default 22000000). Test the result with `tool/e2e_web` (see its README). Hosting, the
 Lambda@Edge headers, cut-over and rollback are in `web_hosting/README.md`.
@@ -192,7 +192,7 @@ On Linux the build unsets `JAVA_HOME` (no JDK is needed; a JDK would only add an
 There is no dev deploy: the dev stage is served locally only (see above).
 
 **Workflow.** `.github/workflows/flutter_release_web.yml` analyses, tests and builds (`tool/build_web.sh <stage>`, including the precache size budget) and then, in the
-GitHub environment `web-beta` or `web-prod`, uploads to S3 (every file except the entry points first, then `flutter_bootstrap.js`, `manifest.json`, `version.json`,
+GitHub environment `web-beta` or `web-prod`, uploads to S3 (every file except the entry points first, then `flutter_bootstrap.js`, `manifest.json`,
 `index.html` and finally `sw.js`, because the service worker verifies the whole new version before it activates) and invalidates CloudFront. Configure:
 - Environment **required reviewers** on `web-beta` and `web-prod`: their approval is the manual approval.
 - AWS access by OpenID Connect (no stored keys): an IAM role that trusts the repository's `environment:web-<stage>` subject.

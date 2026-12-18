@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/cubit/account_cubit.dart';
 import 'package:keevault/config/platform_capabilities.dart';
@@ -207,7 +206,7 @@ void main() {
       expect(keePassVersionFor(21), startsWith('Kee Vault 9.9.9-test ('));
       expect(keePassVersionFor(22), keePassVersionFor(21));
       expect(packageReads, 1);
-    }, skip: kIsWeb ? 'the browser never reads package information' : false);
+    });
 
     test('a failed read gives unknown, and the next request tries again', () async {
       packageFails = true;
@@ -222,16 +221,7 @@ void main() {
       await waitUntil(() => keePassVersionFor(24) != null, what: 'the retried metadata reply');
       expect(keePassVersionFor(24), startsWith('Kee Vault 9.9.9-test ('));
       expect(packageReads, 2);
-    }, skip: kIsWeb ? 'the browser never reads package information' : false);
-
-    test('in the browser the version is unknown and package information is never read', () async {
-      await startWeb();
-      bridge.connect();
-      requestMetadata(25);
-      await waitUntil(() => keePassVersionFor(25) != null, what: 'the metadata reply');
-      expect(keePassVersionFor(25), startsWith('Kee Vault unknown ('));
-      expect(packageReads, 0);
-    }, skip: kIsWeb ? false : 'runs in the browser only');
+    });
   });
 
   group('token re-check while connected', () {

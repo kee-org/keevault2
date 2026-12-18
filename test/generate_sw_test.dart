@@ -246,6 +246,15 @@ void main() {
       expect(isPrecached('b/0123456789abcdef/main.dart.wasm'), isTrue);
     });
 
+    test("Flutter's version.json is deleted: the app knows its version at build time", () {
+      write('version.json', '{"version":"1.0.0","build_number":"1"}');
+      expect(tool.run([dir.path]), 0);
+      final id = buildIdOf(dir);
+      expect(File('${dir.path}/version.json').existsSync(), isFalse);
+      expect(File('${dir.path}/b/$id/version.json').existsSync(), isFalse);
+      expect(File('${dir.path}/sw.js').readAsStringSync(), isNot(contains('version.json')));
+    });
+
     test('index.html links point into the build directory, except absolute ones, fragments and the manifest', () {
       const html = '''
 <base href="/">

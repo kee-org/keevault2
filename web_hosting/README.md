@@ -44,7 +44,7 @@ derived from the content, so it has never existed before), and `build/web` is:
 
 | Path | Cache-Control | Why |
 | --- | --- | --- |
-| `index.html`, `sw.js`, `manifest.json`, `version.json` | `no-cache` | The only files at fixed URLs. They say which build is current: the page's links and the manifest's icons point into `b/<id>/`, and `sw.js` lists the build's files with their hashes. |
+| `index.html`, `sw.js`, `manifest.json` | `no-cache` | The only files at fixed URLs (Flutter's `version.json` is not shipped). They say which build is current: the page's links and the manifest's icons point into `b/<id>/`, and `sw.js` lists the build's files with their hashes. |
 | `b/<id>/**` (everything else, `flutter_bootstrap.js` included) | `public, max-age=31536000, immutable` | Never changes, so it can be cached for ever by browsers, Cloudflare and CloudFront, and **never needs to be purged**. |
 | `robots.txt`, `sitemap.xml` (prod only), `llms.txt`, `social.png` | `public, max-age=3600` | For search engines, AI agents and link previews (`crawlerFiles` in `tool/generate_sw.dart`, which writes `robots.txt` and `sitemap.xml` for the stage). The app never uses them, so they are not precached or purged. They are part of the V4 path inventory: `keevault.pm` returns 403 for them today. |
 

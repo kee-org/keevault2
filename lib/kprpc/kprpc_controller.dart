@@ -15,6 +15,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:public_suffix/public_suffix.dart';
+import 'package:keevault/app_package_info.dart';
 import 'package:keevault/config/platform.dart';
 import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/cubit/account_cubit.dart';
@@ -29,7 +30,6 @@ import 'package:keevault/kprpc/kprpc_features.dart';
 import 'package:keevault/kprpc/kprpc_ui_delegate.dart';
 import 'package:keevault/kprpc/service/kprpc_service.dart';
 import 'package:keevault/kprpc/service/standard_icons.dart';
-import 'package:keevault/kprpc/service/vault_port.dart';
 import 'package:keevault/kprpc/session/deferred_paired_key_store.dart';
 import 'package:keevault/kprpc/session/paired_key_store.dart';
 import 'package:keevault/kprpc/session/paired_key_store_secure.dart';
@@ -186,7 +186,7 @@ class KprpcController {
     KprpcPairingThrottle? pairingThrottle,
   }) : capabilities = PlatformCapabilities.current,
        _loadStandardIcons = loadStandardIcons ?? _defaultLoadStandardIcons,
-       _loadPackageInfo = loadPackageInfo ?? PackageInfo.fromPlatform,
+       _loadPackageInfo = loadPackageInfo ?? loadAppPackageInfo,
        _bridgeFactory = bridgeFactory ?? createKeeAddonBridge,
        _heartbeatFactory = heartbeatFactory ?? createHeartbeat,
        _ticker = ticker ?? _defaultTicker,
@@ -603,13 +603,9 @@ class KprpcController {
 
   static Future<List<String>> _defaultLoadStandardIcons() => loadKprpcStandardIcons();
 
-  /// The app's version for `GetApplicationMetadata`. Read on first use only (never at start-up). The web build has no
-  /// version it can read without fetching `version.json`, which is not in the cached build directory, so it reports
-  /// [kprpcUnknownAppVersion] there.
-  Future<String> _loadAppVersion() async {
-    if (KeeVaultPlatform.isWeb) return kprpcUnknownAppVersion;
-    return (await _loadPackageInfo()).version;
-  }
+  /// The app's version for `GetApplicationMetadata`. Read on first use only (never at start-up). The web build has it
+  /// as a build-time constant (see [loadAppPackageInfo]).
+  Future<String> _loadAppVersion() async => (await _loadPackageInfo()).version;
 
   static void Function() _defaultTicker(Duration interval, void Function() onTick) {
     final timer = Timer.periodic(interval, (_) => onTick());

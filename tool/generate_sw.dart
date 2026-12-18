@@ -12,7 +12,8 @@
 // Instead every file except the few entry points moves to `b/<build id>/`, a path that has never existed before and whose
 // content never changes, so it can be cached forever and never needs purging. What stays at the site root are the files
 // that must live at fixed URLs and say which build is current: index.html (its links point into the build directory),
-// manifest.json (its icon URLs likewise), version.json and sw.js. flutter_bootstrap.js finds its own directory at run time
+// manifest.json (its icon URLs likewise) and sw.js. Flutter's version.json is deleted: the app knows its version at build
+// time (lib/app_package_info.dart), and a file at a fixed URL could only name the newest build, not the one that runs. flutter_bootstrap.js finds its own directory at run time
 // and tells Flutter's loader to use it. Running the tool again on its own output first restores the plain layout.
 //
 // --stage (dev, beta or prod) makes the files that differ between stages: the part of index.html between its kv-stage-head
@@ -28,7 +29,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 
 /// Files that stay at the site root because their URL is fixed or they say which build is current (see the header)
-const rootFiles = {'index.html', 'manifest.json', 'sw.js', 'sw.template.js', 'version.json', ...crawlerFiles};
+const rootFiles = {'index.html', 'manifest.json', 'sw.js', 'sw.template.js', ...crawlerFiles};
 
 /// Files at fixed URLs for search engines, AI agents and link previews. The app never uses them, so they are not precached.
 const crawlerFiles = {'robots.txt', 'sitemap.xml', 'llms.txt', 'social.png'};
@@ -105,7 +106,6 @@ bool isPrecached(String path) {
     'sw.template.js',
     // Flutter's own (deprecated) worker, which this app does not use
     'flutter_service_worker.js',
-    'version.json',
   };
   return !excluded.contains(relativePath);
 }
@@ -286,7 +286,8 @@ String versionManifest(String manifestJson, String buildDir) {
   return '${const JsonEncoder.withIndent('    ').convert(manifest)}\n';
 }
 
-/// Moves everything except [rootFiles] into `b/<buildId>/` and points index.html and manifest.json there
+/// Moves everything except [rootFiles] into `b/<buildId>/` (deleting version.json, see the header) and points index.html
+/// and manifest.json there
 void moveIntoBuildDir(Directory root, String buildId) {
   final buildDir = buildDirFor(buildId);
   final target = Directory('${root.path}/$buildDir');
@@ -297,6 +298,10 @@ void moveIntoBuildDir(Directory root, String buildId) {
   for (final entity in root.listSync(followLinks: false)) {
     final name = entity.path.substring(root.path.length + 1);
     if (rootFiles.contains(name) || name == 'b') continue;
+    if (name == 'version.json') {
+      entity.deleteSync();
+      continue;
+    }
     entity.renameSync('${target.path}/$name');
   }
   final index = File('${root.path}/index.html');

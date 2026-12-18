@@ -37,7 +37,7 @@ Web (dev stage is local only, never hosted): `tool/dev_web.sh` serves the app at
 Web and desktop builds (the Flutter build is only the first step; read the scripts' header comments):
 
 ```bash
-tool/build_web.sh dev|beta|prod            # flutter build web --wasm, then tool/generate_sw.dart: moves the build into build/web/b/<build id>/ (only index.html, manifest.json, version.json and sw.js stay at the root), writes build/web/sw.js (hash-verified precache list, build id), fails over the size budget (PRECACHE_BUDGET_BYTES)
+tool/build_web.sh dev|beta|prod            # flutter build web --wasm, then tool/generate_sw.dart: moves the build into build/web/b/<build id>/ (only index.html, manifest.json and sw.js stay at the root; Flutter's version.json is deleted), writes build/web/sw.js (hash-verified precache list, build id), fails over the size budget (PRECACHE_BUDGET_BYTES)
 tool/build_desktop.sh linux|windows|macos dev|beta|prod   # per-stage app identity for the native build and the Dart code; Windows also writes a zip and an UNSIGNED MSIX; macOS prints lipo/codesign info
 dart run tool/flatpak/generate.dart        # per-stage Flatpak manifests, .desktop and AppStream files in flatpak/ (app id base: flatpak/app_id.txt, provisional)
 cd tool/e2e_web && npm ci && node run.js   # service worker, offline, update, takeover and CSP checks in headless Chromium against build/web
@@ -61,6 +61,7 @@ CI (`.github/workflows/flutter_build_platforms.yml`) runs all of the above and *
 - Material/Cupertino widgets are imported from `package:material_ui/material_ui.dart` / `cupertino_ui` rather than `package:flutter/material.dart`.
 - Material everywhere: the visual appearance of every component is Material on every platform (no Cupertino, Fluent or Adwaita look). Use plain Material constructors, never `.adaptive` ones (`Switch.adaptive`, `showAdaptiveDialog`, `CircularProgressIndicator.adaptive`, ...) because they swap in Cupertino visuals. Do not override `ThemeData.platform`, `pageTransitionsTheme` or the scroll behaviour: transitions, text selection, back button, scrolling and shortcuts stay as Flutter provides them per platform. Roboto is bundled and set in `lib/theme.dart` for web and desktop only.
 - Code that can run on the web must not import `dart:io` (directly or transitively). Split by a conditional import on `dart.library.js_interop` / `dart.library.io` (stub, `_io` and `_web` files, as `lib/storage/`, `lib/kdf/`, `lib/files/`, `lib/web/` do) and use `package:web` with `dart:js_interop` for browser APIs. Do not branch on `Platform` for things a capability describes.
+- App version: use `loadAppPackageInfo()` (`lib/app_package_info.dart`), not `PackageInfo.fromPlatform()`. On the web it always returns the `KEEVAULT_VERSION` / `KEEVAULT_BUILD_NUMBER` defines (set from `pubspec.yaml` by `tool/build_web.sh` and `tool/dev_web.sh`) and never fetches `version.json` (package_info_plus would look in `b/<build id>/` first, 403, then at the root, where a file can only name the newest build, not the running one). It is not shipped.
 - Logging: use the global `l` logger from `lib/logging/logger.dart` (`l.d/i/w/e/f`). Analytics events go through `MatomoTracker.instance`.
 
 ## Localisation
