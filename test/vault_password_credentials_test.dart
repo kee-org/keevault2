@@ -1,4 +1,6 @@
 // A password that was not accepted is offered again, hidden and selected, so a typo can be fixed.
+import 'dart:async';
+
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
@@ -15,7 +17,7 @@ void main() {
     await Settings.init(cacheProvider: SharePreferenceCache());
   });
 
-  Future<List<String>> pump(WidgetTester tester, {String? failedPassword}) async {
+  Future<List<String>> pump(WidgetTester tester, {String? failedPassword, Future<void> Function()? check}) async {
     final submitted = <String>[];
     await tester.pumpWidget(
       MaterialApp(
@@ -24,7 +26,10 @@ void main() {
         home: Scaffold(
           body: VaultPasswordCredentialsWidget(
             reason: 'Unlock',
-            onSubmit: (p) async => submitted.add(p),
+            onSubmit: (p) async {
+              submitted.add(p);
+              await check?.call();
+            },
             showError: failedPassword != null,
             quStatus: QUStatus.unavailable,
             failedPassword: failedPassword,
@@ -108,6 +113,33 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'p');
     await tester.pumpAndSettle();
     expect(error, findsNothing);
+  });
+
+  testWidgets('more submits while a password is being checked are ignored', (tester) async {
+    var checking = Completer<void>();
+    final submitted = await pump(tester, check: () => checking.future);
+    await tester.enterText(find.byType(TextFormField), 'password');
+    // The keyboard's action, then taps on Unlock before the screen is rebuilt (the action ends the text input, so it
+    // cannot be repeated here)
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.tap(find.byType(FilledButton));
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    // And after it is rebuilt, with the button disabled
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    expect(submitted, ['password']);
+
+    // Once that check is done (the password was wrong and the screen kept), it can be submitted again
+    checking.complete();
+    checking = Completer<void>();
+    await tester.pump();
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull);
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    expect(submitted, ['password', 'password']);
+    checking.complete();
   });
 
   test('PasswordAttempt offers its value only after a failure, until forgotten', () {
