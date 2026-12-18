@@ -5,6 +5,7 @@ import 'package:fluro/fluro.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
+import 'package:keevault/app_package_info.dart';
 import 'package:keevault/config/app.dart';
 import 'package:keevault/config/routes.dart';
 import 'package:keevault/cubit/account_cubit.dart';
@@ -543,7 +544,7 @@ class _AutofillStatusWidgetState extends State<AutofillStatusWidget> {
   }
 
   Future<void> _initPackageInfo() async {
-    final info = await PackageInfo.fromPlatform();
+    final info = await loadAppPackageInfo();
     if (mounted) {
       setState(() {
         _packageInfo = info;

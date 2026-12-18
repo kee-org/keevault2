@@ -9,10 +9,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:logger/logger.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as path;
 import 'package:url_launcher/link.dart';
 
+import '../app_package_info.dart';
 import '../config/app.dart';
 import 'log_buffer.dart';
 import '../config/environment_config.dart';
@@ -513,7 +513,7 @@ class LogConsoleState extends State<LogConsole> {
   }
 
   Future<String> getDiagnosticInfo() async {
-    final packageInfo = await PackageInfo.fromPlatform();
+    final packageInfo = await loadAppPackageInfo();
     final deviceInfoPlugin = DeviceInfoPlugin();
     final deviceInfo = await deviceInfoPlugin.deviceInfo;
 

@@ -82,10 +82,14 @@ YAML
 fi
 
 FLUTTER="${FLUTTER:-fvm flutter}"
+# The app knows its version at build time (lib/app_package_info.dart)
+version_line="$(sed -n 's/^version: *//p' pubspec.yaml | head -n1 | tr -d '[:space:]')"
 # --no-deprecated-js-interop: see tool/build_web.sh
 $FLUTTER run -d "${DEVICE:-chrome}" \
   --no-deprecated-js-interop \
   --dart-define KEEVAULT_STAGE=dev \
   --dart-define KEEVAULT_CHANNEL=dev \
   --dart-define KEEVAULT_NAME_SUFFIX=" (dev)" \
+  --dart-define KEEVAULT_VERSION="${version_line%%+*}" \
+  --dart-define KEEVAULT_BUILD_NUMBER="${version_line#*+}" \
   ${args[@]+"${args[@]}"}

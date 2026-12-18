@@ -149,14 +149,14 @@ jobs:
       - name: Upload entry points
         run: |
           dest="s3://$BUCKET/${PREFIX:+$PREFIX/}"
-          for file in manifest.json version.json index.html sw.js; do
+          for file in manifest.json index.html sw.js; do
             if [ -f "web/$file" ]; then aws s3 cp "web/$file" "$dest$file" --cache-control "no-cache"; fi
           done
 
       # Only the entry points can be stale anywhere: they keep their URLs between versions. Files inside build directories never change.
       - name: Invalidate CloudFront
         run: |
-          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/" "/index.html" "/sw.js" "/manifest.json" "/version.json" --query Invalidation.Id --output text)
+          id=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" --paths "/" "/index.html" "/sw.js" "/manifest.json" --query Invalidation.Id --output text)
           # Cloudflare must not purge before CloudFront has: it would fetch the old files again and cache them
           aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION" --id "$id"
 
@@ -173,6 +173,6 @@ jobs:
           if [ -z "$CF_TOKEN" ] || [ -z "$CF_HOSTNAMES" ]; then
             echo "::error::CLOUDFLARE_CACHE_PURGE_TOKEN and WEB_CLOUDFLARE_HOSTNAMES must be set with WEB_CLOUDFLARE_ZONE_ID"; exit 1
           fi
-          body=$(jq -cn --arg hosts "$CF_HOSTNAMES" '$hosts | split(",") | map(gsub("^\\s+|\\s+$"; "")) | {files: map(. as $h | ["/", "/index.html", "/sw.js", "/manifest.json", "/version.json"] | map("https://" + $h + .)) | add}')
+          body=$(jq -cn --arg hosts "$CF_HOSTNAMES" '$hosts | split(",") | map(gsub("^\\s+|\\s+$"; "")) | {files: map(. as $h | ["/", "/index.html", "/sw.js", "/manifest.json"] | map("https://" + $h + .)) | add}')
           curl --fail-with-body -sS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
             -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" --data "$body"

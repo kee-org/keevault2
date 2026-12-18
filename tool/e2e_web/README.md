@@ -19,7 +19,7 @@ blocked, offline, Argon2 included); update flow (new version waits, `updateReady
 applies only when alone or on request; the new version stores the groups the browser used with the old one, the JS build
 included, and starts offline); a 404 during install and a hash mismatch leave the previous version in charge;
 takeover from Kee Vault 1's worker and `kee-static-cache`, which waits until Kee Vault 1 hands over (its update button's
-`'skipWaiting'` message, or its worker on a single-tab load; `fixtures/kv1-sw.js` is a copy of `keevault/app/sw.js`); the rollback worker in `web_hosting/rollback/sw.js`; the layout (only `index.html`, `sw.js`, `manifest.json` and `version.json` at the root, the page's
+`'skipWaiting'` message, or its worker on a single-tab load; `fixtures/kv1-sw.js` is a copy of `keevault/app/sw.js`); the rollback worker in `web_hosting/rollback/sw.js`; the layout (only `index.html`, `sw.js` and `manifest.json` at the root, the page's
 links and the manifest's icons pointing into `b/<build id>/`, immutable caching of that directory and `no-cache` for the entry points); and a deploy with two builds on one host
 (a visitor before, during and after the entry points are replaced gets files of one build only, and a tab of the old build keeps loading its own files, also after the new worker took over).
 

@@ -7,6 +7,7 @@ import 'package:keevault/widgets/bottom.dart';
 import 'package:matomo_tracker/matomo_tracker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../app_package_info.dart';
 import '../config/app.dart';
 import '../config/environment_config.dart';
 import '../config/routes.dart';
@@ -45,7 +46,7 @@ class _HelpWidgetState extends State<HelpWidget> with TraceableClientMixin {
   }
 
   Future<void> _initPackageInfo() async {
-    final info = await PackageInfo.fromPlatform();
+    final info = await loadAppPackageInfo();
     if (mounted) {
       setState(() {
         _packageInfo = info;

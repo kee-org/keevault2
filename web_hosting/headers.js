@@ -13,7 +13,7 @@ const STAGES = {
 // Files whose content is the entry point to a version of the app: they say which build is current, so a stale copy anywhere would
 // keep visitors on an old version (or, for sw.js, stop them updating). Everything else a build consists of is in its own
 // directory, b/<build id>/ (tool/generate_sw.dart), and can be cached for ever.
-const NO_CACHE_PATHS = new Set(['/', '/index.html', '/flutter_bootstrap.js', '/sw.js', '/manifest.json', '/version.json']);
+const NO_CACHE_PATHS = new Set(['/', '/index.html', '/flutter_bootstrap.js', '/sw.js', '/manifest.json']);
 
 // A build directory: its name is derived from the content of everything in it, so no file under it ever changes
 const BUILD_DIR_PATH = /^\/b\/[0-9a-f]{16}\//;
