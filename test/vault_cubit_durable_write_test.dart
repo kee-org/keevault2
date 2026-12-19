@@ -238,4 +238,34 @@ void main() {
     );
     expect(ran, isFalse);
   });
+
+  test('an upload that waits behind another operation is dropped if the vault was closed and opened again meanwhile', () async {
+    cubit.setState(VaultLoaded(vaultFor(file)));
+    final reopenedFile = KdbxFormat(
+      null,
+      null,
+    ).create(Credentials(ProtectedValue.fromString('pw')), 'reopened', header: KdbxHeader.createV3());
+    final reopened = vaultFor(reopenedFile);
+    // The first VaultSaving is the durable write's, the second the queued save's: the vault is locked and opened again
+    // while that save runs, so before the durable write's upload (queued behind the save) starts.
+    var savingStates = 0;
+    final sub = cubit.stream.listen((s) {
+      if (s is VaultSaving && ++savingStates == 2) {
+        cubit.lock();
+        cubit.setState(VaultLoaded(reopened));
+      }
+    });
+    addTearDown(sub.cancel);
+
+    final durable = cubit.applyChangeDurably<String>(addPasskeyLikeEntry, removeUnsavedPasskeyEntry);
+    final saving = cubit.save(null);
+    await durable;
+    await saving;
+    await settle();
+
+    expect(savingStates, 2);
+    final state = cubit.state;
+    expect(state, isA<VaultLoaded>());
+    expect(identical((state as VaultLoaded).vault, reopened), isTrue, reason: 'the reopened vault is still shown');
+  });
 }

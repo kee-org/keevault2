@@ -104,11 +104,12 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   /// Whether the vault has been closed since the operation that calls this started, even if it has been opened again
   bool get _closedSinceStarted => state is! VaultLoaded || _inEndedSession;
 
-  /// [VaultSyncQueue.run], in the session that is current when [task] starts. One run from inside another operation is
-  /// part of that one, so it stays in the session that operation started in.
-  Future<T> _runInSession<T>(String name, Future<T> Function() task) {
+  /// [VaultSyncQueue.run], in the session that is current when [task] starts, or in [session] when given: the session
+  /// of an earlier operation that [task] continues, so it counts as closed if the vault was closed in between. One run
+  /// from inside another operation is part of that one, so it stays in the session that operation started in.
+  Future<T> _runInSession<T>(String name, Future<T> Function() task, {int? session}) {
     if (_sync.isInsideActiveTask) return _sync.run(name, task);
-    return _sync.run(name, () => runZoned(task, zoneValues: {_sessionZoneKey: _session}));
+    return _sync.run(name, () => runZoned(task, zoneValues: {_sessionZoneKey: session ?? _session}));
   }
 
   /// Ignores the states that an operation reports after the vault it worked on was closed (see [_session])
@@ -133,9 +134,10 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
 
   /// Runs [task] in turn (see [VaultSyncQueue]). Whatever happens, the vault is not left in a transient state
   /// afterwards: an unexpected error is shown as a [VaultBackgroundError] that offers to retry, and is passed on only
-  /// when [rethrowErrors] is true (a save, whose callers need to know that it failed).
-  Future<void> _runSync(String name, Future<void> Function() task, {bool rethrowErrors = false}) {
-    return _runInSession(name, () async {
+  /// when [rethrowErrors] is true (a save, whose callers need to know that it failed). [session] is as for
+  /// [_runInSession].
+  Future<void> _runSync(String name, Future<void> Function() task, {bool rethrowErrors = false, int? session}) {
+    return _runInSession(name, session: session, () async {
       try {
         await task();
       } on KeeLoginFailedMITMException {
@@ -1882,7 +1884,8 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     final user = _accountCubit.currentUserIfKnown;
     // The change and its local save are one turn of the sync queue, so no other save runs in between. The upload is
     // queued after that turn, when the queue is free again.
-    final saved = await _sync.run<_DurableSave<T>>('durable save', () async {
+    final saved = await _runInSession<_DurableSave<T>>('durable save', () async {
+      final session = _session;
       final s = state;
       if (s is! VaultLoaded) throw const VaultExternalChangeRefused(busy: false);
       if (isBusyState(s)) throw const VaultExternalChangeRefused(busy: true);
@@ -1890,14 +1893,22 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       final result = change(vault.files.current);
       try {
         final merged = await _saveLocally(user, vault, countsAsActivity: true);
-        return _DurableSave<T>(result, merged, s);
+        return _DurableSave<T>(result, merged, s, session);
       } catch (e, st) {
         l.e('A change from outside the app could not be saved on this device', error: e, stackTrace: st);
         await _rollBackUnsaved(vault, (file) => rollback(file, result));
         rethrow;
       }
     });
-    unawaited(_runSync('upload after a durable save', () => _finishSave(user, saved.file, saved.from, false)));
+    // The upload belongs to the session of the save: another operation can run before it, and if the vault is closed
+    // meanwhile (even if it is opened again), the upload is left to the next refresh rather than showing [saved.from].
+    unawaited(
+      _runSync(
+        'upload after a durable save',
+        () => _finishSave(user, saved.file, saved.from, false),
+        session: saved.session,
+      ),
+    );
     return saved.result;
   }
 
@@ -2766,14 +2777,15 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   }
 }
 
-/// What [VaultCubit.applyChangeDurably] returns from its sync turn: the change's result, the saved file and the state the
-/// save started from (the upload after the save needs it).
+/// What [VaultCubit.applyChangeDurably] returns from its sync turn: the change's result, the saved file, the state the
+/// save started from and the session it ran in (the upload after the save needs them).
 class _DurableSave<T> {
-  const _DurableSave(this.result, this.file, this.from);
+  const _DurableSave(this.result, this.file, this.from, this.session);
 
   final T result;
   final LocalVaultFile file;
   final VaultLoaded from;
+  final int session;
 }
 
 /// Thrown by [VaultCubit.applyExternalChange] when the vault cannot take a change from outside the app right now.
