@@ -5,6 +5,7 @@ import 'package:kdbx/kdbx.dart';
 import 'package:keevault/cubit/vault_cubit.dart';
 import 'package:keevault/config/platform_capabilities.dart';
 import 'package:keevault/kprpc/kprpc_controller.dart';
+import 'package:keevault/kprpc/kprpc_features.dart';
 import 'package:public_suffix/public_suffix.dart';
 
 import 'kprpc_app_test_support.dart';
@@ -122,6 +123,65 @@ void main() {
     expect(titles, contains('Added by Kee'));
     expect(h.vault.state, isA<VaultLoaded>());
     expect(h.vault.state, isNot(isA<VaultSaving>()));
+  });
+
+  test('UpdateAddonSettings saves and signals once for a change, and not at all when nothing changes', () async {
+    final file = h.newFile();
+    // A stored identity, so that the only saves are those of the settings
+    file.body.meta.keeVaultSettings = file.body.meta.keeVaultSettings.copyWith(
+      addon: {
+        'prefs': {
+          'a': 1,
+          'list': ['x', 'y'],
+        },
+        'version': 8,
+      },
+    );
+    file.onSaved();
+    h.load(file);
+    await settle();
+    final writesBefore = h.storage.writes;
+    bridge.sent.clear();
+    final states = <VaultState>[];
+    final subscription = h.vault.stream.listen(states.add);
+    addTearDown(subscription.cancel);
+
+    Future<void> update(int id, Map<String, Object?> settings) async {
+      bridge.fromExtension(
+        jsonEncode({
+          'jsonrpc': '2.0',
+          'id': id,
+          'method': 'UpdateAddonSettings',
+          'params': [settings, 8],
+        }),
+      );
+      await waitUntil(() => replyTo(id) != null, what: 'the UpdateAddonSettings reply');
+      await settle();
+      expect(replyTo(id)!['error'], isNull);
+      expect(replyTo(id)!['result'], isNull);
+    }
+
+    List<int> signals() => bridge.messages.map(signalOf).nonNulls.toList();
+
+    const stored = {
+      'a': 1,
+      'list': ['x', 'y'],
+    };
+    await update(21, stored);
+    await update(22, stored);
+    expect(h.storage.writes, writesBefore);
+    expect(signals(), isEmpty);
+    expect(states, isEmpty);
+
+    await update(23, {'a': 2});
+    expect(h.storage.writes, writesBefore + 1);
+    expect(signals(), [kprpcSignalDatabaseSaved]);
+    expect((await h.savedFile()).body.meta.keeVaultSettings.addon!['prefs'], {...stored, 'a': 2});
+
+    // The same change again, as the extension sends it after the signal
+    await update(24, {'a': 2});
+    expect(h.storage.writes, writesBefore + 1);
+    expect(signals(), [kprpcSignalDatabaseSaved]);
   });
 
   test('a request to a locked vault asks for an unlock and gets no entries', () async {

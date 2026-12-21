@@ -1734,13 +1734,18 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   /// Throws [VaultExternalChangeRefused] when no vault is loaded, or when the vault is busy (see [isBusyState]). Nothing
   /// is changed then. If [change] throws, nothing is saved and the exception is passed on. The save restarts the idle
   /// auto-lock timer ([onVaultSaved]) but reads and lookups do not (plan P1-D7, as amended for writes).
-  Future<T> applyExternalChange<T>(T Function(KdbxFile file) change) async {
+  ///
+  /// [needsSave], when given, is asked about the result of [change]. When it answers false the vault is not saved, so
+  /// the state does not change and the auto-lock timer goes on. The vault is saved all the same when it has unsaved
+  /// changes: after a save that failed, the same change made again finds nothing to do but is not stored yet.
+  Future<T> applyExternalChange<T>(T Function(KdbxFile file) change, {bool Function(T result)? needsSave}) async {
     final current = state;
     if (current is! VaultLoaded) throw const VaultExternalChangeRefused(busy: false);
     if (isBusyState(current)) throw const VaultExternalChangeRefused(busy: true);
 
     final vault = current.vault;
     final result = change(vault.files.current);
+    if (needsSave != null && !needsSave(result) && !vault.files.current.isDirty) return result;
     try {
       await save(_accountCubit.currentUserIfKnown);
     } catch (e, st) {

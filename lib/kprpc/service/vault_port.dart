@@ -89,6 +89,9 @@ abstract interface class KprpcVaultPort {
   /// [entryUuid] is the entry the change is about (32 upper-case hex), or null when the change is to no entry in
   /// particular (AddEntry, UpdateAddonSettings). If [change] throws, nothing is saved and the exception is passed on.
   ///
+  /// [needsSave], when given, is asked about the result of [change]. When it answers false and the vault has no unsaved
+  /// changes, nothing is saved, so no DATABASE_SAVED signal is sent. Without it the vault is always saved.
+  ///
   /// Throws `KprpcMethodException` when no vault is open, the vault stays busy, or an edit of the entry stays unsaved.
-  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid});
+  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid, bool Function(T result)? needsSave});
 }

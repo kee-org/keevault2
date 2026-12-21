@@ -685,9 +685,9 @@ class _HeldWritesPort extends FakeKprpcVaultPort {
   final List<void Function()> held = [];
 
   @override
-  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid}) {
+  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid, bool Function(T result)? needsSave}) {
     final completer = Completer<T>();
-    held.add(() => completer.complete(super.applyChange(change, entryUuid: entryUuid)));
+    held.add(() => completer.complete(super.applyChange(change, entryUuid: entryUuid, needsSave: needsSave)));
     return completer.future;
   }
 
@@ -699,6 +699,9 @@ class _FailingWritesPort extends FakeKprpcVaultPort {
   _FailingWritesPort(KdbxFile file) : super(openFile: file, identity: _identity);
 
   @override
-  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid}) async =>
-      throw const KprpcMethodException('Kee Vault is busy. Please try again.');
+  Future<T> applyChange<T>(
+    T Function(KdbxFile file) change, {
+    String? entryUuid,
+    bool Function(T result)? needsSave,
+  }) async => throw const KprpcMethodException('Kee Vault is busy. Please try again.');
 }

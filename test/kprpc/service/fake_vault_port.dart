@@ -87,7 +87,11 @@ class FakeKprpcVaultPort implements KprpcVaultPort {
   /// Applies [change] at once to the open vault. The real port waits in the write queue first, and nothing is saved
   /// here. A locked vault gives the queue's "no database" error.
   @override
-  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid}) async {
+  Future<T> applyChange<T>(
+    T Function(KdbxFile file) change, {
+    String? entryUuid,
+    bool Function(T result)? needsSave,
+  }) async {
     final file = openFile;
     if (file == null) throw const KprpcMethodException('No database is open.');
     appliedEntryUuids.add(entryUuid);

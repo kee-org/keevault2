@@ -437,7 +437,12 @@ class KprpcService {
     if (version is! num) throw _argument('The addon settings version must be a number.');
     final prefs = settings == null ? null : Map<String, dynamic>.from(settings as Map);
     final versionNumber = version.toInt();
-    await port.applyChange<void>((file) => kprpcUpdateAddonSettings(file, prefs, versionNumber));
+    // Settings that are already stored must not save the vault: the save's signal makes the extension compare its settings
+    // again, and versions up to 4.2.10 and 4.3.1 can then send the same ones for ever.
+    await port.applyChange<bool>(
+      (file) => kprpcUpdateAddonSettings(file, prefs, versionNumber),
+      needsSave: (changed) => changed,
+    );
     return null;
   }
 

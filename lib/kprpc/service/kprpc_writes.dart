@@ -435,8 +435,9 @@ class KprpcEntryWriter {
 /// `UpdateAddonSettings` (Kee Vault 1: `updateAddonSettings` in `kee-vault-embedded-config-model.js`). The [settings]
 /// are merged shallowly into the addon preferences, the addon version is set, and the result is saved in the vault's
 /// `KeeVault.Config`. Nothing is changed when the result is the same as what is stored, or when it is longer than
-/// [kprpcAddonSettingsRefuseLength] characters. Values are never logged, only the length.
-void kprpcUpdateAddonSettings(k.KdbxFile file, Map<String, dynamic>? settings, int version) {
+/// [kprpcAddonSettingsRefuseLength] characters. Values are never logged, only the length. Returns whether anything was
+/// changed.
+bool kprpcUpdateAddonSettings(k.KdbxFile file, Map<String, dynamic>? settings, int version) {
   final meta = file.body.meta;
   final current = meta.keeVaultSettings;
   final addon = Map<String, dynamic>.of(current.addon ?? const <String, dynamic>{});
@@ -450,7 +451,7 @@ void kprpcUpdateAddonSettings(k.KdbxFile file, Map<String, dynamic>? settings, i
   final updated = current.copyWith(addon: addon);
   // Nothing is written when nothing changed: a write stamps the whole of KeeVault.Config as newer and bumps
   // SettingsChanged, which another device's change to it would then lose to when the files are merged.
-  if (updated == current) return;
+  if (updated == current) return false;
   final length = updated.toJson().length;
   if (length > kprpcAddonSettingsRefuseLength) {
     l.w('Kee settings would be $length characters, over the $kprpcAddonSettingsRefuseLength limit: not saved');
@@ -463,4 +464,5 @@ void kprpcUpdateAddonSettings(k.KdbxFile file, Map<String, dynamic>? settings, i
     );
   }
   meta.keeVaultSettings = updated;
+  return true;
 }
