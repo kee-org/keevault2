@@ -218,12 +218,12 @@ class VaultCubitKprpcPort implements KprpcVaultPort {
   // ---- Writes ------------------------------------------------------------------------------------------------------
 
   @override
-  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid}) {
+  Future<T> applyChange<T>(T Function(KdbxFile file) change, {String? entryUuid, bool Function(T result)? needsSave}) {
     return _queue.run<T>(
       entryUuid: entryUuid,
       apply: () async {
         try {
-          return await vaultCubit.applyExternalChange<T>(change);
+          return await vaultCubit.applyExternalChange<T>(change, needsSave: needsSave);
         } on VaultExternalChangeRefused catch (e) {
           throw KprpcMethodException(e.busy ? kprpcVaultBusyMessage : kprpcNoDatabaseOpenMessage);
         }

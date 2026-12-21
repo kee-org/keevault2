@@ -157,6 +157,45 @@ void main() {
     expect(file.isDirty, isFalse);
   });
 
+  test('a change that needs no save is not saved, and neither the state nor the idle timer changes', () async {
+    cubit.setState(VaultLoaded(vaultFor(file)));
+    final states = <VaultState>[];
+    final subscription = cubit.stream.listen(states.add);
+    final result = await cubit.applyExternalChange<bool>((f) => false, needsSave: (changed) => changed);
+    await pumpEventQueue();
+    await subscription.cancel();
+    expect(result, isFalse);
+    expect(storage.files, isEmpty);
+    expect(savedCallbacks, 0);
+    expect(states, isEmpty);
+  });
+
+  test('a change that needs a save is saved once', () async {
+    cubit.setState(VaultLoaded(vaultFor(file)));
+    await cubit.applyExternalChange<bool>((f) {
+      f.body.rootGroup.entries.values.single.setString(KdbxKeyCommon.TITLE, PlainValue('after'));
+      return true;
+    }, needsSave: (changed) => changed);
+    expect(await savedTitles(), ['after']);
+    expect(savedCallbacks, 1);
+  });
+
+  test('a change that needs no save still saves what an earlier failed save left unsaved', () async {
+    cubit.setState(VaultLoaded(vaultFor(file)));
+    storage.failWrites = true;
+    await expectLater(
+      cubit.applyExternalChange<bool>((f) {
+        f.body.rootGroup.entries.values.single.setString(KdbxKeyCommon.TITLE, PlainValue('after'));
+        return true;
+      }, needsSave: (changed) => changed),
+      throwsA(isA<Exception>()),
+    );
+    storage.failWrites = false;
+    await cubit.applyExternalChange<bool>((f) => false, needsSave: (changed) => changed);
+    expect(await savedTitles(), ['after']);
+    expect(file.isDirty, isFalse);
+  });
+
   test('a new entry added by the change is saved', () async {
     cubit.setState(VaultLoaded(vaultFor(file)));
     await cubit.applyExternalChange<void>((f) {
