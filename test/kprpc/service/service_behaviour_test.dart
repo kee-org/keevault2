@@ -151,16 +151,55 @@ void main() {
       expect((await server.call('AllDatabases', '[false]'))['result'], isEmpty);
       expect((await server.call('AllDatabasesAndIcons', '[false]'))['result'], isEmpty);
       final eventDbs = await server.call('AllDatabases', '[false]', session: KprpcSessionKind.event);
-      expect(eventDbs['result'], {
-        'dbs': <dynamic>[],
-        'config': {'settings': <String, dynamic>{}, 'version': -1},
-      });
+      expect(eventDbs['result'], {'dbs': <dynamic>[]}, reason: 'never opened: the settings are unknown, so no config');
       expect(await server.send('AllIcons', '["keevault:test-vault"]'), contains('"result":null'));
 
       expect(port.unlockRequests, 0, reason: 'listing and icons do not ask for an unlock');
       final find = await server.call('FindEntries', '[["https://app.example.com/"],false,"","","",""]');
       expect(find['result'], isNull);
       expect(port.unlockRequests, 1);
+    });
+
+    test('a vault never opened gives {dbs} with no config to AllDatabases and AllDatabasesAndIcons', () async {
+      final server = _Server(FakeKprpcVaultPort(openFile: null, identity: _identity));
+      for (final method in ['AllDatabases', 'AllDatabasesAndIcons']) {
+        final reply = await server.call(method, '[false]', session: KprpcSessionKind.event);
+        expect(reply.containsKey('error'), isFalse, reason: method);
+        expect(reply['result'], {'dbs': <dynamic>[]}, reason: method);
+      }
+    });
+
+    test('a vault opened earlier gives the settings it had when open', () async {
+      final server = _Server(
+        FakeKprpcVaultPort(
+          openFile: null,
+          identity: _identity,
+          addonSettings: {
+            'prefs': {'theme': 'dark'},
+            'version': 7,
+          },
+          knownAddonSettings: true,
+        ),
+      );
+      for (final method in ['AllDatabases', 'AllDatabasesAndIcons']) {
+        final reply = await server.call(method, '[false]', session: KprpcSessionKind.event);
+        expect(reply['result'], {
+          'dbs': <dynamic>[],
+          'config': {
+            'settings': {'theme': 'dark'},
+            'version': 7,
+          },
+        }, reason: method);
+      }
+    });
+
+    test('a vault opened earlier with no addon settings gives the defaults', () async {
+      final server = _Server(FakeKprpcVaultPort(openFile: null, identity: _identity, knownAddonSettings: true));
+      final reply = await server.call('AllDatabases', '[false]', session: KprpcSessionKind.event);
+      expect(reply['result'], {
+        'dbs': <dynamic>[],
+        'config': {'settings': <String, dynamic>{}, 'version': -1},
+      });
     });
 
     test('the editors and ChangeDatabase ask for the unlock and open nothing', () async {

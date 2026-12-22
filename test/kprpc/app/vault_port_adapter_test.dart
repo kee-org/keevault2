@@ -151,6 +151,34 @@ void main() {
       }, reason: 'the extension must not see defaults after a lock');
     });
 
+    test('they are unknown until the vault has been open, and known after a lock', () async {
+      final file = h.newFile();
+      file.body.meta.keeVaultSettings = KeeVaultEmbeddedConfig(addon: {'prefs': <String, dynamic>{}, 'version': 1});
+      makePort();
+      await settle();
+      expect(port!.addonSettingsKnown, isFalse);
+      expect(port!.addonSettings, isNull);
+
+      h.load(file);
+      await settle();
+      // Nothing has read the settings while the vault was open: the port must still know them after the lock.
+      h.vault.setState(VaultLocalFileCredentialsRequired('locked', false));
+      await settle();
+      expect(port!.addonSettingsKnown, isTrue);
+      expect(port!.addonSettings, {'prefs': <String, dynamic>{}, 'version': 1});
+    });
+
+    test('an opened vault without addon settings is known, with null settings', () async {
+      makePort();
+      h.load(h.newFile());
+      await settle();
+      expect(port!.addonSettingsKnown, isTrue);
+      expect(port!.addonSettings, isNull);
+      h.vault.setState(VaultLocalFileCredentialsRequired('locked', false));
+      await settle();
+      expect(port!.addonSettingsKnown, isTrue);
+    });
+
     test('the cache is cleared when the vault is signed out', () async {
       final file = h.newFile();
       file.body.meta.keeVaultSettings = KeeVaultEmbeddedConfig(addon: {'prefs': <String, dynamic>{}, 'version': 1});
@@ -161,6 +189,7 @@ void main() {
       h.vault.setState(VaultInitial());
       await settle();
       expect(port!.addonSettings, isNull);
+      expect(port!.addonSettingsKnown, isFalse);
     });
 
     test('the cache is cleared when a different account is signed in', () async {
@@ -182,6 +211,7 @@ void main() {
       h.account.setStateForTest(AccountChosen(signedInUser('token-b')));
       await settle();
       expect(port!.addonSettings, isNull);
+      expect(port!.addonSettingsKnown, isFalse);
     });
   });
 

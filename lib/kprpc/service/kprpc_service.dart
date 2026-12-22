@@ -12,7 +12,11 @@
 ///   (`FindEntries`, the editors and `ChangeDatabase`), as KeePassRPC's `EnsureDBisOpen` does.
 /// * A method never returns `false`: the extension drops `result: false` (browser-addon kprpcClient.ts:708).
 /// * The event session (web) wraps `AllDatabases` and `AllDatabasesAndIcons` as `{dbs, config}`, where `config` is
-///   `{settings, version}` from the addon settings (plan §7.3). WebSocket sessions get the bare arrays.
+///   `{settings, version}` from the addon settings (plan §7.3). WebSocket sessions get the bare arrays. While the
+///   addon settings are unknown (the vault has not been opened since the app started, or since it was signed out),
+///   the reply is `{dbs}` with no `config`, as Kee Vault 1 sent before its first unlock: the extension then neither
+///   applies nor sends settings. A vault that was opened and locked again gives the settings it had when open, and an
+///   open vault with no addon settings gives Kee Vault 1's defaults (`{}` and -1), which start the sync.
 /// * `GeneratePasswordFromProfile` needs no client feature, as in C#. Its errors are `ArgumentException` (invalid
 ///   profile) and `InvalidOperationException` (no password could be generated).
 /// * The generator methods come in pairs. `GeneratePassword` and `GeneratePasswordFromProfile` store a backup entry of
@@ -468,8 +472,11 @@ class KprpcService {
   // ---- Helpers ------------------------------------------------------------------------------------------------------
 
   /// The event session wraps the reply as `{dbs, config}` (plan §7.3). The WebSocket session sends the bare array.
+  /// `config` is left out while the addon settings are unknown, so that the extension does not take Kee Vault 1's
+  /// defaults for "nothing stored yet" and send its settings to a vault that cannot store them.
   Object _sessionReply(KprpcCallContext context, List<Object> items) {
     if (context.sessionKind != KprpcSessionKind.event) return items;
+    if (!port.addonSettingsKnown) return <String, Object?>{'dbs': items};
     return <String, Object?>{'dbs': items, 'config': _addonConfig()};
   }
 

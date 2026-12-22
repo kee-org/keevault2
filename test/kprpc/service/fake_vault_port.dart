@@ -9,6 +9,7 @@ class FakeKprpcVaultPort implements KprpcVaultPort {
     this.openFile,
     KprpcDatabaseIdentity? identity,
     this.addonSettings,
+    this.knownAddonSettings,
     List<String>? passwordProfileNames,
     this.generator,
     Future<String> Function()? loadAppVersion,
@@ -26,6 +27,12 @@ class FakeKprpcVaultPort implements KprpcVaultPort {
 
   @override
   Map<String, dynamic>? addonSettings;
+
+  /// What [addonSettingsKnown] answers. When null, it answers true while a vault is open.
+  bool? knownAddonSettings;
+
+  @override
+  bool get addonSettingsKnown => knownAddonSettings ?? openFile != null;
 
   @override
   final List<String> passwordProfileNames;

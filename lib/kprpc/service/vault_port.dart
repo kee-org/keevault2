@@ -44,8 +44,13 @@ abstract interface class KprpcVaultPort {
   KprpcDatabaseIdentity get identity;
 
   /// The `addon` map of `KeeVault.Config` (`{prefs: {...}, version: n}`), or null when the vault has none, or when it
-  /// is locked. The service sends Kee Vault 1's defaults in that case.
+  /// is locked. The service sends Kee Vault 1's defaults in that case, unless [addonSettingsKnown] is false.
   Map<String, dynamic>? get addonSettings;
+
+  /// True when [addonSettings] tells what the vault holds: the vault is open, or it has been open since the app started
+  /// (or since it was last signed out) and is now locked. False before that, when [addonSettings] is null only because
+  /// the settings have not been read, so the service must not report "no settings stored".
+  bool get addonSettingsKnown;
 
   /// The names of the enabled password generator profiles, in display order.
   List<String> get passwordProfileNames;

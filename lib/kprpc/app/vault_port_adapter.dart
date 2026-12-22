@@ -38,7 +38,8 @@ const String kprpcDatabaseFileNamePrefix = 'keevault:';
 ///
 /// Addon settings. `KeeVault.Config.addon` is cached while the vault is open, and the cache is returned while the
 /// vault is locked, so the extension's settings sync does not see defaults after a lock. The cache is cleared when
-/// the vault is closed for good (signed out or removed) and when the account changes.
+/// the vault is closed for good (signed out or removed) and when the account changes. Until the vault has been open
+/// again after that, the settings are unknown ([addonSettingsKnown] is false).
 class VaultCubitKprpcPort implements KprpcVaultPort {
   VaultCubitKprpcPort({
     required this.vaultCubit,
@@ -103,6 +104,9 @@ class VaultCubitKprpcPort implements KprpcVaultPort {
   // The addon settings last seen while the vault was open.
   Map<String, dynamic>? _cachedAddon;
 
+  // True once [_cachedAddon] was read from an open vault (it may be null because the vault has no addon settings).
+  bool _addonKnown = false;
+
   // The account the cache belongs to. A different user object means a sign-out or an account change.
   User? _lastUser;
 
@@ -126,9 +130,22 @@ class VaultCubitKprpcPort implements KprpcVaultPort {
 
   @override
   Map<String, dynamic>? get addonSettings {
-    final file = openFile;
-    if (file != null) _cachedAddon = file.body.meta.keeVaultSettings.addon;
+    _readAddon();
     return _cachedAddon;
+  }
+
+  @override
+  bool get addonSettingsKnown {
+    _readAddon();
+    return _addonKnown;
+  }
+
+  /// Caches the addon settings of the open vault, if one is open.
+  void _readAddon() {
+    final file = openFile;
+    if (file == null) return;
+    _cachedAddon = file.body.meta.keeVaultSettings.addon;
+    _addonKnown = true;
   }
 
   /// The string shown to the user in the extension, which the extension sends back to [generatePassword]. It is the
@@ -301,24 +318,31 @@ class VaultCubitKprpcPort implements KprpcVaultPort {
     if (state is VaultInitial) {
       // Signed out or removed: the next vault may be a different one.
       _cachedAddon = null;
+      _addonKnown = false;
       _sessionRoot = null;
       _sessionRandomId = null;
       _sessionName = null;
       _persistScheduled = false;
     }
+    // Read the settings while the vault is open, so that they are known after a lock even if no client asked meanwhile.
+    _readAddon();
     _changes.add(null);
   }
 
   void _onAccountState(AccountState state) {
     if (state is AccountUnknown || state is AccountInitial) {
       _cachedAddon = null;
+      _addonKnown = false;
       _lastUser = null;
       return;
     }
     if (state is! AccountChosen) return;
     final user = state.user;
     final previous = _lastUser;
-    if (previous != null && !identical(previous, user)) _cachedAddon = null;
+    if (previous != null && !identical(previous, user)) {
+      _cachedAddon = null;
+      _addonKnown = false;
+    }
     _lastUser = user;
   }
 
