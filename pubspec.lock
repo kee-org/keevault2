@@ -372,7 +372,7 @@ packages:
     source: hosted
     version: "2.7.1"
   file_picker_linux:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: file_picker_linux
       sha256: bb50ad23ba926b90b572705a7d13e1db4d84261e841d09d72218a749b292b678
@@ -380,7 +380,7 @@ packages:
     source: hosted
     version: "2.1.0"
   file_picker_platform_interface:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: file_picker_platform_interface
       sha256: "9d94eb4c82bb1cc49a986fe8c463f320c65b429c0b47caa1d3e857645babb8d4"

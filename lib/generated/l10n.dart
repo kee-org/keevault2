@@ -7087,7 +7087,7 @@ abstract class S {
   /// No description provided for @quickUnlockExplainerLinux.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Kee Vault by confirming it\'s you to your system (your login password, or your fingerprint where the system is set up for it) instead of typing your Kee Vault password. This checks that you are present. It is not extra encryption: other programs running as you could read the key it keeps in your keyring.'**
+  /// **'Unlock Kee Vault with your login password, or your fingerprint where your system is set up for it, until you quit Kee Vault. You\'ll need your Kee Vault password each time it starts. While Kee Vault runs, it keeps what it needs in memory that other programs can\'t normally read, and never saves it to your disk or keyring.'**
   String get quickUnlockExplainerLinux;
 
   /// No description provided for @quickUnlockTurnOn.
@@ -7180,11 +7180,29 @@ abstract class S {
   /// **'Policy copied'**
   String get quickUnlockPolicyCopied;
 
-  /// No description provided for @quickUnlockReasonNoSecretService.
+  /// No description provided for @quickUnlockReasonUnprotectedMemory.
   ///
   /// In en, this message translates to:
-  /// **'No keyring (Secret Service) is available to keep the key.'**
-  String get quickUnlockReasonNoSecretService;
+  /// **'Kee Vault could not protect its memory from other programs, so quick sign-in is not safe to use here.'**
+  String get quickUnlockReasonUnprotectedMemory;
+
+  /// No description provided for @quickUnlockPasswordAfterStart.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use quick sign-in again once you have entered your Kee Vault password. You need it each time Kee Vault starts.'**
+  String get quickUnlockPasswordAfterStart;
+
+  /// No description provided for @quickUnlockReasonPolicyPermissive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your system approves this check without asking you, so quick sign-in would not protect your vault. The person who manages this computer can remove the polkit rule for {action}.'**
+  String quickUnlockReasonPolicyPermissive(Object action);
+
+  /// No description provided for @quickUnlockRecordUntrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick sign-in could not be updated, so it may stop working. This can happen when your password changed on another device, when a different account set up quick sign-in here, or when its saved data on this device was altered. Turn quick sign-in off and on again.'**
+  String get quickUnlockRecordUntrusted;
 
   /// No description provided for @quickUnlockReasonNotActiveTab.
   ///

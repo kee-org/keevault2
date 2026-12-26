@@ -1,28 +1,20 @@
-// The platform parts of the polkit quick unlock: the polkit authority on the system bus, the Secret Service store, Flatpak
-// detection and the policy installer. Only reached through a conditional import (dart:io, package:dbus).
+// The platform parts of quick unlock on Linux: the polkit authority on the system bus, Flatpak detection and the policy
+// installer. Only reached through a conditional import (dart:io, package:dbus).
 //
-// PRESENCE CHECK, NOT A CRYPTOGRAPHIC GATE: polkit asks the user to authenticate, then the Secret Service releases a
-// random secret. Any unsandboxed program running as the same user can read the Secret Service item without polkit.
-//
-// Never log the secret, the stored value or the payloads. Log D-Bus error names and reason codes only.
+// Log D-Bus error names and reason codes only.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
-import 'package:biometric_storage/biometric_storage.dart';
 import 'package:dbus/dbus.dart';
-import 'package:keevault/config/environment_config.dart';
 import 'package:keevault/logging/logger.dart';
 
-import 'polkit_releaser.dart';
+import 'polkit_authority.dart';
 
 const _polkitService = 'org.freedesktop.PolicyKit1';
 final _polkitPath = DBusObjectPath('/org/freedesktop/PolicyKit1/Authority');
 const _polkitInterface = 'org.freedesktop.PolicyKit1.Authority';
-
-/// How long one Secret Service call may take before it is given up (libsecret can wait a long time for D-Bus activation
-/// when there is no secret service).
-const Duration _secretStoreTimeout = Duration(seconds: 5);
 
 /// True inside a Flatpak sandbox, where the polkit policy must be installed on the host by hand.
 bool get isInsideFlatpak => File('/.flatpak-info').existsSync();
@@ -54,7 +46,18 @@ class DBusPolkitAuthority implements PolkitAuthority {
   }
 
   @override
+  Future<bool> isAuthorizedWithoutPrompt(String actionId) => _check(actionId, allowUserInteraction: false);
+
+  @override
   Future<bool> checkAuthorization(String actionId) async {
+    try {
+      return await _check(actionId, allowUserInteraction: true);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _check(String actionId, {required bool allowUserInteraction}) async {
     DBusClient? client;
     try {
       client = DBusClient.system();
@@ -68,15 +71,15 @@ class DBusPolkitAuthority implements PolkitAuthority {
           // a{ss}: no details
           DBusDict(DBusSignature('s'), DBusSignature('s')),
           // AllowUserInteraction: polkit may show its prompt
-          DBusUint32(1),
+          DBusUint32(allowUserInteraction ? 1 : 0),
           DBusString(''),
         ],
         replySignature: DBusSignature('(bba{ss})'),
       );
       return response.returnValues.first.asStruct().first.asBoolean();
     } catch (e) {
-      _logDBusError('checkAuthorization', e);
-      return false;
+      _logDBusError('CheckAuthorization', e);
+      rethrow;
     } finally {
       await client?.close();
     }
@@ -113,45 +116,6 @@ class DBusPolkitAuthority implements PolkitAuthority {
   }
 }
 
-/// [QuickUnlockSecretStore] in the Secret Service, through biometric_storage (the kee-org fork). The item is named by
-/// stage, so dev, beta and prod keep separate secrets. `authenticationRequired: false` means no biometric prompt here:
-/// the polkit prompt is the only check, as for the paired keys in paired_key_store_secure_io.dart.
-class SecretServiceQuickUnlockSecretStore implements QuickUnlockSecretStore {
-  static String get _name => 'KeeVaultQuickUnlockKey_${EnvironmentConfig.stage}';
-
-  Future<BiometricStorageFile> _open() {
-    final pending = BiometricStorage().getStorage(
-      _name,
-      options: StorageFileInitOptions(authenticationRequired: false),
-    );
-    // Subscribed here, so that an error after the timeout is not reported as unhandled.
-    unawaited(pending.then<void>((_) {}, onError: (Object _) {}));
-    return pending.timeout(_secretStoreTimeout);
-  }
-
-  @override
-  Future<bool> isAvailable() async {
-    // biometric_storage does not report a missing secret service from canAuthenticate on Linux, so availability is
-    // decided by trying to open the store (as paired_key_store_secure_io.dart does).
-    try {
-      await _open();
-      return true;
-    } on Object catch (e) {
-      l.w('Secret Service not available for quick unlock (${e.runtimeType})');
-      return false;
-    }
-  }
-
-  @override
-  Future<String?> read() async => (await _open()).read();
-
-  @override
-  Future<void> write(String value) async => (await _open()).write(value);
-
-  @override
-  Future<void> delete() async => (await _open()).delete();
-}
-
 /// Installs linux/polkit/com.keevault.keevault.quickunlock.policy into the system action directory, through pkexec.
 class PolkitPolicyInstaller {
   // Byte-identical to linux/polkit/com.keevault.keevault.quickunlock.policy (test/credentials/quick_unlock/
@@ -176,43 +140,49 @@ class PolkitPolicyInstaller {
 
   static const destination = '/usr/share/polkit-1/actions/com.keevault.keevault.quickunlock.policy';
 
-  /// False inside a Flatpak (the host must install the policy by hand) and when pkexec is not on the PATH.
-  Future<bool> canInstall() async {
-    if (isInsideFlatpak) return false;
-    try {
-      final result = await Process.run('which', ['pkexec']);
-      return result.exitCode == 0;
-    } on Object catch (_) {
-      return false;
-    }
-  }
+  /// Absolute, so that a directory the user can write to on the PATH cannot supply another program.
+  static const pkexecPath = '/usr/bin/pkexec';
+  static const _installPath = '/usr/bin/install';
+
+  /// Reads the policy from standard input. No file that the user could change while the administrator prompt is open is
+  /// involved: the policy directory decides what may run as root without a password.
+  static const installArguments = [_installPath, '-m', '0644', '/dev/stdin', destination];
+
+  PolkitPolicyInstaller({
+    Future<Process> Function(String executable, List<String> arguments) startProcess = Process.start,
+    bool Function(String path)? fileExists,
+    bool? insideFlatpak,
+  }) : // The named parameters cannot be initializing formals for private fields.
+       // ignore: prefer_initializing_formals
+       _startProcess = startProcess,
+       _fileExists = fileExists ?? ((path) => File(path).existsSync()),
+       _insideFlatpak = insideFlatpak ?? isInsideFlatpak;
+
+  final Future<Process> Function(String executable, List<String> arguments) _startProcess;
+  final bool Function(String path) _fileExists;
+  final bool _insideFlatpak;
+
+  /// False inside a Flatpak (the host must install the policy by hand) and when pkexec or install is missing.
+  Future<bool> canInstall() async => !_insideFlatpak && _fileExists(pkexecPath) && _fileExists(_installPath);
 
   /// Runs pkexec, which shows its own administrator prompt. True when the policy was installed.
   Future<bool> install() async {
-    Directory? dir;
     try {
-      dir = await Directory.systemTemp.createTemp('keevault-polkit');
-      final file = File('${dir.path}/com.keevault.keevault.quickunlock.policy');
-      await file.writeAsString(policyXml, flush: true);
-      final result = await Process.run('pkexec', ['install', '-m', '0644', file.path, destination]);
-      if (result.exitCode != 0) l.w('polkit policy not installed (pkexec exit ${result.exitCode})');
-      return result.exitCode == 0;
+      final process = await _startProcess(pkexecPath, installArguments);
+      // Drained so that a full pipe cannot block the program. Not logged.
+      unawaited(process.stdout.drain<void>().catchError((Object _) {}));
+      unawaited(process.stderr.drain<void>().catchError((Object _) {}));
+      // When the prompt is dismissed pkexec exits without reading its input, so a broken pipe is expected then. The
+      // exit code is what counts.
+      unawaited(process.stdin.done.then<void>((_) {}, onError: (Object _) {}));
+      process.stdin.add(utf8.encode(policyXml));
+      unawaited(process.stdin.close().then<void>((_) {}, onError: (Object _) {}));
+      final exitCode = await process.exitCode;
+      if (exitCode != 0) l.w('polkit policy not installed (pkexec exit $exitCode)');
+      return exitCode == 0;
     } on Object catch (e) {
       l.w('polkit policy install failed (${e.runtimeType})');
       return false;
-    } finally {
-      try {
-        await dir?.delete(recursive: true);
-      } on Object catch (_) {
-        // a leftover temp file holds only the public policy text
-      }
     }
   }
 }
-
-/// The releaser wired to the real system bus, Secret Service and Flatpak check.
-PolkitReleaser createPolkitReleaser() => PolkitReleaser(
-  authority: DBusPolkitAuthority(),
-  secrets: SecretServiceQuickUnlockSecretStore(),
-  insideFlatpak: isInsideFlatpak,
-);

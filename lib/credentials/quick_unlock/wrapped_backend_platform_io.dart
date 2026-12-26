@@ -1,6 +1,6 @@
 import '../../config/environment_config.dart';
 import '../../config/platform.dart';
-import 'polkit_platform_io.dart';
+import 'linux_backend_io.dart';
 import 'quick_unlock_backend.dart';
 import 'record_store_io.dart';
 import 'windows_hello_releaser.dart';
@@ -18,11 +18,7 @@ QuickUnlockBackend? createWrappedQuickUnlockBackend({
     );
   }
   if (KeeVaultPlatform.isLinux) {
-    return WrappedBlobBackend(
-      releaser: createPolkitReleaser(),
-      store: FileQuickUnlockRecordStore(),
-      stage: EnvironmentConfig.stage,
-    );
+    return createLinuxQuickUnlockBackend();
   }
   return null;
 }

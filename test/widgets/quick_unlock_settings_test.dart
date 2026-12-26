@@ -196,10 +196,55 @@ void main() {
 
   testWidgets('polkit without the policy says so', (tester) async {
     backend
-      ..kind = 'polkit'
+      ..kind = 'polkit-session'
       ..probeResult = const QuickUnlockProbe(QuickUnlockAvailability.unavailable, QuickUnlockReason.noPolicy);
     await pump(tester);
     expect(find.text(CurrentStrings.current.quickUnlockReasonNoPolicy), findsOneWidget);
     expect(find.byType(OutlinedButton), findsNothing);
+  });
+
+  testWidgets('a polkit rule that approves without asking is explained, with no way to turn it on', (tester) async {
+    backend
+      ..kind = 'polkit-session'
+      ..probeResult = const QuickUnlockProbe(QuickUnlockAvailability.unavailable, QuickUnlockReason.policyPermissive);
+    await pump(tester);
+    expect(
+      find.text(CurrentStrings.current.quickUnlockReasonPolicyPermissive('com.keevault.keevault.quickunlock')),
+      findsOneWidget,
+    );
+    expect(find.byType(FilledButton), findsNothing);
+  });
+
+  testWidgets('on Linux it says that the password is needed at each start', (tester) async {
+    backend.kind = 'polkit-session';
+    await pump(tester);
+    expect(find.text(CurrentStrings.current.quickUnlockExplainerLinux), findsOneWidget);
+    expect(CurrentStrings.current.quickUnlockExplainerLinux, contains('each time it starts'));
+  });
+
+  testWidgets('unprotected memory is explained, with no way to turn it on', (tester) async {
+    backend
+      ..kind = 'polkit-session'
+      ..probeResult = const QuickUnlockProbe(QuickUnlockAvailability.unavailable, QuickUnlockReason.unprotectedMemory);
+    await pump(tester);
+    expect(find.text(CurrentStrings.current.quickUnlockReasonUnprotectedMemory), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
+  });
+
+  testWidgets('a record that could not be authenticated is explained, and only while it is on', (tester) async {
+    backend
+      ..enrolled = true
+      ..lastWriteFailure = QuickUnlockReason.recordUntrusted;
+    await pump(tester);
+    expect(find.text(CurrentStrings.current.quickUnlockRecordUntrusted), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, CurrentStrings.current.quickUnlockTurnOff), findsOneWidget);
+  });
+
+  testWidgets('another write failure is not reported as an untrusted record', (tester) async {
+    backend
+      ..enrolled = true
+      ..lastWriteFailure = QuickUnlockReason.error;
+    await pump(tester);
+    expect(find.text(CurrentStrings.current.quickUnlockRecordUntrusted), findsNothing);
   });
 }

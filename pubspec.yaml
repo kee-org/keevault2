@@ -92,6 +92,9 @@ dependencies:
   matomo_tracker: ^6.1.1
   
   file_picker: ^13.1.0
+  # Used directly only to give file_picker's Linux dialogs another D-Bus connection (lib/desktop/portal_relay_io.dart)
+  file_picker_linux: ^2.1.0
+  file_picker_platform_interface: ^4.5.0
   zxcvbn: ^1.0.0
   flutter_rating_bar: ^4.0.1
   mime: ^2.1.0

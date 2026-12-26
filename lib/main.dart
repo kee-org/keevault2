@@ -8,6 +8,7 @@ import 'package:keevault/config/platform.dart';
 import 'package:keevault/kdf/argon2_factory.dart';
 import 'package:keevault/kdf/argon2_self_test.dart';
 import 'package:keevault/config/startup_link.dart';
+import 'package:keevault/desktop/portal_relay.dart';
 import 'package:keevault/files/attachment_opener.dart';
 import 'package:keevault/logging/logger.dart';
 import 'package:keevault/payment_service.dart';
@@ -82,6 +83,7 @@ void main() async {
       // Before anything uses SharedPreferences. localStorage is small and shared by the whole origin.
       if (KeeVaultPlatform.isWeb) QuotaRecoveringPrefsStore.install();
       await Settings.init(cacheProvider: SharePreferenceCache());
+      await usePortalRelay();
       await _initAnalytics();
       // Responsibility to check initialisation completed is deferred to any
       // Flutter views that actually want to use the IAP feature

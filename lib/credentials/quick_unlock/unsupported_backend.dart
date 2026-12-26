@@ -2,6 +2,7 @@
 // is wired in). Nothing is ever stored and nothing is ever read, so no plaintext can reach the browser's storage.
 
 import 'quick_unlock_backend.dart';
+import 'quick_unlock_record_auth.dart';
 
 class UnsupportedQuickUnlockBackend implements QuickUnlockBackend {
   @override
@@ -31,7 +32,11 @@ class UnsupportedQuickUnlockBackend implements QuickUnlockBackend {
   String? get lastReadFailure => null;
 
   @override
-  Future<bool> write(String contents, QuickUnlockUserExpiries userExpiries) async => false;
+  String? get lastWriteFailure => null;
+
+  @override
+  Future<bool> write(String contents, QuickUnlockUserExpiries userExpiries, {QuickUnlockRecordAuth? auth}) async =>
+      false;
 
   @override
   Future<int?> storedExpiryFor(String userId) async => null;

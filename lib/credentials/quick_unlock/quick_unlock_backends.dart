@@ -7,7 +7,7 @@ import 'wrapped_backend_platform.dart';
 import '../../current_strings.dart';
 
 /// The one backend for this process. One instance, because WrappedBlobBackend keeps the unwrapped key in memory
-/// between reads. Tests may replace it (and must restore it).
+/// between reads and SessionMemoryBackend the credentials themselves. Tests may replace it (and must restore it).
 abstract final class QuickUnlockBackends {
   static QuickUnlockBackend? _instance;
 
@@ -23,8 +23,8 @@ abstract final class QuickUnlockBackends {
     final capabilities = PlatformCapabilities.current;
     if (!capabilities.supportsQuickUnlock) return UnsupportedQuickUnlockBackend();
     if (capabilities.usesOsQuickUnlockStore && !KeeVaultPlatform.isWeb) return BiometricStorageBackend();
-    // Web (WebAuthn PRF), Windows (Windows Hello) and Linux (polkit): the credentials are wrapped under a key that the
-    // platform's ceremony releases.
+    // Web (WebAuthn PRF) and Windows (Windows Hello): the credentials are wrapped under a key that the platform's ceremony
+    // releases. Linux: they stay in memory, and polkit asks the user.
     return createWrappedQuickUnlockBackend(
           credentialUserName: () => CurrentStrings.current.quickUnlockCredentialName,
           isActiveTab: () => isActiveTab?.call() ?? true,

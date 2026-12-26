@@ -11,6 +11,7 @@ import '../../config/platform_capabilities.dart';
 import '../../logging/logger.dart';
 import '../quick_unlocker.dart' show QuickUnlocker;
 import 'quick_unlock_backend.dart';
+import 'quick_unlock_record_auth.dart';
 
 import 'package:keevault/current_strings.dart';
 
@@ -122,7 +123,10 @@ $stackTrace''');
   String? get lastReadFailure => _lastReadFailure;
 
   @override
-  Future<bool> write(String contents, QuickUnlockUserExpiries userExpiries) async {
+  String? get lastWriteFailure => null;
+
+  @override
+  Future<bool> write(String contents, QuickUnlockUserExpiries userExpiries, {QuickUnlockRecordAuth? auth}) async {
     l.t('QU _write');
     try {
       final storage = await _storageFile();

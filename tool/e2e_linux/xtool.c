@@ -4,9 +4,11 @@
 //   xtool resize <id> <w> <h>           resizes the window
 //   xtool move  <id> <x> <y>            moves the window
 //   xtool close <id>                    sends WM_DELETE_WINDOW, as a window manager does when the close button is pressed
+//   xtool light <id>                    prints the average brightness (0 to 255) of what the window shows
 //   xtool count <title>                 prints how many top level windows have that title
 #include <X11/Xlib.h>
 #include <X11/Xatom.h>
+#include <X11/Xutil.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,6 +62,23 @@ int main(int argc, char** argv) {
       XResizeWindow(d, w, atoi(argv[3]), atoi(argv[4]));
     } else if (!strcmp(cmd, "move") && argc == 5) {
       XMoveWindow(d, w, atoi(argv[3]), atoi(argv[4]));
+    } else if (!strcmp(cmd, "light")) {
+      XWindowAttributes a;
+      XImage* image = NULL;
+      if (XGetWindowAttributes(d, w, &a)) image = XGetImage(d, w, 0, 0, a.width, a.height, AllPlanes, ZPixmap);
+      if (!image) {
+        status = 1;
+      } else {
+        unsigned long long sum = 0;
+        for (int y = 0; y < a.height; y++) {
+          for (int x = 0; x < a.width; x++) {
+            unsigned long p = XGetPixel(image, x, y);
+            sum += ((p >> 16 & 255) + (p >> 8 & 255) + (p & 255)) / 3;
+          }
+        }
+        printf("%llu\n", sum / ((unsigned long long)a.width * a.height));
+        XDestroyImage(image);
+      }
     } else if (!strcmp(cmd, "close")) {
       XEvent e;
       memset(&e, 0, sizeof e);

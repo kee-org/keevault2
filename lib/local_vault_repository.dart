@@ -154,7 +154,7 @@ class LocalVaultRepository {
     await qu.saveQuickUnlockFileCredentials(
       credentials,
       DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-      await file.kdfCacheKey,
+      file.kdfArguments,
     );
   }
 

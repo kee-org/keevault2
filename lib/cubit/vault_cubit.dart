@@ -587,7 +587,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
     await _qu.saveQuickUnlockFileCredentials(
       creds,
       DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-      await newFile.files.current.kdfCacheKey,
+      newFile.files.current.kdfArguments,
     );
 
     await emitVaultLoaded(newFile, user, safe: false);
@@ -804,7 +804,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         await _qu.saveQuickUnlockFileCredentials(
           suppliedCreds,
           DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-          await file.files.current.kdfCacheKey,
+          file.files.current.kdfArguments,
         );
       } else if (user != null && suppliedCredentials != null) {
         // The passKey came with the approved sign-in (see openLocalWithApprovedCredentials), so there is no password
@@ -813,13 +813,13 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         await _qu.saveQuickUnlockFileCredentials(
           suppliedCreds,
           DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-          await file.files.current.kdfCacheKey,
+          file.files.current.kdfArguments,
         );
       } else if (suppliedPassword != null) {
         await _qu.saveQuickUnlockFileCredentials(
           suppliedCreds,
           DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-          await file.files.current.kdfCacheKey,
+          file.files.current.kdfArguments,
         );
       }
       l.d('local vault opened');
@@ -1050,7 +1050,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           await _qu.saveQuickUnlockFileCredentials(
             credentialsOverrideWithStrength.credentials,
             DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-            await updatedLocalFile.files.current.kdfCacheKey,
+            updatedLocalFile.files.current.kdfArguments,
           );
 
           if (tempLockedFile == null) {
@@ -1155,7 +1155,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
           await _qu.saveQuickUnlockFileCredentials(
             successfulCredentials,
             DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-            await (updatedLocalFile ?? s.vault).files.current.kdfCacheKey,
+            (updatedLocalFile ?? s.vault).files.current.kdfArguments,
           );
         }
 
@@ -1315,7 +1315,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         user.passKey!,
         credentialsWithStrength.credentials,
         DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-        await unlockedFile.files.current.kdfCacheKey,
+        unlockedFile.files.current.kdfArguments,
       );
       l.d('New user password stored in Quick Unlock');
     }
@@ -1337,7 +1337,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
         await _qu.saveQuickUnlockFileCredentials(
           credentialsWithStrength.credentials,
           DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-          await file.files.current.kdfCacheKey,
+          file.files.current.kdfArguments,
         );
         l.d('New free user password stored in Quick Unlock');
       }
@@ -1664,7 +1664,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       user?.passKey ?? 'notARealPassword',
       credentials,
       DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-      await file!.kdfCacheKey,
+      file!.kdfArguments,
     );
   }
 
@@ -2040,7 +2040,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
   /// logged only: the worst case is a slower quick unlock (the key is derived again) rather than a failed one.
   Future<void> _refreshQuickUnlockKdfResult(KdbxFile file) async {
     try {
-      await _qu.refreshKdfResult(file.credentials, await file.kdfCacheKey);
+      await _qu.refreshKdfResult(file.credentials, file.kdfArguments);
     } catch (e, st) {
       l.w('Could not refresh the key derivation result stored for quick unlock', error: e, stackTrace: st);
     }
@@ -2124,7 +2124,7 @@ class VaultCubit extends Cubit<VaultState> implements Kv1RecoveryVault {
       await _qu.saveQuickUnlockFileCredentials(
         credentials,
         DateTime.now().add(Duration(days: requireFullPasswordPeriod)).millisecondsSinceEpoch,
-        await opened.kdbx.kdfCacheKey,
+        opened.kdbx.kdfArguments,
       );
     } catch (e) {
       l.w('Quick unlock could not keep the new password: ${e.runtimeType}');

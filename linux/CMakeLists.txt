@@ -155,6 +155,9 @@ foreach(bundled_library ${PLUGIN_BUNDLED_LIBRARIES})
     COMPONENT Runtime)
 endforeach(bundled_library)
 
+install(TARGETS kv_portal_relay RUNTIME DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
+  COMPONENT Runtime)
+
 # The native SSH signer, when it was built (see above).
 if(KV_SSH_CRYPTO_BUILT)
   install(FILES "${KV_SSH_CRYPTO_LIBRARY}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"

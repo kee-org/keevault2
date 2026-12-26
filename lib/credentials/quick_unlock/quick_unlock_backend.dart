@@ -1,15 +1,19 @@
 // Where QuickUnlocker keeps its credentials blob, and how the user proves it is them before it is read.
 //
-// Two kinds of backend exist:
+// Three kinds of backend exist:
 // - BiometricStorageBackend (Android, iOS, macOS): the OS gates the blob (biometric_storage). Reading at startup is
 //   normal there, and the OS shows its prompt. Nothing has to be enrolled.
-// - WrappedBlobBackend (web, Windows, Linux): we gate the blob ourselves with a KeyReleaser (WebAuthn PRF, Windows
-//   Hello, polkit). The user enrols explicitly, and reading needs a user action (on the web a user gesture), so
+// - WrappedBlobBackend (web, Windows): we gate the blob ourselves with a KeyReleaser (WebAuthn PRF, Windows Hello).
+// - SessionMemoryBackend (Linux): the blob is only in this process's protected memory until the app quits, and polkit asks
+//   the user before it is read.
+//   For the last two the user enrols explicitly, and reading needs a user action (on the web a user gesture), so
 //   QuickUnlocker never reads at startup and reports QUStatus.credsLocked instead. Writing never prompts.
 //
 // Never log credential ids, salts, key releaser outputs, keys or the blob itself. Log only reason codes and kinds.
 
 import 'dart:async';
+
+import 'quick_unlock_record_auth.dart';
 
 /// Whether quick unlock can be offered on this device.
 enum QuickUnlockAvailability {
@@ -32,12 +36,14 @@ abstract final class QuickUnlockReason {
   static const noPrf = 'no-prf'; // the browser or authenticator cannot release a key (WebAuthn PRF)
   static const prfFailed = 'prf-failed'; // enrolment created a credential but it gave no usable output
   static const noPolicy = 'no-policy'; // the polkit action is not installed
-  static const noSecretService = 'no-secret-service'; // Linux: no Secret Service to hold the key
+  static const policyPermissive = 'policy-permissive'; // a polkit rule authorises the action without asking
+  static const unprotectedMemory = 'unprotected-memory'; // Linux: other programs could read this process's memory
   static const flatpak = 'flatpak'; // Linux: inside a Flatpak sandbox without the host policy
   static const notActiveTab = 'not-active-tab'; // web: another tab is the active one
   static const cancelled = 'cancelled'; // the user cancelled the OS or browser prompt
   static const notEnrolled = 'not-enrolled'; // the credential or record is missing (deleted, evicted, Hello reset)
   static const corrupt = 'corrupt'; // the record could not be decrypted or parsed
+  static const recordUntrusted = 'record-untrusted'; // nothing proves this vault's user made the stored record
   static const error = 'error'; // anything else
 }
 
@@ -75,8 +81,8 @@ typedef QuickUnlockUserExpiries = Map<String, int>;
 
 abstract class QuickUnlockBackend {
   /// Which kind of backend this is, for the settings and unlock screens to choose their wording. 'os' (the OS-gated
-  /// store, BiometricStorageBackend), 'unsupported' (no backend), or for WrappedBlobBackend the key releaser's kind:
-  /// 'webauthn-prf' (web), 'windows-hello' (Windows) or 'polkit' (Linux). Never secret.
+  /// store, BiometricStorageBackend), 'unsupported' (no backend), 'polkit-session' (Linux, SessionMemoryBackend), or for
+  /// WrappedBlobBackend the key releaser's kind: 'webauthn-prf' (web) or 'windows-hello' (Windows). Never secret.
   String get kind;
 
   /// True when the user must enrol (create an authenticator credential) before anything can be written, and can
@@ -109,8 +115,14 @@ abstract class QuickUnlockBackend {
 
   /// Replaces the stored blob. [userExpiries] describes what [contents] holds (see [QuickUnlockUserExpiries]).
   /// Never prompts for [WrappedBlobBackend]; may prompt for the OS-gated store. Errors (and a cancelled prompt) are
-  /// logged, not thrown. Returns true when the blob was stored.
-  Future<bool> write(String contents, QuickUnlockUserExpiries userExpiries);
+  /// logged, not thrown. Returns true when the blob was stored; [lastWriteFailure] has the reason when it was not.
+  ///
+  /// [auth] proves that the writer has the vault open. A backend whose record another program could replace refuses to
+  /// write to a record it cannot authenticate ([QuickUnlockReason.recordUntrusted]). Others ignore it.
+  Future<bool> write(String contents, QuickUnlockUserExpiries userExpiries, {QuickUnlockRecordAuth? auth});
+
+  /// Why the last [write] stored nothing, or null if it succeeded, none was made, or the backend does not say.
+  String? get lastWriteFailure;
 
   /// No prompt. The expiry stored in plain text for [userId], or null if this backend keeps no hints or holds
   /// nothing for that user. The authoritative expiry is still the one inside the blob.
@@ -120,6 +132,6 @@ abstract class QuickUnlockBackend {
   /// where the platform allows. Returns false on failure. Never prompts.
   Future<bool> delete();
 
-  /// Forgets any key held in memory since the last [read], so the next read prompts again.
+  /// The app was locked: the next [read] must prompt again, so any key held in memory since the last one is forgotten.
   void lock();
 }
