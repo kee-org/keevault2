@@ -6,6 +6,7 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
+#include "portal_relay.h"
 #include "secure_clipboard.h"
 
 struct _MyApplication {
@@ -91,8 +92,10 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
-  secure_clipboard_register(
-      fl_engine_get_binary_messenger(fl_view_get_engine(view)));
+  FlBinaryMessenger* messenger =
+      fl_engine_get_binary_messenger(fl_view_get_engine(view));
+  secure_clipboard_register(messenger);
+  portal_relay_register(messenger);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }

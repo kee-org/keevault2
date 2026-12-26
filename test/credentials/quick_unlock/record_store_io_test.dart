@@ -33,6 +33,18 @@ void main() {
     expect(File('${dir.path}/quick_unlock_v1.json').existsSync(), isTrue);
   });
 
+  test('only the user can read the record and a directory we create', () async {
+    final parent = Directory('${dir.path}/new');
+    store = FileQuickUnlockRecordStore(directory: () async => parent);
+    // A leftover from a crash must not pass its permissions on.
+    await store.save('first');
+    File('${parent.path}/quick_unlock_v1.json.tmp').writeAsStringSync('left over');
+    await store.save('second');
+    expect(await store.load(), 'second');
+    expect(File('${parent.path}/quick_unlock_v1.json').statSync().modeString(), 'rw-------');
+    expect(parent.statSync().modeString(), 'rwx------');
+  }, skip: Platform.isLinux ? false : 'Linux only');
+
   test('delete removes the record, and deleting again is not an error', () async {
     await store.save('record');
     await store.delete();

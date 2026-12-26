@@ -163,6 +163,14 @@ jobs:
       - name: Run clipboard hint check (X11)
         run: tool/e2e_linux/clipboard_hint_test.sh
 
+      # Other programs cannot read the app, and dark mode and file dialogs still work through the portal relay
+      - name: Run process protection and portal checks (X11)
+        env:
+          FLUTTER: flutter
+        run: |
+          sudo apt-get install -y xdg-desktop-portal xdg-desktop-portal-gtk gsettings-desktop-schemas libglib2.0-bin
+          tool/e2e_linux/portal_relay.sh
+
       # Weston from the distribution, headless. Experimental on the runner: reported but does not fail the build yet.
       - name: Run window checks (Wayland)
         continue-on-error: true

@@ -2,9 +2,20 @@
 
 Checks that a person must run on real hardware, because they cannot run on the Linux machine where the code is
 written. Quick unlock has one backend per platform family (the OS-gated store on Android, iOS and macOS; the wrapped
-record with a key releaser on web, Windows and Linux). Each section below covers one platform. Anything marked
+record with a key releaser on web and Windows; protected memory on Linux). Each section below covers one platform. Anything marked
 UNVERIFIED was written on Linux and has not been built or run on the platform it names. The web checks that Chromium's
 virtual authenticator can do are automated in `tool/e2e_web` ('quick unlock: ...'); the Web section lists the rest.
+
+## Record checks (web and Windows)
+
+The record is authenticated (`lib/credentials/quick_unlock/quick_unlock_record_auth.dart`). Unit tests cover the attacks. These
+lines check the ordinary cases on a real platform.
+
+- [ ] Turn quick unlock on, restart the app, unlock with the **password**, restart again: quick unlock still works.
+- [ ] Change the vault's password security boost on another device, sync, restart, unlock with the password, restart: quick
+      unlock still works.
+- [ ] Change the password on another device. On this one, restart and unlock with the new password without using quick
+      unlock: Settings says quick sign-in could not be updated. Turning it off and on again fixes it.
 
 ## Windows (Windows Hello, `windows/runner/os_biometric.cpp`)
 
@@ -36,17 +47,28 @@ line in the table below.
 |---|---|---|---|---|
 |  |  |  |  |  |
 
-## Linux (polkit)
+## Linux (polkit, memory only)
 
-Build and prerequisites: a desktop with a Secret Service (GNOME Keyring or KWallet) and polkit, and a way to test the
-fingerprint prompt if the distribution supports it. The policy is `linux/polkit/com.keevault.keevault.quickunlock.policy`.
-Quick unlock here is a presence check, not a cryptographic gate: the secret in the Secret Service can be read by any
-unsandboxed program running as the same user.
+Build and prerequisites: a **release** build (debug builds are not protected, so quick unlock is unavailable in them), a desktop
+with polkit, and a way to test the fingerprint prompt if the distribution supports it. The policy is
+`linux/polkit/com.keevault.keevault.quickunlock.policy`. The credentials are kept only in the app's protected memory, so the
+password is needed once each time the app starts. `tool/e2e_linux/portal_relay.sh` covers the memory protection, dark mode and
+that the dialogs open.
 
+- [ ] Restart the app with quick sign-in on: the unlock screen asks for the password, says it is needed at each start, shows no
+      error and offers no quick unlock button. After unlocking and locking again, the button is there and works.
+- [ ] While locked, `cat /proc/$(pgrep -x keevault)/environ` says "Permission denied".
+- [ ] Really pick and save files, on GNOME and KDE, X11 and Wayland, and in Flatpak: import, add an attachment, export.
+- [ ] Switch the desktop between light and dark mode, and change its text size, while the app runs and before it starts.
+- [ ] Open a link and an attachment, use the tray, and check that locking the screen locks the vault.
 - [ ] Policy not installed: the setting says the polkit policy is missing and offers "Install". Nothing else is offered.
 - [ ] Install from the setting: pkexec shows its administrator prompt, then `/usr/share/polkit-1/actions/
       com.keevault.keevault.quickunlock.policy` exists with mode 0644. The setting then changes to "available" on the
       next probe.
+- [ ] Install from the setting, then dismiss the administrator prompt: the setting says the policy was not installed.
+- [ ] Straight after installing the policy, without restarting: turn quick sign-in on, lock, and unlock with it.
+- [ ] Add a local polkit rule that returns `polkit.Result.YES` for the action: the setting explains that the system approves
+      without asking, and quick unlock cannot be used. Remove the rule afterwards.
 - [ ] Enrol: polkit shows its authentication prompt once. Cancelling it leaves quick unlock off with no error loop
       (polkit does not tell a cancel from a denial, so both show as cancelled).
 - [ ] Unlock: polkit prompts every time after a lock (`auth_self`, no keep). Approving it unlocks the vault.
@@ -55,11 +77,7 @@ unsandboxed program running as the same user.
 - [ ] Flatpak: the setting says the policy must be installed on the host by hand (no install button). With the policy
       installed on the host, enrol and unlock prompt through the system bus (the `system-bus-name` subject works inside
       the sandbox).
-- [ ] Headless machine, or no Secret Service (no keyring running, or the keyring locked and not answering): the setting
-      says quick unlock is not available on this device.
 - [ ] KDE (Plasma) and GNOME: the polkit agent shows the prompt on both, in front of the app window.
-- [ ] Turn quick unlock off: the Secret Service item `KeeVaultQuickUnlockKey_<stage>` is deleted (check with
-      `secret-tool search` or Seahorse/KWallet manager).
 - [ ] Remove the policy file (`sudo rm`), then unlock: the setting reports the policy as missing and the master
       password still works.
 

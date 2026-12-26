@@ -3,12 +3,15 @@ import 'dart:async';
 
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keevault/credentials/quick_unlock/quick_unlock_backends.dart';
 import 'package:keevault/credentials/quick_unlocker.dart';
 import 'package:keevault/current_strings.dart';
 import 'package:keevault/generated/l10n.dart';
 import 'package:keevault/widgets/vault_password_credentials.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'credentials/quick_unlock/fake_quick_unlock_backend.dart';
 
 void main() {
   setUp(() async {
@@ -140,6 +143,46 @@ void main() {
     await tester.pump();
     expect(submitted, ['password', 'password']);
     checking.complete();
+  });
+
+  group('nothing stored for quick unlock', () {
+    Future<void> pumpWith(WidgetTester tester, String kind) async {
+      QuickUnlockBackends.instance = FakeQuickUnlockBackend(
+        needsEnrolment: true,
+        readNeedsUserAction: true,
+        kind: kind,
+      );
+      addTearDown(() => QuickUnlockBackends.instance = null);
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: const [S.delegate, ...GlobalMaterialLocalizations.delegates],
+          supportedLocales: S.supportedLocales,
+          home: Scaffold(
+            body: VaultPasswordCredentialsWidget(
+              reason: 'Unlock',
+              onSubmit: (_) async {},
+              forceBiometric: () async => false,
+              showError: true,
+              quStatus: QUStatus.mapAvailable,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('on Linux is how every start begins, so it is not an error', (tester) async {
+      await pumpWith(tester, 'polkit-session');
+      expect(find.text(CurrentStrings.current.quickUnlockPasswordAfterStart), findsOneWidget);
+      expect(find.text(CurrentStrings.current.biometricsMaybeExpired), findsNothing);
+      expect(find.byType(OutlinedButton), findsNothing);
+    });
+
+    testWidgets('elsewhere means that it expired', (tester) async {
+      await pumpWith(tester, 'windows-hello');
+      expect(find.text(CurrentStrings.current.quickUnlockPasswordAfterStart), findsNothing);
+      expect(find.text(CurrentStrings.current.biometricsMaybeExpired), findsOneWidget);
+    });
   });
 
   test('PasswordAttempt offers its value only after a failure, until forgotten', () {

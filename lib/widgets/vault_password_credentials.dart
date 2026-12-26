@@ -142,7 +142,7 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
         return str.quickUnlockButtonDevice;
       case 'windows-hello':
         return str.quickUnlockButtonWindowsHello;
-      case 'polkit':
+      case 'polkit-session':
         return str.quickUnlockButtonSystem;
     }
     return str.unlock_with_biometrics;
@@ -161,6 +161,9 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
   Widget build(BuildContext context) {
     final str = S.of(context);
     final theme = Theme.of(context);
+    // Nothing is stored for quick unlock. On Linux that is how every start begins, so it is not shown as an error.
+    final needsPassword = widget.showError && widget.quStatus == QUStatus.mapAvailable;
+    final expectedAtStart = needsPassword && QuickUnlocker().kind == 'polkit-session';
     return CenteredMaxWidth(
       child: Form(
         key: _formKey,
@@ -187,7 +190,7 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                       border: OutlineInputBorder(),
                       hintText: str.enter_your_account_password,
                       labelText: str.password,
-                      errorText: widget.showError && !_errorDismissed
+                      errorText: widget.showError && !_errorDismissed && !expectedAtStart
                           ? (widget.quStatus == QUStatus.mapAvailable ? str.biometricsMaybeExpired : str.tryAgain)
                           : null,
                       suffixIcon: IconButton(
@@ -237,10 +240,14 @@ class _VaultPasswordCredentialsWidgetState extends State<VaultPasswordCredential
                 ],
               ),
             ),
-            widget.showError && widget.quStatus == QUStatus.mapAvailable
+            needsPassword
                 ? Padding(
                     padding: const EdgeInsets.all(16.0),
-                    child: Text(str.biometricsErrorExplanation(QuickUnlocker.deviceCredentialName)),
+                    child: Text(
+                      expectedAtStart
+                          ? str.quickUnlockPasswordAfterStart
+                          : str.biometricsErrorExplanation(QuickUnlocker.deviceCredentialName),
+                    ),
                   )
                 : SizedBox.shrink(),
             _showBiometricSigninButton

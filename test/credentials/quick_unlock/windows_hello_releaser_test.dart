@@ -227,8 +227,9 @@ void main() {
 
   test('integration: a fresh backend over the same store reads with the same signature', () async {
     final store = MemoryQuickUnlockRecordStore();
-    await WrappedBlobBackend(releaser: releaser, store: store, stage: 'dev').enrol();
-    await WrappedBlobBackend(releaser: releaser, store: store, stage: 'dev').write('contents', {});
+    final enrolled = WrappedBlobBackend(releaser: releaser, store: store, stage: 'dev');
+    await enrolled.enrol();
+    await enrolled.write('contents', {});
 
     final restarted = WrappedBlobBackend(
       releaser: WindowsHelloReleaser(channel: _channel, credentialName: 'KeeVaultQuickUnlock_test'),

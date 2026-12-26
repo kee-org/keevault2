@@ -4075,7 +4075,7 @@ class SEn extends S {
 
   @override
   String get quickUnlockExplainerLinux =>
-      'Unlock Kee Vault by confirming it\'s you to your system (your login password, or your fingerprint where the system is set up for it) instead of typing your Kee Vault password. This checks that you are present. It is not extra encryption: other programs running as you could read the key it keeps in your keyring.';
+      'Unlock Kee Vault with your login password, or your fingerprint where your system is set up for it, until you quit Kee Vault. You\'ll need your Kee Vault password each time it starts. While Kee Vault runs, it keeps what it needs in memory that other programs can\'t normally read, and never saves it to your disk or keyring.';
 
   @override
   String get quickUnlockTurnOn => 'Turn on';
@@ -4130,7 +4130,21 @@ class SEn extends S {
   String get quickUnlockPolicyCopied => 'Policy copied';
 
   @override
-  String get quickUnlockReasonNoSecretService => 'No keyring (Secret Service) is available to keep the key.';
+  String get quickUnlockReasonUnprotectedMemory =>
+      'Kee Vault could not protect its memory from other programs, so quick sign-in is not safe to use here.';
+
+  @override
+  String get quickUnlockPasswordAfterStart =>
+      'You can use quick sign-in again once you have entered your Kee Vault password. You need it each time Kee Vault starts.';
+
+  @override
+  String quickUnlockReasonPolicyPermissive(Object action) {
+    return 'Your system approves this check without asking you, so quick sign-in would not protect your vault. The person who manages this computer can remove the polkit rule for $action.';
+  }
+
+  @override
+  String get quickUnlockRecordUntrusted =>
+      'Quick sign-in could not be updated, so it may stop working. This can happen when your password changed on another device, when a different account set up quick sign-in here, or when its saved data on this device was altered. Turn quick sign-in off and on again.';
 
   @override
   String get quickUnlockReasonNotActiveTab => 'Kee Vault is in use in another tab.';

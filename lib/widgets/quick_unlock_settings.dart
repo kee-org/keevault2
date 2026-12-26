@@ -6,6 +6,7 @@ import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../credentials/quick_unlock/polkit_policy_setup.dart';
+import '../credentials/quick_unlock/polkit_authority.dart' show polkitQuickUnlockActionId;
 import '../credentials/quick_unlock/quick_unlock_backend.dart';
 import '../credentials/quick_unlocker.dart';
 import '../cubit/account_cubit.dart';
@@ -134,7 +135,7 @@ class _DeviceQuickUnlockSettingsState extends State<DeviceQuickUnlockSettings> {
         return str.quickUnlockExplainerWeb(Uri.base.host);
       case 'windows-hello':
         return str.quickUnlockExplainerWindows;
-      case 'polkit':
+      case 'polkit-session':
         return str.quickUnlockExplainerLinux;
     }
     return '';
@@ -157,8 +158,12 @@ class _DeviceQuickUnlockSettingsState extends State<DeviceQuickUnlockSettings> {
         return str.quickUnlockReasonNoPolicy;
       case QuickUnlockReason.flatpak:
         return str.quickUnlockReasonFlatpak(polkitPolicyDestination);
-      case QuickUnlockReason.noSecretService:
-        return str.quickUnlockReasonNoSecretService;
+      case QuickUnlockReason.unprotectedMemory:
+        return str.quickUnlockReasonUnprotectedMemory;
+      case QuickUnlockReason.policyPermissive:
+        return str.quickUnlockReasonPolicyPermissive(polkitQuickUnlockActionId);
+      case QuickUnlockReason.recordUntrusted:
+        return str.quickUnlockRecordUntrusted;
       case QuickUnlockReason.notActiveTab:
         return str.quickUnlockReasonNotActiveTab;
     }
@@ -193,10 +198,20 @@ class _DeviceQuickUnlockSettingsState extends State<DeviceQuickUnlockSettings> {
     final on = _enrolled && (Settings.getValue<bool>('biometrics-enabled') ?? true);
     final vaultCubit = BlocProvider.of<VaultCubit>(context);
     final accountCubit = BlocProvider.of<AccountCubit>(context);
+    final theme = Theme.of(context);
+    final untrusted = on && vaultCubit.quickUnlocker.lastWriteFailure == QuickUnlockReason.recordUntrusted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(on ? str.quickUnlockIsOn : str.quickUnlockIsOff, style: Theme.of(context).textTheme.bodyMedium),
+        Text(on ? str.quickUnlockIsOn : str.quickUnlockIsOff, style: theme.textTheme.bodyMedium),
+        if (untrusted)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              _reasonText(QuickUnlockReason.recordUntrusted),
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: on

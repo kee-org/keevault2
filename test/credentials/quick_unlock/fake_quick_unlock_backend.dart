@@ -1,4 +1,5 @@
 import 'package:keevault/credentials/quick_unlock/quick_unlock_backend.dart';
+import 'package:keevault/credentials/quick_unlock/quick_unlock_record_auth.dart';
 
 /// An in-memory [QuickUnlockBackend] for QuickUnlocker tests. Counts calls so tests can check when a read happens.
 class FakeQuickUnlockBackend implements QuickUnlockBackend {
@@ -26,6 +27,13 @@ class FakeQuickUnlockBackend implements QuickUnlockBackend {
 
   /// The expiries passed to the last [write].
   Map<String, int>? lastWrittenExpiries;
+
+  /// The proof passed to the last [write].
+  QuickUnlockRecordAuth? lastWrittenAuth;
+
+  /// When set, [write] stores nothing.
+  @override
+  String? lastWriteFailure;
 
   String? _lastReadFailure;
 
@@ -62,8 +70,10 @@ class FakeQuickUnlockBackend implements QuickUnlockBackend {
   String? get lastReadFailure => _lastReadFailure;
 
   @override
-  Future<bool> write(String contents, QuickUnlockUserExpiries userExpiries) async {
+  Future<bool> write(String contents, QuickUnlockUserExpiries userExpiries, {QuickUnlockRecordAuth? auth}) async {
     writeCount++;
+    lastWrittenAuth = auth;
+    if (lastWriteFailure != null) return false;
     stored = contents;
     lastWrittenExpiries = Map.of(userExpiries);
     expiries = Map.of(userExpiries);

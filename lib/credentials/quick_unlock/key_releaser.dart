@@ -3,8 +3,6 @@
 // - WebAuthnPrfReleaser (web): the WebAuthn PRF output for a fixed per-slot salt.
 // - WindowsHelloReleaser (Windows): SHA-256 of a Windows Hello (KeyCredentialManager) signature over a fixed
 //   per-slot challenge.
-// - PolkitReleaser (Linux): a random secret kept in the Secret Service, released only after polkit authenticates the
-//   user. A presence check, not a cryptographic gate: the settings text says so.
 // - FakeKeyReleaser (tests).
 //
 // Never log the secret, salts, challenges or credential ids.
@@ -25,7 +23,7 @@ class ReleasedEnrolment {
 }
 
 abstract class KeyReleaser {
-  /// Stored in the slot record and used in the key derivation info: 'webauthn-prf', 'windows-hello', 'polkit', 'fake'.
+  /// Stored in the slot record and used in the key derivation info: 'webauthn-prf', 'windows-hello', 'fake'.
   String get kind;
 
   /// No prompt. Whether this releaser can work on this device now.
@@ -41,7 +39,7 @@ abstract class KeyReleaser {
   /// gone, otherwise [QuickUnlockReason.error].
   Future<Uint8List> release(Map<String, Object?> slotParams);
 
-  /// Deletes the authenticator credential if the platform lets us (Windows Hello, Secret Service). WebAuthn cannot
+  /// Deletes the authenticator credential if the platform lets us (Windows Hello). WebAuthn cannot
   /// delete a credential from a page, so it does nothing there. Never prompts, never throws.
   Future<void> forget(Map<String, Object?> slotParams);
 }

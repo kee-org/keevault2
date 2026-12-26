@@ -1,16 +1,19 @@
 import 'dart:convert';
 
+import 'package:argon2_ffi_base/argon2_ffi_base.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_settings_screens/flutter_settings_screens.dart';
 import 'package:kdbx/kdbx.dart';
 
 import '../config/platform.dart';
+import '../kdf/argon2_factory.dart';
 import '../kdf_cache.dart';
 import 'expiring_cached_credential_hash.dart';
 import 'expiring_cached_credential_hash_map.dart';
 import '../logging/logger.dart';
 import 'quick_unlock/quick_unlock_backend.dart';
 import 'quick_unlock/quick_unlock_backends.dart';
+import 'quick_unlock/quick_unlock_record_auth.dart';
 
 /// Keeps the vault credentials that quick unlock may use. The blob itself is kept by a [QuickUnlockBackend]: the OS
 /// gated store on mobile and macOS, nothing where quick unlock is not offered yet.
@@ -35,6 +38,10 @@ class QuickUnlocker {
 
   final String localUserMagicString = 'localUserMagicString@v1';
   ExpiringCachedCredentials? _currentCreds;
+
+  /// How [_currentCreds]' key derivation result was derived. Known only when they came from an open vault, not when they
+  /// were read from the backend. The backend uses it to check who made its record.
+  Argon2Arguments? _currentKdfArguments;
   String? newUserPassKey;
   final kdfCache = KeeVaultKdfCache();
 
@@ -60,9 +67,15 @@ class QuickUnlocker {
 
   Future<QuickUnlockProbe> probe() => backend.probe();
 
-  Future<void> enrol() => backend.enrol();
+  Future<void> enrol() async {
+    await backend.enrol();
+    // It may have been unavailable when the app started (no polkit policy, no Windows Hello) and set up since.
+    _supported = true;
+  }
 
   String? get lastReadFailure => backend.lastReadFailure;
+
+  String? get lastWriteFailure => backend.lastWriteFailure;
 
   // In 2023 we changed the user string to be the user ID rather than emailHashed. Since we didn't change
   // any existing user's ID and they used to default to emailHashed anyway, this will keep working.
@@ -73,6 +86,7 @@ class QuickUnlocker {
       return QUStatus.credsAvailable;
     }
     _currentCreds = null;
+    _currentKdfArguments = null;
     _currentUser = null;
     if (!(Settings.getValue<bool>('biometrics-enabled') ?? true)) {
       l.d('Quick unlock disabled by user');
@@ -111,6 +125,7 @@ class QuickUnlocker {
       return QUStatus.unavailable;
     }
     _currentUser = user;
+    _currentKdfArguments = null;
     final content = await backend.read();
     if (content == null && backend.lastReadFailure != null) {
       _currentCreds = null;
@@ -160,6 +175,7 @@ class QuickUnlocker {
   void lock() {
     _currentCredsMap = null;
     _currentCreds = null;
+    _currentKdfArguments = null;
     _currentUser = null;
     backend.lock();
   }
@@ -181,7 +197,7 @@ class QuickUnlocker {
       final expiry = (entry.value as Map)['expiry'];
       if (expiry is int) userExpiries[entry.key] = expiry;
     }
-    final stored = await backend.write(json.encode(credsMap), userExpiries);
+    final stored = await backend.write(json.encode(credsMap), userExpiries, auth: _recordAuth());
     // This is the only place we enable autofill for ios
     // maybe do it in more places? one day?
     if (stored && KeeVaultPlatform.isIOS) {
@@ -192,6 +208,30 @@ class QuickUnlocker {
         l.e('Unexpected error while setting the autofill user id.');
       }
     }
+  }
+
+  QuickUnlockRecordAuth? _recordAuth() {
+    final arguments = _currentKdfArguments;
+    final creds = _currentCreds;
+    final user = _currentUser;
+    if (arguments == null || creds == null || user == null) return null;
+    return QuickUnlockRecordAuth(
+      userId: user,
+      kdf: QuickUnlockKdfParams.of(arguments),
+      kdfResult: base64.decode(creds.kdbxKdfResultBase64),
+      deriveWith: (kdf) => createArgon2().argon2Async(
+        Argon2Arguments(
+          arguments.key,
+          Uint8List.fromList(kdf.salt),
+          kdf.memoryKiB,
+          kdf.iterations,
+          arguments.length,
+          kdf.parallelism,
+          kdf.type,
+          kdf.version,
+        ),
+      ),
+    );
   }
 
   Future<Credentials?> loadQuickUnlockFileCredentials() async {
@@ -255,8 +295,10 @@ class QuickUnlocker {
     }
   }
 
-  Future<void> saveQuickUnlockFileCredentials(Credentials? creds, int expiryTime, String kdfCacheKey) async {
+  Future<void> saveQuickUnlockFileCredentials(Credentials? creds, int expiryTime, Argon2Arguments kdfArguments) async {
     l.t('saveQuickUnlockFileCredentials start');
+    // First, so that nothing (a lock) can change the state between the checks below and the store.
+    final kdfCacheKey = await kdfCache.argon2ArgumentsKey(kdfArguments);
     if (!(Settings.getValue<bool>('biometrics-enabled') ?? true)) {
       l.d('Quick unlock disabled by user');
       return;
@@ -288,6 +330,7 @@ class QuickUnlocker {
       if (encodedCreds == _currentCreds!.kdbxBase64Hash &&
           kdfCacheKey == _currentCreds!.kdbxKdfCacheKey &&
           kdfResult == _currentCreds!.kdbxKdfResultBase64) {
+        _currentKdfArguments = kdfArguments;
         l.d('FileCredentials has not changed');
         return;
       }
@@ -298,6 +341,7 @@ class QuickUnlocker {
     }
 
     _currentCreds = updatedCreds;
+    _currentKdfArguments = kdfArguments;
     _currentCredsMap!.update(_currentUser!, updatedCreds);
     await _store();
   }
@@ -309,8 +353,10 @@ class QuickUnlocker {
   ///
   /// Does nothing (returns false) if there is no stored data for the current user, if quick unlock is disabled, if
   /// [creds] are not the stored credentials (their derivation result would not belong with them) or if the derivation
-  /// result for [kdfCacheKey] is not in the KDF cache. Returns true if the stored data is up to date afterwards.
-  Future<bool> refreshKdfResult(Credentials creds, String kdfCacheKey) async {
+  /// result for [kdfArguments] is not in the KDF cache. Returns true if the stored data is up to date afterwards.
+  Future<bool> refreshKdfResult(Credentials creds, Argon2Arguments kdfArguments) async {
+    // First, so that nothing (a lock) can change the state between the checks below and the store.
+    final kdfCacheKey = await kdfCache.argon2ArgumentsKey(kdfArguments);
     if (!(Settings.getValue<bool>('biometrics-enabled') ?? true)) return false;
     final current = _currentCreds;
     final user = _currentUser;
@@ -326,7 +372,10 @@ class QuickUnlocker {
       return false;
     }
     final encodedResult = base64.encode(result);
-    if (current.kdbxKdfCacheKey == kdfCacheKey && current.kdbxKdfResultBase64 == encodedResult) return true;
+    if (current.kdbxKdfCacheKey == kdfCacheKey && current.kdbxKdfResultBase64 == encodedResult) {
+      _currentKdfArguments = kdfArguments;
+      return true;
+    }
 
     final updated = ExpiringCachedCredentials(
       current.kdbxBase64Hash,
@@ -336,13 +385,21 @@ class QuickUnlocker {
       current.expiry,
     );
     _currentCreds = updated;
+    _currentKdfArguments = kdfArguments;
     credsMap.update(user, updated);
     await _store();
     return true;
   }
 
-  Future<void> saveBothSecrets(String userPassKey, Credentials creds, int expiryTime, String kdfCacheKey) async {
+  Future<void> saveBothSecrets(
+    String userPassKey,
+    Credentials creds,
+    int expiryTime,
+    Argon2Arguments kdfArguments,
+  ) async {
     l.t('saveBothSecrets start');
+    // First, so that nothing (a lock) can change the state between the checks below and the store.
+    final kdfCacheKey = await kdfCache.argon2ArgumentsKey(kdfArguments);
     if (!(Settings.getValue<bool>('biometrics-enabled') ?? true)) {
       l.d('Quick unlock disabled by user');
       return;
@@ -357,6 +414,7 @@ class QuickUnlocker {
     final newCreds = ExpiringCachedCredentials(encodedCreds, kdfCacheKey, kdfResult, userPassKey, expiryTime);
 
     _currentCreds = newCreds;
+    _currentKdfArguments = kdfArguments;
     _currentCredsMap!.update(_currentUser!, newCreds);
     await _store();
   }

@@ -9,6 +9,8 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
+  "portal_relay.cc"
+  "process_hardening.cc"
   "secure_clipboard.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
@@ -26,3 +28,11 @@ target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
+
+# The process that talks to the desktop portal for the protected app (see portal_relay_main.cc). A program of its own, so
+# that it loads neither Flutter nor GTK. Installed into the bundle's lib/ directory.
+find_package(Threads REQUIRED)
+pkg_check_modules(GIO REQUIRED IMPORTED_TARGET gio-2.0)
+add_executable(kv_portal_relay "portal_relay_main.cc")
+apply_standard_settings(kv_portal_relay)
+target_link_libraries(kv_portal_relay PRIVATE PkgConfig::GIO Threads::Threads)

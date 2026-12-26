@@ -92,11 +92,11 @@ class _FakeArgon2 extends Argon2 {
 
 /// Records what the cubit asks quick unlock to store
 class _RecordingQuickUnlocker extends QuickUnlocker {
-  final refreshes = <({Credentials creds, String kdfCacheKey})>[];
+  final refreshes = <({Credentials creds, Argon2Arguments kdfArguments})>[];
 
   @override
-  Future<bool> refreshKdfResult(Credentials creds, String kdfCacheKey) async {
-    refreshes.add((creds: creds, kdfCacheKey: kdfCacheKey));
+  Future<bool> refreshKdfResult(Credentials creds, Argon2Arguments kdfArguments) async {
+    refreshes.add((creds: creds, kdfArguments: kdfArguments));
     return true;
   }
 }
@@ -324,7 +324,7 @@ void main() {
       expect(newKey, isNot(oldKey));
       expect(KeeVaultKdfCache().getItemByKey(newKey), isNotNull);
       expect(qu.refreshes, hasLength(1));
-      expect(qu.refreshes.single.kdfCacheKey, newKey);
+      expect(await KeeVaultKdfCache().argon2ArgumentsKey(qu.refreshes.single.kdfArguments), newKey);
       expect(qu.refreshes.single.creds.getHash(), _creds().getHash());
     });
 
@@ -348,7 +348,7 @@ void main() {
       cubit.setState(VaultLoaded(vaultFor(file)));
       await cubit.applyVaultSettings(VaultSettings.read(file).copyWith(recycleBinEnabled: false));
       expect(qu.refreshes, hasLength(1));
-      expect(qu.refreshes.single.kdfCacheKey, await file.kdfCacheKey);
+      expect(await KeeVaultKdfCache().argon2ArgumentsKey(qu.refreshes.single.kdfArguments), await file.kdfCacheKey);
     });
   });
 }
