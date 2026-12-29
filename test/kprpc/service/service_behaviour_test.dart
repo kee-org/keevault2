@@ -281,6 +281,7 @@ void main() {
             'prefs': {'theme': 'light'},
             'version': 3,
           },
+          knownAddonSettings: true,
         ),
       );
       final webSocket = await server.call('GetAddonSettings', '[]', features: withSettingsSync);
@@ -290,6 +291,14 @@ void main() {
         'version': 3,
       });
       expect((event['result'] as Map<String, dynamic>)['config'], webSocket['result']);
+    });
+
+    test('while the settings are unknown (never opened) it answers null', () async {
+      final server = _Server(FakeKprpcVaultPort(openFile: null, identity: _identity));
+      final reply = await server.call('GetAddonSettings', '[]', features: withSettingsSync);
+      expect(reply.containsKey('error'), isFalse);
+      expect(reply.containsKey('result'), isTrue);
+      expect(reply['result'], isNull);
     });
   });
 

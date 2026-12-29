@@ -16,7 +16,7 @@
 ///   session reads the same `{settings, version}` through `GetAddonSettings`, which needs `BROWSER_SETTINGS_SYNC` (a
 ///   feature KeePassRPC never advertises, so KeePassRPC is never asked for it). While the addon settings are unknown
 ///   (the vault has not been opened since the app started, or since it was signed out), the event reply is `{dbs}`
-///   with no `config`, as Kee Vault 1 sent before its first unlock: the extension then neither applies nor sends
+///   with no `config` and `GetAddonSettings` answers `null`, as Kee Vault 1 sent before its first unlock: the extension then neither applies nor sends
 ///   settings. A vault that was opened and locked again gives the settings it had when open, and an open vault with no
 ///   addon settings gives Kee Vault 1's defaults (`{}` and -1), which start the sync.
 /// * `GeneratePasswordFromProfile` needs no client feature, as in C#. Its errors are `ArgumentException` (invalid
@@ -448,9 +448,11 @@ class KprpcService {
 
   /// `GetAddonSettings()`: the `{settings, version}` that the event session sends as `config`, for the WebSocket session.
   /// It needs `BROWSER_SETTINGS_SYNC` from the client, and it is served from the cache while the vault is locked, as
-  /// `_addonConfig` is for the event session.
+  /// `_addonConfig` is for the event session. While the settings are unknown it answers `null`, as the event session
+  /// leaves out `config`: the extension ignores a falsy result, so it neither applies nor sends settings.
   Future<Object?> _getAddonSettings(List<Object?> params, KprpcCallContext context) async {
     _requireFeature(context, kprpcBrowserSettingsSync);
+    if (!port.addonSettingsKnown) return null;
     return _addonConfig();
   }
 
